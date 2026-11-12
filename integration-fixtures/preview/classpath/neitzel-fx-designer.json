@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "contexts": {
+    "fixture": {
+      "applicationModule": "app",
+      "launchMode": "classpath",
+      "buildRuntime": "java21",
+      "targetRuntime": "java21",
+      "preview": {
+        "sourceSet": "test",
+        "provider": "fixture.preview.Examples"
+      }
+    }
+  }
+}

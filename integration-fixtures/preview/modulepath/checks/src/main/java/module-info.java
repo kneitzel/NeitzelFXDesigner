@@ -1,0 +1,10 @@
+module fixture.checks {
+  requires fixture.app;
+  requires fixture.preview;
+  requires de.neitzel.fxdesigner.target;
+  requires de.neitzel.fxdesigner.preview;
+  requires fx;
+  requires injection;
+  requires javafx.controls;
+  requires javafx.fxml;
+}

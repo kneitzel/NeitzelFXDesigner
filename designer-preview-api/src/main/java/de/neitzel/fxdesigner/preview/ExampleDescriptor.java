@@ -1,12 +1,20 @@
 package de.neitzel.fxdesigner.preview;
 
-import java.util.Objects;
 
-/** Non-executing example metadata. Factory/session signatures await real target fixtures. */
-public record ExampleDescriptor(String id, String label, String modelType) {
+/** Resource-only metadata; reading this record must not initialize application classes. */
+public record ExampleDescriptor(
+    String id,
+    String label,
+    String modelType,
+    String providerClass,
+    String viewResource,
+    String componentPackage) {
   public ExampleDescriptor {
-    if (id == null || id.isBlank()) throw new IllegalArgumentException("Missing example ID");
-    Objects.requireNonNull(label);
-    Objects.requireNonNull(modelType);
+    for (String s :
+        new String[] {id, label, modelType, providerClass, viewResource, componentPackage})
+      if (s == null || s.isBlank() || s.length() > 4096)
+        throw new IllegalArgumentException("Invalid example metadata");
+    if (viewResource.startsWith("/") || viewResource.contains("..") || viewResource.contains(":"))
+      throw new IllegalArgumentException("View resource must be a classloader-relative resource");
   }
 }
