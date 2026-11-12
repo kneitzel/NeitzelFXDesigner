@@ -25,6 +25,11 @@ public record HostServices(
 
   public interface Documents {
     CompletionStage<DocumentSession> open(URI document);
+
+    default CompletionStage<List<de.neitzel.fxdesigner.contracts.DocumentSnapshot>> unsaved() {
+      return java.util.concurrent.CompletableFuture.failedFuture(
+          new UnsupportedOperationException("Host must enumerate known unsaved build inputs"));
+    }
   }
 
   public enum RuntimeRole {

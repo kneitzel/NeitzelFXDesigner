@@ -1,7 +1,8 @@
 # Build output and local designer state
 /target/
 /*/target/
-**/build/
+/build/
+/*/build/
 .gradle/
 .neitzel-fx-designer/
 # IDE and machine-local settings

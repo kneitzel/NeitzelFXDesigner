@@ -10,7 +10,7 @@
   <modules>
     <module>designer-contracts</module><module>designer-preview-api</module>
     <module>designer-core</module><module>designer-kit-ui</module>
-    <module>designer-standalone</module><module>designer-target-tools</module>
+    <module>designer-standalone</module><module>designer-target-tools</module><module>designer-maven-plugin</module>
   </modules>
   <name>Neitzel FX Designer</name>
   <description>Repository foundation for the shared Kit designer and its standalone and IntelliJ hosts.</description>

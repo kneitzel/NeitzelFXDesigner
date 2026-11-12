@@ -55,6 +55,15 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
         });
   }
 
+  public CompletionStage<List<DocumentSnapshot>> unsaved() {
+    return submit(
+        () ->
+            documents.values().stream()
+                .map(FileDocuments::snapshot)
+                .filter(DocumentSnapshot::dirty)
+                .toList());
+  }
+
   private static DocumentSnapshot snapshot(State s) {
     return new DocumentSnapshot(
         s.file.toUri(), s.revision, s.text, Files.isWritable(s.file), !s.text.equals(s.saved));
@@ -126,9 +135,11 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
             Path temp = Files.createTempFile(s.file.getParent(), "designer-save-", ".tmp");
             try {
               Files.writeString(temp, s.text);
-            if (Files.getFileAttributeView(s.file, java.nio.file.attribute.PosixFileAttributeView.class) != null) {
-              Files.setPosixFilePermissions(temp, Files.getPosixFilePermissions(s.file));
-            }
+              if (Files.getFileAttributeView(
+                      s.file, java.nio.file.attribute.PosixFileAttributeView.class)
+                  != null) {
+                Files.setPosixFilePermissions(temp, Files.getPosixFilePermissions(s.file));
+              }
               Files.move(
                   temp,
                   s.file,
