@@ -9,10 +9,11 @@
       "preview": {
         "sourceSet": "module",
         "module": "preview",
-        "provider": "fixture.preview.Examples"
+        "provider": "fixture.preview.Examples",
+        "defaultExample": "standard"
       },
       "modulePath": {
-        "entryModule": "fixture.checks"
+        "entryModule": "fixture.preview"
       }
     }
   }

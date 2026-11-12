@@ -14,6 +14,14 @@ import java.util.concurrent.*;
 public final class FileDocuments implements HostServices.Documents, AutoCloseable {
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(Thread.ofVirtual().factory());
+  private final java.util.concurrent.CopyOnWriteArrayList<java.util.function.Consumer<URI>>
+      changes = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+  public AutoCloseable onChange(java.util.function.Consumer<URI> listener) {
+    changes.add(listener);
+    return () -> changes.remove(listener);
+  }
+
   private final Map<Path, State> documents = new HashMap<>();
 
   private static final class State {
@@ -53,6 +61,10 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
           }
           return new Handle(state);
         });
+  }
+
+  public CompletionStage<List<DocumentSnapshot>> snapshots() {
+    return submit(() -> documents.values().stream().map(FileDocuments::snapshot).toList());
   }
 
   public CompletionStage<List<DocumentSnapshot>> unsaved() {
@@ -98,6 +110,7 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
               s.redo.clear();
               s.text = updated;
               s.revision++;
+              changes.forEach(listener -> listener.accept(s.file.toUri()));
             }
             return FileDocuments.snapshot(s);
           });
@@ -120,6 +133,7 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
               to.push(s.text);
               s.text = from.pop();
               s.revision++;
+              changes.forEach(listener -> listener.accept(s.file.toUri()));
             }
             return FileDocuments.snapshot(s);
           });

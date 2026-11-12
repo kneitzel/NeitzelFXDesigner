@@ -40,6 +40,7 @@
             <configuration>
               <includes>
                 <include>**/ConfigurationHostContract.class</include>
+                <include>**/ConnectedWorkflowContract.class</include>
               </includes>
             </configuration>
           </execution>

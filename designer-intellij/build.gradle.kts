@@ -21,7 +21,7 @@ dependencies {
     }
     // Maven platform profiles are not selected by Gradle: include the qualified macOS natives explicitly.
     listOf("base", "controls", "fxml", "graphics", "media", "swing", "web").forEach {
-        runtimeOnly("org.openjfx:javafx-$it:26:$fxPlatform")
+        implementation("org.openjfx:javafx-$it:26:$fxPlatform")
     }
     testImplementation("junit:junit:4.13.2")
     testImplementation("de.neitzel.fxdesigner:designer-core:0.1.0-SNAPSHOT:tests")
@@ -34,3 +34,9 @@ intellijPlatform {
     instrumentCode = false
 }
 tasks.test { useJUnit(); jvmArgs("-Djava.awt.headless=true") }
+
+tasks.test {
+    listOf("designer.workflow.fixtures", "designer.repository", "designer.target.java").forEach { key ->
+        providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
+    }
+}

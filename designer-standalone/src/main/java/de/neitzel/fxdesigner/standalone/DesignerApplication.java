@@ -1,0 +1,193 @@
+package de.neitzel.fxdesigner.standalone;
+
+import de.neitzel.fxdesigner.kit.DesignerPane;
+import de.neitzel.fxdesigner.workflow.HostLaunch;
+import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+/** Development standalone entry: launch settings file and initial FXML path. */
+public final class DesignerApplication extends Application {
+  private HostLaunch launch;
+  private StandaloneHost host;
+  private int windows;
+
+  @Override
+  public void start(Stage stage) throws Exception {
+    var args = getParameters().getRaw();
+    if (args.size() != 2)
+      throw new IllegalArgumentException("Arguments: local-launch.properties View.fxml");
+    try {
+      launch = HostLaunch.load(Path.of(args.get(0)));
+      open(stage, Path.of(args.get(1)));
+    } catch (Exception setup) {
+      if (host != null) host.close();
+      host =
+          new StandaloneHost(
+              (name, role) -> CompletableFuture.failedFuture(setup),
+              location -> CompletableFuture.failedFuture(setup),
+              diagnostic -> System.err.println(diagnostic.message()));
+      var source =
+          new de.neitzel.fxdesigner.kit.SourceOnlyPane(
+              host.services(), Path.of(args.get(1)), String.valueOf(setup.getMessage()));
+      stage.setTitle("Neitzel FX Designer — source");
+      stage.setScene(new Scene(source, 1000, 700));
+      stage.setOnCloseRequest(
+          event -> {
+            if (!source.dirty()) return;
+            event.consume();
+            var save = new javafx.scene.control.ButtonType("Save");
+            var discard = new javafx.scene.control.ButtonType("Discard");
+            var choice =
+                new javafx.scene.control.Alert(
+                        javafx.scene.control.Alert.AlertType.CONFIRMATION,
+                        "Unsaved FXML draft",
+                        save,
+                        discard,
+                        javafx.scene.control.ButtonType.CANCEL)
+                    .showAndWait()
+                    .orElse(javafx.scene.control.ButtonType.CANCEL);
+            if (choice == discard) {
+              stage.setOnCloseRequest(null);
+              stage.close();
+            } else if (choice == save)
+              source
+                  .save()
+                  .whenComplete(
+                      (v, error) ->
+                          javafx.application.Platform.runLater(
+                              () -> {
+                                if (error == null) {
+                                  stage.setOnCloseRequest(null);
+                                  stage.close();
+                                }
+                              }));
+          });
+      stage.setOnHidden(
+          event -> {
+            source.close();
+            host.close();
+          });
+      stage.show();
+    }
+  }
+
+  private void open(Stage stage, Path file) throws Exception {
+    if (host == null)
+      host =
+          new StandaloneHost(
+              launch.runtimes(),
+              location -> {
+                var future = new CompletableFuture<Void>();
+                javafx.application.Platform.runLater(
+                    () -> {
+                      try {
+                        open(new Stage(), Path.of(location.document()));
+                        future.complete(null);
+                      } catch (Exception e) {
+                        future.completeExceptionally(e);
+                      }
+                    });
+                return future;
+              },
+              d -> System.err.println(d.message()));
+    var pane = new DesignerPane(host.services(), launch, file);
+    stage.setTitle("Neitzel FX Designer — " + file.getFileName());
+    stage.setScene(new Scene(pane, 1300, 850));
+    windows++;
+    boolean[] closing = {false};
+    stage.setOnCloseRequest(
+        event -> {
+          event.consume();
+          if (closing[0]) return;
+          closing[0] = true;
+          pane.flush()
+              .thenCompose(v -> host.services().documents().unsaved())
+              .whenComplete(
+                  (drafts, error) ->
+                      javafx.application.Platform.runLater(
+                          () -> {
+                            if (error != null) {
+                              closing[0] = false;
+                              new javafx.scene.control.Alert(
+                                      javafx.scene.control.Alert.AlertType.ERROR,
+                                      error.getMessage())
+                                  .show();
+                              return;
+                            }
+                            if (windows > 1 || drafts.isEmpty()) {
+                              stage.setOnCloseRequest(null);
+                              stage.close();
+                              return;
+                            }
+                            var save = new javafx.scene.control.ButtonType("Save all");
+                            var discard = new javafx.scene.control.ButtonType("Discard drafts");
+                            var dialog =
+                                new javafx.scene.control.Alert(
+                                    javafx.scene.control.Alert.AlertType.CONFIRMATION,
+                                    String.join(
+                                        "\n",
+                                        drafts.stream().map(d -> d.document().toString()).toList()),
+                                    save,
+                                    discard,
+                                    javafx.scene.control.ButtonType.CANCEL);
+                            dialog.setHeaderText("Unsaved FXML drafts");
+                            var choice =
+                                dialog.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL);
+                            if (choice == javafx.scene.control.ButtonType.CANCEL) {
+                              closing[0] = false;
+                              return;
+                            }
+                            if (choice == discard) {
+                              stage.setOnCloseRequest(null);
+                              stage.close();
+                              return;
+                            }
+                            Thread.ofVirtual()
+                                .start(
+                                    () -> {
+                                      try {
+                                        for (var draft : drafts)
+                                          try (var document =
+                                              host.services()
+                                                  .documents()
+                                                  .open(draft.document())
+                                                  .toCompletableFuture()
+                                                  .get()) {
+                                            document
+                                                .save(draft.revision())
+                                                .toCompletableFuture()
+                                                .get();
+                                          }
+                                        javafx.application.Platform.runLater(
+                                            () -> {
+                                              stage.setOnCloseRequest(null);
+                                              stage.close();
+                                            });
+                                      } catch (Exception failure) {
+                                        javafx.application.Platform.runLater(
+                                            () -> {
+                                              closing[0] = false;
+                                              new javafx.scene.control.Alert(
+                                                      javafx.scene.control.Alert.AlertType.ERROR,
+                                                      "Save failed: " + failure.getMessage())
+                                                  .show();
+                                            });
+                                      }
+                                    });
+                          }));
+        });
+    stage.setOnHidden(
+        e -> {
+          pane.close();
+          if (--windows == 0) host.close();
+        });
+    stage.show();
+  }
+
+  public static void main(String[] args) {
+    launch(args);
+  }
+}

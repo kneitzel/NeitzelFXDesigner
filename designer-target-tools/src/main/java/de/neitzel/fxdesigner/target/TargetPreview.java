@@ -169,6 +169,10 @@ public final class TargetPreview implements AutoCloseable {
 
   /** Raw, row-major, straight-alpha RGBA8 matching the wire contract. Must run on FX. */
   public byte[] render(int width, int height) {
+    return renderNode("", width, height);
+  }
+
+  public byte[] renderNode(String nodeId, int width, int height) {
     fx();
     if (closed || !ready.isDone() || ready.isCompletedExceptionally())
       throw new IllegalStateException("Preview not ready");
@@ -179,10 +183,18 @@ public final class TargetPreview implements AutoCloseable {
         || (long) width * height * 4 > 16 * 1024 * 1024)
       throw new IllegalArgumentException("Image exceeds protocol limits");
     layout(width, height);
+    var node = nodeId.isEmpty() ? view.getRoot() : view.getRoot().lookup("#" + nodeId);
+    if (node == null) throw new IllegalArgumentException("Unknown rendered node: " + nodeId);
+    if (node instanceof javafx.scene.layout.Region region) {
+      region.resize(width, height);
+      region.applyCss();
+      region.layout();
+    }
     var parameters = new SnapshotParameters();
     parameters.setFill(Color.TRANSPARENT);
-    parameters.setViewport(new Rectangle2D(0, 0, width, height));
-    var image = view.getRoot().snapshot(parameters, new WritableImage(width, height));
+    var bounds = node.getBoundsInParent();
+    parameters.setViewport(new Rectangle2D(bounds.getMinX(), bounds.getMinY(), width, height));
+    var image = node.snapshot(parameters, new WritableImage(width, height));
     byte[] bytes = new byte[width * height * 4];
     var pixels = image.getPixelReader();
     for (int y = 0; y < height; y++)

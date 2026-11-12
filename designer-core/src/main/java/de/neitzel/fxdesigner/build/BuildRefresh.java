@@ -194,6 +194,15 @@ public final class BuildRefresh implements AutoCloseable {
         details.put("buildJava", Integer.toString(build.javaFeature()));
         details.put("targetJavaHome", target.javaHome().toString());
         details.put("targetJava", Integer.toString(target.javaFeature()));
+        details.put(
+            "sourceRoots",
+            new com.fasterxml.jackson.databind.ObjectMapper()
+                .writeValueAsString(
+                    captured.reactor().modules().stream()
+                        .flatMap(m -> m.sourceRoots().stream())
+                        .map(Path::toString)
+                        .distinct()
+                        .toList()));
         details.put("wireVersion", "1.0");
         details.put("manifestVersion", "1");
         details.put("coordinates", captured.coordinates().toString());
@@ -359,6 +368,14 @@ public final class BuildRefresh implements AutoCloseable {
   }
 
   public SnapshotStore.Lease previewCurrent(Request request) throws Exception {
+    return previewCurrent(request, Set.of());
+  }
+
+  /**
+   * Saved FXML may differ only when that exact resource is supplied by the immutable draft overlay.
+   */
+  public SnapshotStore.Lease previewCurrent(Request request, Set<URI> overlaidFXML)
+      throws Exception {
     var state = store.state(request.context());
     if (state.outdated() || state.lastSuccessful() == null)
       throw new IllegalStateException("Choose Preview with last successful build explicitly");
@@ -371,7 +388,7 @@ public final class BuildRefresh implements AutoCloseable {
               .get("configuration")
               .equals(request.configuration().toRealPath().toUri().toString())
           || !runtimeMatches(request, lease.snapshot())
-          || !lease.snapshot().inputs().equals(fingerprint(root))
+          || !inputsMatch(lease.snapshot().inputs(), fingerprint(root), root, overlaidFXML)
           || !dirty(root).isEmpty())
         throw new IllegalStateException(
             "Build is outdated; choose last successful build explicitly");
@@ -381,6 +398,23 @@ public final class BuildRefresh implements AutoCloseable {
       store.invalidate(request.context(), "Build inputs or runtime mappings changed");
       throw e;
     }
+  }
+
+  private static boolean inputsMatch(
+      Map<String, String> captured, Map<String, String> current, Path root, Set<URI> overlays)
+      throws IOException {
+    var before = new TreeMap<>(captured);
+    var after = new TreeMap<>(current);
+    for (URI uri : overlays) {
+      Path file = Path.of(uri).toRealPath();
+      if (!file.startsWith(root) || !file.toString().endsWith(".fxml")) continue;
+      String key = root.relativize(file).toString();
+      if (before.containsKey(key) && after.containsKey(key)) {
+        before.remove(key);
+        after.remove(key);
+      }
+    }
+    return before.equals(after);
   }
 
   private boolean runtimeMatches(Request request, SnapshotStore.Snapshot snapshot)

@@ -26,6 +26,15 @@ public record HostServices(
   public interface Documents {
     CompletionStage<DocumentSession> open(URI document);
 
+    /** Fired synchronously with host edits; listeners must not block the host thread. */
+    default AutoCloseable onChange(Consumer<URI> listener) {
+      return () -> {};
+    }
+
+    default CompletionStage<List<de.neitzel.fxdesigner.contracts.DocumentSnapshot>> snapshots() {
+      return unsaved();
+    }
+
     default CompletionStage<List<de.neitzel.fxdesigner.contracts.DocumentSnapshot>> unsaved() {
       return java.util.concurrent.CompletableFuture.failedFuture(
           new UnsupportedOperationException("Host must enumerate known unsaved build inputs"));

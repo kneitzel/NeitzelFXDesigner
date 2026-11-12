@@ -8,7 +8,8 @@
       "targetRuntime": "java21",
       "preview": {
         "sourceSet": "test",
-        "provider": "fixture.preview.Examples"
+        "provider": "fixture.preview.Examples",
+        "defaultExample": "standard"
       }
     }
   }

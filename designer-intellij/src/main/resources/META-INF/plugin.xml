@@ -1,5 +1,8 @@
 <idea-plugin require-restart="true">
   <id>de.neitzel.fxdesigner</id><name>Neitzel FX Designer</name><vendor>Neitzel</vendor>
-  <description>Module and host-service foundation. The FXML designer UI is not registered yet.</description>
+  <description>Shared Kit designer with isolated target previews and IDE-owned FXML documents.</description>
   <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <fileEditorProvider implementation="de.neitzel.fxdesigner.intellij.DesignerEditorProvider"/>
+  </extensions>
 </idea-plugin>
