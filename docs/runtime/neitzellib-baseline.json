@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "status": "verified-local-development-snapshot",
+  "sourceRepository": "ssh://git@gitea.neitzel.de:2222/konrad/NeitzelLib.git",
+  "sourceRevision": "2d83fb467cc29b6e7c5aa92c86fc3fb49a504dc0",
+  "minimumReleasedVersion": null,
+  "requiredCapability": "component-fxml-attributes-after-initialization",
+  "javaVersion": "21",
+  "javafxVersion": "21.0.7",
+  "testResults": {
+    "core": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "injection": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "fx": {
+      "tests": 101,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "adapterFreeCanvasChecks": 38,
+  "artifacts": [
+    {
+      "groupId": "de.neitzel.lib",
+      "artifactId": "neitzellib",
+      "version": "1.0-SNAPSHOT",
+      "extension": "pom",
+      "repositoryPath": "de/neitzel/lib/neitzellib/1.0-SNAPSHOT/neitzellib-1.0-SNAPSHOT.pom",
+      "sha256": "e1f7931ab7f1e632117a024fd46c9932a95e343f10de8dec3106bf4a9b9dfe3c"
+    },
+    {
+      "groupId": "de.neitzel.lib",
+      "artifactId": "core",
+      "version": "1.0-SNAPSHOT",
+      "extension": "pom",
+      "repositoryPath": "de/neitzel/lib/core/1.0-SNAPSHOT/core-1.0-SNAPSHOT.pom",
+      "sha256": "0be257c955a52dbf419ece55675d8eab232d537b1460960e0ca106b16bf71232"
+    },
+    {
+      "groupId": "de.neitzel.lib",
+      "artifactId": "core",
+      "version": "1.0-SNAPSHOT",
+      "extension": "jar",
+      "repositoryPath": "de/neitzel/lib/core/1.0-SNAPSHOT/core-1.0-SNAPSHOT.jar",
+      "sha256": "6610e43792818fd5d4d3545d487b28d0cd3faa9b849046a47a4db02c984a144a"
+    },
+    {
+      "groupId": "de.neitzel.lib",
+      "artifactId": "injection",
+      "version": "1.0-SNAPSHOT",
+      "extension": "pom",
+      "repositoryPath": "de/neitzel/lib/injection/1.0-SNAPSHOT/injection-1.0-SNAPSHOT.pom",
+      "sha256": "6060ccac3dd2eeb00342ab34028445649716e229e09bea9adbba56dda58d4780"
+    },
+    {
+      "groupId": "de.neitzel.lib",
+      "artifactId": "injection",
+      "version": "1.0-SNAPSHOT",
+      "extension": "jar",
+      "repositoryPath": "de/neitzel/lib/injection/1.0-SNAPSHOT/injection-1.0-SNAPSHOT.jar",
+      "sha256": "a582aa71f034370865d486706f55a1fbcc40446c47bf402c28049b205f7c9e25"
+    },
+    {
+      "groupId": "de.neitzel.lib",
+      "artifactId": "fx",
+      "version": "1.0-SNAPSHOT",
+      "extension": "pom",
+      "repositoryPath": "de/neitzel/lib/fx/1.0-SNAPSHOT/fx-1.0-SNAPSHOT.pom",
+      "sha256": "4ccebda8f6cb8104aa272f3805263967530f8da259d2712b8ca0aa0c7d6fb356"
+    },
+    {
+      "groupId": "de.neitzel.lib",
+      "artifactId": "fx",
+      "version": "1.0-SNAPSHOT",
+      "extension": "jar",
+      "repositoryPath": "de/neitzel/lib/fx/1.0-SNAPSHOT/fx-1.0-SNAPSHOT.jar",
+      "sha256": "a668ac49f5a44d63e7e115fd93456b581ab05725870affcaf2dede6ec5dbe431"
+    }
+  ]
+}
