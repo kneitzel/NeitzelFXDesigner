@@ -63,6 +63,7 @@ public final class Examples implements PreviewProvider<Person, ApplicationContex
         if (!javafx.application.Platform.isFxApplicationThread())
           throw new AssertionError("Cleanup not on FX");
         closes++;
+        System.out.println("Application cleanup: " + id);
         service.close();
         if (id.equals("cleanup-failure")) throw new IllegalStateException("Cleanup failure");
       }
