@@ -26,6 +26,14 @@ public final class Examples implements PreviewProvider<Person, ApplicationContex
       throw new AssertionError("Provider not on FX");
     System.out.println("Application console: NFX1 is ordinary text, not a wire frame");
     person = new Person();
+    person.getVisits().add(person.getHome());
+    var other = new fixture.model.Address();
+    other.setStreet("Second visit");
+    person.getVisits().add(other);
+    if (id.equals("full-empty")) {
+      person.setHome(null);
+      person.getVisits().clear();
+    }
     context = new ApplicationContext("fixture.components");
     service = context.getComponent(Greeting.class);
     service.prefix = "configured";

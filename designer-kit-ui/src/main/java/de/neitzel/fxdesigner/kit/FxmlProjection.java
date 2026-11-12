@@ -61,6 +61,14 @@ public final class FxmlProjection {
   private final Map<String, Element> sourceElements = new LinkedHashMap<>();
   private final Set<String> synthetic = new HashSet<>();
   private Document baseline;
+  private final Map<String, String> repeated = new LinkedHashMap<>();
+
+  public Map<String, String> navigationTypes() {
+    var result = new LinkedHashMap<>(components);
+    result.putAll(repeated);
+    return Map.copyOf(result);
+  }
+
   private final Map<String, String> components = new LinkedHashMap<>();
 
   public FxmlProjection(String text) throws Exception {
@@ -88,8 +96,28 @@ public final class FxmlProjection {
     return Map.copyOf(components);
   }
 
+  public Set<String> rowComponents() {
+    var result = new LinkedHashSet<String>();
+    var nodes = original.getElementsByTagName("*");
+    for (int i = 0; i < nodes.getLength(); i++) {
+      var node = (Element) nodes.item(i);
+      if (node.hasAttribute("row")) result.add(node.getAttribute("row"));
+    }
+    return Set.copyOf(result);
+  }
+
   public String project() throws Exception {
     components.clear();
+    repeated.clear();
+    var declarations = original.getElementsByTagName("*");
+    for (int i = 0; i < declarations.getLength(); i++) {
+      var element = (Element) declarations.item(i);
+      if ((element.getTagName().equals("Repeat")
+              || element.getTagName().equals("de.neitzel.fx.view.Repeat"))
+          && element.hasAttribute("pane")
+          && element.hasAttribute("component"))
+        repeated.put(element.getAttribute("pane"), element.getAttribute("component"));
+    }
     sourceNodes.clear();
     sourceElements.clear();
     synthetic.clear();
@@ -161,6 +189,8 @@ public final class FxmlProjection {
           && tag.contains(".")
           && Character.isUpperCase(tag.charAt(tag.lastIndexOf('.') + 1))
           && !tag.startsWith("javafx.")) componentType = tag;
+      if (componentType == null && repeated.containsKey(e.getAttributeNS(FX, "id")))
+        componentType = tag.contains(".") ? tag : "javafx.scene.layout." + tag;
       if (componentType != null) {
         String id = e.getAttributeNS(FX, "id");
         components.put(id, componentType);
@@ -338,9 +368,12 @@ public final class FxmlProjection {
 
   public String previewText() {
     var edits = new ArrayList<de.neitzel.fxdesigner.contracts.EditBatch.Replacement>();
-    for (String id : synthetic)
-      if (components.containsKey(id))
-        edits.addAll(source.attributes(sourceNodes.get(id), Map.of("fx:id", id)));
+    for (String id : components.keySet()) {
+      var attributes = new LinkedHashMap<String, String>();
+      attributes.put("de.neitzel.fxdesigner.target.Occurrences.key", id);
+      if (synthetic.contains(id)) attributes.put("fx:id", id);
+      edits.addAll(source.attributes(sourceNodes.get(id), attributes));
+    }
     if (!edits.isEmpty() && !original.getDocumentElement().hasAttribute("xmlns:fx"))
       edits.addAll(source.attributes(0, Map.of("xmlns:fx", FX)));
     return source.apply(edits);

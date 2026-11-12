@@ -20,6 +20,8 @@ public final class TargetPreview implements AutoCloseable {
   private PreviewSession<?, ?> session;
   private LoadedView view;
   private Scene scene;
+  private final Occurrences occurrences = new Occurrences();
+  private javafx.stage.Stage interactive;
   private boolean closed;
   private final CompletableFuture<TargetPreview> ready = new CompletableFuture<>();
   private final CompletableFuture<Void> cleanup = new CompletableFuture<>();
@@ -113,7 +115,44 @@ public final class TargetPreview implements AutoCloseable {
             PreviewFailure.Code.RESOURCE,
             "View resource unavailable: " + d.viewResource() + "; check module resource openness",
             null);
-      view = ViewLoader.load(resource, session.model(), context);
+      var xml = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+      xml.setNamespaceAware(true);
+      xml.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+      boolean component;
+      try (var input = resource.openStream()) {
+        var element = xml.newDocumentBuilder().parse(input).getDocumentElement();
+        component =
+            "http://javafx.com/fxml/1".equals(element.getNamespaceURI())
+                && "root".equals(element.getLocalName());
+      }
+      if (component) {
+        String name =
+            d.viewResource().substring(0, d.viewResource().length() - 5).replace('/', '.');
+        Class<?> componentType = Class.forName(name, false, loader);
+        if (!Parent.class.isAssignableFrom(componentType))
+          throw new IllegalArgumentException("Component root is not a Parent");
+        byte[] wrapper = ("<" + name + "/>").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var wrapped =
+            new java.net.URL(
+                null,
+                "memory:component",
+                new java.net.URLStreamHandler() {
+                  protected java.net.URLConnection openConnection(java.net.URL url) {
+                    return new java.net.URLConnection(url) {
+                      public void connect() {}
+
+                      public java.io.InputStream getInputStream() {
+                        return new java.io.ByteArrayInputStream(wrapper);
+                      }
+                    };
+                  }
+                });
+        view = ViewLoader.load(wrapped, session.model(), context);
+        var model = componentType.getMethod("modelProperty").invoke(view.getRoot());
+        if (!(model instanceof javafx.beans.property.Property property))
+          throw new IllegalArgumentException("Component has no writable Model");
+        property.setValue(session.model());
+      } else view = ViewLoader.load(resource, session.model(), context);
       scene = new Scene(view.getRoot(), 420, 240);
       layout(420, 240);
       var wait = session.ready();
@@ -164,7 +203,11 @@ public final class TargetPreview implements AutoCloseable {
   private void layout(int width, int height) {
     view.getRoot().resize(width, height);
     view.getRoot().applyCss();
-    view.getRoot().layout();
+    for (int iteration = 0; iteration < 8; iteration++) {
+      view.getRoot().layout();
+      if (!view.getRoot().isNeedsLayout()) return;
+    }
+    throw new IllegalStateException("Target layout did not converge after 8 passes");
   }
 
   /** Raw, row-major, straight-alpha RGBA8 matching the wire contract. Must run on FX. */
@@ -182,30 +225,74 @@ public final class TargetPreview implements AutoCloseable {
         || height > 8192
         || (long) width * height * 4 > 16 * 1024 * 1024)
       throw new IllegalArgumentException("Image exceeds protocol limits");
-    layout(width, height);
-    var node = nodeId.isEmpty() ? view.getRoot() : view.getRoot().lookup("#" + nodeId);
+    var node = occurrences.resolve(view.getRoot(), nodeId);
+    if (node == view.getRoot()) layout(width, height);
     if (node == null) throw new IllegalArgumentException("Unknown rendered node: " + nodeId);
-    if (node instanceof javafx.scene.layout.Region region) {
-      region.resize(width, height);
-      region.applyCss();
-      region.layout();
-    }
-    var parameters = new SnapshotParameters();
-    parameters.setFill(Color.TRANSPARENT);
-    var bounds = node.getBoundsInParent();
-    parameters.setViewport(new Rectangle2D(bounds.getMinX(), bounds.getMinY(), width, height));
-    var image = node.snapshot(parameters, new WritableImage(width, height));
-    byte[] bytes = new byte[width * height * 4];
-    var pixels = image.getPixelReader();
-    for (int y = 0; y < height; y++)
-      for (int x = 0; x < width; x++) {
-        int argb = pixels.getArgb(x, y), i = (y * width + x) * 4;
-        bytes[i] = (byte) (argb >>> 16);
-        bytes[i + 1] = (byte) (argb >>> 8);
-        bytes[i + 2] = (byte) argb;
-        bytes[i + 3] = (byte) (argb >>> 24);
+    boolean isolate = node != view.getRoot() && node.isResizable();
+    boolean managed = node.isManaged();
+    if (isolate && node.managedProperty().isBound())
+      throw new IllegalStateException("Cannot isolate allocated size: managed property is bound");
+    if (isolate) node.setManaged(false);
+    try {
+      if (node instanceof javafx.scene.layout.Region region) {
+        region.resize(width, height);
+        region.applyCss();
+        region.layout();
       }
-    return bytes;
+      var parameters = new SnapshotParameters();
+      parameters.setFill(Color.TRANSPARENT);
+      var bounds = node.getBoundsInParent();
+      parameters.setViewport(new Rectangle2D(bounds.getMinX(), bounds.getMinY(), width, height));
+      var image = node.snapshot(parameters, new WritableImage(width, height));
+      byte[] bytes = new byte[width * height * 4];
+      var pixels = image.getPixelReader();
+      for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++) {
+          int argb = pixels.getArgb(x, y), i = (y * width + x) * 4;
+          bytes[i] = (byte) (argb >>> 16);
+          bytes[i + 1] = (byte) (argb >>> 8);
+          bytes[i + 2] = (byte) argb;
+          bytes[i + 3] = (byte) (argb >>> 24);
+        }
+      return bytes;
+    } finally {
+      if (isolate) node.setManaged(managed);
+    }
+  }
+
+  public de.neitzel.fxdesigner.protocol.LayoutMetrics measure(String key, int width, int height) {
+    fx();
+    var node = occurrences.resolve(view.getRoot(), key);
+    node.applyCss();
+    double baseline = node.getBaselineOffset();
+    if (baseline == Double.NEGATIVE_INFINITY) baseline = height;
+    return new de.neitzel.fxdesigner.protocol.LayoutMetrics(
+        occurrences.identify(node),
+        Math.max(0, node.minWidth(height)),
+        Math.max(0, node.prefWidth(height)),
+        Math.max(0, node.maxWidth(height)),
+        Math.max(0, node.minHeight(width)),
+        Math.max(0, node.prefHeight(width)),
+        Math.max(0, node.maxHeight(width)),
+        Math.max(0, baseline),
+        node.getContentBias() == null ? "NONE" : node.getContentBias().name());
+  }
+
+  public java.util.Map<String, String> occurrences() {
+    fx();
+    return occurrences.catalog(view.getRoot());
+  }
+
+  public void showInteractive(String title, Runnable onClosed) {
+    fx();
+    if (interactive == null) {
+      interactive = new javafx.stage.Stage();
+      interactive.setScene(scene);
+      interactive.setOnHidden(e -> onClosed.run());
+    }
+    interactive.setTitle(title);
+    interactive.show();
+    interactive.toFront();
   }
 
   private static void fx() {
@@ -236,6 +323,11 @@ public final class TargetPreview implements AutoCloseable {
       cleanup.completeExceptionally(
           failure(PreviewFailure.Code.CLEANUP, "Example cleanup failed", e));
     } finally {
+      if (interactive != null) {
+        interactive.setOnHidden(null);
+        interactive.close();
+        interactive = null;
+      }
       session = null;
       view = null;
       scene = null;

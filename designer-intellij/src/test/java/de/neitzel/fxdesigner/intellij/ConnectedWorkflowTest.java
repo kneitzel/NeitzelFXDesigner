@@ -46,7 +46,7 @@ public final class ConnectedWorkflowTest extends BasePlatformTestCase {
         UIUtil.dispatchAllInvocationEvents();
         Thread.sleep(10);
       }
-      assertEquals(32, (int) future.get(1, TimeUnit.SECONDS));
+      assertEquals(50, (int) future.get(1, TimeUnit.SECONDS));
     }
   }
 }

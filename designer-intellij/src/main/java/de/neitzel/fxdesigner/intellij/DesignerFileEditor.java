@@ -36,14 +36,17 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
               try {
                 ToolkitGate.check(project, file);
                 Path settings =
-                    Path.of(
-                        System.getProperty(
-                            "neitzel.designer.launch",
-                            Path.of(
-                                    project.getBasePath(),
-                                    ".neitzel-fx-designer",
-                                    "host.properties")
-                                .toString()));
+                    Path.of(project.getBasePath(), ".neitzel-fx-designer", "host.properties");
+                String explicit = System.getProperty("neitzel.designer.launch");
+                if (explicit != null) {
+                  var configured = HostLaunch.load(Path.of(explicit));
+                  if (configured
+                      .configuration()
+                      .getParent()
+                      .toRealPath()
+                      .equals(Path.of(project.getBasePath()).toRealPath()))
+                    settings = Path.of(explicit);
+                }
                 var launch = HostLaunch.load(settings);
                 SwingUtilities.invokeLater(
                     () -> {

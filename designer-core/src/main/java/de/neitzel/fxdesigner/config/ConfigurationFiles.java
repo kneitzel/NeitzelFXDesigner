@@ -96,7 +96,9 @@ public final class ConfigurationFiles {
                           p.path("module").asText(null),
                           p.get("provider").asText(),
                           p.path("defaultExample").asText(null),
-                          strings(p.path("examples"))),
+                          strings(p.path("examples")),
+                          p.path("requestTimeoutSeconds").asInt(30),
+                          p.path("readinessTimeoutSeconds").asInt(20)),
                       m == null
                           ? null
                           : new ModulePath(

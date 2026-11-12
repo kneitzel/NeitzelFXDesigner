@@ -31,6 +31,13 @@ public record HostServices(
       return () -> {};
     }
 
+    /**
+     * Saved resources restart affected interactive sessions; draft edits only mark them outdated.
+     */
+    default AutoCloseable onSave(Consumer<URI> listener) {
+      return () -> {};
+    }
+
     default CompletionStage<List<de.neitzel.fxdesigner.contracts.DocumentSnapshot>> snapshots() {
       return unsaved();
     }
@@ -66,6 +73,11 @@ public record HostServices(
 
   public interface Navigation {
     CompletionStage<Void> open(Location location);
+
+    /** Editable attached sources whose owning project is known to the host. */
+    default CompletionStage<List<Location>> componentSources(String type) {
+      return java.util.concurrent.CompletableFuture.completedFuture(List.of());
+    }
   }
 
   public enum Severity {

@@ -15,6 +15,10 @@ public class PersonController implements de.neitzel.fx.view.HasViewModel {
     received = vm;
   }
 
+  public void action() {
+    ((javafx.beans.property.Property) received.property("name")).setValue("Controller action");
+  }
+
   public String greeting() {
     if (received == null) throw new IllegalStateException("No ViewModel before bindings");
     return greeting.text();

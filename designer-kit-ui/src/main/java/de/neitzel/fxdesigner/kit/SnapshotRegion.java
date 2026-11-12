@@ -23,6 +23,56 @@ public final class SnapshotRegion extends Region {
     return alignment;
   }
 
+  private de.neitzel.fxdesigner.protocol.LayoutMetrics metrics;
+
+  public boolean measurements(de.neitzel.fxdesigner.protocol.LayoutMetrics value) {
+    boolean changed =
+        metrics == null
+            || Math.abs(metrics.prefWidth() - value.prefWidth()) > .5
+            || Math.abs(metrics.prefHeight() - value.prefHeight()) > .5
+            || Math.abs(metrics.minWidth() - value.minWidth()) > .5
+            || Math.abs(metrics.minHeight() - value.minHeight()) > .5
+            || Math.abs(metrics.maxWidth() - value.maxWidth()) > .5
+            || Math.abs(metrics.maxHeight() - value.maxHeight()) > .5
+            || Math.abs(metrics.baseline() - value.baseline()) > .5
+            || !metrics.bias().equals(value.bias());
+    metrics = value;
+    if (changed) requestLayout();
+    return changed;
+  }
+
+  @Override
+  public javafx.geometry.Orientation getContentBias() {
+    return metrics == null || metrics.bias().equals("NONE")
+        ? null
+        : javafx.geometry.Orientation.valueOf(metrics.bias());
+  }
+
+  @Override
+  public double getBaselineOffset() {
+    return metrics == null ? super.getBaselineOffset() : metrics.baseline();
+  }
+
+  protected double computeMinWidth(double height) {
+    return metrics == null ? 0 : metrics.minWidth();
+  }
+
+  protected double computeMinHeight(double width) {
+    return metrics == null ? 0 : metrics.minHeight();
+  }
+
+  protected double computeMaxWidth(double height) {
+    return metrics == null ? Double.MAX_VALUE : metrics.maxWidth();
+  }
+
+  protected double computeMaxHeight(double width) {
+    return metrics == null ? Double.MAX_VALUE : metrics.maxHeight();
+  }
+
+  public void failed() {
+    status.setText("Preview failed — retained image is stale; Retry with Render drafts");
+  }
+
   private final ImageView pixels = new ImageView();
   private final Label status = new Label("Render preview");
 
@@ -70,10 +120,10 @@ public final class SnapshotRegion extends Region {
   }
 
   protected double computePrefWidth(double height) {
-    return 300;
+    return metrics == null ? 300 : metrics.prefWidth();
   }
 
   protected double computePrefHeight(double width) {
-    return 220;
+    return metrics == null ? 220 : metrics.prefHeight();
   }
 }

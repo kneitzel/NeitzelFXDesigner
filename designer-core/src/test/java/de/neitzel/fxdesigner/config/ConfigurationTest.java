@@ -29,6 +29,23 @@ class ConfigurationTest {
   }
 
   @Test
+  void previewDeadlinesAreBoundedAndOrdered() throws Exception {
+    var n = valid();
+    var preview = (ObjectNode) context(n).get("preview");
+    preview.put("requestTimeoutSeconds", 40).put("readinessTimeoutSeconds", 25);
+    Path file = root.resolve("timeouts.json");
+    Files.writeString(file, n.toString());
+    assertEquals(
+        40,
+        ConfigurationFiles.load(file).contexts().get("desktop").preview().requestTimeoutSeconds());
+    preview.put("requestTimeoutSeconds", 0);
+    assertThrows(ConfigurationException.class, () -> validate(n));
+    preview.put("requestTimeoutSeconds", 10);
+    Files.writeString(file, n.toString());
+    assertThrows(IllegalArgumentException.class, () -> ConfigurationFiles.load(file));
+  }
+
+  @Test
   void packagedFixturesValidate() throws Exception {
     for (String name : List.of("classpath-module", "module-path-test")) {
       try (var in = getClass().getResourceAsStream("/configuration/" + name + ".json")) {

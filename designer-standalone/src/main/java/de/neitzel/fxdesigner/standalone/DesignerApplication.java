@@ -13,6 +13,7 @@ public final class DesignerApplication extends Application {
   private HostLaunch launch;
   private StandaloneHost host;
   private int windows;
+  private final java.util.Map<Path, Stage> editors = new java.util.HashMap<>();
 
   @Override
   public void start(Stage stage) throws Exception {
@@ -75,6 +76,14 @@ public final class DesignerApplication extends Application {
   }
 
   private void open(Stage stage, Path file) throws Exception {
+    Path identity = file.toRealPath();
+    var existing = editors.get(identity);
+    if (existing != null) {
+      existing.show();
+      existing.toFront();
+      existing.requestFocus();
+      return;
+    }
     if (host == null)
       host =
           new StandaloneHost(
@@ -97,6 +106,7 @@ public final class DesignerApplication extends Application {
     stage.setTitle("Neitzel FX Designer — " + file.getFileName());
     stage.setScene(new Scene(pane, 1300, 850));
     windows++;
+    editors.put(identity, stage);
     boolean[] closing = {false};
     stage.setOnCloseRequest(
         event -> {
@@ -181,6 +191,7 @@ public final class DesignerApplication extends Application {
         });
     stage.setOnHidden(
         e -> {
+          editors.remove(identity, stage);
           pane.close();
           if (--windows == 0) host.close();
         });

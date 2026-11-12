@@ -17,6 +17,14 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
   private final java.util.concurrent.CopyOnWriteArrayList<java.util.function.Consumer<URI>>
       changes = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+  private final java.util.List<java.util.function.Consumer<URI>> saves =
+      new java.util.concurrent.CopyOnWriteArrayList<>();
+
+  public AutoCloseable onSave(java.util.function.Consumer<URI> listener) {
+    saves.add(listener);
+    return () -> saves.remove(listener);
+  }
+
   public AutoCloseable onChange(java.util.function.Consumer<URI> listener) {
     changes.add(listener);
     return () -> changes.remove(listener);
@@ -186,6 +194,7 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
               Files.deleteIfExists(temp);
             }
             s.saved = s.text;
+            saves.forEach(listener -> listener.accept(s.file.toUri()));
             return FileDocuments.snapshot(s);
           });
     }

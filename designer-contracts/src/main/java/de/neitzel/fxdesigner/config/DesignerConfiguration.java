@@ -13,8 +13,26 @@ public record DesignerConfiguration(String schemaVersion, Map<String, Context> c
       String module,
       String provider,
       String defaultExample,
-      List<String> examples) {
+      List<String> examples,
+      int requestTimeoutSeconds,
+      int readinessTimeoutSeconds) {
+    public Preview(
+        String sourceSet,
+        String module,
+        String provider,
+        String defaultExample,
+        List<String> examples) {
+      this(sourceSet, module, provider, defaultExample, examples, 30, 20);
+    }
+
     public Preview {
+      if (requestTimeoutSeconds == 0) requestTimeoutSeconds = 30;
+      if (readinessTimeoutSeconds == 0) readinessTimeoutSeconds = 20;
+      if (requestTimeoutSeconds < 1
+          || requestTimeoutSeconds > 300
+          || readinessTimeoutSeconds < 1
+          || readinessTimeoutSeconds > requestTimeoutSeconds)
+        throw new IllegalArgumentException("Invalid preview deadlines");
       examples = List.copyOf(examples);
     }
   }

@@ -100,6 +100,16 @@
                 },
                 "uniqueItems": true,
                 "maxItems": 128
+              },
+              "requestTimeoutSeconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300
+              },
+              "readinessTimeoutSeconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300
               }
             },
             "required": [

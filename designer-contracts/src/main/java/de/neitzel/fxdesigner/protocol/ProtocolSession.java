@@ -72,10 +72,22 @@ public final class ProtocolSession implements AutoCloseable {
     if (hello.preview().major() == 1
         && supported.contains("render-rgba-v1")
         && hello.capabilities().contains("render-rgba-v1")) usable.add(Operation.RENDER);
+    if (hello.preview().major() == 1
+        && supported.contains("layout-v1")
+        && hello.capabilities().contains("layout-v1")) {
+      usable.add(Operation.MEASURE);
+      usable.add(Operation.OCCURRENCES);
+    }
+    if (hello.preview().major() == 1
+        && supported.contains("interactive-v1")
+        && hello.capabilities().contains("interactive-v1")) usable.add(Operation.INTERACTIVE);
     var requiredByEither = new HashSet<>(required);
     requiredByEither.addAll(hello.required());
     if ((requiredByEither.contains("discover-v1") && !usable.contains(Operation.DISCOVER))
         || (requiredByEither.contains("render-rgba-v1") && !usable.contains(Operation.RENDER)))
+      throw new IllegalArgumentException("Required capability version incompatible");
+    if ((requiredByEither.contains("layout-v1") && !usable.contains(Operation.MEASURE))
+        || (requiredByEither.contains("interactive-v1") && !usable.contains(Operation.INTERACTIVE)))
       throw new IllegalArgumentException("Required capability version incompatible");
     operations = Set.copyOf(usable);
     state = State.READY;

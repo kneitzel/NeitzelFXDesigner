@@ -73,7 +73,10 @@ public final class WireProtocol {
 
   public enum Operation {
     DISCOVER,
-    RENDER
+    RENDER,
+    MEASURE,
+    OCCURRENCES,
+    INTERACTIVE
   }
 
   public record Identity(
@@ -111,14 +114,14 @@ public final class WireProtocol {
       Objects.requireNonNull(operation);
       Objects.requireNonNull(identity);
       Objects.requireNonNull(payload);
-      boolean render = operation == Operation.RENDER;
+      boolean render = operation != Operation.DISCOVER;
       if (render
           && (identity.width() == 0 || identity.height() == 0 || identity.revisions().isEmpty()))
         throw new IllegalArgumentException("Rendering needs dimensions and document revisions");
       if (!render
           && (identity.width() != 0 || identity.height() != 0 || !identity.revisions().isEmpty()))
         throw new IllegalArgumentException("Discovery does not carry render identity");
-      boolean image = render && kind == Kind.RESULT;
+      boolean image = operation == Operation.RENDER && kind == Kind.RESULT;
       if (image
           ? payload.length != (long) identity.width() * identity.height() * 4
           : payload.length > MAX_METADATA)

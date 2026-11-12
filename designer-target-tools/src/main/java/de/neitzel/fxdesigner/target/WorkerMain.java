@@ -63,7 +63,7 @@ public final class WorkerMain {
               new Version(1, 0),
               new Version(1, 0),
               new Version(1, 0),
-              Set.of("discover-v1", "render-rgba-v1"),
+              Set.of("discover-v1", "render-rgba-v1", "layout-v1", "interactive-v1"),
               Set.of()));
       var welcome = FrameCodec.read(socket.getInputStream());
       if (!(welcome instanceof Welcome w) || !session.equals(w.session()) || w.wire().major() != 1)
@@ -71,6 +71,7 @@ public final class WorkerMain {
       socket.setSoTimeout(0);
       boolean rendered = false;
       String activeExample = null;
+      Identity captured = null;
       while (true) {
         var message = FrameCodec.read(socket.getInputStream());
         if (!(message instanceof Packet p) || !p.identity().session().equals(session))
@@ -109,7 +110,13 @@ public final class WorkerMain {
               throw new IOException("Invalid render metadata");
             if (rendered && !data.get("example").equals(activeExample))
               throw new IOException("Example changed; start a fresh worker");
+            if (captured != null
+                && (!captured.context().equals(p.identity().context())
+                    || !captured.snapshot().equals(p.identity().snapshot())
+                    || !captured.revisions().equals(p.identity().revisions())))
+              throw new IOException("Snapshot inputs changed; start a fresh worker");
             if (!rendered) {
+              captured = p.identity();
               rendered = true;
               activeExample = data.get("example");
               var descriptor =
@@ -125,7 +132,11 @@ public final class WorkerMain {
                   });
               fx = true;
               if (!started.await(10, TimeUnit.SECONDS)) throw new IOException("FX startup timeout");
-              preview = TargetPreview.open(descriptor, loader, Duration.ofSeconds(20));
+              preview =
+                  TargetPreview.open(
+                      descriptor,
+                      loader,
+                      Duration.ofSeconds(args.length > 2 ? Integer.parseInt(args[2]) : 20));
             }
             preview
                 .ready()
@@ -144,10 +155,7 @@ public final class WorkerMain {
                                       Kind.RESULT,
                                       p.operation(),
                                       p.identity(),
-                                      ready.renderNode(
-                                          data.get("node"),
-                                          p.identity().width(),
-                                          p.identity().height())));
+                                      response(ready, p, data)));
                             } catch (Throwable e) {
                               error(socket, p, e);
                             }
@@ -162,6 +170,32 @@ public final class WorkerMain {
     } finally {
       stop();
     }
+  }
+
+  private static byte[] response(TargetPreview ready, Packet p, Map<String, String> data)
+      throws Exception {
+    return switch (p.operation()) {
+      case RENDER ->
+          ready.renderNode(data.get("node"), p.identity().width(), p.identity().height());
+      case MEASURE ->
+          PreviewMessages.encode(
+              ready
+                  .measure(data.get("node"), p.identity().width(), p.identity().height())
+                  .encode());
+      case OCCURRENCES -> PreviewMessages.encode(ready.occurrences());
+      case INTERACTIVE -> {
+        ready.showInteractive(
+            "Neitzel preview — "
+                + data.get("example")
+                + " — "
+                + p.identity().snapshot()
+                + " — drafts "
+                + p.identity().revisions(),
+            WorkerMain::stop);
+        yield PreviewMessages.encode(Map.of("status", "running"));
+      }
+      default -> throw new IOException("Unsupported operation");
+    };
   }
 
   private static void error(Socket socket, Packet p, Throwable error) {

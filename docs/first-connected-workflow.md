@@ -4,6 +4,8 @@ Bootstrap work package 7 connects the existing build/snapshot services to real t
 
 Later implementation: [source-preserving projection](source-preserving-projection.md) replaces the original serialization and extends anonymous/nested Component and fx:root editing. Historical qualification and initial limitations below describe work package 7.
 
+Later implementation: [target-runtime sessions](target-runtime-sessions.md) retains workers across sizing requests and adds measured layout, independent interactive preview and richer navigation. The per-batch process lifetime described below is the historical bootstrap behavior.
+
 ## Flow and ownership
 
 ```mermaid

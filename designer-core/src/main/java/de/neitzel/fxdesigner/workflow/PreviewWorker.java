@@ -27,14 +27,36 @@ public final class PreviewWorker implements AutoCloseable {
     this.overlay = overlay;
   }
 
+  public synchronized boolean healthy() {
+    return !closed && (process == null || process.isAlive());
+  }
+
   public synchronized long pid() {
     return process == null ? -1 : process.pid();
+  }
+
+  public synchronized CompletionStage<Process> exited() {
+    if (process == null)
+      return CompletableFuture.failedFuture(new IllegalStateException("Worker not started"));
+    return process.onExit();
   }
 
   public DesignerConfiguration.Context context() throws Exception {
     return new com.fasterxml.jackson.databind.ObjectMapper()
         .readValue(
             overlay.snapshot().details().get("contextSpec"), DesignerConfiguration.Context.class);
+  }
+
+  private boolean started;
+
+  /** Called only by the serialized session executor; close remains independently callable. */
+  public void ensureStarted(List<Path> tools, Consumer<String> log) throws Exception {
+    if (!started) {
+      start(tools, log);
+      started = true;
+    }
+    if (closed || !process.isAlive())
+      throw new IOException("Target worker exited; Retry starts a fresh session");
   }
 
   public void start(List<Path> tools, Consumer<String> log) throws Exception {
@@ -75,13 +97,14 @@ public final class PreviewWorker implements AutoCloseable {
       server.setSoTimeout(15000);
       command.add(Integer.toString(server.getLocalPort()));
       command.add(id);
+      command.add(Integer.toString(config.preview().readinessTimeoutSeconds()));
       process = new ProcessBuilder(command).start();
       protocol =
           new ProtocolSession(
               id,
               process.pid(),
               token,
-              Set.of("discover-v1", "render-rgba-v1"),
+              Set.of("discover-v1", "render-rgba-v1", "layout-v1", "interactive-v1"),
               config.requiredCapabilities());
     }
     drain(process.getInputStream(), log);
@@ -184,6 +207,11 @@ public final class PreviewWorker implements AutoCloseable {
         child.destroyForcibly();
       }
     }
+    if (child != null && child.isAlive()) child.onExit().thenRun(this::releaseOverlay);
+    else releaseOverlay();
+  }
+
+  private void releaseOverlay() {
     try {
       overlay.close();
     } catch (IOException ignored) {

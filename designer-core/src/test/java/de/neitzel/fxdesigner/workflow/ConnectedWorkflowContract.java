@@ -36,7 +36,7 @@ public final class ConnectedWorkflowContract {
     var built = await(workflow.build(Map.of()).completion());
     check(built.status() == BuildRefresh.Status.READY, "Build failed: " + built.message());
     var examples = await(workflow.discover(false));
-    check(examples.size() == 9, "Discovery from snapshot");
+    check(examples.size() == 11, "Discovery from snapshot");
     Path file = fixture.resolve("app/src/main/resources/fixture/components/Person.fxml"),
         child = fixture.resolve("app/src/main/resources/fixture/components/Card.fxml");
     try (var doc = await(host.documents().open(file.toUri()));
@@ -44,6 +44,8 @@ public final class ConnectedWorkflowContract {
       var initial = await(doc.snapshot());
       var first = await(workflow.render(false, "standard", "card", 310, 220, List.of(initial)));
       check(first.rgba().length == 310 * 220 * 4, "Image frame");
+      long firstPid = workflow.renderingPid();
+      check(first.metrics().prefWidth() >= 0, "Target measurements missing");
       var batch =
           await(
               workflow.renderImages(
@@ -59,6 +61,26 @@ public final class ConnectedWorkflowContract {
           batch.size() == 2
               && batch.stream().allMatch(image -> image.snapshot().equals(first.snapshot())),
           "Shared parent render batch");
+      check(workflow.renderingPid() == firstPid, "Same snapshot restarted worker");
+      check(
+          first
+              .metrics()
+              .occurrence()
+              .equals(
+                  batch.stream()
+                      .filter(i -> i.node().equals("card"))
+                      .findFirst()
+                      .orElseThrow()
+                      .metrics()
+                      .occurrence()),
+          "Occurrence identity changed");
+      var process = ProcessHandle.of(firstPid).orElseThrow();
+      process.destroyForcibly();
+      process.onExit().get(5, TimeUnit.SECONDS);
+      var retried = await(workflow.render(false, "standard", "card", 310, 220, List.of(initial)));
+      check(
+          workflow.renderingPid() != firstPid && !retried.session().equals(first.session()),
+          "Crash retry did not replace session");
       check(
           Path.of(await(workflow.componentSource("fixture.components.Card")))
               .equals(child.toRealPath()),
@@ -76,6 +98,7 @@ public final class ConnectedWorkflowContract {
                               initial.text().length(),
                               initial.text().replace("FXML caption", "Draft caption"))))));
       var second = await(workflow.render(false, "standard", "card", 310, 220, List.of(changed)));
+      check(workflow.renderingPid() != firstPid, "Draft change reused worker");
       check(!Arrays.equals(first.rgba(), second.rgba()), "Parent draft not rendered");
       check(first.snapshot().equals(second.snapshot()), "FXML edit rebuilt Java");
       var childInitial = await(component.snapshot());
@@ -168,6 +191,56 @@ public final class ConnectedWorkflowContract {
       } catch (Exception expected) {
         checks++;
       }
+    }
+    Path full = fixture.resolve("app/src/main/resources/fixture/components/Full.fxml");
+    try (var fullDoc = await(host.documents().open(full.toUri()))) {
+      var fullDraft = await(fullDoc.snapshot());
+      var instrumented =
+          new DocumentSnapshot(
+              fullDraft.document(),
+              fullDraft.revision(),
+              fullDraft
+                  .text()
+                  .replace(
+                      "id=\"different-css-id\"",
+                      "id=\"different-css-id\""
+                          + " de.neitzel.fxdesigner.target.Occurrences.key=\"home\""),
+              fullDraft.writable(),
+              fullDraft.dirty());
+      var fullDrafts = new ArrayList<>(await(host.documents().snapshots()));
+      var fixtureRoot = fixture.toRealPath();
+      fullDrafts.removeIf(d -> !Path.of(d.document()).startsWith(fixtureRoot));
+      fullDrafts.removeIf(d -> d.document().equals(fullDraft.document()));
+      fullDrafts.add(instrumented);
+      var frames =
+          await(
+              workflow.renderImages(
+                  false,
+                  "full",
+                  Map.of(
+                      "home",
+                      new DesignerWorkflow.Size(220, 180),
+                      "visits",
+                      new DesignerWorkflow.Size(420, 240),
+                      "table",
+                      new DesignerWorkflow.Size(420, 250)),
+                  fullDrafts));
+      check(frames.size() == 3, "Nested/repeated/Table host render");
+      long pid = workflow.renderingPid();
+      var resized = await(workflow.render(false, "full", "home", 110, 180, fullDrafts));
+      check(workflow.renderingPid() == pid, "Sizing replaced parent Model graph");
+      check(
+          resized.metrics().prefHeight()
+              >= frames.stream()
+                  .filter(f -> f.node().equals("home"))
+                  .findFirst()
+                  .orElseThrow()
+                  .metrics()
+                  .prefHeight(),
+          "Host wrapping measurement");
+      check(
+          await(fullDoc.snapshot()).text().equals(fullDraft.text()),
+          "Derived identity leaked into source");
     }
     workflow.close();
     return checks;

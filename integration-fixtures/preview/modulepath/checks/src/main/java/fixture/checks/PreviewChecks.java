@@ -41,9 +41,16 @@ public final class PreviewChecks {
 
   public static void main(String[] args) throws Exception {
     String mode = args[0];
+    if (mode.equals("unstable")
+        || mode.equals("full")
+        || mode.equals("full-empty")
+        || mode.equals("card")) {
+      StageChecks.run(mode);
+      return;
+    }
     ClassLoader loader = PreviewChecks.class.getClassLoader();
     var descriptors = ExampleCatalog.discover(loader);
-    check(descriptors.size() == 9, "Descriptor discovery");
+    check(descriptors.size() == 15, "Descriptor discovery");
     check(
         System.getProperty("fixture.provider.initialized") == null,
         "Discovery initialized provider");
