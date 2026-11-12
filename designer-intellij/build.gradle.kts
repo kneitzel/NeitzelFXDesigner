@@ -24,6 +24,7 @@ dependencies {
         runtimeOnly("org.openjfx:javafx-$it:26:$fxPlatform")
     }
     testImplementation("junit:junit:4.13.2")
+    testImplementation("de.neitzel.fxdesigner:designer-core:0.1.0-SNAPSHOT:tests")
 }
 intellijPlatform {
     pluginConfiguration {
