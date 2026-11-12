@@ -67,4 +67,32 @@ class FileDocumentsTest {
       assertEquals("draft", d.snapshot().toCompletableFuture().get().text());
     }
   }
+
+  @Test
+  void cleanExternalChangesReloadAndInvalidateOldTransactions() throws Exception {
+    Path file = folder.resolve("External.fxml");
+    Files.writeString(file, "old");
+    try (var docs = new FileDocuments()) {
+      var first = docs.open(file.toUri()).toCompletableFuture().get();
+      var second = docs.open(file.toUri()).toCompletableFuture().get();
+      var initial = first.snapshot().toCompletableFuture().get();
+      Files.writeString(file, "external");
+      var reloaded = second.snapshot().toCompletableFuture().get();
+      assertEquals("external", reloaded.text());
+      assertFalse(reloaded.dirty());
+      assertNotEquals(initial.revision(), reloaded.revision());
+      assertThrows(
+          ExecutionException.class,
+          () ->
+              first
+                  .apply(
+                      new EditBatch(
+                          initial.revision(),
+                          "old edit",
+                          List.of(new EditBatch.Replacement(0, 1, "X"))))
+                  .toCompletableFuture()
+                  .get());
+      assertEquals("external", first.undo().toCompletableFuture().get().text());
+    }
+  }
 }

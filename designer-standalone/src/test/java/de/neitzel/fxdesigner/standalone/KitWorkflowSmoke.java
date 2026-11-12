@@ -127,15 +127,30 @@ public final class KitWorkflowSmoke {
             var field =
                 (TextField)
                     pane.lookupAll(".text-field").stream()
-                        .filter(n -> n instanceof TextField t && t.getText().equals(caption))
+                        .filter(
+                            n ->
+                                n instanceof TextField t
+                                    && t.getText().equals(caption)
+                                    && (t.getId() == null
+                                        || !t.getId().startsWith("component-property-")))
                         .findFirst()
                         .orElseThrow();
             field.setText("alpha bravo charlie");
             pane.applyCss();
             pane.layout();
             var result = new StringBuilder();
-            TextSelectionChecks.run(field, result);
-            System.out.print(result);
+            try {
+              TextSelectionChecks.run(field, result);
+            } finally {
+              System.out.print(result);
+              System.out.println(
+                  "Caption field: "
+                      + field.getId()
+                      + " width="
+                      + field.getWidth()
+                      + " text="
+                      + field.getText());
+            }
             field.setText(caption);
             field.fireEvent(new javafx.event.ActionEvent());
             return null;
@@ -222,6 +237,10 @@ public final class KitWorkflowSmoke {
             && System.nanoTime() < until) Thread.sleep(50);
         if (!Files.readString(Path.of(args[1])).contains("Native canvas edit"))
           throw new AssertionError("Host save missing");
+      }
+      try (var document =
+          host.services().documents().open(Path.of(args[1]).toUri()).toCompletableFuture().get()) {
+        ProjectionHostChecks.run(pane, document);
       }
       fx(
           () -> {

@@ -36,13 +36,36 @@ public final class FxmlProjection {
           "GridPane.columnIndex",
           "GridPane.rowIndex",
           "GridPane.hgrow",
-          "GridPane.vgrow");
+          "GridPane.vgrow",
+          "GridPane.columnSpan",
+          "GridPane.rowSpan",
+          "AnchorPane.topAnchor",
+          "AnchorPane.bottomAnchor",
+          "AnchorPane.leftAnchor",
+          "AnchorPane.rightAnchor",
+          "HBox.hgrow",
+          "VBox.vgrow",
+          "StackPane.alignment",
+          "HBox.alignment",
+          "VBox.alignment",
+          "translateX",
+          "translateY",
+          "rotate",
+          "scaleX",
+          "scaleY",
+          "style",
+          "wrapText");
   private final Document original;
+  private final XmlSource source;
+  private final Map<String, Integer> sourceNodes = new LinkedHashMap<>();
+  private final Map<String, Element> sourceElements = new LinkedHashMap<>();
+  private final Set<String> synthetic = new HashSet<>();
   private Document baseline;
   private final Map<String, String> components = new LinkedHashMap<>();
 
   public FxmlProjection(String text) throws Exception {
     original = parse(text);
+    source = new XmlSource(text);
   }
 
   static Document parse(String text) throws Exception {
@@ -66,7 +89,46 @@ public final class FxmlProjection {
   }
 
   public String project() throws Exception {
+    components.clear();
+    sourceNodes.clear();
+    sourceElements.clear();
+    synthetic.clear();
     var d = (Document) original.cloneNode(true);
+    var all = d.getElementsByTagName("*");
+    var originals = original.getElementsByTagName("*");
+    var reserved = new HashSet<String>();
+    for (int i = 0; i < all.getLength(); i++) {
+      String id = ((Element) all.item(i)).getAttributeNS(FX, "id");
+      if (!id.isBlank() && !reserved.add(id)) throw new IOException("Duplicate fx:id: " + id);
+    }
+    for (int i = 0; i < all.getLength(); i++) {
+      var element = (Element) all.item(i);
+      if (!isObject(element)
+          && !(i == 0
+              && FX.equals(element.getNamespaceURI())
+              && "root".equals(element.getLocalName()))) continue;
+      String id = element.getAttributeNS(FX, "id");
+      if (id.isBlank()) {
+        id = "__designer_" + i;
+        while (reserved.contains(id)) id += "_";
+        reserved.add(id);
+        synthetic.add(id);
+        element.setAttributeNS(FX, "fx:id", id);
+      }
+      element.removeAttributeNS(FX, "id");
+      element.setAttributeNS(FX, "fx:id", id);
+      sourceNodes.put(id, i);
+      sourceElements.put(id, (Element) originals.item(i));
+    }
+    if (!d.getDocumentElement().hasAttribute("xmlns:fx"))
+      d.getDocumentElement().setAttribute("xmlns:fx", FX);
+    var root = d.getDocumentElement();
+    if (FX.equals(root.getNamespaceURI()) && "root".equals(root.getLocalName())) {
+      String type = root.getAttribute("type");
+      if (type.isBlank()) throw new IOException("fx:root requires a type");
+      d.renameNode(root, null, type);
+      root.removeAttribute("type");
+    }
     var imports = new HashMap<String, String>();
     var remove = new ArrayList<Node>();
     for (Node n = d.getFirstChild(); n != null; n = n.getNextSibling())
@@ -94,18 +156,27 @@ public final class FxmlProjection {
       String tag = e.getTagName();
       if (FX.equals(e.getNamespaceURI()))
         throw new IOException("This minimal projection does not support " + tag);
-      if (imports.containsKey(tag)) {
+      String componentType = imports.get(tag);
+      if (componentType == null
+          && tag.contains(".")
+          && Character.isUpperCase(tag.charAt(tag.lastIndexOf('.') + 1))
+          && !tag.startsWith("javafx.")) componentType = tag;
+      if (componentType != null) {
         String id = e.getAttributeNS(FX, "id");
-        if (id.isBlank()) throw new IOException("Component projection requires fx:id");
-        components.put(id, imports.get(tag));
-        if (e.hasChildNodes())
-          throw new IOException("Inline Component content is outside this projection");
+        components.put(id, componentType);
+        // Component internals belong to the target runtime and their own source document.
+        while (e.hasChildNodes()) e.removeChild(e.getFirstChild());
         d.renameNode(e, null, "SnapshotRegion");
         var attrs = e.getAttributes();
         for (int a = attrs.getLength() - 1; a >= 0; a--) {
           var attr = (Attr) attrs.item(a);
-          if (!EDITABLE.contains(attr.getName()) && !attr.getName().equals("fx:id"))
-            e.removeAttributeNode(attr);
+          if ((!EDITABLE.contains(attr.getName())
+                  || attr.getName().equals("text")
+                  || attr.getName().equals("wrapText")
+                  || attr.getName().equals("spacing")
+                  || attr.getName().equals("hgap")
+                  || attr.getName().equals("vgap"))
+              && !attr.getName().equals("fx:id")) e.removeAttributeNode(attr);
         }
       } else if (Character.isUpperCase(tag.charAt(0))
           && tag.contains(".")
@@ -126,7 +197,7 @@ public final class FxmlProjection {
 
   private static Map<String, Element> indexed(Document d) throws IOException {
     var result = new LinkedHashMap<String, Element>();
-    result.put("@root", d.getDocumentElement());
+
     var nodes = d.getElementsByTagName("*");
     for (int i = 0; i < nodes.getLength(); i++) {
       var e = (Element) nodes.item(i);
@@ -144,9 +215,14 @@ public final class FxmlProjection {
     for (int i = 0; i < nodes.getLength(); i++) {
       var e = (Element) nodes.item(i);
       String tag = e.getTagName();
-      if (Character.isUpperCase(tag.charAt(0))) {
+      if (isObject(e)) {
         Node parent = e.getParentNode();
-        while (parent != null && !objects.containsKey(parent)) parent = parent.getParentNode();
+        var propertyPath = new ArrayList<String>();
+        while (parent != null && !objects.containsKey(parent)) {
+          if (parent instanceof Element wrapper && !wrapper.getTagName().equals("children"))
+            propertyPath.add(wrapper.getTagName());
+          parent = parent.getParentNode();
+        }
         var fixed = new TreeMap<String, String>();
         if (e != document.getDocumentElement() && e.getAttributeNS(FX, "id").isBlank())
           for (int a = 0; a < e.getAttributes().getLength(); a++) {
@@ -155,25 +231,39 @@ public final class FxmlProjection {
               fixed.put(attr.getNodeName(), attr.getNodeValue());
           }
         result.add(
-            tag
+            tag.substring(tag.lastIndexOf('.') + 1)
                 + ":"
                 + e.getAttributeNS(FX, "id")
                 + ":"
                 + objects.getOrDefault(parent, -1)
                 + ":"
-                + fixed);
+                + fixed
+                + ":"
+                + propertyPath);
         objects.put(e, objects.size());
+      } else if (!e.getTextContent().isBlank() && e.getElementsByTagName("*").getLength() == 0) {
+        result.add("property:" + tag + ":" + e.getTextContent());
       }
     }
     return result;
   }
 
+  private static boolean isObject(Element e) {
+    String tag = e.getTagName();
+    return !FX.equals(e.getNamespaceURI())
+        && Character.isUpperCase(tag.charAt(tag.lastIndexOf('.') + 1));
+  }
+
   public String restore(String projected) throws Exception {
+    return source.apply(edits(projected));
+  }
+
+  public java.util.List<de.neitzel.fxdesigner.contracts.EditBatch.Replacement> edits(
+      String projected) throws Exception {
     var changed = parse(projected);
     var before = indexed(baseline);
     var after = indexed(changed);
-    var output = (Document) original.cloneNode(true);
-    var targets = indexed(output);
+    var result = new ArrayList<de.neitzel.fxdesigner.contracts.EditBatch.Replacement>();
     if (!before.keySet().equals(after.keySet()) || !structure(baseline).equals(structure(changed)))
       throw new IOException("Structural editing is outside this minimal projection");
     for (String id : before.keySet()) {
@@ -187,18 +277,72 @@ public final class FxmlProjection {
             && !before.get(id).getAttribute(attr).equals(after.get(id).getAttribute(attr)))
           throw new IOException("Edit " + attr + " in source; this projection does not support it");
     }
-    for (String id : before.keySet())
+    var requiredImports = new TreeSet<String>();
+    for (String id : before.keySet()) {
+      var values = new HashMap<String, String>();
       for (String attr : EDITABLE) {
         String old = before.get(id).getAttribute(attr), value = after.get(id).getAttribute(attr);
-        if (!old.equals(value)) {
-          var target = targets.get(id);
+        if (!old.equals(value)
+            || before.get(id).hasAttribute(attr) != after.get(id).hasAttribute(attr)) {
+          var target = sourceElements.get(id);
           String originalValue = target.getAttribute(attr);
           if (originalValue.startsWith("$") || originalValue.startsWith("#"))
             throw new IOException("Bound attributes must be edited in source");
-          if (value.isEmpty()) target.removeAttribute(attr);
-          else target.setAttribute(attr, value);
+          values.put(attr, after.get(id).hasAttribute(attr) ? value : null);
+          if (after.get(id).hasAttribute(attr) && attr.contains(".")) {
+            String owner = "javafx.scene.layout." + attr.substring(0, attr.indexOf('.'));
+            boolean imported = false;
+            for (Node n = original.getFirstChild(); n != null; n = n.getNextSibling())
+              if (n instanceof ProcessingInstruction pi
+                  && pi.getTarget().equals("import")
+                  && (pi.getData().trim().equals(owner)
+                      || pi.getData().trim().equals("javafx.scene.layout.*"))) imported = true;
+            if (!imported) requiredImports.add(owner);
+          }
         }
       }
-    return xml(output);
+      result.addAll(source.attributes(sourceNodes.get(id), values));
+    }
+    if (!requiredImports.isEmpty()) {
+      int at = source.text.matches("(?s)^<\\?xml\\s.*") ? source.text.indexOf("?>") + 2 : 0;
+      String newline = source.text.contains("\r\n") ? "\r\n" : "\n";
+      String declarations =
+          (at == 0 ? "" : newline)
+              + requiredImports.stream()
+                  .map(type -> "<?import " + type + "?>" + newline)
+                  .collect(java.util.stream.Collectors.joining());
+      result.add(new de.neitzel.fxdesigner.contracts.EditBatch.Replacement(at, at, declarations));
+    }
+    return List.copyOf(result);
+  }
+
+  public Map<String, String> componentAttributes(String id) {
+    var values = new TreeMap<String, String>();
+    if (!components.containsKey(id)) return values;
+    var attrs = sourceElements.get(id).getAttributes();
+    for (int i = 0; i < attrs.getLength(); i++) {
+      var attr = attrs.item(i);
+      if (!attr.getNodeName().contains(":") && !attr.getNodeName().startsWith("on"))
+        values.put(attr.getNodeName(), attr.getNodeValue());
+    }
+    return values;
+  }
+
+  public List<de.neitzel.fxdesigner.contracts.EditBatch.Replacement> componentAttribute(
+      String id, String name, String value) throws IOException {
+    if (!componentAttributes(id).containsKey(name))
+      throw new IOException("Unknown declared Component property");
+    if (sourceElements.get(id).getAttribute(name).equals(value)) return List.of();
+    return source.attributes(sourceNodes.get(id), Collections.singletonMap(name, value));
+  }
+
+  public String previewText() {
+    var edits = new ArrayList<de.neitzel.fxdesigner.contracts.EditBatch.Replacement>();
+    for (String id : synthetic)
+      if (components.containsKey(id))
+        edits.addAll(source.attributes(sourceNodes.get(id), Map.of("fx:id", id)));
+    if (!edits.isEmpty() && !original.getDocumentElement().hasAttribute("xmlns:fx"))
+      edits.addAll(source.attributes(0, Map.of("xmlns:fx", FX)));
+    return source.apply(edits);
   }
 }

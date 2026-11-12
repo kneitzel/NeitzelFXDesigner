@@ -64,7 +64,11 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
   }
 
   public CompletionStage<List<DocumentSnapshot>> snapshots() {
-    return submit(() -> documents.values().stream().map(FileDocuments::snapshot).toList());
+    return submit(
+        () -> {
+          for (State s : documents.values()) refresh(s);
+          return documents.values().stream().map(FileDocuments::snapshot).toList();
+        });
   }
 
   public CompletionStage<List<DocumentSnapshot>> unsaved() {
@@ -74,6 +78,18 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
                 .map(FileDocuments::snapshot)
                 .filter(DocumentSnapshot::dirty)
                 .toList());
+  }
+
+  private void refresh(State s) throws java.io.IOException {
+    if (!s.text.equals(s.saved)) return; // Dirty draft belongs to the user; save detects conflict.
+    String disk = Files.readString(s.file);
+    if (!disk.equals(s.saved)) {
+      s.text = s.saved = disk;
+      s.undo.clear();
+      s.redo.clear();
+      s.revision++;
+      changes.forEach(listener -> listener.accept(s.file.toUri()));
+    }
   }
 
   private static DocumentSnapshot snapshot(State s) {
@@ -98,12 +114,17 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
     }
 
     public CompletionStage<DocumentSnapshot> snapshot() {
-      return run(() -> FileDocuments.snapshot(s));
+      return run(
+          () -> {
+            refresh(s);
+            return FileDocuments.snapshot(s);
+          });
     }
 
     public CompletionStage<DocumentSnapshot> apply(EditBatch edits) {
       return run(
           () -> {
+            refresh(s);
             String updated = edits.applyTo(FileDocuments.snapshot(s));
             if (!updated.equals(s.text)) {
               s.undo.push(s.text);
@@ -154,6 +175,8 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
                   != null) {
                 Files.setPosixFilePermissions(temp, Files.getPosixFilePermissions(s.file));
               }
+              if (!Files.readString(s.file).equals(s.saved))
+                throw new ConcurrentModificationException("External change; draft retained");
               Files.move(
                   temp,
                   s.file,

@@ -91,3 +91,7 @@ Connect shared core/UI to the worker protocol and fixtures. Exercise Build and R
 ## Delivery discipline
 
 Do not label these packages as additional unresolved Wayfinder decisions: the architecture is accepted. They are concrete implementation work with validation gates. Reopen a focused design question only if implementation evidence exposes a real incompatibility or missing seam. Bootstrap, library integration and designer implementation remain separately reviewable changes.
+
+## After bootstrap: source-preserving projection
+
+Roadmap stage 2 now has source-range transactions, broader Component projection and shared live checks in both hosts. See [implementation and qualification boundaries](source-preserving-projection.md). Physical drag/drop delivery remains an explicit manual gate; the automated suite exercises Kit relocation commands and resize-handle gestures. The next implementation stage is target-runtime sessions, sizing and navigation.
