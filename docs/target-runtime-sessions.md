@@ -54,7 +54,7 @@ Run the bootstrap and registered IDE commands in [README](../README.md). A succe
 4. Start Interactive preview. Edit the street and exercise the action button and Table. Make an unsaved designer edit: the running sample state should remain and show outdated status. Save: preview should restart with fresh sample data and the saved change.
 5. Close the interactive window, rerun it, stop it, and close the owning editor. Check that windows close and can be opened again. Repeat with the module-path fixture and IntelliJ host.
 
-These checks are pending; automated window/control checks do not count as human acceptance.
+The standalone classpath sequence has passed the [recorded human review](manual-runtime-navigation.md). IntelliJ review is next; the overall human gate remains open. Automated window/control checks do not count as human acceptance.
 
 ## Native-runtime lifecycle correction
 
