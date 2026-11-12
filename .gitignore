@@ -1,5 +1,6 @@
 # Build output and local designer state
-**/target/
+/target/
+/*/target/
 **/build/
 .gradle/
 .neitzel-fx-designer/
@@ -12,3 +13,5 @@
 !.env.example
 __pycache__/
 *.py[cod]
+
+.intellijPlatform/

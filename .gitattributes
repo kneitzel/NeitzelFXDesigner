@@ -4,3 +4,5 @@ mvnw text eol=lf
 mvnw.cmd text eol=crlf
 *.md text eol=lf
 *.py text eol=lf
+gradlew text eol=lf
+gradlew.bat text eol=crlf

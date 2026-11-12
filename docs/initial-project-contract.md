@@ -16,7 +16,7 @@ Decision provenance: [accepted workspace decisions](provenance.md). Execution or
 
 ## Modules and dependency direction
 
-Names are proposed, while the responsibility boundaries are accepted.
+The artifact names below are established by work package 3. See [implemented boundaries and baselines](module-host-boundaries.md); the broader responsibilities remain the target architecture.
 
 | Module/directory | Responsibility | Boundary |
 | --- | --- | --- |
