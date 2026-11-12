@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>de.neitzel.fxdesigner</groupId>
+  <artifactId>neitzel-fx-designer</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>Neitzel FX Designer</name>
+  <description>Repository foundation for the shared Kit designer and its standalone and IntelliJ hosts.</description>
+  <url>https://gitea.neitzel.de/konrad/NeitzelFXDesigner</url>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.test.failure.ignore>false</maven.test.failure.ignore>
+  </properties>
+  <scm>
+    <connection>scm:git:ssh://git@gitea.neitzel.de:2222/konrad/NeitzelFXDesigner.git</connection>
+    <developerConnection>scm:git:ssh://git@gitea.neitzel.de:2222/konrad/NeitzelFXDesigner.git</developerConnection>
+    <url>https://gitea.neitzel.de/konrad/NeitzelFXDesigner</url>
+    <tag>HEAD</tag>
+  </scm>
+  <!-- Module and bytecode baselines are established in bootstrap work package 3. -->
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.6.2</version>
+        <executions>
+          <execution>
+            <id>bootstrap-toolchain</id>
+            <goals><goal>enforce</goal></goals>
+            <configuration>
+              <rules>
+                <requireMavenVersion><version>[3.9.11,3.9.12)</version></requireMavenVersion>
+                <requireJavaVersion><version>[21,)</version></requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <version>3.4.1</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

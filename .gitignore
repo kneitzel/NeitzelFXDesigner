@@ -1,0 +1,14 @@
+# Build output and local designer state
+**/target/
+**/build/
+.gradle/
+.neitzel-fx-designer/
+# IDE and machine-local settings
+.idea/
+*.iml
+.DS_Store
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
