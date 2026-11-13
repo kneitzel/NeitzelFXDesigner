@@ -104,6 +104,15 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
     return future;
   }
 
+  public CompletionStage<DocumentSession> create(URI uri, String text) {
+    return edt(() -> {
+          Files.writeString(
+              Path.of(uri), text, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+          return uri;
+        })
+        .thenCompose(this::open);
+  }
+
   public CompletionStage<DocumentSession> open(URI uri) {
     return edt(
         () -> {

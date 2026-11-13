@@ -56,6 +56,16 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
     return future;
   }
 
+  public CompletionStage<DocumentSession> create(URI uri, String text) {
+    return submit(
+            () -> {
+              Files.writeString(
+                  Path.of(uri), text, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+              return uri;
+            })
+        .thenCompose(this::open);
+  }
+
   public CompletionStage<DocumentSession> open(URI uri) {
     return submit(
         () -> {

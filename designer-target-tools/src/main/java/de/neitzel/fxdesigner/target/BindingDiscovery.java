@@ -401,6 +401,10 @@ public final class BindingDiscovery {
     var tables = new TableDiscovery(loader, repeats, modelType, owner);
     var problems = new ArrayList<>(validate(doc, imports, ids, converters));
     problems.addAll(tables.validate(doc));
+    var componentOptions = repeats.candidates(selected);
+    for (var a : attributes)
+      if (a.path().equals(selected) && a.kind().equals("COMPLEX"))
+        componentOptions = repeats.modelCandidates(a.type());
     return new BindingMetadata(
         model,
         selected,
@@ -414,7 +418,7 @@ public final class BindingDiscovery {
         owner.viewModel == null ? "" : owner.viewModel.getName(),
         owner.methods(chosen == null ? null : chosen.type()),
         repeats.collections(),
-        repeats.candidates(selected),
+        componentOptions,
         repeats.panes(),
         tables.collections(),
         tables.rows(selected),

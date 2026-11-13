@@ -57,11 +57,35 @@ public final class KitWorkflowSmoke {
     started.await();
     Platform.setImplicitExit(false);
     var launch = HostLaunch.load(Path.of(args[0]));
+    var application = new DesignerApplication();
+    var launchField = DesignerApplication.class.getDeclaredField("launch");
+    launchField.setAccessible(true);
+    launchField.set(application, launch);
+    var hostField = DesignerApplication.class.getDeclaredField("host");
+    hostField.setAccessible(true);
+    var windowsField = DesignerApplication.class.getDeclaredField("windows");
+    windowsField.setAccessible(true);
+    windowsField.set(application, 1);
+    var navigate =
+        DesignerApplication.class.getDeclaredMethod(
+            "navigate", de.neitzel.fxdesigner.host.HostServices.Location.class, boolean.class);
+    navigate.setAccessible(true);
     try (var host =
         new StandaloneHost(
             launch.runtimes(),
-            l -> CompletableFuture.completedFuture(null),
+            l -> {
+              if (!l.document().toString().endsWith("ReviewedView.fxml"))
+                return CompletableFuture.completedFuture(null);
+              try {
+                @SuppressWarnings("unchecked")
+                var result = (CompletableFuture<Void>) navigate.invoke(application, l, false);
+                return result;
+              } catch (Exception e) {
+                return CompletableFuture.failedFuture(e);
+              }
+            },
             d -> System.out.println(d.message()))) {
+      hostField.set(application, host);
       fx(
           () -> {
             pane = new DesignerPane(host.services(), launch, Path.of(args[1]));
@@ -110,6 +134,17 @@ public final class KitWorkflowSmoke {
                         .map(n -> ((Label) n).getText())
                         .toList()));
         throw new AssertionError("Shared Kit did not render target pixels");
+      }
+      if (Boolean.getBoolean("designer.check.generationOnly")) {
+        try (var document =
+            host.services()
+                .documents()
+                .open(Path.of(args[1]).toUri())
+                .toCompletableFuture()
+                .get()) {
+          ProjectionHostChecks.generation(pane, document);
+        }
+        return;
       }
       if (Boolean.getBoolean("designer.check.racesOnly")) {
         try (var document =
@@ -288,6 +323,11 @@ public final class KitWorkflowSmoke {
     } finally {
       fx(
           () -> {
+            for (var window : java.util.List.copyOf(javafx.stage.Window.getWindows()))
+              if (window instanceof Stage child
+                  && child != stage
+                  && child.getScene() != null
+                  && child.getScene().getRoot() instanceof DesignerPane) child.close();
             if (pane != null) pane.close();
             if (fallback != null) fallback.close();
             if (stage != null) stage.close();

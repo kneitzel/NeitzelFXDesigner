@@ -13,6 +13,24 @@ class FileDocumentsTest {
   @TempDir Path folder;
 
   @Test
+  void creationNeverOverwritesAndTheNewDocumentHasNormalHistory() throws Exception {
+    var uri = folder.resolve("New.fxml").toUri();
+    try (var docs = new FileDocuments();
+        var d = docs.create(uri, "before").toCompletableFuture().get()) {
+      assertThrows(
+          ExecutionException.class,
+          () -> docs.create(uri, "overwrite").toCompletableFuture().get());
+      var changed =
+          d.apply(new EditBatch(0, "edit", List.of(new EditBatch.Replacement(0, 6, "after"))))
+              .toCompletableFuture()
+              .get();
+      assertEquals("before", d.undo().toCompletableFuture().get().text());
+      assertEquals("after", d.redo().toCompletableFuture().get().text());
+      assertEquals("before", Files.readString(Path.of(uri)));
+    }
+  }
+
+  @Test
   void sharedDraftHistorySurvivesClosingOneHandleAndUndoNeverReusesRevision() throws Exception {
     Path file = folder.resolve("View.fxml");
     Files.writeString(file, "abcdef");

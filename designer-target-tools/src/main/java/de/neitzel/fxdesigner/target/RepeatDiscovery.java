@@ -115,6 +115,11 @@ final class RepeatDiscovery {
         .toList();
   }
 
+  List<RepeatOption> modelCandidates(String type) {
+    var source = new RepeatOption("", type, "COMPATIBLE", "Nested Model type");
+    return names.stream().map(n -> component(n, source)).toList();
+  }
+
   List<RepeatOption> candidates(String path) {
     return names.stream().map(n -> component(n, path)).toList();
   }

@@ -26,6 +26,12 @@ public record HostServices(
   public interface Documents {
     CompletionStage<DocumentSession> open(URI document);
 
+    /** Explicit new-document creation; must never replace an existing path. */
+    default CompletionStage<DocumentSession> create(URI document, String text) {
+      return java.util.concurrent.CompletableFuture.failedFuture(
+          new UnsupportedOperationException("Host does not support new documents"));
+    }
+
     /** Fired synchronously with host edits; listeners must not block the host thread. */
     default AutoCloseable onChange(Consumer<URI> listener) {
       return () -> {};

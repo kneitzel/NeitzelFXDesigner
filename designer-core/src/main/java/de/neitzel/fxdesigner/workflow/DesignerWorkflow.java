@@ -198,6 +198,30 @@ public final class DesignerWorkflow implements AutoCloseable {
     return build.start(request, approved, line -> log.accept(line.line()));
   }
 
+  public CompletionStage<String> currentBuildId(URI origin) {
+    return host.documents()
+        .snapshots()
+        .thenCompose(
+            drafts ->
+                CompletableFuture.supplyAsync(
+                    () -> {
+                      var overlays = new HashSet<URI>();
+                      overlays.add(origin);
+                      drafts.stream()
+                          .map(DocumentSnapshot::document)
+                          .filter(
+                              uri ->
+                                  uri.toString().endsWith(".fxml")
+                                      && Path.of(uri).startsWith(reactor))
+                          .forEach(overlays::add);
+                      try (var lease = build.previewCurrent(request, overlays)) {
+                        return lease.snapshot().id();
+                      } catch (Exception e) {
+                        throw new CompletionException(e);
+                      }
+                    }));
+  }
+
   public CompletionStage<BindingMetadata> bindings(
       boolean last, DocumentSnapshot document, String path, String direction) {
     return bindingDetails(last, document, path, direction, "", "");
