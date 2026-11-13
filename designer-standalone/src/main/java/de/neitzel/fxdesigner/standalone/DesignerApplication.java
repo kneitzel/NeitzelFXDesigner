@@ -8,7 +8,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/** Development standalone entry: launch settings file and initial FXML path. */
+/** Standalone document windows and lifecycle, shared by development and packaged launch. */
 public final class DesignerApplication extends Application {
   private HostLaunch launch;
   private StandaloneHost host;
@@ -17,12 +17,24 @@ public final class DesignerApplication extends Application {
 
   @Override
   public void start(Stage stage) throws Exception {
-    var args = getParameters().getRaw();
-    if (args.size() != 2)
-      throw new IllegalArgumentException("Arguments: local-launch.properties View.fxml");
+    var options = StandaloneOptions.parse(getParameters().getRaw());
+    Path file = options.document();
+    if (file == null) {
+      var chooser = new javafx.stage.FileChooser();
+      chooser.setTitle("Open FXML View");
+      chooser
+          .getExtensionFilters()
+          .add(new javafx.stage.FileChooser.ExtensionFilter("FXML Views", "*.fxml"));
+      var selected = chooser.showOpenDialog(stage);
+      if (selected == null) {
+        javafx.application.Platform.exit();
+        return;
+      }
+      file = selected.toPath();
+    }
     try {
-      launch = HostLaunch.load(Path.of(args.get(0)));
-      open(stage, Path.of(args.get(1)));
+      launch = options.load();
+      open(stage, file);
     } catch (Exception setup) {
       if (host != null) host.close();
       host =
@@ -32,7 +44,7 @@ public final class DesignerApplication extends Application {
               diagnostic -> System.err.println(diagnostic.message()));
       var source =
           new de.neitzel.fxdesigner.kit.SourceOnlyPane(
-              host.services(), Path.of(args.get(1)), String.valueOf(setup.getMessage()));
+              host.services(), file, String.valueOf(setup.getMessage()));
       stage.setTitle("Neitzel FX Designer — source");
       stage.setScene(new Scene(source, 1000, 700));
       stage.setOnCloseRequest(
@@ -119,7 +131,7 @@ public final class DesignerApplication extends Application {
               },
               d -> System.err.println(d.message()));
     var pane = new DesignerPane(host.services(), launch, file);
-    stage.setTitle("Neitzel FX Designer — " + file.getFileName());
+    stage.setTitle("Neitzel FX Designer — " + file.getFileName() + " [" + launch.context() + "]");
     stage.setScene(new Scene(pane, 1300, 850));
     windows++;
     editors.put(identity, stage);

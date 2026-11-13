@@ -163,3 +163,7 @@ The [reliability follow-up](ide-host-reliability.md) closes the generated-ViewMo
 ## Reviewed FXML View generation
 
 The [reviewed generation slice](reviewed-view-generation.md) adds a shared metadata-driven form setup, structural/FXML preview, target validation and non-overwriting creation in both hosts. Explicit field, Component, Converter and Table/Column choices produce a new normal editable View. Approval is invalidated by changed drafts or choices and checked against the current build before creation. Broader scaffolding, generation settings and product packaging retain their follow-up scope. Automated qualification is recorded in the slice document.
+
+## Bundled standalone packaging
+
+The [first distribution slice](standalone-distribution.md) adds a macOS app image/ZIP with a linked Java runtime, pinned Kit/JavaFX, a native project-aware CLI and separate worker tools. Automated qualification runs the relocated production launcher with classpath/module-path applications and checks setup failures, source editing and cleanup. Context-choice UI, signed installation, public artifact delivery and other platforms remain later work.
