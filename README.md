@@ -2,6 +2,10 @@
 
 Shared Scene Builder Kit designer for NeitzelLib FX, with minimal standalone and IntelliJ hosts.
 
+## Start here
+
+Read the [current user and developer guide](docs/user-guide/README.md), beginning with the [real NeitzelLib fx-example quick start](docs/user-guide/quick-start.md). It covers project configuration, both hosts, preview providers, binding authoring, generation and troubleshooting. The implementation records below retain dated evidence and historical scope.
+
 ## Current state
 
 The first workflow is runnable in both hosts: Build and Refresh publishes immutable snapshots; authenticated target workers discover examples and render parent/Component FXML drafts into the shared Kit canvas. Source and supported canvas edits use host-owned documents and undo/redo. See [the connected workflow](docs/first-connected-workflow.md) for architecture, launch commands, evidence and limits.
