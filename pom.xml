@@ -8,7 +8,7 @@
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <modules>
-    <module>designer-contracts</module><module>designer-preview-api</module>
+    <module>designer-contracts</module><module>designer-model-processor</module><module>designer-preview-api</module>
     <module>designer-core</module><module>designer-kit-ui</module>
     <module>designer-standalone</module><module>designer-target-tools</module><module>designer-maven-plugin</module>
   </modules>

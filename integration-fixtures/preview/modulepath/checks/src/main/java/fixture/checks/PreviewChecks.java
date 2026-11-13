@@ -71,6 +71,15 @@ public final class PreviewChecks {
       }
       var metadata = BindingDiscovery.inspect(xml, "home", "both", loader);
       check(
+          metadata.diagnostics().contains("Generated Model metadata 1.0: fixture.model.Person"),
+          "Generated Person metadata not used: " + metadata.diagnostics());
+      check(
+          metadata.diagnostics().contains("Generated Model metadata 1.0: fixture.model.Address"),
+          "Generated nested metadata not used");
+      check(
+          metadata.problems().stream().noneMatch(p -> p.message().contains("metadata rejected")),
+          "Generated metadata rejected");
+      check(
           metadata.attributes().stream().anyMatch(a -> a.path().equals("home.street")),
           "Nested metadata");
       check(
