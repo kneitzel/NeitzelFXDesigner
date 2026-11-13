@@ -15,8 +15,7 @@ final class BindingBrowser extends VBox {
   final Label status = new Label("Build and Refresh, then discover binding targets.");
   private boolean updating;
 
-  BindingBrowser(
-      BiConsumer<String, String> discover, Consumer<DirectBindingDocument.Values> create) {
+  BindingBrowser(BiConsumer<String, String> discover, Consumer<BindingDocument.Values> create) {
     setSpacing(5);
     paths.setId("binding-path");
     directions.setId("binding-direction");
@@ -40,7 +39,7 @@ final class BindingBrowser extends VBox {
           var target = targets.getSelectionModel().getSelectedItem();
           if (target != null)
             create.accept(
-                new DirectBindingDocument.Values(
+                new BindingDocument.Values(
                     target.control(), target.property(), path(), directions.getValue(), ""));
         });
     paths.setOnAction(

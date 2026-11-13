@@ -4,15 +4,42 @@ import de.neitzel.fxdesigner.contracts.EditBatch.Replacement;
 import java.util.*;
 import org.w3c.dom.*;
 
-/** Direct binding edit intents translated into lexical ranges in one immutable source revision. */
-final class DirectBindingDocument {
+/** Binding edit intents translated into lexical ranges in one immutable source revision. */
+final class BindingDocument {
   static final String FX = "http://javafx.com/fxml/1", PACKAGE = "de.neitzel.fx.view.";
 
-  record Values(String control, String property, String path, String direction, String converter) {}
+  enum Kind {
+    DIRECT,
+    COMPUTED;
+
+    String element() {
+      return this == DIRECT ? "DirectBinding" : "ComputedBinding";
+    }
+  }
+
+  record Values(
+      String control,
+      String property,
+      String path,
+      String direction,
+      String converter,
+      String method) {
+    Values(String control, String property, String path, String direction, String converter) {
+      this(control, property, path, direction, converter, "");
+    }
+
+    static Values computed(String control, String property, String method) {
+      return new Values(control, property, "", "view", "", method);
+    }
+  }
 
   record Entry(int index, Values values, boolean editable) {
     public String toString() {
-      return values.control() + "." + values.property() + " ← " + values.path();
+      return values.control()
+          + "."
+          + values.property()
+          + " ← "
+          + (values.method().isEmpty() ? values.path() : values.method());
     }
   }
 
@@ -25,6 +52,7 @@ final class DirectBindingDocument {
     }
   }
 
+  final Kind kind;
   final String text;
   final Document document;
   final XmlSource source;
@@ -33,7 +61,12 @@ final class DirectBindingDocument {
   private final List<String> imports = new ArrayList<>();
   private final Map<Element, Integer> indexes = new IdentityHashMap<>();
 
-  DirectBindingDocument(String text) throws Exception {
+  BindingDocument(String text) throws Exception {
+    this(text, Kind.DIRECT);
+  }
+
+  BindingDocument(String text, Kind kind) throws Exception {
+    this.kind = kind;
     this.text = text;
     document = FxmlProjection.parse(text);
     source = new XmlSource(text);
@@ -49,7 +82,7 @@ final class DirectBindingDocument {
     if (elements.size() != source.tags.size())
       throw new IllegalArgumentException("XML source ranges do not match parsed elements");
     for (var e : elements)
-      if (binding(e, "DirectBinding"))
+      if (binding(e, kind.element()))
         entries.add(new Entry(indexes.get(e), values(e), !hasElementChildren(e)));
   }
 
@@ -81,7 +114,10 @@ final class DirectBindingDocument {
     return named(e, name) && bindingList(e) != null;
   }
 
-  private static Values values(Element e) {
+  private Values values(Element e) {
+    if (kind == Kind.COMPUTED)
+      return Values.computed(
+          e.getAttribute("control"), e.getAttribute("property"), e.getAttribute("method"));
     return new Values(
         e.getAttribute("control"),
         e.getAttribute("property"),
@@ -120,6 +156,10 @@ final class DirectBindingDocument {
           if (ids.getOrDefault(e.getAttribute("control"), 0) != 1)
             errors.add("Missing or ambiguous control: " + e.getAttribute("control"));
           if (e.getAttribute("property").isBlank()) errors.add("Missing property: " + target);
+          if (binding(e, "ComputedBinding")
+              && !e.getAttribute("method")
+                  .matches("#?[\\p{javaJavaIdentifierStart}][\\p{javaJavaIdentifierPart}]*"))
+            errors.add("Invalid or missing Controller method: " + target);
           if (binding(e, "DirectBinding")) {
             if (!e.getAttribute("path")
                 .matches(
@@ -165,17 +205,25 @@ final class DirectBindingDocument {
     if (original != null) {
       var changed = new LinkedHashMap<String, String>();
       Map<String, String> fields =
-          Map.of(
-              "control",
-              value.control(),
-              "property",
-              value.property(),
-              "path",
-              value.path(),
-              "direction",
-              value.direction(),
-              "converter",
-              value.converter());
+          kind == Kind.COMPUTED
+              ? Map.of(
+                  "control",
+                  value.control(),
+                  "property",
+                  value.property(),
+                  "method",
+                  value.method())
+              : Map.of(
+                  "control",
+                  value.control(),
+                  "property",
+                  value.property(),
+                  "path",
+                  value.path(),
+                  "direction",
+                  value.direction(),
+                  "converter",
+                  value.converter());
       for (var f : fields.entrySet())
         if (!original.getAttribute(f.getKey()).equals(f.getValue()))
           changed.put(
@@ -186,19 +234,25 @@ final class DirectBindingDocument {
       String node =
           "<"
               + PACKAGE
-              + "DirectBinding control=\""
+              + kind.element()
+              + " control=\""
               + XmlSource.escape(value.control(), '"')
               + "\" property=\""
               + XmlSource.escape(value.property(), '"')
-              + "\" path=\""
-              + XmlSource.escape(value.path(), '"')
-              + "\" direction=\""
-              + XmlSource.escape(value.direction(), '"')
-              + "\""
-              + (value.converter().isEmpty()
-                  ? ""
-                  : " converter=\"" + XmlSource.escape(value.converter(), '"') + "\"")
-              + "/>";
+              + "\"";
+      if (kind == Kind.COMPUTED)
+        node += " method=\"" + XmlSource.escape(value.method(), '"') + "\"";
+      else
+        node +=
+            " path=\""
+                + XmlSource.escape(value.path(), '"')
+                + "\" direction=\""
+                + XmlSource.escape(value.direction(), '"')
+                + "\""
+                + (value.converter().isEmpty()
+                    ? ""
+                    : " converter=\"" + XmlSource.escape(value.converter(), '"') + "\"");
+      node += "/>";
       var lists = elements.stream().filter(this::list).toList();
       if (!lists.isEmpty()) {
         Element container = lists.getFirst();
