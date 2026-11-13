@@ -63,6 +63,10 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
             com.intellij.openapi.fileEditor.FileDocumentManagerListener.TOPIC,
             new com.intellij.openapi.fileEditor.FileDocumentManagerListener() {
               public void afterDocumentSaved(Document document) {
+                // A native save can queue physical I/O. Record the accepted version now;
+                // subsequent NIO reads must flush that file before comparing disk contents.
+                for (var state : states.values())
+                  if (state.document == document) state.disk = document.getText();
                 var file = FileDocumentManager.getInstance().getFile(document);
                 if (file != null && file.isInLocalFileSystem())
                   saves.forEach(listener -> listener.accept(canonicalUri(file)));
@@ -112,6 +116,8 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
             if (state.file == null) throw new IllegalArgumentException("Missing file: " + path);
             state.document = FileDocumentManager.getInstance().getDocument(state.file);
             if (state.document == null) throw new IllegalArgumentException("Not a text document");
+            com.intellij.openapi.vfs.newvfs.ManagingFS.getInstance()
+                .flushPendingUpdates(state.file);
             state.disk = Files.readString(path);
             var observed = state;
             state.document.addDocumentListener(
@@ -172,6 +178,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
   private void refreshClean(State s) throws java.io.IOException {
     var manager = FileDocumentManager.getInstance();
     if (manager.isDocumentUnsaved(s.document)) return;
+    com.intellij.openapi.vfs.newvfs.ManagingFS.getInstance().flushPendingUpdates(s.file);
     String disk = Files.readString(Path.of(s.file.getPath()));
     if (disk.equals(s.document.getText())) {
       s.disk = disk; // Native autosave already persisted this revision; do not reload it.
@@ -270,6 +277,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
             if (!s.document.isWritable() || !s.file.isWritable())
               throw new IllegalStateException("Read-only document");
             Path file = Path.of(s.file.getPath());
+            com.intellij.openapi.vfs.newvfs.ManagingFS.getInstance().flushPendingUpdates(s.file);
             String onDisk = Files.readString(file);
             if (!FileDocumentManager.getInstance().isDocumentUnsaved(s.document)
                 && onDisk.equals(s.document.getText())) {
@@ -281,6 +289,9 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
             FileDocumentManager.getInstance().saveDocument(s.document);
             if (FileDocumentManager.getInstance().isDocumentUnsaved(s.document))
               throw new IllegalStateException("IDE did not save document");
+            // FileDocumentManager may mark the Document clean before its asynchronous
+            // VFS write reaches disk. Our completion promises persistence to NIO consumers.
+            com.intellij.openapi.vfs.newvfs.ManagingFS.getInstance().flushPendingUpdates(s.file);
             s.disk = Files.readString(file);
             return IntellijDocuments.this.snapshot(s);
           });

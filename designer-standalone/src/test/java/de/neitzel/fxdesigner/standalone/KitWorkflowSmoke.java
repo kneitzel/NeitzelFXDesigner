@@ -111,6 +111,17 @@ public final class KitWorkflowSmoke {
                         .toList()));
         throw new AssertionError("Shared Kit did not render target pixels");
       }
+      if (Boolean.getBoolean("designer.check.racesOnly")) {
+        try (var document =
+            host.services()
+                .documents()
+                .open(Path.of(args[1]).toUri())
+                .toCompletableFuture()
+                .get()) {
+          ProjectionHostChecks.renderRevisionRace(pane, document);
+        }
+        return;
+      }
       fx(
           () -> {
             var card = new FXOMFxIdIndex(pane.kit().editor().getFxomDocument()).lookup("card");
