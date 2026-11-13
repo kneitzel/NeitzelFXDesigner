@@ -682,6 +682,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     validationPreview = false;
     bindingWorkflow.cancel();
     bindingBrowser.invalidate(message);
+    repeatEditor.invalidateDiscovery();
   }
 
   private void editBinding(BindingEditor.Intent intent) {
@@ -744,7 +745,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
               .bindingDetails(
                   last,
                   captured,
-                  values == null ? "" : values.path(),
+                  values == null
+                      ? ""
+                      : values.pane().isEmpty() && values.collection().isEmpty()
+                          ? values.path()
+                          : values.collection(),
                   values == null ? "both" : values.direction(),
                   values == null ? "" : values.control(),
                   values == null ? "" : values.property())

@@ -23,6 +23,8 @@ public final class BindingDiscovery {
 
   private record TargetType(Class<?> type, boolean writable) {}
 
+  private final Map<String, Class<?>> controlTypes = new HashMap<>();
+  private RepeatDiscovery repeats;
   private final Map<String, TargetType> targetTypes = new HashMap<>();
 
   private BindingDiscovery(ClassLoader loader) {
@@ -63,7 +65,7 @@ public final class BindingDiscovery {
     return new BindingDiscovery(loader).inspect(fxml, path, direction, control, property, resource);
   }
 
-  private static Document parse(String xml) throws Exception {
+  static Document parse(String xml) throws Exception {
     if (xml.length() > 512 * 1024) throw new IOException("FXML metadata input exceeds limit");
     var f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
     f.setNamespaceAware(true);
@@ -75,7 +77,7 @@ public final class BindingDiscovery {
     return f.newDocumentBuilder().parse(new org.xml.sax.InputSource(new StringReader(xml)));
   }
 
-  private static String model(Document doc) {
+  static String model(Document doc) {
     String model = "";
     for (Node n = doc.getFirstChild(); n != null; n = n.getNextSibling())
       if (n instanceof ProcessingInstruction pi && pi.getTarget().equals("neitzel-model")) {
@@ -238,6 +240,7 @@ public final class BindingDiscovery {
                     && owner.controller != null
                 ? owner.controller
                 : resolve(e, imports);
+        controlTypes.put(id, control);
         String componentModel = "";
         var componentResource = control.getResource(control.getSimpleName() + ".fxml");
         if (componentResource != null)
@@ -321,6 +324,7 @@ public final class BindingDiscovery {
         bypassesConverter(selected)
             ? List.<BindingMetadata.Converter>of()
             : converters.candidates(source, chosen == null ? null : chosen.type(), direction);
+    repeats = new RepeatDiscovery(loader, attributes, owner, incompleteModel, controlTypes, ids);
     return new BindingMetadata(
         model,
         selected,
@@ -332,7 +336,10 @@ public final class BindingDiscovery {
         validate(doc, imports, ids, converters),
         owner.controller == null ? "" : owner.controller.getName(),
         owner.viewModel == null ? "" : owner.viewModel.getName(),
-        owner.methods(chosen == null ? null : chosen.type()));
+        owner.methods(chosen == null ? null : chosen.type()),
+        repeats.collections(),
+        repeats.candidates(selected),
+        repeats.panes());
   }
 
   private void selectOwner(Document doc, List<String> imports, String resource, Class<?> model)
@@ -412,8 +419,9 @@ public final class BindingDiscovery {
     var nodes = doc.getElementsByTagName("*");
     for (int i = 0; i < nodes.getLength(); i++) {
       var e = (Element) nodes.item(i);
-      if (!library(e, "DirectBinding", imports) && !library(e, "ComputedBinding", imports))
-        continue;
+      if (!library(e, "DirectBinding", imports)
+          && !library(e, "ComputedBinding", imports)
+          && !library(e, "Repeat", imports)) continue;
       Node parent = e.getParentNode();
       if (parent instanceof Element p && p.getTagName().equals("elements"))
         parent = p.getParentNode();
@@ -423,6 +431,22 @@ public final class BindingDiscovery {
           || !FX.equals(define.getNamespaceURI())
           || !"define".equals(define.getLocalName())
           || define.getParentNode() != doc.getDocumentElement()) continue;
+      if (library(e, "Repeat", imports)) {
+        String pane = e.getAttribute("pane");
+        boolean nested = false;
+        for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling())
+          if (n instanceof Element) nested = true;
+        if (nested)
+          problems.add(
+              new Problem(pane, "children", "WARNING", "Nested Repeat requires Source review"));
+        else {
+          if (!occupied.add("Repeat:" + pane))
+            problems.add(new Problem(pane, "children", "ERROR", "Duplicate Repeat pane"));
+          problems.addAll(
+              repeats.validate(pane, e.getAttribute("collection"), e.getAttribute("component")));
+        }
+        continue;
+      }
       String control = e.getAttribute("control"),
           property = e.getAttribute("property"),
           key = control + "." + property;
@@ -555,7 +579,7 @@ public final class BindingDiscovery {
     return candidates.iterator().next();
   }
 
-  private static Class<?> propertyType(Type type, Map<TypeVariable<?>, Type> inherited) {
+  static Class<?> propertyType(Type type, Map<TypeVariable<?>, Type> inherited) {
     Class<?> raw;
     var bindings = new HashMap<>(inherited);
     if (type instanceof ParameterizedType p && p.getRawType() instanceof Class<?> c) {

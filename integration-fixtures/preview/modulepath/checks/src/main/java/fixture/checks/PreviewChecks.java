@@ -178,6 +178,49 @@ public final class PreviewChecks {
               "fixture.replacement.initialized",
               "fixture.badgecard.initialized"))
         check(System.getProperty(key) == null, "Discovery initialized " + key);
+      try (var in = loader.getResourceAsStream("fixture/components/Full.fxml")) {
+        String full = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        var repeat = BindingDiscovery.inspect(full, "visits", "view", loader);
+        check(
+            repeat.collections().stream()
+                .anyMatch(c -> c.name().equals("visits") && c.status().equals("COMPATIBLE")),
+            "Repeat collection absent");
+        check(
+            repeat.components().stream()
+                .anyMatch(
+                    c ->
+                        c.name().equals("fixture.components.AddressForm")
+                            && c.status().equals("COMPATIBLE")),
+            "Repeat Component absent");
+        check(
+            repeat.components().stream()
+                .anyMatch(
+                    c ->
+                        c.name().equals("fixture.components.WrongRepeatCard")
+                            && c.status().equals("INCOMPATIBLE")),
+            "Wrong Repeat Model accepted");
+        check(
+            repeat.panes().stream()
+                .anyMatch(c -> c.name().equals("visits") && c.status().equals("COMPATIBLE")),
+            "Repeat pane absent");
+        check(repeat.problems().isEmpty(), "Valid Repeat rejected: " + repeat.problems());
+        var bad =
+            BindingDiscovery.inspect(
+                full.replace(
+                    "component=\"fixture.components.AddressForm\"",
+                    "component=\"fixture.components.WrongRepeatCard\""),
+                "visits",
+                "view",
+                loader);
+        check(
+            bad.problems().stream()
+                .anyMatch(
+                    p -> p.severity().equals("ERROR") && p.message().contains("incompatible")),
+            "Repeat mismatch not diagnosed");
+        check(
+            System.getProperty("fixture.repeat.initialized") == null,
+            "Component discovery initialized class");
+      }
       System.out.println("PASS bindings " + checks);
       return;
     }

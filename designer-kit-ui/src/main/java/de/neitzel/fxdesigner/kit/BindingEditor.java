@@ -24,6 +24,9 @@ final class BindingEditor extends VBox {
       pane = field("pane"),
       component = field("component"),
       collection = field("collection");
+  private final ComboBox<BindingMetadata.RepeatOption> repeatCollections = new ComboBox<>(),
+      repeatComponents = new ComboBox<>(),
+      repeatPanes = new ComboBox<>();
   private final ComboBox<BindingMetadata.Computed> methods = new ComboBox<>();
   private final BindingDocument.Kind kind;
   private final ComboBox<BindingMetadata.Converter> converters = new ComboBox<>();
@@ -36,7 +39,7 @@ final class BindingEditor extends VBox {
       remove = new Button("Remove binding");
   private String source = "";
   private Integer selected;
-  private boolean loading, writable, active, followingCanvas;
+  private boolean loading, writable, active, followingCanvas, updatingChoices;
   private final Consumer<String> navigate;
 
   BindingEditor(
@@ -66,7 +69,7 @@ final class BindingEditor extends VBox {
       remove.setText("Remove Computed binding");
     }
     if (repeat) {
-      inspect.setText("Validate Repeat bindings");
+      inspect.setText("Discover / Validate Repeat");
       fresh.setText("New Repeat binding");
       apply.setText("Apply Repeat binding");
       remove.setText("Remove Repeat binding");
@@ -141,8 +144,34 @@ final class BindingEditor extends VBox {
         field.textProperty().addListener((o, a, b) -> methods.getItems().clear());
     }
     if (repeat) {
-      grid.addRow(0, new Label("Pane (fx:id)"), pane, new Label("Collection path"), collection);
-      grid.addRow(1, new Label("Component class"), component);
+      repeatCollections.setId("repeat-collections");
+      repeatComponents.setId("repeat-components");
+      repeatPanes.setId("repeat-panes");
+      repeatCollections.setPrefWidth(420);
+      repeatComponents.setPrefWidth(680);
+      repeatPanes.setPrefWidth(420);
+      repeatCollections.setOnAction(
+          e -> {
+            var v = repeatCollections.getValue();
+            if (v != null && !updatingChoices) {
+              collection.setText(v.name());
+              discover.accept(values());
+            }
+          });
+      repeatComponents.setOnAction(
+          e -> {
+            var v = repeatComponents.getValue();
+            if (v != null && !updatingChoices) component.setText(v.name());
+          });
+      repeatPanes.setOnAction(
+          e -> {
+            var v = repeatPanes.getValue();
+            if (v != null && !updatingChoices) pane.setText(v.name());
+          });
+      collection.textProperty().addListener((o, a, b) -> repeatComponents.getItems().clear());
+      grid.addRow(0, new Label("Pane (fx:id)"), pane, repeatPanes);
+      grid.addRow(1, new Label("Collection path"), collection, repeatCollections);
+      grid.addRow(2, new Label("Component class"), component, repeatComponents);
     }
     getChildren()
         .addAll(
@@ -209,6 +238,9 @@ final class BindingEditor extends VBox {
     if (source.equals(text) && writable == editable) return;
     converters.getItems().clear();
     methods.getItems().clear();
+    repeatCollections.getItems().clear();
+    repeatComponents.getItems().clear();
+    repeatPanes.getItems().clear();
     source = text;
     writable = editable;
     loading = true;
@@ -276,15 +308,24 @@ final class BindingEditor extends VBox {
     if (kind == BindingDocument.Kind.REPEAT) {
       try {
         var errors = new BindingDocument(source, kind).errors();
-        status.setText(
-            provenance
-                + "\n"
-                + (errors.isEmpty() ? "No structural binding errors." : String.join("\n", errors))
-                + "\n"
-                + "Collection and Component compatibility have not been checked. Render drafts to"
-                + " test them.");
+        if (!errors.isEmpty()) status.setText(status.getText() + "\n" + String.join("\n", errors));
       } catch (Exception error) {
         status.setText("Validation unavailable: " + error.getMessage());
+      }
+      status.setText(
+          status.getText()
+              + "\n"
+              + "Compatibility uses declarations; construction and runtime values remain preview"
+              + " checks.");
+      if (requested != null && values().equals(requested)) {
+        updatingChoices = true;
+        try {
+          repeatCollections.getItems().setAll(metadata.collections());
+          repeatComponents.getItems().setAll(metadata.components());
+          repeatPanes.getItems().setAll(metadata.panes());
+        } finally {
+          updatingChoices = false;
+        }
       }
       return;
     }
@@ -300,6 +341,17 @@ final class BindingEditor extends VBox {
       converters.setValue(matches.getFirst());
       status.setText(
           status.getText() + "\nUnique compatible Converter proposed; review and Apply binding.");
+    }
+  }
+
+  void invalidateDiscovery() {
+    updatingChoices = true;
+    try {
+      repeatCollections.getItems().clear();
+      repeatComponents.getItems().clear();
+      repeatPanes.getItems().clear();
+    } finally {
+      updatingChoices = false;
     }
   }
 
