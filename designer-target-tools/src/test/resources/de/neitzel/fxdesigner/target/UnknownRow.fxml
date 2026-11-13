@@ -1,0 +1,3 @@
+<?neitzel-model de.neitzel.fxdesigner.target.TableDiscoveryTest$Item?>
+<?import javafx.scene.control.TextField?>
+<fx:root xmlns:fx="http://javafx.com/fxml/1" type="javafx.scene.layout.HBox"><TextField fx:id="street"/></fx:root>

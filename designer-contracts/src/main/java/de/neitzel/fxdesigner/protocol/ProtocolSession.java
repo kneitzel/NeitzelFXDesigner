@@ -82,8 +82,8 @@ public final class ProtocolSession implements AutoCloseable {
         && supported.contains("interactive-v1")
         && hello.capabilities().contains("interactive-v1")) usable.add(Operation.INTERACTIVE);
     if (hello.metadata().major() == 1
-        && supported.contains("bindings-v4")
-        && hello.capabilities().contains("bindings-v4")) usable.add(Operation.BINDINGS);
+        && supported.contains("bindings-v5")
+        && hello.capabilities().contains("bindings-v5")) usable.add(Operation.BINDINGS);
     var requiredByEither = new HashSet<>(required);
     requiredByEither.addAll(hello.required());
     if ((requiredByEither.contains("discover-v1") && !usable.contains(Operation.DISCOVER))
@@ -92,7 +92,7 @@ public final class ProtocolSession implements AutoCloseable {
     if ((requiredByEither.contains("layout-v1") && !usable.contains(Operation.MEASURE))
         || (requiredByEither.contains("interactive-v1") && !usable.contains(Operation.INTERACTIVE)))
       throw new IllegalArgumentException("Required capability version incompatible");
-    if (requiredByEither.contains("bindings-v4") && !usable.contains(Operation.BINDINGS))
+    if (requiredByEither.contains("bindings-v5") && !usable.contains(Operation.BINDINGS))
       throw new IllegalArgumentException("Required capability version incompatible");
     operations = Set.copyOf(usable);
     state = State.READY;

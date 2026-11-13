@@ -213,7 +213,9 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
               if (target != null) kit.editor().getSelection().select(target);
             },
             values -> validateBindings(values, false));
-    tableEditor = new TableEditor(this::editTable, this::navigateComponent);
+    tableEditor =
+        new TableEditor(
+            this::editTable, this::navigateComponent, values -> validateBindings(values, false));
     bindingBrowser =
         new BindingBrowser(
             this::discoverBindings,
@@ -691,6 +693,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     bindingWorkflow.cancel();
     bindingBrowser.invalidate(message);
     repeatEditor.invalidateDiscovery();
+    tableEditor.invalidateDiscovery();
   }
 
   private void editTable(TableEditor.Intent intent) {
@@ -810,6 +813,14 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                                     + " · draft revision "
                                     + captured.revision());
                             repeatEditor.metadata(
+                                metadata,
+                                values,
+                                (last
+                                        ? "Explicit retained build (outdated)"
+                                        : "Current successful build")
+                                    + " · draft revision "
+                                    + captured.revision());
+                            tableEditor.metadata(
                                 metadata,
                                 values,
                                 (last

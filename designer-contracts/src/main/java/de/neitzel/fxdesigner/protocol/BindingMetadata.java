@@ -17,7 +17,45 @@ public record BindingMetadata(
     List<Computed> computed,
     List<RepeatOption> collections,
     List<RepeatOption> components,
-    List<RepeatOption> panes) {
+    List<RepeatOption> panes,
+    List<RepeatOption> tableCollections,
+    List<RepeatOption> tableRows,
+    List<RepeatOption> tableColumns) {
+  public BindingMetadata(
+      String model,
+      String path,
+      String direction,
+      List<Attribute> attributes,
+      List<Target> targets,
+      List<String> diagnostics,
+      List<Converter> converters,
+      List<Problem> problems,
+      String controller,
+      String viewModel,
+      List<Computed> computed,
+      List<RepeatOption> collections,
+      List<RepeatOption> components,
+      List<RepeatOption> panes) {
+    this(
+        model,
+        path,
+        direction,
+        attributes,
+        targets,
+        diagnostics,
+        converters,
+        problems,
+        controller,
+        viewModel,
+        computed,
+        collections,
+        components,
+        panes,
+        List.of(),
+        List.of(),
+        List.of());
+  }
+
   public record RepeatOption(String name, String type, String status, String reason) {
     public String toString() {
       return name + " : " + type + " — " + status + " (" + reason + ")";
@@ -119,16 +157,22 @@ public record BindingMetadata(
     collections = List.copyOf(collections);
     components = List.copyOf(components);
     panes = List.copyOf(panes);
+    tableCollections = List.copyOf(tableCollections);
+    tableRows = List.copyOf(tableRows);
+    tableColumns = List.copyOf(tableColumns);
     if (!Set.of("view", "model", "both").contains(direction))
       throw new IllegalArgumentException("Invalid direction");
   }
 
   public Map<String, String> encode() {
     var m = new TreeMap<String, String>();
-    m.put("format", "4");
+    m.put("format", "5");
     encodeOptions(m, "rc", collections);
     encodeOptions(m, "rt", components);
     encodeOptions(m, "rp", panes);
+    encodeOptions(m, "tc", tableCollections);
+    encodeOptions(m, "tr", tableRows);
+    encodeOptions(m, "ta", tableColumns);
     m.put("controller", controller);
     m.put("viewModel", viewModel);
     m.put("computed", "" + computed.size());
@@ -222,7 +266,7 @@ public record BindingMetadata(
   }
 
   public static BindingMetadata decode(Map<String, String> m) {
-    if (!"4".equals(field(m, "format")))
+    if (!"5".equals(field(m, "format")))
       throw new IllegalArgumentException("Unsupported binding metadata");
     var a = new ArrayList<Attribute>();
     var t = new ArrayList<Target>();
@@ -286,6 +330,9 @@ public record BindingMetadata(
         methods,
         decodeOptions(m, "rc"),
         decodeOptions(m, "rt"),
-        decodeOptions(m, "rp"));
+        decodeOptions(m, "rp"),
+        decodeOptions(m, "tc"),
+        decodeOptions(m, "tr"),
+        decodeOptions(m, "ta"));
   }
 }

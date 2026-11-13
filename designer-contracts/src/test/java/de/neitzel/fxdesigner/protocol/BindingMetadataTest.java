@@ -29,7 +29,10 @@ class BindingMetadataTest {
                     "#caption", "java.lang.String", "COMPATIBLE", "Declared type")),
             List.of(new BindingMetadata.RepeatOption("visits", "Address", "COMPATIBLE", "Element")),
             List.of(new BindingMetadata.RepeatOption("app.Card", "Address", "COMPATIBLE", "Model")),
-            List.of(new BindingMetadata.RepeatOption("rows", "VBox", "COMPATIBLE", "Pane")));
+            List.of(new BindingMetadata.RepeatOption("rows", "VBox", "COMPATIBLE", "Pane")),
+            List.of(new BindingMetadata.RepeatOption("visits", "Address", "COMPATIBLE", "Bean")),
+            List.of(new BindingMetadata.RepeatOption("Row", "Address", "COMPATIBLE", "Row")),
+            List.of(new BindingMetadata.RepeatOption("street", "String", "COMPATIBLE", "Column")));
     assertEquals(
         m, BindingMetadata.decode(PreviewMessages.decode(PreviewMessages.encode(m.encode()))));
     var id = new Identity("s", "r", "c", "b", Map.of("file", 1L), 0, 0);
@@ -44,14 +47,14 @@ class BindingMetadataTest {
                 new Identity("s", "r", "c", "b", Map.of(), 0, 0),
                 new byte[0]));
     var invalid = new HashMap<>(m.encode());
-    invalid.put("rc", "99999");
+    invalid.put("ta", "99999");
     assertThrows(IllegalArgumentException.class, () -> BindingMetadata.decode(invalid));
   }
 
   @Test
   void negotiationRequiresMetadataVersion() throws Exception {
     String token = ProtocolSession.newToken();
-    var session = new ProtocolSession("s", 1, token, Set.of("bindings-v4"), Set.of("bindings-v4"));
+    var session = new ProtocolSession("s", 1, token, Set.of("bindings-v5"), Set.of("bindings-v5"));
     assertTrue(
         session
             .authenticate(
@@ -63,11 +66,11 @@ class BindingMetadataTest {
                     new Version(1, 0),
                     new Version(1, 0),
                     new Version(1, 0),
-                    Set.of("bindings-v4"),
+                    Set.of("bindings-v5"),
                     Set.of()))
             .contains(Operation.BINDINGS));
     var oldWorker =
-        new ProtocolSession("s", 1, token, Set.of("bindings-v4"), Set.of("bindings-v4"));
+        new ProtocolSession("s", 1, token, Set.of("bindings-v5"), Set.of("bindings-v5"));
     assertThrows(
         IllegalArgumentException.class,
         () ->
@@ -80,10 +83,10 @@ class BindingMetadataTest {
                     new Version(1, 0),
                     new Version(1, 0),
                     new Version(1, 0),
-                    Set.of("bindings-v3"),
+                    Set.of("bindings-v4"),
                     Set.of())));
     var incompatible =
-        new ProtocolSession("s", 1, token, Set.of("bindings-v4"), Set.of("bindings-v4"));
+        new ProtocolSession("s", 1, token, Set.of("bindings-v5"), Set.of("bindings-v5"));
     assertThrows(
         IllegalArgumentException.class,
         () ->
@@ -96,7 +99,7 @@ class BindingMetadataTest {
                     new Version(1, 0),
                     new Version(2, 0),
                     new Version(1, 0),
-                    Set.of("bindings-v4"),
+                    Set.of("bindings-v5"),
                     Set.of())));
   }
 }

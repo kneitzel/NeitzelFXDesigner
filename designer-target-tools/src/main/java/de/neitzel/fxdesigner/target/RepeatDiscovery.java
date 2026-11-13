@@ -133,10 +133,13 @@ final class RepeatDiscovery {
   }
 
   RepeatOption component(String name, String path) {
+    return component(name, collection(path));
+  }
+
+  RepeatOption component(String name, RepeatOption source) {
     ComponentInfo info = components.computeIfAbsent(name, this::readComponent);
     if (info.error() != null)
       return new RepeatOption(name, info.declared(), "INCOMPATIBLE", info.error());
-    var source = collection(path);
     if (source.status().equals("INCOMPATIBLE"))
       return new RepeatOption(
           name, info.declared(), "UNVERIFIED", "Choose a collection to compare element types");
@@ -215,15 +218,7 @@ final class RepeatDiscovery {
           || !ControllerMetadata.accessible(accessor.getDeclaringClass(), true))
         throw new IllegalArgumentException("Component needs an accessible writable modelProperty");
       Class<?> property = BindingDiscovery.propertyType(accessor.getGenericReturnType(), Map.of());
-      var resource = type.getResource(type.getSimpleName() + ".fxml");
-      if (resource == null)
-        throw new IllegalArgumentException("Component FXML unavailable: " + name);
-      Document doc;
-      try (var in = resource.openStream()) {
-        byte[] bytes = in.readNBytes(512 * 1024 + 1);
-        if (bytes.length > 512 * 1024) throw new IOException("Component FXML exceeds limit");
-        doc = BindingDiscovery.parse(new String(bytes, StandardCharsets.UTF_8));
-      }
+      Document doc = resource(type);
       Element root = doc.getDocumentElement();
       if (!"http://javafx.com/fxml/1".equals(root.getNamespaceURI())
           || !"root".equals(root.getLocalName()))
@@ -252,6 +247,17 @@ final class RepeatDiscovery {
     } catch (Exception | LinkageError e) {
       return new ComponentInfo(
           null, null, declared, "Component unavailable: " + name + ": " + e.getMessage());
+    }
+  }
+
+  static Document resource(Class<?> type) throws Exception {
+    var resource = type.getResource(type.getSimpleName() + ".fxml");
+    if (resource == null)
+      throw new IllegalArgumentException("Component FXML unavailable: " + type.getName());
+    try (var in = resource.openStream()) {
+      byte[] bytes = in.readNBytes(512 * 1024 + 1);
+      if (bytes.length > 512 * 1024) throw new IOException("Component FXML exceeds limit");
+      return BindingDiscovery.parse(new String(bytes, StandardCharsets.UTF_8));
     }
   }
 

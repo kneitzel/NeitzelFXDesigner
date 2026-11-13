@@ -325,6 +325,9 @@ public final class BindingDiscovery {
             ? List.<BindingMetadata.Converter>of()
             : converters.candidates(source, chosen == null ? null : chosen.type(), direction);
     repeats = new RepeatDiscovery(loader, attributes, owner, incompleteModel, controlTypes, ids);
+    var tables = new TableDiscovery(loader, repeats, modelType, owner);
+    var problems = new ArrayList<>(validate(doc, imports, ids, converters));
+    problems.addAll(tables.validate(doc));
     return new BindingMetadata(
         model,
         selected,
@@ -333,13 +336,16 @@ public final class BindingDiscovery {
         targets,
         diagnostics,
         candidates,
-        validate(doc, imports, ids, converters),
+        problems,
         owner.controller == null ? "" : owner.controller.getName(),
         owner.viewModel == null ? "" : owner.viewModel.getName(),
         owner.methods(chosen == null ? null : chosen.type()),
         repeats.collections(),
         repeats.candidates(selected),
-        repeats.panes());
+        repeats.panes(),
+        tables.collections(),
+        tables.rows(selected),
+        tables.columns(selected));
   }
 
   private void selectOwner(Document doc, List<String> imports, String resource, Class<?> model)
