@@ -42,6 +42,28 @@ public final class ConnectedWorkflowContract {
     try (var doc = await(host.documents().open(file.toUri()));
         var component = await(host.documents().open(child.toUri()))) {
       var initial = await(doc.snapshot());
+      var bindings = await(workflow.bindings(false, initial, "name", "both"));
+      check(
+          bindings.attributes().stream().anyMatch(a -> a.path().equals("home.street")),
+          "Nested Model path discovery");
+      check(
+          bindings.targets().stream()
+              .anyMatch(
+                  t ->
+                      t.control().equals("name")
+                          && t.property().equals("text")
+                          && t.status().equals("COMPATIBLE")),
+          "Compatible binding target discovery");
+      var complex = await(workflow.bindings(false, initial, "home", "both"));
+      check(
+          complex.targets().stream()
+              .anyMatch(
+                  t ->
+                      t.control().equals("card")
+                          && t.property().equals("model")
+                          && t.type().equals("fixture.model.Address")
+                          && t.status().equals("COMPATIBLE")),
+          "Component Model metadata compatibility");
       var first = await(workflow.render(false, "standard", "card", 310, 220, List.of(initial)));
       check(first.rgba().length == 310 * 220 * 4, "Image frame");
       long firstPid = workflow.renderingPid();

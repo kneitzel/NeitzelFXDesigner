@@ -92,7 +92,7 @@ public final class WorkerMain {
               new Version(1, 0),
               new Version(1, 0),
               new Version(1, 0),
-              Set.of("discover-v1", "render-rgba-v1", "layout-v1", "interactive-v1"),
+              Set.of("discover-v1", "render-rgba-v1", "layout-v1", "interactive-v1", "bindings-v1"),
               Set.of()));
       var welcome = FrameCodec.read(socket.getInputStream());
       if (!(welcome instanceof Welcome w) || !session.equals(w.session()) || w.wire().major() != 1)
@@ -113,7 +113,21 @@ public final class WorkerMain {
           throw new IOException("Unnegotiated operation");
         try {
           var loader = WorkerMain.class.getClassLoader();
-          if (p.operation() == Operation.DISCOVER) {
+          if (p.operation() == Operation.BINDINGS) {
+            var input = PreviewMessages.decode(p.payload());
+            if (!input.keySet().equals(Set.of("fxml", "path", "direction")))
+              throw new IOException("Invalid binding discovery input");
+            var metadata =
+                BindingDiscovery.inspect(
+                    input.get("fxml"), input.get("path"), input.get("direction"), loader);
+            send(
+                socket,
+                new Packet(
+                    Kind.RESULT,
+                    p.operation(),
+                    p.identity(),
+                    PreviewMessages.encode(metadata.encode())));
+          } else if (p.operation() == Operation.DISCOVER) {
             if (p.payload().length != 0) throw new IOException("Discovery payload must be empty");
             var entries = ExampleCatalog.discover(loader);
             var data = new TreeMap<String, String>();

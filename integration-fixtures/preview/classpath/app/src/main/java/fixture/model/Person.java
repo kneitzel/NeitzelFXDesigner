@@ -1,6 +1,10 @@
 package fixture.model;
 
 public class Person {
+  static {
+    System.setProperty("fixture.person.initialized", "yes");
+  }
+
   private java.util.List<Address> visits = new java.util.ArrayList<>();
 
   public java.util.List<Address> getVisits() {

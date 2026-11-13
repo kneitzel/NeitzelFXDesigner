@@ -1,0 +1,98 @@
+package de.neitzel.fxdesigner.protocol;
+
+import java.util.*;
+
+/** Non-constructing target metadata; compatibility is computed by the target type system. */
+public record BindingMetadata(
+    String model,
+    String path,
+    String direction,
+    List<Attribute> attributes,
+    List<Target> targets,
+    List<String> diagnostics) {
+  public record Attribute(String path, String type, String kind, String elementType) {
+    public String toString() {
+      return path + " : " + type + " (" + kind + ")";
+    }
+  }
+
+  public record Target(
+      String control, String property, String type, String status, String reason) {}
+
+  public BindingMetadata {
+    attributes = List.copyOf(attributes);
+    targets = List.copyOf(targets);
+    diagnostics = List.copyOf(diagnostics);
+    if (!Set.of("view", "model", "both").contains(direction))
+      throw new IllegalArgumentException("Invalid direction");
+  }
+
+  public Map<String, String> encode() {
+    var m = new TreeMap<String, String>();
+    m.put("format", "1");
+    m.put("model", model);
+    m.put("path", path);
+    m.put("direction", direction);
+    m.put("attributes", "" + attributes.size());
+    m.put("targets", "" + targets.size());
+    m.put("diagnostics", "" + diagnostics.size());
+    for (int i = 0; i < attributes.size(); i++) {
+      var a = attributes.get(i);
+      String p = "a." + i + ".";
+      m.put(p + "path", a.path);
+      m.put(p + "type", a.type);
+      m.put(p + "kind", a.kind);
+      m.put(p + "element", a.elementType);
+    }
+    for (int i = 0; i < targets.size(); i++) {
+      var t = targets.get(i);
+      String p = "t." + i + ".";
+      m.put(p + "control", t.control);
+      m.put(p + "property", t.property);
+      m.put(p + "type", t.type);
+      m.put(p + "status", t.status);
+      m.put(p + "reason", t.reason);
+    }
+    for (int i = 0; i < diagnostics.size(); i++) m.put("d." + i, diagnostics.get(i));
+    return m;
+  }
+
+  private static String field(Map<String, String> m, String key) {
+    return Objects.requireNonNull(m.get(key), "Missing " + key);
+  }
+
+  private static int count(Map<String, String> m, String key) {
+    int n = Integer.parseInt(field(m, key));
+    if (n < 0 || n > 2048) throw new IllegalArgumentException("Invalid metadata count");
+    return n;
+  }
+
+  public static BindingMetadata decode(Map<String, String> m) {
+    if (!"1".equals(field(m, "format")))
+      throw new IllegalArgumentException("Unsupported binding metadata");
+    var a = new ArrayList<Attribute>();
+    var t = new ArrayList<Target>();
+    var d = new ArrayList<String>();
+    for (int i = 0; i < count(m, "attributes"); i++) {
+      String p = "a." + i + ".";
+      a.add(
+          new Attribute(
+              field(m, p + "path"),
+              field(m, p + "type"),
+              field(m, p + "kind"),
+              field(m, p + "element")));
+    }
+    for (int i = 0; i < count(m, "targets"); i++) {
+      String p = "t." + i + ".";
+      t.add(
+          new Target(
+              field(m, p + "control"),
+              field(m, p + "property"),
+              field(m, p + "type"),
+              field(m, p + "status"),
+              field(m, p + "reason")));
+    }
+    for (int i = 0; i < count(m, "diagnostics"); i++) d.add(field(m, "d." + i));
+    return new BindingMetadata(field(m, "model"), field(m, "path"), field(m, "direction"), a, t, d);
+  }
+}

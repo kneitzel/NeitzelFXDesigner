@@ -76,7 +76,8 @@ public final class WireProtocol {
     RENDER,
     MEASURE,
     OCCURRENCES,
-    INTERACTIVE
+    INTERACTIVE,
+    BINDINGS
   }
 
   public record Identity(
@@ -114,11 +115,15 @@ public final class WireProtocol {
       Objects.requireNonNull(operation);
       Objects.requireNonNull(identity);
       Objects.requireNonNull(payload);
-      boolean render = operation != Operation.DISCOVER;
+      boolean render = operation != Operation.DISCOVER && operation != Operation.BINDINGS;
       if (render
           && (identity.width() == 0 || identity.height() == 0 || identity.revisions().isEmpty()))
         throw new IllegalArgumentException("Rendering needs dimensions and document revisions");
-      if (!render
+      if (operation == Operation.BINDINGS
+          && (identity.width() != 0 || identity.height() != 0 || identity.revisions().isEmpty()))
+        throw new IllegalArgumentException(
+            "Binding discovery needs document revisions and no dimensions");
+      if (operation == Operation.DISCOVER
           && (identity.width() != 0 || identity.height() != 0 || !identity.revisions().isEmpty()))
         throw new IllegalArgumentException("Discovery does not carry render identity");
       boolean image = operation == Operation.RENDER && kind == Kind.RESULT;

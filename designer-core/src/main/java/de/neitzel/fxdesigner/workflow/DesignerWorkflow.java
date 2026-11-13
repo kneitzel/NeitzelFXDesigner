@@ -198,6 +198,30 @@ public final class DesignerWorkflow implements AutoCloseable {
     return build.start(request, approved, line -> log.accept(line.line()));
   }
 
+  public CompletionStage<BindingMetadata> bindings(
+      boolean last, DocumentSnapshot document, String path, String direction) {
+    return execute(
+        last,
+        List.of(document),
+        worker -> {
+          var result =
+              worker.request(
+                  Operation.BINDINGS,
+                  Map.of(document.document().toString(), document.revision()),
+                  0,
+                  0,
+                  PreviewMessages.encode(
+                      Map.of("fxml", document.text(), "path", path, "direction", direction)),
+                  Duration.ofSeconds(15));
+          try (var current =
+              host.documents().open(document.document()).toCompletableFuture().get()) {
+            if (current.snapshot().toCompletableFuture().get().revision() != document.revision())
+              throw new CancellationException("Draft changed during discovery");
+          }
+          return BindingMetadata.decode(PreviewMessages.decode(result.payload()));
+        });
+  }
+
   public CompletionStage<List<Example>> discover(boolean lastSuccessful) {
     return discover(lastSuccessful, false, List.of());
   }

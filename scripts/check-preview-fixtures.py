@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory(prefix="designer-preview-") as temp:
                         ignore=shutil.ignore_patterns("target"))
         build(path, arrangement + "-build")
         first = None
-        for mode in ("discovery", "standard", "async", "timeout", "cancel",
+        for mode in ("discovery", "bindings", "standard", "async", "timeout", "cancel",
                      "readiness-failure", "wrong-model", "invalid-attribute",
                      "cleanup-failure", "factory-failure", "full", "full-empty", "card", "unstable"):
             log = launch(path, arrangement, mode, arrangement + "-" + mode)
