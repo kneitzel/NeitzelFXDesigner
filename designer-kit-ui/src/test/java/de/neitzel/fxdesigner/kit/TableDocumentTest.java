@@ -76,6 +76,22 @@ class TableDocumentTest {
   }
 
   @Test
+  void removingTableAlsoRemovesItsTargetBindings() throws Exception {
+    String declaration = "<DirectBinding control='t' property='visible' path='enabled'/>";
+    String text =
+        START.replace(
+            "<!-- keep -->",
+            "<f:define><BindingList><!-- binding -->"
+                + declaration
+                + "</BindingList></f:define><!-- keep -->");
+    var d = new TableDocument(text);
+    String result = apply(text, d.removeTable(d.tables.getFirst().index()));
+    assertFalse(result.contains(declaration));
+    assertTrue(result.contains("<!-- binding -->"));
+    assertTrue(result.contains("<Label text='untouched'/>"));
+  }
+
+  @Test
   void preservesNestedDeclarationsAndRejectsAmbiguousContainers() throws Exception {
     String text =
         START.replace("width='80' custom='keep'/>", "width='80'><header>Nested</header></Column>");

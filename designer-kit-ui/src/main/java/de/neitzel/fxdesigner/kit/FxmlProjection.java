@@ -92,6 +92,10 @@ public final class FxmlProjection {
     return w.toString();
   }
 
+  Integer sourceIndex(String id) {
+    return sourceNodes.get(id);
+  }
+
   public Map<String, String> components() {
     return Map.copyOf(components);
   }
@@ -278,6 +282,14 @@ public final class FxmlProjection {
     return result;
   }
 
+  private static List<Element> objectElements(Document document) {
+    var result = new ArrayList<Element>();
+    var all = document.getElementsByTagName("*");
+    for (int i = 0; i < all.getLength(); i++)
+      if (isObject((Element) all.item(i))) result.add((Element) all.item(i));
+    return result;
+  }
+
   private static boolean isObject(Element e) {
     String tag = e.getTagName();
     return !FX.equals(e.getNamespaceURI())
@@ -292,10 +304,38 @@ public final class FxmlProjection {
       String projected) throws Exception {
     var changed = parse(projected);
     var before = indexed(baseline);
-    var after = indexed(changed);
     var result = new ArrayList<de.neitzel.fxdesigner.contracts.EditBatch.Replacement>();
+    // Kit's identifier inspector can propose one rename. Normalize only for comparison;
+    // the authoritative document and its binding references are edited together below.
+    var oldObjects = objectElements(baseline);
+    var newObjects = objectElements(changed);
+    if (oldObjects.size() == newObjects.size()) {
+      int renamed = -1;
+      for (int i = 0; i < oldObjects.size(); i++)
+        if (!oldObjects
+            .get(i)
+            .getAttributeNS(FX, "id")
+            .equals(newObjects.get(i).getAttributeNS(FX, "id"))) {
+          if (renamed >= 0)
+            throw new IOException("Rename one identifier at a time through Structure");
+          renamed = i;
+        }
+      if (renamed >= 0) {
+        var old = oldObjects.get(renamed);
+        var next = newObjects.get(renamed);
+        String id = old.getAttributeNS(FX, "id");
+        if (!sourceNodes.containsKey(id)) throw new IOException("Unknown source identity");
+        result.addAll(
+            new ReferenceDocument(source.text)
+                .rename(sourceNodes.get(id), next.getAttributeNS(FX, "id"))
+                .edits());
+        next.setAttributeNS(FX, "fx:id", id);
+      }
+    }
+    var after = indexed(changed);
     if (!before.keySet().equals(after.keySet()) || !structure(baseline).equals(structure(changed)))
-      throw new IOException("Structural editing is outside this minimal projection");
+      throw new IOException(
+          "Use Bindings → Structure for reference-safe rename, copy, paste or delete");
     for (String id : before.keySet()) {
       var attributes = new HashSet<String>();
       for (Element element : List.of(before.get(id), after.get(id)))

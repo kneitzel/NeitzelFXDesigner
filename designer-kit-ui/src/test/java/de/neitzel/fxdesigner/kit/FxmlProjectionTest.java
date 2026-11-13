@@ -62,6 +62,21 @@ class FxmlProjectionTest {
   }
 
   @Test
+  void kitIdentifierRenameUpdatesKnownBindingsInOneSourceTransaction() throws Exception {
+    String text =
+        XML.replace(
+            "<app.Binding control=\"card\" path=\"home\"/>",
+            "<de.neitzel.fx.view.BindingList><de.neitzel.fx.view.DirectBinding control=\"card\""
+                + " path=\"home\" property=\"model\"/></de.neitzel.fx.view.BindingList>");
+    var projection = new FxmlProjection(text);
+    String projected = projection.project();
+    assertEquals(
+        text.replace("fx:id=\"card\"", "fx:id=\"renamed\"")
+            .replace("control=\"card\"", "control=\"renamed\""),
+        projection.restore(projected.replace("fx:id=\"card\"", "fx:id=\"renamed\"")));
+  }
+
+  @Test
   void preservesEveryUnchangedCharacterAndUsesAttributeRanges() throws Exception {
     String text = XML.replace("caption=\"before\"", "caption = 'a &amp; b'").replace("\n", "\r\n");
     var p = new FxmlProjection(text);

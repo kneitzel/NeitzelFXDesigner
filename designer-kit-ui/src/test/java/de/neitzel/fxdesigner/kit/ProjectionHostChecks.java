@@ -675,6 +675,186 @@ public final class ProjectionHostChecks {
     await(() -> fx(() -> source(pane).getText().equals(after)));
   }
 
+  private static void structureSelect(DesignerPane pane, String id) throws Exception {
+    fx(
+        () -> {
+          var list = (ListView<Object>) pane.lookup("#structure-nodes");
+          if (id.isEmpty()) list.getSelectionModel().select(0);
+          else
+            list.getSelectionModel()
+                .select(
+                    list.getItems().stream()
+                        .filter(e -> e.toString().startsWith(id + " :"))
+                        .findFirst()
+                        .orElseThrow());
+          return null;
+        });
+  }
+
+  private static void structureEdits(DesignerPane pane, DocumentSession document, String full)
+      throws Exception {
+    String base =
+        full.replace(
+                "<VBox fx:id=\"visits\"/>",
+                "<VBox fx:id=\"group\"><VBox fx:id=\"visits\"/><javafx.scene.control.Label"
+                    + " fx:id=\"summary\" text=\"untouched\"/></VBox>")
+            .replace(
+                "</BindingList>",
+                "<de.neitzel.fx.view.ComputedBinding control=\"summary\" property=\"text\""
+                    + " method=\"#greeting\"/></BindingList>");
+    set(document, base);
+    await(() -> fx(() -> source(pane).getText().equals(base)));
+    bindingTab(pane, "Structure");
+    structureSelect(pane, "summary");
+    fx(
+        () -> {
+          ((TextField) pane.lookup("#structure-name")).setText("renamedSummary");
+          return null;
+        });
+    click(pane, "Rename identifier");
+    String renamed =
+        base.replace("fx:id=\"summary\"", "fx:id=\"renamedSummary\"")
+            .replace("control=\"summary\"", "control=\"renamedSummary\"");
+    await(() -> documentText(document).equals(renamed));
+    repeatHistory(pane, document, base, renamed);
+    structureSelect(pane, "visits");
+    fx(
+        () -> {
+          ((TextField) pane.lookup("#structure-name")).setText("visitList");
+          return null;
+        });
+    click(pane, "Rename identifier");
+    String repeatRenamed =
+        renamed
+            .replace("fx:id=\"visits\"", "fx:id=\"visitList\"")
+            .replace("pane=\"visits\"", "pane=\"visitList\"");
+    await(() -> documentText(document).equals(repeatRenamed));
+    repeatHistory(pane, document, renamed, repeatRenamed);
+    structureSelect(pane, "group");
+    click(pane, "Copy subtree");
+    check(documentText(document).equals(repeatRenamed), "Copy mutated source");
+    structureSelect(pane, "");
+    click(pane, "Paste subtree");
+    await(() -> !documentText(document).equals(repeatRenamed));
+    String pasted = documentText(document);
+    check(
+        pasted.contains("fx:id=\"groupCopy\"")
+            && pasted.contains("pane=\"visitListCopy\"")
+            && pasted.contains("control=\"renamedSummaryCopy\""),
+        "Subtree/binding IDs not copied together");
+    repeatHistory(pane, document, repeatRenamed, pasted);
+    structureSelect(pane, "group");
+    click(pane, "Delete subtree");
+    await(() -> !documentText(document).equals(pasted));
+    String deleted = documentText(document);
+    check(
+        !deleted.contains("pane=\"visitList\"")
+            && !deleted.contains("control=\"renamedSummary\"")
+            && deleted.contains("pane=\"visitListCopy\""),
+        "Delete did not isolate descendant target bindings");
+    repeatHistory(pane, document, pasted, deleted);
+    document
+        .save(document.snapshot().toCompletableFuture().get().revision())
+        .toCompletableFuture()
+        .get();
+    check(
+        java.nio.file.Files.readString(
+                java.nio.file.Path.of(document.snapshot().toCompletableFuture().get().document()))
+            .equals(deleted),
+        "Structural save changed source");
+    click(pane, "Interactive preview");
+    await(
+        () ->
+            fx(
+                () ->
+                    pane.lookupAll(".label").stream()
+                        .anyMatch(
+                            n ->
+                                n instanceof Label l
+                                    && "Interactive preview running from captured drafts"
+                                        .equals(l.getText()))));
+    click(pane, "Stop preview");
+    await(() -> pane.interactivePid() < 0);
+    structureSelect(pane, "rankInput");
+    click(pane, "Copy subtree");
+    var file = java.nio.file.Path.of(document.snapshot().toCompletableFuture().get().document());
+    var root = file.getParent();
+    while (root != null
+        && !java.nio.file.Files.isRegularFile(root.resolve(".neitzel-fx-designer/host.properties")))
+      root = root.getParent();
+    check(root != null, "Fixture host configuration absent");
+    var launch =
+        de.neitzel.fxdesigner.workflow.HostLaunch.load(
+            root.resolve(".neitzel-fx-designer/host.properties"));
+    var destination = file.resolveSibling("AddressForm.fxml");
+    try (var otherDocument =
+        pane.kit().host().documents().open(destination.toUri()).toCompletableFuture().get()) {
+      String original = documentText(otherDocument);
+      var other = fx(() -> new DesignerPane(pane.kit().host(), launch, destination));
+      var stage =
+          fx(
+              () -> {
+                var window = new javafx.stage.Stage();
+                window.setScene(new javafx.scene.Scene(other, 1200, 850));
+                window.show();
+                return window;
+              });
+      try {
+        await(() -> fx(() -> other.kit().editor().getFxomDocument() != null));
+        bindingTab(other, "Structure");
+        structureSelect(other, "");
+        click(other, "Paste subtree");
+        await(() -> !documentText(otherDocument).equals(original));
+        String cross = documentText(otherDocument);
+        check(
+            cross.contains("rankInputCopy") && cross.contains("path=\"rank\""),
+            "Cross-View paste lost binding payload");
+        check(
+            fx(
+                () ->
+                    ((Label) other.lookup("#structure-status"))
+                        .getText()
+                        .contains("Model declarations differ")),
+            "Cross-View context mismatch not exposed");
+        bindingTab(other, "Direct bindings");
+        await(
+            () ->
+                fx(
+                    () ->
+                        ((Label) other.lookup("#direct-status"))
+                            .getText()
+                            .contains("Unknown or unresolved Model path: rank")));
+        repeatHistory(other, otherDocument, original, cross);
+        click(other, "Render drafts");
+        await(
+            () ->
+                fx(
+                    () ->
+                        other.lookupAll(".label").stream()
+                            .anyMatch(
+                                n ->
+                                    n instanceof Label l
+                                        && l.getText() != null
+                                        && l.getText().startsWith("Preview blocked:")
+                                        && l.getText().contains("rank"))));
+        set(otherDocument, original);
+        await(() -> fx(() -> source(other).getText().equals(original)));
+      } finally {
+        fx(
+            () -> {
+              other.close();
+              stage.close();
+              return null;
+            });
+      }
+    }
+    set(document, full);
+    await(() -> fx(() -> source(pane).getText().equals(full)));
+    System.out.println(
+        "PASS reference-safe structure: rename, subtree copy/delete, single-step exact history,"
+            + " save/load, cross-View paste and destination validation");
+  }
+
   private static void tableField(DesignerPane pane, String field, String value) throws Exception {
     fx(
         () -> {
@@ -1527,6 +1707,7 @@ public final class ProjectionHostChecks {
     repeatBindingEdits(pane, document, full);
     tableDiscovery(pane, document, full);
     tableEdits(pane, document, full);
+    structureEdits(pane, document, full);
     document
         .save(document.snapshot().toCompletableFuture().get().revision())
         .toCompletableFuture()

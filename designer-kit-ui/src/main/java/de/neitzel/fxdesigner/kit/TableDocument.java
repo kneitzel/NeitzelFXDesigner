@@ -121,10 +121,10 @@ final class TableDocument {
     return List.of(xml.append(parent, node, ""));
   }
 
-  List<Replacement> removeTable(int index) {
+  List<Replacement> removeTable(int index) throws Exception {
     if (table(index) == xml.document.getDocumentElement())
       throw new IllegalArgumentException("A root Table cannot be removed; edit in Source");
-    return remove(index);
+    return new ReferenceDocument(xml.text).delete(index).edits();
   }
 
   List<Replacement> writeColumn(
