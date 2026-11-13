@@ -3,7 +3,9 @@
   <description>Shared Kit designer with isolated target previews and IDE-owned FXML documents.</description>
   <depends>com.intellij.modules.platform</depends>
   <depends>com.intellij.problemsView</depends>
+  <depends>com.intellij.modules.lang</depends>
   <extensions defaultExtensionNs="com.intellij">
+    <annotator language="XML" implementationClass="de.neitzel.fxdesigner.intellij.DiagnosticAnnotator"/>
     <fileEditorProvider implementation="de.neitzel.fxdesigner.intellij.DesignerEditorProvider"/>
   </extensions>
 </idea-plugin>

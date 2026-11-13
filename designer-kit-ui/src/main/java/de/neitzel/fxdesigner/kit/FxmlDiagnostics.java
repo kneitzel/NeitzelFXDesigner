@@ -12,10 +12,14 @@ final class FxmlDiagnostics {
   static List<Diagnostic> local(DocumentSnapshot source) {
     var messages = new LinkedHashSet<String>();
     int offset = 0;
+    var located = new ArrayList<Diagnostic>();
     try {
       var xml = new BindingDocument(source.text());
       offset = xml.source.tags.getFirst().start();
-      messages.addAll(xml.errors());
+      located.addAll(DiagnosticActions.localBindings(source, xml));
+      var detailed =
+          located.stream().map(Diagnostic::message).collect(java.util.stream.Collectors.toSet());
+      xml.errors().stream().filter(m -> !detailed.contains(m)).forEach(messages::add);
       messages.addAll(new TableDocument(source.text()).errors());
       messages.addAll(new ReferenceDocument(source.text()).referenceErrors());
     } catch (Exception e) {
@@ -24,7 +28,9 @@ final class FxmlDiagnostics {
       messages.add(String.valueOf(e.getMessage()));
     }
     int origin = offset;
-    return messages.stream().map(m -> diagnostic(source, "FXML", "ERROR", m, origin)).toList();
+    located.addAll(
+        messages.stream().map(m -> diagnostic(source, "FXML", "ERROR", m, origin)).toList());
+    return List.copyOf(located);
   }
 
   static List<Diagnostic> target(DocumentSnapshot source, List<Problem> problems) {
@@ -55,8 +61,8 @@ final class FxmlDiagnostics {
         if (matches.isEmpty()) matches.add(0);
         for (int i : matches)
           result.add(
-              diagnostic(
-                  source, "Bindings", p.severity(), p.message(), xml.source.tags.get(i).start()));
+              DiagnosticActions.at(
+                  source, xml, i, "Bindings", Severity.valueOf(p.severity()), p.message(), true));
       }
     } catch (Exception e) {
       return local(source);
@@ -78,7 +84,9 @@ final class FxmlDiagnostics {
         operation,
         Severity.valueOf(severity),
         message,
-        Optional.of(new Location(source.document(), offset)));
+        Optional.of(new Location(source.document(), offset)),
+        Optional.of(new SourceRange(offset, Math.min(source.text().length(), offset + 1))),
+        List.of());
   }
 
   static int offset(String text, int line, int column) {

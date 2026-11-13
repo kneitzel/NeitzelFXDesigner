@@ -47,6 +47,16 @@ final class IntellijDiagnostics
       DocumentSnapshot source,
       String context,
       List<HostServices.Diagnostic> diagnostics) {
+    replace(owner, source, context, diagnostics, fix -> {});
+  }
+
+  @Override
+  public void replace(
+      String owner,
+      DocumentSnapshot source,
+      String context,
+      List<HostServices.Diagnostic> diagnostics,
+      java.util.function.Consumer<HostServices.QuickFix> apply) {
     var captured = List.copyOf(diagnostics);
     edt(
         () -> {
@@ -69,6 +79,7 @@ final class IntellijDiagnostics
             ProblemsCollector.getInstance(project).problemAppeared(p);
           }
           owned.put(owner, entries);
+          DiagnosticAnnotations.get(project).replace(owner, file, document, captured, apply);
         });
   }
 
@@ -78,6 +89,7 @@ final class IntellijDiagnostics
   }
 
   private void remove(String owner) {
+    DiagnosticAnnotations.get(project).clear(owner);
     var old = owned.remove(owner);
     if (old != null) old.forEach(ProblemsCollector.getInstance(project)::problemDisappeared);
   }
