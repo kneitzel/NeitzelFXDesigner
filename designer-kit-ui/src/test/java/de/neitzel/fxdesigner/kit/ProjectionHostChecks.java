@@ -675,6 +675,146 @@ public final class ProjectionHostChecks {
     await(() -> fx(() -> source(pane).getText().equals(after)));
   }
 
+  private static void tableField(DesignerPane pane, String field, String value) throws Exception {
+    fx(
+        () -> {
+          ((TextField) pane.lookup("#table-" + field)).setText(value);
+          return null;
+        });
+  }
+
+  private static void tableSelect(DesignerPane pane, String list, int index) throws Exception {
+    fx(
+        () -> {
+          ((ListView<?>) pane.lookup("#table-" + list)).getSelectionModel().select(index);
+          return null;
+        });
+  }
+
+  private static void tableEdits(DesignerPane pane, DocumentSession document, String full)
+      throws Exception {
+    set(document, full);
+    await(() -> fx(() -> source(pane).getText().equals(full)));
+    bindingTab(pane, "Table / Columns");
+    tableSelect(pane, "bindings", 0);
+    tableSelect(pane, "columns", 0);
+    tableField(pane, "header", "Street & address");
+    tableField(pane, "width", "180");
+    check(documentText(document).equals(full), "Table form changed source before Apply");
+    click(pane, "Apply Column");
+    await(() -> !documentText(document).equals(full));
+    String edited = documentText(document);
+    check(
+        edited.contains("header=\"Street &amp; address\"") && edited.contains("width=\"180\""),
+        "Column fields missing");
+    repeatHistory(pane, document, full, edited);
+    // A temporary duplicate is saveable, but cannot start a new preview.
+    tableSelect(pane, "bindings", 0);
+    click(pane, "New Column");
+    tableField(pane, "attribute", "street");
+    tableField(pane, "header", "Second");
+    click(pane, "Apply Column");
+    await(() -> !documentText(document).equals(edited));
+    String duplicate = documentText(document);
+    repeatHistory(pane, document, edited, duplicate);
+    document
+        .save(document.snapshot().toCompletableFuture().get().revision())
+        .toCompletableFuture()
+        .get();
+    check(
+        java.nio.file.Files.readString(
+                java.nio.file.Path.of(document.snapshot().toCompletableFuture().get().document()))
+            .equals(duplicate),
+        "Table invalid draft not saved");
+    click(pane, "Render drafts");
+    await(
+        () ->
+            fx(
+                () ->
+                    pane.lookupAll(".label").stream()
+                        .anyMatch(
+                            n ->
+                                n instanceof Label l
+                                    && l.getText() != null
+                                    && l.getText().startsWith("Preview blocked:")
+                                    && l.getText().contains("Duplicate Column"))));
+    tableSelect(pane, "bindings", 0);
+    tableSelect(pane, "columns", 1);
+    click(pane, "Column up");
+    await(() -> !documentText(document).equals(duplicate));
+    String moved = documentText(document);
+    repeatHistory(pane, document, duplicate, moved);
+    check(
+        moved.indexOf("header=\"Second\"") < moved.indexOf("header=\"Street &amp; address\""),
+        "Column order not changed");
+    tableSelect(pane, "bindings", 0);
+    tableSelect(pane, "columns", 0);
+    click(pane, "Column down");
+    await(() -> documentText(document).equals(duplicate));
+    repeatHistory(pane, document, moved, duplicate);
+    tableSelect(pane, "bindings", 0);
+    tableSelect(pane, "columns", 1);
+    click(pane, "Remove Column");
+    await(() -> !documentText(document).equals(duplicate));
+    String removed = documentText(document);
+    repeatHistory(pane, document, duplicate, removed);
+    tableSelect(pane, "bindings", 0);
+    tableField(pane, "row", "fixture.components.AddressForm");
+    click(pane, "Apply Table");
+    await(() -> !documentText(document).equals(removed));
+    String configured = documentText(document);
+    repeatHistory(pane, document, removed, configured);
+    tableSelect(pane, "bindings", 0);
+    click(pane, "Remove Table");
+    await(() -> !documentText(document).equals(configured));
+    String noTable = documentText(document);
+    repeatHistory(pane, document, configured, noTable);
+    click(pane, "New Table");
+    tableField(pane, "collection", "visits");
+    tableField(pane, "row", "fixture.components.VisitRow");
+    click(pane, "Apply Table");
+    await(() -> !documentText(document).equals(noTable));
+    String created = documentText(document);
+    repeatHistory(pane, document, noTable, created);
+    tableSelect(pane, "bindings", 0);
+    click(pane, "New Column");
+    tableField(pane, "attribute", "street");
+    tableField(pane, "header", "Street");
+    tableField(pane, "width", "160");
+    click(pane, "Apply Column");
+    await(() -> !documentText(document).equals(created));
+    String valid = documentText(document);
+    repeatHistory(pane, document, created, valid);
+    document
+        .save(document.snapshot().toCompletableFuture().get().revision())
+        .toCompletableFuture()
+        .get();
+    check(
+        java.nio.file.Files.readString(
+                java.nio.file.Path.of(document.snapshot().toCompletableFuture().get().document()))
+            .equals(valid),
+        "Table save changed source");
+    click(pane, "Interactive preview");
+    await(
+        () ->
+            fx(
+                () ->
+                    pane.lookupAll(".label").stream()
+                        .anyMatch(
+                            n ->
+                                n instanceof Label l
+                                    && "Interactive preview running from captured drafts"
+                                        .equals(l.getText()))));
+    check(pane.interactivePid() > 0, "Table preview worker missing");
+    click(pane, "Stop preview");
+    await(() -> pane.interactivePid() < 0);
+    set(document, full);
+    await(() -> fx(() -> source(pane).getText().equals(full)));
+    System.out.println(
+        "PASS Table/Column inspector: CRUD, reorder, exact undo/redo, invalid save, preview gating"
+            + " and target load");
+  }
+
   private static void repeatBindingEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     String base =
@@ -1273,6 +1413,7 @@ public final class ProjectionHostChecks {
     directBindingEdits(pane, document, full);
     computedBindingEdits(pane, document, full);
     repeatBindingEdits(pane, document, full);
+    tableEdits(pane, document, full);
     document
         .save(document.snapshot().toCompletableFuture().get().revision())
         .toCompletableFuture()

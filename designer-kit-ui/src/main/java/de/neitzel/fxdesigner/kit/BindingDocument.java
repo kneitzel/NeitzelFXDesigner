@@ -104,7 +104,7 @@ final class BindingDocument {
         entries.add(new Entry(indexes.get(e), values(e), !hasElementChildren(e)));
   }
 
-  private boolean named(Element e, String type) {
+  boolean named(Element e, String type) {
     if (e.getTagName().equals(PACKAGE + type)) return true;
     if (!e.getTagName().equals(type)) return false;
     boolean own = imports.contains(PACKAGE + type) || imports.contains(PACKAGE + "*");
@@ -372,7 +372,7 @@ final class BindingDocument {
     return text.contains("\r\n") ? "\r\n" : "\n";
   }
 
-  private Replacement append(Element container, String child, String attributes) {
+  Replacement append(Element container, String child, String attributes) {
     var t = source.tags.get(indexes.get(container));
     String eol = newline();
     if (t.selfClosing())
