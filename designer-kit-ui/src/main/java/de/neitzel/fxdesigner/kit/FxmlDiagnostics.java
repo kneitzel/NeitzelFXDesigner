@@ -1,0 +1,92 @@
+package de.neitzel.fxdesigner.kit;
+
+import de.neitzel.fxdesigner.contracts.DocumentSnapshot;
+import de.neitzel.fxdesigner.host.HostServices.*;
+import de.neitzel.fxdesigner.protocol.BindingMetadata.Problem;
+import java.util.*;
+import org.w3c.dom.Element;
+import org.xml.sax.SAXParseException;
+
+/** Maps shared validation evidence to the authoritative FXML, never to the Kit projection. */
+final class FxmlDiagnostics {
+  static List<Diagnostic> local(DocumentSnapshot source) {
+    var messages = new LinkedHashSet<String>();
+    int offset = 0;
+    try {
+      var xml = new BindingDocument(source.text());
+      offset = xml.source.tags.getFirst().start();
+      messages.addAll(xml.errors());
+      messages.addAll(new TableDocument(source.text()).errors());
+      messages.addAll(new ReferenceDocument(source.text()).referenceErrors());
+    } catch (Exception e) {
+      if (e instanceof SAXParseException parse)
+        offset = offset(source.text(), parse.getLineNumber() - 1, parse.getColumnNumber() - 1);
+      messages.add(String.valueOf(e.getMessage()));
+    }
+    int origin = offset;
+    return messages.stream().map(m -> diagnostic(source, "FXML", "ERROR", m, origin)).toList();
+  }
+
+  static List<Diagnostic> target(DocumentSnapshot source, List<Problem> problems) {
+    var result = new LinkedHashSet<Diagnostic>();
+    try {
+      var xml = new BindingDocument(source.text());
+      for (var p : problems) {
+        var matches = new ArrayList<Integer>();
+        for (int i = 0; i < xml.elements.size(); i++) {
+          var e = xml.elements.get(i);
+          if ((xml.named(e, "DirectBinding") || xml.named(e, "ComputedBinding"))
+              && property(e, "control").equals(p.control())
+              && property(e, "property").equals(p.property())) matches.add(i);
+          else if (xml.named(e, "Repeat")
+              && p.property().equals("children")
+              && property(e, "pane").equals(p.control())) matches.add(i);
+        }
+        if (matches.isEmpty()) {
+          for (int i = 0; i < xml.elements.size(); i++) {
+            var e = xml.elements.get(i);
+            if ((!p.control().isEmpty()
+                    && e.getAttributeNS(BindingDocument.FX, "id").equals(p.control()))
+                || xml.named(e, "Table") && p.control().equals("Table #" + i)) matches.add(i);
+          }
+        }
+        // Unknown or aggregate origins remain at the document root, not a guessed Java/Row
+        // location.
+        if (matches.isEmpty()) matches.add(0);
+        for (int i : matches)
+          result.add(
+              diagnostic(
+                  source, "Bindings", p.severity(), p.message(), xml.source.tags.get(i).start()));
+      }
+    } catch (Exception e) {
+      return local(source);
+    }
+    return List.copyOf(result);
+  }
+
+  private static String property(Element e, String name) {
+    if (e.hasAttribute(name)) return e.getAttribute(name);
+    for (var n = e.getFirstChild(); n != null; n = n.getNextSibling())
+      if (n instanceof Element child && child.getTagName().equals(name))
+        return child.getTextContent().trim();
+    return "";
+  }
+
+  private static Diagnostic diagnostic(
+      DocumentSnapshot source, String operation, String severity, String message, int offset) {
+    return new Diagnostic(
+        operation,
+        Severity.valueOf(severity),
+        message,
+        Optional.of(new Location(source.document(), offset)));
+  }
+
+  static int offset(String text, int line, int column) {
+    int at = 0;
+    for (int n = 0; n < line && at < text.length(); n++) {
+      int next = text.indexOf('\n', at);
+      at = next < 0 ? text.length() : next + 1;
+    }
+    return Math.min(text.length(), at + Math.max(0, column));
+  }
+}

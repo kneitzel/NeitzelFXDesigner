@@ -691,6 +691,75 @@ public final class ProjectionHostChecks {
         });
   }
 
+  @SuppressWarnings("unchecked")
+  private static java.util.List<de.neitzel.fxdesigner.host.HostServices.Diagnostic> diagnostics(
+      DesignerPane pane) throws Exception {
+    return fx(
+        () ->
+            java.util.List.copyOf(
+                ((ListView<de.neitzel.fxdesigner.host.HostServices.Diagnostic>)
+                        pane.lookup("#diagnostics-list"))
+                    .getItems()));
+  }
+
+  private static void diagnosticsEdits(DesignerPane pane, DocumentSession document, String full)
+      throws Exception {
+    String invalid = full.replace("path=\"rank\"", "path=\"diagnosticMissing\"");
+    set(document, invalid);
+    await(() -> fx(() -> source(pane).getText().equals(invalid)));
+    bindingTab(pane, "Problems");
+    click(pane, "Validate View");
+    await(
+        () -> diagnostics(pane).stream().anyMatch(d -> d.message().contains("diagnosticMissing")));
+    var problem =
+        diagnostics(pane).stream()
+            .filter(d -> d.message().contains("diagnosticMissing"))
+            .findFirst()
+            .orElseThrow();
+    int offset = problem.location().orElseThrow().offset();
+    check(
+        invalid.substring(offset).startsWith("<DirectBinding"),
+        "Diagnostic did not locate authoritative binding declaration");
+    fx(
+        () -> {
+          ((ListView<de.neitzel.fxdesigner.host.HostServices.Diagnostic>)
+                  pane.lookup("#diagnostics-list"))
+              .getSelectionModel()
+              .select(problem);
+          return null;
+        });
+    click(pane, "Go to FXML");
+    await(() -> fx(() -> source(pane).getCaretPosition() == offset));
+    check(documentText(document).equals(invalid), "Diagnostic navigation mutated source");
+    set(document, full);
+    await(() -> fx(() -> source(pane).getText().equals(full)));
+    await(
+        () -> diagnostics(pane).stream().noneMatch(d -> d.message().contains("diagnosticMissing")));
+    repeatHistory(pane, document, invalid, full);
+    bindingTab(pane, "Problems");
+    click(pane, "Validate View");
+    await(
+        () ->
+            fx(
+                () ->
+                    ((Label) pane.lookup("#diagnostics-state"))
+                        .getText()
+                        .startsWith("Current successful build")));
+    check(
+        diagnostics(pane).stream()
+            .noneMatch(d -> d.severity() == de.neitzel.fxdesigner.host.HostServices.Severity.ERROR),
+        "Corrected source retained error diagnostics");
+    set(document, "<VBox>\n<Label>\n</VBox>");
+    await(() -> diagnostics(pane).stream().anyMatch(d -> d.operation().equals("FXML")));
+    set(document, full);
+    await(() -> fx(() -> source(pane).getText().equals(full)));
+    await(() -> diagnostics(pane).isEmpty());
+    click(pane, "Split");
+    System.out.println(
+        "PASS shared diagnostics: authoritative binding location, source navigation, stale"
+            + " withdrawal, correction, exact undo/redo and malformed FXML recovery");
+  }
+
   private static void structureEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     String base =
@@ -1708,6 +1777,7 @@ public final class ProjectionHostChecks {
     tableDiscovery(pane, document, full);
     tableEdits(pane, document, full);
     structureEdits(pane, document, full);
+    diagnosticsEdits(pane, document, full);
     document
         .save(document.snapshot().toCompletableFuture().get().revision())
         .toCompletableFuture()

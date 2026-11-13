@@ -2,6 +2,7 @@
   <id>de.neitzel.fxdesigner</id><name>Neitzel FX Designer</name><vendor>Neitzel</vendor>
   <description>Shared Kit designer with isolated target previews and IDE-owned FXML documents.</description>
   <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.problemsView</depends>
   <extensions defaultExtensionNs="com.intellij">
     <fileEditorProvider implementation="de.neitzel.fxdesigner.intellij.DesignerEditorProvider"/>
   </extensions>

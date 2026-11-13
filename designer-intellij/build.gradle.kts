@@ -18,6 +18,7 @@ dependencies {
     intellijPlatform {
         local(providers.gradleProperty("ideaHome").orElse(providers.environmentVariable("IDEA_HOME")))
         testFramework(TestFrameworkType.Platform)
+        bundledPlugin("com.intellij.problemsView")
     }
     // Maven platform profiles are not selected by Gradle: include the qualified macOS natives explicitly.
     listOf("base", "controls", "fxml", "graphics", "media", "swing", "web").forEach {
