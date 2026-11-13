@@ -16,7 +16,7 @@ A target occupied by another DirectBinding or ComputedBinding requires **Replace
 
 Structural diagnostics cover duplicate targets, missing/ambiguous fx:id, empty property, malformed/missing Model path and invalid direction. [Converter discovery and binding validation](converter-validation.md) now add target-side path/property/type and capability checks, a shared chooser, and automatic validation before new previews. Saving and source repair remain available on errors.
 
-[Custom ViewModel discovery and Computed validation](viewmodel-computed-validation.md) are implemented. Generated metadata, Repeat/Table authoring, complete semantic diagnostics and identifier rename/copy/subtree-delete reference repair remain later stage-4 work.
+[Custom ViewModel discovery and Computed validation](viewmodel-computed-validation.md) are implemented. [Repeat authoring](repeat-binding-inspector.md) is implemented. Generated metadata, Table authoring, complete semantic diagnostics and identifier rename/copy/subtree-delete reference repair remain later stage-4 work.
 
 ## Automated qualification
 

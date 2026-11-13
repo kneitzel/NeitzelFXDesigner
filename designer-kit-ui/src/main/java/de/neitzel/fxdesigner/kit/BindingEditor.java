@@ -20,7 +20,10 @@ final class BindingEditor extends VBox {
       property = field("property"),
       path = field("path"),
       converter = field("converter"),
-      method = field("method");
+      method = field("method"),
+      pane = field("pane"),
+      component = field("component"),
+      collection = field("collection");
   private final ComboBox<BindingMetadata.Computed> methods = new ComboBox<>();
   private final BindingDocument.Kind kind;
   private final ComboBox<BindingMetadata.Converter> converters = new ComboBox<>();
@@ -43,9 +46,11 @@ final class BindingEditor extends VBox {
       Consumer<BindingDocument.Values> discover) {
     this.kind = kind;
     boolean computed = kind == BindingDocument.Kind.COMPUTED;
-    String prefix = computed ? "computed-" : "direct-";
+    boolean repeat = kind == BindingDocument.Kind.REPEAT;
+    String prefix = repeat ? "repeat-" : computed ? "computed-" : "direct-";
     this.navigate = navigate;
-    for (var field : java.util.List.of(control, property, path, converter, method))
+    for (var field :
+        java.util.List.of(control, property, path, converter, method, pane, component, collection))
       field.setId(prefix + field.getId());
     methods.setId("computed-sources");
     methods.setPrefWidth(680);
@@ -59,6 +64,12 @@ final class BindingEditor extends VBox {
       fresh.setText("New Computed binding");
       apply.setText("Apply Computed binding");
       remove.setText("Remove Computed binding");
+    }
+    if (repeat) {
+      inspect.setText("Validate Repeat bindings");
+      fresh.setText("New Repeat binding");
+      apply.setText("Apply Repeat binding");
+      remove.setText("Remove Repeat binding");
     }
     setSpacing(5);
     converters.setId("direct-converters");
@@ -83,9 +94,11 @@ final class BindingEditor extends VBox {
     fresh.setOnAction(
         e ->
             newBinding(
-                computed
-                    ? BindingDocument.Values.computed("", "", "")
-                    : new BindingDocument.Values("", "", "", "both", "")));
+                repeat
+                    ? BindingDocument.Values.repeat("", "", "")
+                    : computed
+                        ? BindingDocument.Values.computed("", "", "")
+                        : new BindingDocument.Values("", "", "", "both", "")));
     apply.setOnAction(
         e ->
             edit.accept(new Intent(kind, source, selected, values(), false, replace.isSelected())));
@@ -101,7 +114,7 @@ final class BindingEditor extends VBox {
               fill(b.values());
               replace.setSelected(false);
               buttons();
-              if (!followingCanvas) navigate.accept(b.values().control());
+              if (!followingCanvas) navigate.accept(b.values().target());
               if (!b.editable())
                 status.setText(
                     "Nested property elements are preserved. Edit this declaration in Source, or"
@@ -110,7 +123,7 @@ final class BindingEditor extends VBox {
     var grid = new GridPane();
     grid.setHgap(8);
     grid.setVgap(4);
-    if (!computed)
+    if (!computed && !repeat)
       grid.addRow(
           0,
           new Label("Control (fx:id)"),
@@ -119,19 +132,23 @@ final class BindingEditor extends VBox {
           property,
           new Label("Direction"),
           direction);
-    if (!computed)
+    if (!computed && !repeat)
       grid.addRow(1, new Label("Model path"), path, new Label("Converter (optional)"), converter);
-    else {
+    else if (computed) {
       grid.addRow(0, new Label("Control (fx:id)"), control, new Label("Property"), property);
       grid.addRow(1, new Label("Controller method"), method);
       for (var field : java.util.List.of(control, property))
         field.textProperty().addListener((o, a, b) -> methods.getItems().clear());
     }
+    if (repeat) {
+      grid.addRow(0, new Label("Pane (fx:id)"), pane, new Label("Collection path"), collection);
+      grid.addRow(1, new Label("Component class"), component);
+    }
     getChildren()
         .addAll(
             bindings,
             grid,
-            new HBox(8, inspect, computed ? methods : converters),
+            repeat ? new HBox(8, inspect) : new HBox(8, inspect, computed ? methods : converters),
             new HBox(8, fresh, apply, remove, replace),
             status);
     buttons();
@@ -145,6 +162,9 @@ final class BindingEditor extends VBox {
   }
 
   private BindingDocument.Values values() {
+    if (kind == BindingDocument.Kind.REPEAT)
+      return BindingDocument.Values.repeat(
+          pane.getText().trim(), component.getText().trim(), collection.getText().trim());
     if (kind == BindingDocument.Kind.COMPUTED)
       return BindingDocument.Values.computed(
           control.getText().trim(), property.getText().trim(), method.getText().trim());
@@ -163,6 +183,9 @@ final class BindingEditor extends VBox {
     direction.setValue(v.direction());
     converter.setText(v.converter());
     method.setText(v.method());
+    pane.setText(v.pane());
+    component.setText(v.component());
+    collection.setText(v.collection());
   }
 
   void newBinding(BindingDocument.Values v) {
@@ -214,9 +237,9 @@ final class BindingEditor extends VBox {
   void selectControl(String id) {
     if (loading || id == null) return;
     var selected = bindings.getSelectionModel().getSelectedItem();
-    if (selected != null && selected.values().control().equals(id)) return;
+    if (selected != null && selected.values().target().equals(id)) return;
     bindings.getItems().stream()
-        .filter(e -> e.values().control().equals(id))
+        .filter(e -> e.values().target().equals(id))
         .findFirst()
         .ifPresent(
             e -> {
@@ -250,6 +273,21 @@ final class BindingEditor extends VBox {
                                 + ": "
                                 + p.message())
                     .collect(java.util.stream.Collectors.joining("\n"))));
+    if (kind == BindingDocument.Kind.REPEAT) {
+      try {
+        var errors = new BindingDocument(source, kind).errors();
+        status.setText(
+            provenance
+                + "\n"
+                + (errors.isEmpty() ? "No structural binding errors." : String.join("\n", errors))
+                + "\n"
+                + "Collection and Component compatibility have not been checked. Render drafts to"
+                + " test them.");
+      } catch (Exception error) {
+        status.setText("Validation unavailable: " + error.getMessage());
+      }
+      return;
+    }
     if (requested == null || !values().equals(requested)) return;
     if (kind == BindingDocument.Kind.COMPUTED) {
       methods.getItems().setAll(metadata.computed());

@@ -237,4 +237,108 @@ class BindingDocumentTest {
             .entries
             .isEmpty());
   }
+
+  private BindingDocument repeats(String text) throws Exception {
+    return new BindingDocument(text, BindingDocument.Kind.REPEAT);
+  }
+
+  @Test
+  void repeatCreatesContainersAndEscapesFields() throws Exception {
+    for (String root :
+        List.of(
+            "<VBox/>",
+            "<VBox xmlns:f='http://javafx.com/fxml/1'><f:define/></VBox>",
+            "<VBox xmlns:f='http://javafx.com/fxml/1'><f:define><"
+                + P
+                + "BindingList><elements/></"
+                + P
+                + "BindingList></f:define></VBox>")) {
+      String text = "<?neitzel-model app.Person?>\r\n" + root;
+      var value = BindingDocument.Values.repeat("pane", "app.Child", "a'&<");
+      String result = apply(text, repeats(text).write(null, value, false));
+      assertEquals(value, repeats(result).entries.getFirst().values());
+      assertTrue(result.startsWith("<?neitzel-model app.Person?>\r\n"));
+      assertFalse(result.contains(" control="));
+      assertTrue(repeats(result).errors().stream().anyMatch(e -> e.contains("Repeat collection")));
+    }
+  }
+
+  private String repeatSource() {
+    return existing()
+        .replace(
+            "<app.Unknown",
+            "<Repeat pane = 'rows' component='app.Child' collection = 'visits' custom='keep'><!--"
+                + " inner --></Repeat><app.Unknown")
+        .replace("</VBox>", "<VBox fx:id='rows'/><VBox fx:id='other'/></VBox>");
+  }
+
+  @Test
+  void repeatChangesAllFieldsWithoutRewritingOtherBindings() throws Exception {
+    String text = repeatSource();
+    var doc = repeats(text);
+    int index = doc.entries.getFirst().index();
+    var value = BindingDocument.Values.repeat("other", "app.OtherChild", "home.visits");
+    String changed = apply(text, doc.write(index, value, false));
+    assertEquals(
+        text.replace("pane = 'rows'", "pane = 'other'")
+            .replace("component='app.Child'", "component='app.OtherChild'")
+            .replace("collection = 'visits'", "collection = 'home.visits'"),
+        changed);
+    assertTrue(repeats(changed).write(index, value, false).isEmpty());
+    String removed = apply(changed, repeats(changed).remove(index));
+    assertTrue(repeats(removed).entries.isEmpty());
+    assertEquals(1, new BindingDocument(removed).entries.size());
+    assertTrue(removed.contains("<!-- preserve -->"));
+  }
+
+  @Test
+  void repeatConflictsAreScopedToThePaneAndReplacedAtomically() throws Exception {
+    String text =
+        repeatSource()
+            .replace(
+                "<app.Unknown",
+                "<Repeat pane='rows' component='app.Child' collection='visits'/><app.Unknown");
+    var doc = repeats(text);
+    var value = BindingDocument.Values.repeat("rows", "app.NewChild", "visits");
+    assertTrue(doc.errors().stream().anyMatch(e -> e.contains("Duplicate Repeat pane")));
+    assertThrows(BindingDocument.Conflict.class, () -> doc.write(null, value, false));
+    String result = apply(text, doc.write(null, value, true));
+    assertEquals(1, repeats(result).entries.size());
+    assertEquals(1, new BindingDocument(result).entries.size());
+    assertTrue(repeats(result).errors().isEmpty());
+    // A DirectBinding to a property of the same pane remains independent.
+    var direct = new BindingDocument.Values("rows", "visible", "name", "view", "");
+    String withDirect = apply(result, new BindingDocument(result).write(null, direct, false));
+    assertEquals(1, repeats(withDirect).entries.size());
+  }
+
+  @Test
+  void repeatNestedSyntaxAndImportIdentityArePreserved() throws Exception {
+    String text =
+        repeatSource()
+            .replace(
+                "collection = 'visits' custom='keep'><!-- inner -->",
+                "custom='keep'><collection>visits</collection>");
+    var doc = repeats(text);
+    var entry = doc.entries.getFirst();
+    assertFalse(entry.editable());
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            doc.write(
+                entry.index(),
+                BindingDocument.Values.repeat("rows", "app.Child", "visits"),
+                false));
+    assertTrue(repeats(apply(text, doc.remove(entry.index()))).entries.isEmpty());
+    assertTrue(
+        repeats(text.replace("<?import de.neitzel.fx.view.*?>", "<?import app.Repeat?>"))
+            .entries
+            .isEmpty());
+    assertTrue(
+        repeats(repeatSource().replace("pane = 'rows'", "pane = 'missing'")).errors().stream()
+            .anyMatch(e -> e.contains("Missing or ambiguous Repeat pane")));
+    assertTrue(
+        repeats(repeatSource().replace("component='app.Child'", "component='' ")).errors().stream()
+            .anyMatch(e -> e.contains("Repeat Component")));
+  }
 }

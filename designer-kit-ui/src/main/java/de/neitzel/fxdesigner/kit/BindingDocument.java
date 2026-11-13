@@ -10,10 +10,15 @@ final class BindingDocument {
 
   enum Kind {
     DIRECT,
-    COMPUTED;
+    COMPUTED,
+    REPEAT;
 
     String element() {
-      return this == DIRECT ? "DirectBinding" : "ComputedBinding";
+      return switch (this) {
+        case DIRECT -> "DirectBinding";
+        case COMPUTED -> "ComputedBinding";
+        case REPEAT -> "Repeat";
+      };
     }
   }
 
@@ -23,18 +28,31 @@ final class BindingDocument {
       String path,
       String direction,
       String converter,
-      String method) {
+      String method,
+      String pane,
+      String component,
+      String collection) {
     Values(String control, String property, String path, String direction, String converter) {
-      this(control, property, path, direction, converter, "");
+      this(control, property, path, direction, converter, "", "", "", "");
+    }
+
+    static Values repeat(String pane, String component, String collection) {
+      return new Values("", "", "", "view", "", "", pane, component, collection);
+    }
+
+    String target() {
+      return pane.isEmpty() ? control : pane;
     }
 
     static Values computed(String control, String property, String method) {
-      return new Values(control, property, "", "view", "", method);
+      return new Values(control, property, "", "view", "", method, "", "", "");
     }
   }
 
   record Entry(int index, Values values, boolean editable) {
     public String toString() {
+      if (!values.pane().isEmpty())
+        return values.pane() + " ← " + values.collection() + " (" + values.component() + ")";
       return values.control()
           + "."
           + values.property()
@@ -115,6 +133,9 @@ final class BindingDocument {
   }
 
   private Values values(Element e) {
+    if (kind == Kind.REPEAT)
+      return Values.repeat(
+          e.getAttribute("pane"), e.getAttribute("component"), e.getAttribute("collection"));
     if (kind == Kind.COMPUTED)
       return Values.computed(
           e.getAttribute("control"), e.getAttribute("property"), e.getAttribute("method"));
@@ -170,7 +191,32 @@ final class BindingDocument {
           }
         }
       }
+    var panes = new HashSet<String>();
+    for (var e : elements)
+      if (binding(e, "Repeat")) {
+        if (hasElementChildren(e)) continue;
+        String pane = e.getAttribute("pane");
+        if (!panes.add(pane)) errors.add("Duplicate Repeat pane: " + pane);
+        if (ids.getOrDefault(pane, 0) != 1) errors.add("Missing or ambiguous Repeat pane: " + pane);
+        if (!qualifiedName(e.getAttribute("collection")))
+          errors.add("Invalid or missing Repeat collection: " + pane);
+        if (!qualifiedName(e.getAttribute("component")))
+          errors.add("Invalid or missing Repeat Component class: " + pane);
+      }
     return List.copyOf(errors);
+  }
+
+  private static boolean qualifiedName(String value) {
+    return value.matches(
+        "[\\p{javaJavaIdentifierStart}][\\p{javaJavaIdentifierPart}]*(\\.[\\p{javaJavaIdentifierStart}][\\p{javaJavaIdentifierPart}]*)*");
+  }
+
+  private boolean conflicts(Element e, Values value) {
+    if (kind == Kind.REPEAT)
+      return binding(e, "Repeat") && e.getAttribute("pane").equals(value.pane());
+    return (binding(e, "DirectBinding") || binding(e, "ComputedBinding"))
+        && e.getAttribute("control").equals(value.control())
+        && e.getAttribute("property").equals(value.property());
   }
 
   List<Replacement> remove(int index) {
@@ -180,23 +226,20 @@ final class BindingDocument {
   }
 
   List<Replacement> write(Integer index, Values value, boolean replaceConflicts) {
-    if (value.control().isBlank() || value.property().isBlank())
+    if (kind == Kind.REPEAT && value.pane().isBlank())
+      throw new IllegalArgumentException("Choose a pane");
+    if (kind != Kind.REPEAT && (value.control().isBlank() || value.property().isBlank()))
       throw new IllegalArgumentException("Choose a control and property");
     Element original = index == null ? null : entry(index);
     if (original != null && hasElementChildren(original))
       throw new IllegalArgumentException(
           "This declaration uses nested property elements; edit it in Source.");
-    var conflicts =
-        elements.stream()
-            .filter(
-                e ->
-                    e != original
-                        && (binding(e, "DirectBinding") || binding(e, "ComputedBinding"))
-                        && e.getAttribute("control").equals(value.control())
-                        && e.getAttribute("property").equals(value.property()))
-            .toList();
+    var conflicts = elements.stream().filter(e -> e != original && conflicts(e, value)).toList();
     if (!conflicts.isEmpty() && !replaceConflicts)
-      throw new Conflict(value.control() + "." + value.property());
+      throw new Conflict(
+          kind == Kind.REPEAT
+              ? "Repeat pane " + value.pane()
+              : value.control() + "." + value.property());
     var edits = new ArrayList<Replacement>();
     for (var e : conflicts) {
       var t = source.tags.get(indexes.get(e));
@@ -205,25 +248,33 @@ final class BindingDocument {
     if (original != null) {
       var changed = new LinkedHashMap<String, String>();
       Map<String, String> fields =
-          kind == Kind.COMPUTED
+          kind == Kind.REPEAT
               ? Map.of(
-                  "control",
-                  value.control(),
-                  "property",
-                  value.property(),
-                  "method",
-                  value.method())
-              : Map.of(
-                  "control",
-                  value.control(),
-                  "property",
-                  value.property(),
-                  "path",
-                  value.path(),
-                  "direction",
-                  value.direction(),
-                  "converter",
-                  value.converter());
+                  "pane",
+                  value.pane(),
+                  "component",
+                  value.component(),
+                  "collection",
+                  value.collection())
+              : kind == Kind.COMPUTED
+                  ? Map.of(
+                      "control",
+                      value.control(),
+                      "property",
+                      value.property(),
+                      "method",
+                      value.method())
+                  : Map.of(
+                      "control",
+                      value.control(),
+                      "property",
+                      value.property(),
+                      "path",
+                      value.path(),
+                      "direction",
+                      value.direction(),
+                      "converter",
+                      value.converter());
       for (var f : fields.entrySet())
         if (!original.getAttribute(f.getKey()).equals(f.getValue()))
           changed.put(
@@ -240,7 +291,19 @@ final class BindingDocument {
               + "\" property=\""
               + XmlSource.escape(value.property(), '"')
               + "\"";
-      if (kind == Kind.COMPUTED)
+      if (kind == Kind.REPEAT)
+        node =
+            "<"
+                + PACKAGE
+                + kind.element()
+                + " pane=\""
+                + XmlSource.escape(value.pane(), '"')
+                + "\" component=\""
+                + XmlSource.escape(value.component(), '"')
+                + "\" collection=\""
+                + XmlSource.escape(value.collection(), '"')
+                + "\"";
+      else if (kind == Kind.COMPUTED)
         node += " method=\"" + XmlSource.escape(value.method(), '"') + "\"";
       else
         node +=
