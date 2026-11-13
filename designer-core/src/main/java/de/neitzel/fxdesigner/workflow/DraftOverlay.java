@@ -12,6 +12,7 @@ public final class DraftOverlay implements AutoCloseable {
   private final SnapshotStore.Lease lease;
   private final Path directory;
   private final List<Path> runtime = new ArrayList<>();
+  private final Map<java.net.URI, String> resourceNames = new HashMap<>();
   private final Map<String, Long> revisions = new TreeMap<>();
 
   public DraftOverlay(SnapshotStore.Lease lease, List<DocumentSnapshot> drafts) throws Exception {
@@ -36,6 +37,7 @@ public final class DraftOverlay implements AutoCloseable {
         if (matches.size() != 1)
           throw new IOException("FXML draft has no unambiguous captured source root: " + file);
         String name = matches.iterator().next();
+        resourceNames.put(draft.document(), name);
         byte[] bytes = draft.text().getBytes(java.nio.charset.StandardCharsets.UTF_8);
         if (bytes.length > 1024 * 1024) throw new IOException("FXML draft exceeds 1 MiB");
         if (resources.putIfAbsent(name, bytes) != null)
@@ -130,6 +132,10 @@ public final class DraftOverlay implements AutoCloseable {
       result.add(target);
     }
     return List.copyOf(result);
+  }
+
+  public String resource(java.net.URI document) {
+    return Objects.requireNonNull(resourceNames.get(document), "Document is not captured");
   }
 
   public List<Path> runtime() {

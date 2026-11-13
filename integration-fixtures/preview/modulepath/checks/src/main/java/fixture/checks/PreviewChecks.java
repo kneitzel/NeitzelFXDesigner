@@ -41,6 +41,10 @@ public final class PreviewChecks {
 
   public static void main(String[] args) throws Exception {
     String mode = args[0];
+    if (mode.equals("viewmodels")) {
+      ViewModelRuntimeChecks.run();
+      return;
+    }
     if (mode.equals("unstable")
         || mode.equals("full")
         || mode.equals("full-empty")
@@ -129,6 +133,51 @@ public final class PreviewChecks {
             System.getProperty("fixture.converter.initialized") == null,
             "Discovery initialized Converter");
       }
+      check(
+          metadata.viewModel().equals("fixture.components.PersonViewModel"),
+          "Explicit custom ViewModel");
+      check(
+          metadata.attributes().stream().anyMatch(a -> a.path().equals("badge")),
+          "Custom property absent");
+      check(
+          metadata.computed().stream().anyMatch(m -> m.method().equals("#greeting")),
+          "Computed method absent");
+      for (String resource : java.util.List.of("Replacement", "BadgeCard")) {
+        String path = "fixture/components/" + resource + ".fxml";
+        try (var in = loader.getResourceAsStream(path)) {
+          var result =
+              BindingDiscovery.inspect(
+                  new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8),
+                  "badge",
+                  "view",
+                  "badge",
+                  "text",
+                  path,
+                  loader);
+          check(result.problems().isEmpty(), "Custom resource rejected: " + result.problems());
+          check(
+              result
+                  .controller()
+                  .equals(
+                      "fixture.components."
+                          + (resource.equals("BadgeCard") ? "BadgeCard" : "ReplacementController")),
+              "Wrong resource Controller");
+          check(
+              result.attributes().stream().anyMatch(a -> a.path().equals("badge")),
+              "Missing custom resource property");
+          if (resource.equals("Replacement"))
+            check(
+                result.attributes().stream().noneMatch(a -> a.path().equals("name")),
+                "Replacement inherited Model");
+        }
+      }
+      for (String key :
+          java.util.List.of(
+              "fixture.viewmodel.initialized",
+              "fixture.controller.initialized",
+              "fixture.replacement.initialized",
+              "fixture.badgecard.initialized"))
+        check(System.getProperty(key) == null, "Discovery initialized " + key);
       System.out.println("PASS bindings " + checks);
       return;
     }

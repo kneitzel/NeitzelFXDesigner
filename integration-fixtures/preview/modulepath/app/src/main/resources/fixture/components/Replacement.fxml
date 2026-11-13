@@ -1,0 +1,9 @@
+<?neitzel-model fixture.model.Person?>
+<?import javafx.scene.layout.VBox?><?import javafx.scene.control.TextField?><?import javafx.scene.control.Label?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="fixture.components.ReplacementController">
+<fx:define><de.neitzel.fx.view.BindingList>
+<de.neitzel.fx.view.DirectBinding control="badge" property="text" path="badge" direction="both"/>
+<de.neitzel.fx.view.ComputedBinding control="computed" property="text" method="#caption"/>
+</de.neitzel.fx.view.BindingList></fx:define>
+<TextField fx:id="badge"/><Label fx:id="computed"/>
+</VBox>

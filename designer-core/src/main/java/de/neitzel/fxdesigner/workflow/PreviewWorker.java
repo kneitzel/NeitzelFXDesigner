@@ -41,6 +41,10 @@ public final class PreviewWorker implements AutoCloseable {
     return process.onExit();
   }
 
+  public String resource(java.net.URI document) {
+    return overlay.resource(document);
+  }
+
   public DesignerConfiguration.Context context() throws Exception {
     return new com.fasterxml.jackson.databind.ObjectMapper()
         .readValue(
@@ -104,7 +108,7 @@ public final class PreviewWorker implements AutoCloseable {
               id,
               process.pid(),
               token,
-              Set.of("discover-v1", "render-rgba-v1", "layout-v1", "interactive-v1", "bindings-v2"),
+              Set.of("discover-v1", "render-rgba-v1", "layout-v1", "interactive-v1", "bindings-v3"),
               config.requiredCapabilities());
     }
     drain(process.getInputStream(), log);

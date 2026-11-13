@@ -748,17 +748,22 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     withDraft(
         () -> {
           long ticket = ++bindingRequest;
-          validatingSource = null;
-          validationPreview = false;
+
           bindingBrowser.invalidate("Discovering declared types in target runtime…");
           var captured = draft;
+          validatingSource = captured.text();
           bindingWorkflow
               .bindings(last, captured, path, direction)
               .whenComplete(
                   (metadata, error) ->
                       fx(
                           () -> {
-                            if (closed || ticket != bindingRequest) return;
+                            if (closed
+                                || ticket != bindingRequest
+                                || draft.revision() != captured.revision()) return;
+                            validatingSource = null;
+                            boolean resumePreview = validationPreview;
+                            validationPreview = false;
                             if (error != null) {
                               bindingBrowser.invalidate(
                                   "Discovery unavailable: "
@@ -766,6 +771,8 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                                       + ". Build and Refresh, then retry.");
                               return;
                             }
+                            validatedSource = captured.text();
+                            bindingProblems = metadata.problems();
                             bindingBrowser.show(
                                 metadata,
                                 (last
@@ -773,6 +780,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                                         : "current successful build")
                                     + " · draft revision "
                                     + captured.revision());
+                            bindingEditor.metadata(
+                                metadata,
+                                null,
+                                "Discovery · draft revision " + captured.revision());
+                            if (resumePreview) render();
                           }));
         });
   }

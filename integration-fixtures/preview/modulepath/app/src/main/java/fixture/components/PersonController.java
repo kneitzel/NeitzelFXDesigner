@@ -3,6 +3,18 @@ package fixture.components;
 @jakarta.inject.Singleton
 @de.neitzel.fx.view.ViewModelClass(PersonViewModel.class)
 public class PersonController implements de.neitzel.fx.view.HasViewModel {
+  static {
+    System.setProperty("fixture.controller.initialized", "yes");
+  }
+
+  public Integer invalidComputed() {
+    throw new AssertionError("Validation must not invoke methods");
+  }
+
+  public Object uncertainComputed() {
+    return "Uncertain";
+  }
+
   public final Greeting greeting;
   public de.neitzel.fx.view.ViewModel received;
 

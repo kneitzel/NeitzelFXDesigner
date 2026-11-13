@@ -66,7 +66,8 @@ class BindingDiscoveryTest {
       throws Exception {
     var metadata = BindingDiscovery.inspect(fxml(), "name", "both", getClass().getClassLoader());
     assertEquals(
-        Set.of("home", "home.street", "name", "rank", "visits"),
+        Set.of(
+            "home", "home.street", "name", "rank", "visits", "latestMessage", "home.latestMessage"),
         metadata.attributes().stream()
             .map(a -> a.path())
             .collect(java.util.stream.Collectors.toSet()));

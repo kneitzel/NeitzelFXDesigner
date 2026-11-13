@@ -190,6 +190,10 @@ final class DirectBindingEditor extends VBox {
       BindingMetadata metadata, DirectBindingDocument.Values requested, String provenance) {
     status.setText(
         provenance
+            + " · ViewModel: "
+            + metadata.viewModel()
+            + " · Controller: "
+            + metadata.controller()
             + "\n"
             + (metadata.problems().isEmpty()
                 ? "No detected binding errors."

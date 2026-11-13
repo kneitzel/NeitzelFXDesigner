@@ -16,6 +16,8 @@ public final class BindingDiscovery {
   private final ClassLoader loader;
   private final List<String> diagnostics = new ArrayList<>();
   private boolean incompleteModel;
+  private ControllerMetadata owner;
+  private final List<Problem> selectionProblems = new ArrayList<>();
   private final Map<String, Class<?>> paths = new TreeMap<>();
   private final List<Attribute> attributes = new ArrayList<>();
 
@@ -44,7 +46,21 @@ public final class BindingDiscovery {
       throws Exception {
     if (!Set.of("view", "model", "both").contains(direction))
       throw new IllegalArgumentException("Invalid direction");
-    return new BindingDiscovery(loader).inspect(fxml, path, direction, control, property);
+    return inspect(fxml, path, direction, control, property, "", loader);
+  }
+
+  public static BindingMetadata inspect(
+      String fxml,
+      String path,
+      String direction,
+      String control,
+      String property,
+      String resource,
+      ClassLoader loader)
+      throws Exception {
+    if (!Set.of("view", "model", "both").contains(direction))
+      throw new IllegalArgumentException("Invalid direction");
+    return new BindingDiscovery(loader).inspect(fxml, path, direction, control, property, resource);
   }
 
   private static Document parse(String xml) throws Exception {
@@ -131,6 +147,7 @@ public final class BindingDiscovery {
     next.add(type);
     for (var p : beans(type)) {
       if (attributes.size() >= 256) throw new IOException("Too many Model paths");
+      if (p.getName().equals("latestMessage")) continue;
       if (p.getReadMethod() == null || p.getWriteMethod() == null || p.getPropertyType() == null)
         continue;
       Class<?> c = p.getPropertyType();
@@ -155,6 +172,8 @@ public final class BindingDiscovery {
               kind.equals("COLLECTION") ? element(p.getReadMethod().getGenericReturnType()) : ""));
       if (kind.equals("COMPLEX")) attributes(c, path + ".", next, depth + 1);
     }
+    paths.put(prefix + "latestMessage", String.class);
+    attributes.add(new Attribute(prefix + "latestMessage", String.class.getName(), "BUILTIN", ""));
   }
 
   private BindingMetadata inspect(
@@ -162,34 +181,47 @@ public final class BindingDiscovery {
       String selected,
       String direction,
       String selectedControl,
-      String selectedProperty)
+      String selectedProperty,
+      String resource)
       throws Exception {
     Document doc = parse(xml);
     String model = model(doc);
-    if (model.isEmpty())
-      return new BindingMetadata(
-          "",
-          "",
-          direction,
-          List.of(),
-          List.of(),
-          List.of(
-              "Declare this View's Model with <?neitzel-model package.Model?> before discovering"
-                  + " bindings."),
-          List.of(),
-          List.of(
-              new Problem(
-                  "", "", "WARNING", "No Model declaration; semantic validation unavailable")));
-    attributes(load(model), "", Set.of(), 0);
-    if (selected.isEmpty())
-      selected =
-          paths.containsKey("name") ? "name" : paths.keySet().stream().findFirst().orElse("");
-    Class<?> source = paths.get(selected);
-    if (source == null && !selected.isEmpty()) diagnostics.add("Unknown Model path: " + selected);
     var imports = new ArrayList<String>();
     for (Node n = doc.getFirstChild(); n != null; n = n.getNextSibling())
       if (n instanceof ProcessingInstruction pi && pi.getTarget().equals("import"))
         imports.add(pi.getData().trim());
+    Class<?> modelType = null;
+    if (model.isEmpty()) {
+      incompleteModel = true;
+      diagnostics.add(
+          "Declare this View's Model with <?neitzel-model package.Model?> before discovering Model"
+              + " Attributes.");
+      selectionProblems.add(
+          new Problem(
+              "", "", "WARNING", "No Model declaration; Model Attribute validation unavailable"));
+    } else modelType = load(model);
+    selectOwner(doc, imports, resource, modelType);
+    Class<?> vm = owner.viewModel;
+    if (vm == null) incompleteModel = true;
+    else if (de.neitzel.fx.view.ViewModel.class.isAssignableFrom(vm)) {
+      if (modelType != null) attributes(modelType, "", Set.of(), 0);
+      else {
+        paths.put("latestMessage", String.class);
+        attributes.add(new Attribute("latestMessage", String.class.getName(), "BUILTIN", ""));
+      }
+      additionalProperties(vm);
+    } else additionalProperties(vm);
+    if (owner.dynamicProperties) {
+      incompleteModel = true;
+      diagnostics.add("Custom ViewModel.property resolver is unverified");
+    }
+    if (owner.unknownController) incompleteModel = true;
+    if (selected.isEmpty())
+      selected =
+          paths.containsKey("name") ? "name" : paths.keySet().stream().findFirst().orElse("");
+    Class<?> source =
+        owner.dynamicProperties || owner.unknownController ? Object.class : paths.get(selected);
+    if (source == null && !selected.isEmpty()) diagnostics.add("Unknown Model path: " + selected);
     var targets = new ArrayList<Target>();
     var ids = new HashSet<String>();
     var nodes = doc.getElementsByTagName("*");
@@ -200,11 +232,16 @@ public final class BindingDiscovery {
       if (id.isEmpty() || defined(e)) continue;
       if (!ids.add(id)) throw new IllegalArgumentException("Duplicate fx:id: " + id);
       try {
-        Class<?> control = resolve(e, imports);
+        Class<?> control =
+            e == doc.getDocumentElement()
+                    && FX.equals(e.getNamespaceURI())
+                    && owner.controller != null
+                ? owner.controller
+                : resolve(e, imports);
         String componentModel = "";
-        var resource = control.getResource(control.getSimpleName() + ".fxml");
-        if (resource != null)
-          try (var in = resource.openStream()) {
+        var componentResource = control.getResource(control.getSimpleName() + ".fxml");
+        if (componentResource != null)
+          try (var in = componentResource.openStream()) {
             byte[] b = in.readNBytes(512 * 1024 + 1);
             if (b.length > 512 * 1024) throw new IOException("Component FXML exceeds limit");
             componentModel = model(parse(new String(b, java.nio.charset.StandardCharsets.UTF_8)));
@@ -292,7 +329,73 @@ public final class BindingDiscovery {
         targets,
         diagnostics,
         candidates,
-        validate(doc, imports, ids, converters));
+        validate(doc, imports, ids, converters),
+        owner.controller == null ? "" : owner.controller.getName(),
+        owner.viewModel == null ? "" : owner.viewModel.getName(),
+        owner.methods(chosen == null ? null : chosen.type()));
+  }
+
+  private void selectOwner(Document doc, List<String> imports, String resource, Class<?> model)
+      throws Exception {
+    Element root = doc.getDocumentElement();
+    boolean component = FX.equals(root.getNamespaceURI()) && "root".equals(root.getLocalName());
+    String controllerName = root.getAttributeNS(FX, "controller");
+    Class<?> controller = null;
+    boolean unresolved = false;
+    try {
+      if (component) {
+        if (!controllerName.isEmpty())
+          selectionProblems.add(
+              new Problem(
+                  "",
+                  "",
+                  "ERROR",
+                  "Component FXML cannot declare fx:controller; the Component is its Controller"));
+        if (resource.matches("[a-zA-Z0-9_$/]+[.]fxml") && !resource.contains("..")) {
+          controller = load(resource.substring(0, resource.length() - 5).replace('/', '.'));
+          if (!resolve(root, imports).isAssignableFrom(controller)) {
+            selectionProblems.add(
+                new Problem("", "", "ERROR", "Component class is incompatible with fx:root type"));
+          }
+        } else unresolved = true;
+      } else if (!controllerName.isEmpty()) controller = load(controllerName);
+    } catch (ClassNotFoundException | LinkageError ex) {
+      unresolved = true;
+      selectionProblems.add(
+          new Problem(
+              "",
+              "",
+              component ? "WARNING" : "ERROR",
+              "Controller type unavailable: " + ex.getMessage()));
+    }
+    if (component && controller == null)
+      diagnostics.add("Component Controller requires its captured FXML resource identity");
+    owner = new ControllerMetadata(controller, unresolved, model);
+  }
+
+  private void additionalProperties(Class<?> vm) throws Exception {
+    for (Method m : vm.getMethods()) {
+      if (m.getParameterCount() != 0
+          || !m.getName().endsWith("Property")
+          || !Property.class.isAssignableFrom(m.getReturnType())
+          || m.isBridge()
+          || m.isSynthetic()) continue;
+      String name = m.getName().substring(0, m.getName().length() - 8);
+      if (name.isEmpty() || paths.containsKey(name)) continue;
+      Class<?> value = propertyType(m.getGenericReturnType(), Map.of());
+      Class<?> getter = valueType(vm, name);
+      if (value == Number.class && getter != null && Number.class.isAssignableFrom(box(getter)))
+        value = getter;
+      else if (value != null && getter != null && box(value) != box(getter)) value = null;
+      paths.put(name, value == null ? Object.class : value);
+      attributes.add(
+          new Attribute(
+              name,
+              value == null ? "?" : value.getName(),
+              value == null || value == Object.class ? "UNRESOLVED" : "VIEWMODEL",
+              ""));
+      if (attributes.size() > 256) throw new IOException("Too many ViewModel properties");
+    }
   }
 
   private boolean bypassesConverter(String path) {
@@ -303,7 +406,8 @@ public final class BindingDiscovery {
   private List<Problem> validate(
       Document doc, List<String> imports, Set<String> ids, ConverterDiscovery converters)
       throws Exception {
-    var problems = new ArrayList<Problem>();
+    var problems = new ArrayList<Problem>(selectionProblems);
+    problems.addAll(owner.problems);
     var occupied = new HashSet<String>();
     var nodes = doc.getElementsByTagName("*");
     for (int i = 0; i < nodes.getLength(); i++) {
@@ -324,13 +428,33 @@ public final class BindingDiscovery {
           key = control + "." + property;
       if (!occupied.add(key))
         problems.add(new Problem(control, property, "ERROR", "Duplicate binding target"));
-      if (library(e, "ComputedBinding", imports)) continue;
+
       boolean nested = false;
       for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling())
         if (n instanceof Element) nested = true;
       if (nested) {
         problems.add(
             new Problem(control, property, "WARNING", "Nested declaration requires Source review"));
+        continue;
+      }
+      if (library(e, "ComputedBinding", imports)) {
+        var target = targetTypes.get(key);
+        if (!ids.contains(control))
+          problems.add(new Problem(control, property, "ERROR", "Unknown control: " + control));
+        else if (target == null)
+          problems.add(
+              new Problem(control, property, "ERROR", "No discoverable JavaFX property: " + key));
+        else if (!target.writable())
+          problems.add(
+              new Problem(
+                  control,
+                  property,
+                  "ERROR",
+                  "Computed target requires a writable JavaFX Property"));
+        else {
+          var problem = owner.validate(control, property, e.getAttribute("method"), target.type());
+          if (problem != null) problems.add(problem);
+        }
         continue;
       }
       String path = e.getAttribute("path"),
@@ -364,6 +488,11 @@ public final class BindingDiscovery {
       } else if (source == null) {
         severity = incompleteModel ? "WARNING" : "ERROR";
         message = "Unknown or unresolved Model path: " + path;
+      } else if (owner.dynamicProperties || owner.unknownController) {
+        severity = "WARNING";
+        message =
+            "Unresolved ViewModel selection or dynamic property resolver requires runtime"
+                + " validation";
       } else if (!converter.isEmpty()) {
         var c = converters.check(converter, source, target.type(), direction);
         if (!c.status().equals("COMPATIBLE")) {

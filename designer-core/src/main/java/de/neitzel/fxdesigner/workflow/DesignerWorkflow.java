@@ -231,7 +231,9 @@ public final class DesignerWorkflow implements AutoCloseable {
                           "control",
                           control,
                           "property",
-                          property)),
+                          property,
+                          "resource",
+                          worker.resource(document.document()))),
                   Duration.ofSeconds(15));
           try (var current =
               host.documents().open(document.document()).toCompletableFuture().get()) {
