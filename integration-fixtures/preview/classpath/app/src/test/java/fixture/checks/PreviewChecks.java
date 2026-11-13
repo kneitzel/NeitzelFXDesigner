@@ -41,6 +41,10 @@ public final class PreviewChecks {
 
   public static void main(String[] args) throws Exception {
     String mode = args[0];
+    if (mode.equals("generated")) {
+      GeneratedViewModelChecks.run();
+      return;
+    }
     if (mode.equals("viewmodels")) {
       ViewModelRuntimeChecks.run();
       return;

@@ -28,6 +28,14 @@ final class ControllerMetadata {
         selected = null;
       }
     }
+    if (model != null) {
+      try {
+        selected = ViewModelDefaults.select(model, selected, model.getClassLoader());
+      } catch (RuntimeException | java.util.ServiceConfigurationError e) {
+        problems.add(problem("ERROR", "ViewModel registry selection failed: " + e.getMessage()));
+        selected = null;
+      }
+    }
     viewModel = selected;
     if (selected == null || selected == ViewModel.class) return;
     if (selected.isInterface() || Modifier.isAbstract(selected.getModifiers())) {

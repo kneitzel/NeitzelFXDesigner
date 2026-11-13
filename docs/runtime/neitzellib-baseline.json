@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "verified-local-development-snapshot",
   "sourceRepository": "ssh://git@gitea.neitzel.de:2222/konrad/NeitzelLib.git",
-  "sourceRevision": "2d83fb467cc29b6e7c5aa92c86fc3fb49a504dc0",
+  "sourceRevision": "90e08b7835501f6810f12b845d7a9dacd7749425",
   "minimumReleasedVersion": null,
   "requiredCapability": "component-fxml-attributes-after-initialization",
   "javaVersion": "21",
@@ -21,7 +21,7 @@
       "skipped": 0
     },
     "fx": {
-      "tests": 101,
+      "tests": 105,
       "failures": 0,
       "errors": 0,
       "skipped": 0
@@ -51,7 +51,7 @@
       "version": "1.0-SNAPSHOT",
       "extension": "jar",
       "repositoryPath": "de/neitzel/lib/core/1.0-SNAPSHOT/core-1.0-SNAPSHOT.jar",
-      "sha256": "6610e43792818fd5d4d3545d487b28d0cd3faa9b849046a47a4db02c984a144a"
+      "sha256": "2fc2b717f48628f3fd24437fe480f5acfeb55cd2c7d4a65fdd1df0275cd28810"
     },
     {
       "groupId": "de.neitzel.lib",
@@ -67,7 +67,7 @@
       "version": "1.0-SNAPSHOT",
       "extension": "jar",
       "repositoryPath": "de/neitzel/lib/injection/1.0-SNAPSHOT/injection-1.0-SNAPSHOT.jar",
-      "sha256": "a582aa71f034370865d486706f55a1fbcc40446c47bf402c28049b205f7c9e25"
+      "sha256": "45ef4ce24a23164faa42bd3568015be30808f87328fa4ef2ec8cc57ba1eb027d"
     },
     {
       "groupId": "de.neitzel.lib",
@@ -83,7 +83,8 @@
       "version": "1.0-SNAPSHOT",
       "extension": "jar",
       "repositoryPath": "de/neitzel/lib/fx/1.0-SNAPSHOT/fx-1.0-SNAPSHOT.jar",
-      "sha256": "a668ac49f5a44d63e7e115fd93456b581ab05725870affcaf2dede6ec5dbe431"
+      "sha256": "cc0cbde64cc09e1b0711727752e7965442044330d976eae054e14237456a8f40"
     }
-  ]
+  ],
+  "generatedViewModelSupport": "stored-property-access-and-declarative-service-registry"
 }

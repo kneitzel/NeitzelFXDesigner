@@ -11,10 +11,23 @@ import javax.tools.*;
 
 /** Explicitly selected Models only; no application classloading or code execution. */
 @SupportedAnnotationTypes("*")
-@SupportedOptions("designer.models")
+@SupportedOptions({
+  "designer.models",
+  "designer.viewModels",
+  "designer.viewModelModels",
+  "designer.generatedPackage",
+  "designer.viewModelDefaults"
+})
 public final class ModelMetadataProcessor extends AbstractProcessor {
   private final Set<String> emitted = new HashSet<>();
-  private final Set<Element> sources = new HashSet<>();
+  private final Map<String, ModelMetadata> metadata = new TreeMap<>();
+  private final Map<String, TypeElement> modelTypes = new TreeMap<>();
+  private boolean delayed;
+  private boolean generated;
+
+  private boolean typed() {
+    return "true".equals(processingEnv.getOptions().get("designer.viewModels"));
+  }
 
   @Override
   public SourceVersion getSupportedSourceVersion() {
@@ -24,9 +37,43 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
   @Override
   public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment round) {
     if (round.processingOver()) return false;
-    sources.addAll(round.getRootElements());
     String selection = processingEnv.getOptions().getOrDefault("designer.models", "");
     if (selection == null || selection.isBlank()) return false;
+    if (typed()) {
+      var selectedTypes =
+          Arrays.stream(selection.split(","))
+              .map(String::trim)
+              .map(processingEnv.getElementUtils()::getTypeElement)
+              .toList();
+      if (selectedTypes.stream().allMatch(java.util.Objects::nonNull)
+          && selectedTypes.stream()
+              .noneMatch(t -> com.sun.source.util.Trees.instance(processingEnv).getPath(t) != null))
+        return false;
+    }
+    // Give accessor-generating processors (including Lombok) a completed source round.
+    if (typed() && !delayed) {
+      delayed = true;
+      try (var out =
+          processingEnv
+              .getFiler()
+              .createSourceFile(
+                  processingEnv
+                          .getOptions()
+                          .getOrDefault("designer.generatedPackage", "generated.viewmodels")
+                      + ".ProcessorRound")
+              .openWriter()) {
+        out.write(
+            "package "
+                + processingEnv
+                    .getOptions()
+                    .getOrDefault("designer.generatedPackage", "generated.viewmodels")
+                + "; final class ProcessorRound {} ");
+      } catch (Exception e) {
+        throw new IllegalStateException(e);
+      }
+      return false;
+    }
+    if (generated) return false;
     for (String name : selection.split(",")) {
       var type = processingEnv.getElementUtils().getTypeElement(name.trim());
       if (type == null) {
@@ -42,6 +89,16 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
               .printMessage(
                   Diagnostic.Kind.ERROR, "Cannot generate Model metadata: " + e.getMessage(), type);
         }
+    }
+    if (typed()) {
+      generated = true;
+      try {
+        new ViewModelGenerator(processingEnv, metadata, modelTypes).generate();
+      } catch (Exception e) {
+        processingEnv
+            .getMessager()
+            .printMessage(Diagnostic.Kind.ERROR, "Cannot generate ViewModels: " + e.getMessage());
+      }
     }
     return false;
   }
@@ -98,8 +155,10 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
     while (source.getEnclosingElement() instanceof TypeElement)
       source = source.getEnclosingElement();
     // Test compilation and dependent modules must not duplicate metadata for classpath Models.
-    if (!sources.contains(source) || depth > 4 || name.startsWith("java.") || !emitted.add(name))
-      return;
+    if (com.sun.source.util.Trees.instance(processingEnv).getPath(source) == null
+        || depth > (typed() ? 256 : 4)
+        || name.startsWith("java.")
+        || !emitted.add(name)) return;
     var readers = new TreeMap<String, ExecutableElement>();
     var setters = new ArrayList<ExecutableElement>();
     for (var member : processingEnv.getElementUtils().getAllMembers(owner)) {
@@ -148,12 +207,19 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
       if (value instanceof DeclaredType d && !collection(value))
         nested.add((TypeElement) d.asElement());
     }
+    var description = new ModelMetadata(name, properties);
+    metadata.put(name, description);
+    modelTypes.put(name, owner);
+    if (typed()) {
+      TypeMirror parent = owner.getSuperclass();
+      if (parent instanceof DeclaredType d) emit((TypeElement) d.asElement(), depth + 1);
+    }
     var resource =
         processingEnv
             .getFiler()
             .createResource(StandardLocation.CLASS_OUTPUT, "", ModelMetadata.resource(name), owner);
     try (var out = resource.openOutputStream()) {
-      out.write(new ModelMetadata(name, properties).encode());
+      out.write(description.encode());
     }
     for (var n : nested) emit(n, depth + 1);
   }
