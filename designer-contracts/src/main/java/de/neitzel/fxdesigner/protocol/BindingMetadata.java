@@ -9,7 +9,27 @@ public record BindingMetadata(
     String direction,
     List<Attribute> attributes,
     List<Target> targets,
-    List<String> diagnostics) {
+    List<String> diagnostics,
+    List<Converter> converters,
+    List<Problem> problems) {
+  public record Converter(String name, String status, String reason) {
+    public String toString() {
+      return name + " — " + status + ": " + reason;
+    }
+  }
+
+  public record Problem(String control, String property, String severity, String message) {}
+
+  public BindingMetadata(
+      String model,
+      String path,
+      String direction,
+      List<Attribute> attributes,
+      List<Target> targets,
+      List<String> diagnostics) {
+    this(model, path, direction, attributes, targets, diagnostics, List.of(), List.of());
+  }
+
   public record Attribute(String path, String type, String kind, String elementType) {
     public String toString() {
       return path + " : " + type + " (" + kind + ")";
@@ -23,13 +43,17 @@ public record BindingMetadata(
     attributes = List.copyOf(attributes);
     targets = List.copyOf(targets);
     diagnostics = List.copyOf(diagnostics);
+    converters = List.copyOf(converters);
+    problems = List.copyOf(problems);
     if (!Set.of("view", "model", "both").contains(direction))
       throw new IllegalArgumentException("Invalid direction");
   }
 
   public Map<String, String> encode() {
     var m = new TreeMap<String, String>();
-    m.put("format", "1");
+    m.put("format", "2");
+    m.put("converters", "" + converters.size());
+    m.put("problems", "" + problems.size());
     m.put("model", model);
     m.put("path", path);
     m.put("direction", direction);
@@ -54,6 +78,21 @@ public record BindingMetadata(
       m.put(p + "reason", t.reason);
     }
     for (int i = 0; i < diagnostics.size(); i++) m.put("d." + i, diagnostics.get(i));
+    for (int i = 0; i < converters.size(); i++) {
+      var c = converters.get(i);
+      String p = "c." + i + ".";
+      m.put(p + "name", c.name());
+      m.put(p + "status", c.status());
+      m.put(p + "reason", c.reason());
+    }
+    for (int i = 0; i < problems.size(); i++) {
+      var v = problems.get(i);
+      String p = "v." + i + ".";
+      m.put(p + "control", v.control());
+      m.put(p + "property", v.property());
+      m.put(p + "severity", v.severity());
+      m.put(p + "message", v.message());
+    }
     return m;
   }
 
@@ -68,7 +107,7 @@ public record BindingMetadata(
   }
 
   public static BindingMetadata decode(Map<String, String> m) {
-    if (!"1".equals(field(m, "format")))
+    if (!"2".equals(field(m, "format")))
       throw new IllegalArgumentException("Unsupported binding metadata");
     var a = new ArrayList<Attribute>();
     var t = new ArrayList<Target>();
@@ -93,6 +132,22 @@ public record BindingMetadata(
               field(m, p + "reason")));
     }
     for (int i = 0; i < count(m, "diagnostics"); i++) d.add(field(m, "d." + i));
-    return new BindingMetadata(field(m, "model"), field(m, "path"), field(m, "direction"), a, t, d);
+    var c = new ArrayList<Converter>();
+    var v = new ArrayList<Problem>();
+    for (int i = 0; i < count(m, "converters"); i++) {
+      String p = "c." + i + ".";
+      c.add(new Converter(field(m, p + "name"), field(m, p + "status"), field(m, p + "reason")));
+    }
+    for (int i = 0; i < count(m, "problems"); i++) {
+      String p = "v." + i + ".";
+      v.add(
+          new Problem(
+              field(m, p + "control"),
+              field(m, p + "property"),
+              field(m, p + "severity"),
+              field(m, p + "message")));
+    }
+    return new BindingMetadata(
+        field(m, "model"), field(m, "path"), field(m, "direction"), a, t, d, c, v);
   }
 }

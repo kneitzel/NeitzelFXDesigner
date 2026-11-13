@@ -1,5 +1,6 @@
 module fixture.app {
   requires fx;
+  requires de.neitzel.fxdesigner.preview;
   requires injection;
   requires jakarta.inject;
   requires javafx.controls;

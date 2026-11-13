@@ -15,8 +15,13 @@ public final class BindingDiscovery {
   private static final String FX = "http://javafx.com/fxml/1";
   private final ClassLoader loader;
   private final List<String> diagnostics = new ArrayList<>();
+  private boolean incompleteModel;
   private final Map<String, Class<?>> paths = new TreeMap<>();
   private final List<Attribute> attributes = new ArrayList<>();
+
+  private record TargetType(Class<?> type, boolean writable) {}
+
+  private final Map<String, TargetType> targetTypes = new HashMap<>();
 
   private BindingDiscovery(ClassLoader loader) {
     this.loader = loader;
@@ -26,7 +31,20 @@ public final class BindingDiscovery {
       String fxml, String path, String direction, ClassLoader loader) throws Exception {
     if (!Set.of("view", "model", "both").contains(direction))
       throw new IllegalArgumentException("Invalid direction");
-    return new BindingDiscovery(loader).inspect(fxml, path, direction);
+    return inspect(fxml, path, direction, "", "", loader);
+  }
+
+  public static BindingMetadata inspect(
+      String fxml,
+      String path,
+      String direction,
+      String control,
+      String property,
+      ClassLoader loader)
+      throws Exception {
+    if (!Set.of("view", "model", "both").contains(direction))
+      throw new IllegalArgumentException("Invalid direction");
+    return new BindingDiscovery(loader).inspect(fxml, path, direction, control, property);
   }
 
   private static Document parse(String xml) throws Exception {
@@ -63,6 +81,7 @@ public final class BindingDiscovery {
     for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
       try {
         load(c.getName() + "BeanInfo");
+        incompleteModel = true;
         diagnostics.add("Custom BeanInfo requires generated metadata: " + c.getName());
         return List.of();
       } catch (ClassNotFoundException absent) {
@@ -104,6 +123,7 @@ public final class BindingDiscovery {
   private void attributes(Class<?> type, String prefix, Set<Class<?>> ancestors, int depth)
       throws Exception {
     if (depth > 4 || ancestors.contains(type)) {
+      incompleteModel = true;
       diagnostics.add("Nested path expansion stopped at " + prefix);
       return;
     }
@@ -137,7 +157,13 @@ public final class BindingDiscovery {
     }
   }
 
-  private BindingMetadata inspect(String xml, String selected, String direction) throws Exception {
+  private BindingMetadata inspect(
+      String xml,
+      String selected,
+      String direction,
+      String selectedControl,
+      String selectedProperty)
+      throws Exception {
     Document doc = parse(xml);
     String model = model(doc);
     if (model.isEmpty())
@@ -149,7 +175,11 @@ public final class BindingDiscovery {
           List.of(),
           List.of(
               "Declare this View's Model with <?neitzel-model package.Model?> before discovering"
-                  + " bindings."));
+                  + " bindings."),
+          List.of(),
+          List.of(
+              new Problem(
+                  "", "", "WARNING", "No Model declaration; semantic validation unavailable")));
     attributes(load(model), "", Set.of(), 0);
     if (selected.isEmpty())
       selected =
@@ -196,6 +226,9 @@ public final class BindingDiscovery {
             value = load(componentModel);
             constrained = true;
           }
+          targetTypes.put(
+              id + "." + property,
+              new TargetType(value, Property.class.isAssignableFrom(m.getReturnType())));
           String status, reason;
           if (!Property.class.isAssignableFrom(m.getReturnType())) {
             status = "INCOMPATIBLE";
@@ -245,7 +278,129 @@ public final class BindingDiscovery {
                         .indexOf(t.status()))
             .thenComparing(Target::control)
             .thenComparing(Target::property));
-    return new BindingMetadata(model, selected, direction, attributes, targets, diagnostics);
+    var converters = new ConverterDiscovery(loader);
+    var chosen = targetTypes.get(selectedControl + "." + selectedProperty);
+    var candidates =
+        bypassesConverter(selected)
+            ? List.<BindingMetadata.Converter>of()
+            : converters.candidates(source, chosen == null ? null : chosen.type(), direction);
+    return new BindingMetadata(
+        model,
+        selected,
+        direction,
+        attributes,
+        targets,
+        diagnostics,
+        candidates,
+        validate(doc, imports, ids, converters));
+  }
+
+  private boolean bypassesConverter(String path) {
+    return attributes.stream()
+        .anyMatch(a -> a.path().equals(path) && Set.of("COMPLEX", "COLLECTION").contains(a.kind()));
+  }
+
+  private List<Problem> validate(
+      Document doc, List<String> imports, Set<String> ids, ConverterDiscovery converters)
+      throws Exception {
+    var problems = new ArrayList<Problem>();
+    var occupied = new HashSet<String>();
+    var nodes = doc.getElementsByTagName("*");
+    for (int i = 0; i < nodes.getLength(); i++) {
+      var e = (Element) nodes.item(i);
+      if (!library(e, "DirectBinding", imports) && !library(e, "ComputedBinding", imports))
+        continue;
+      Node parent = e.getParentNode();
+      if (parent instanceof Element p && p.getTagName().equals("elements"))
+        parent = p.getParentNode();
+      if (!(parent instanceof Element list)
+          || !library(list, "BindingList", imports)
+          || !(list.getParentNode() instanceof Element define)
+          || !FX.equals(define.getNamespaceURI())
+          || !"define".equals(define.getLocalName())
+          || define.getParentNode() != doc.getDocumentElement()) continue;
+      String control = e.getAttribute("control"),
+          property = e.getAttribute("property"),
+          key = control + "." + property;
+      if (!occupied.add(key))
+        problems.add(new Problem(control, property, "ERROR", "Duplicate binding target"));
+      if (library(e, "ComputedBinding", imports)) continue;
+      boolean nested = false;
+      for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling())
+        if (n instanceof Element) nested = true;
+      if (nested) {
+        problems.add(
+            new Problem(control, property, "WARNING", "Nested declaration requires Source review"));
+        continue;
+      }
+      String path = e.getAttribute("path"),
+          direction = e.getAttribute("direction"),
+          converter = e.getAttribute("converter");
+      if (!converter.isEmpty() && bypassesConverter(path)) {
+        problems.add(
+            new Problem(
+                control,
+                property,
+                "WARNING",
+                "Runtime bypasses Converters for complex and collection Attributes"));
+        converter = "";
+      }
+      String severity = "", message = "";
+      Class<?> source = paths.get(path);
+      TargetType target = targetTypes.get(key);
+      if (!Set.of("view", "model", "both").contains(direction)) {
+        severity = "ERROR";
+        message = "Invalid direction";
+      } else if (!ids.contains(control)) {
+        severity = "ERROR";
+        message = "Unknown control: " + control;
+      } else if (target == null) {
+        severity =
+            diagnostics.stream().anyMatch(d -> d.startsWith(control + ":")) ? "WARNING" : "ERROR";
+        message = "No discoverable JavaFX property: " + key;
+      } else if (!target.writable()) {
+        severity = "ERROR";
+        message = "Runtime requires a writable JavaFX Property";
+      } else if (source == null) {
+        severity = incompleteModel ? "WARNING" : "ERROR";
+        message = "Unknown or unresolved Model path: " + path;
+      } else if (!converter.isEmpty()) {
+        var c = converters.check(converter, source, target.type(), direction);
+        if (!c.status().equals("COMPATIBLE")) {
+          severity = c.status().equals("UNVERIFIED") ? "WARNING" : "ERROR";
+          message = converter + ": " + c.reason();
+        }
+      } else if (target.type() == null
+          || source == Object.class
+          || target.type() == Object.class
+          || Collection.class.isAssignableFrom(source)
+          || Collection.class.isAssignableFrom(target.type())
+          || Map.class.isAssignableFrom(source)
+          || Map.class.isAssignableFrom(target.type())) {
+        severity = "WARNING";
+        message = "Value types require additional metadata";
+      } else {
+        Class<?> a = box(source), b = box(target.type());
+        if ((!direction.equals("model") && !b.isAssignableFrom(a))
+            || (!direction.equals("view") && !a.isAssignableFrom(b))) {
+          severity = "ERROR";
+          message = "Incompatible value types; select a compatible Converter";
+        }
+      }
+      if (!severity.isEmpty()) problems.add(new Problem(control, property, severity, message));
+    }
+    return problems;
+  }
+
+  private boolean library(Element e, String simple, List<String> imports) {
+    String name = "de.neitzel.fx.view." + simple;
+    if (e.getTagName().equals(name)) return true;
+    if (!e.getTagName().equals(simple)) return false;
+    try {
+      return resolve(e, imports).getName().equals(name);
+    } catch (Exception | LinkageError ignored) {
+      return false;
+    }
   }
 
   private static boolean defined(Element e) {
@@ -310,7 +465,7 @@ public final class BindingDiscovery {
     return null;
   }
 
-  private static Class<?> box(Class<?> c) {
+  static Class<?> box(Class<?> c) {
     if (!c.isPrimitive()) return c;
     return Map.<Class<?>, Class<?>>of(
             int.class,

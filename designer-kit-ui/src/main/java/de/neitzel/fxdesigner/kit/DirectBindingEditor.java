@@ -1,5 +1,6 @@
 package de.neitzel.fxdesigner.kit;
 
+import de.neitzel.fxdesigner.protocol.BindingMetadata;
 import java.util.function.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -18,6 +19,8 @@ final class DirectBindingEditor extends VBox {
       property = field("property"),
       path = field("path"),
       converter = field("converter");
+  private final ComboBox<BindingMetadata.Converter> converters = new ComboBox<>();
+  private final Button inspect = new Button("Find Converters / Validate");
   private final ComboBox<String> direction = new ComboBox<>();
   private final CheckBox replace = new CheckBox("Replace conflicting bindings");
   private final Label status = new Label("Open a valid FXML document to edit bindings.");
@@ -29,9 +32,23 @@ final class DirectBindingEditor extends VBox {
   private boolean loading, writable, active, followingCanvas;
   private final Consumer<String> navigate;
 
-  DirectBindingEditor(Consumer<Intent> edit, Consumer<String> navigate) {
+  DirectBindingEditor(
+      Consumer<Intent> edit,
+      Consumer<String> navigate,
+      Consumer<DirectBindingDocument.Values> discover) {
     this.navigate = navigate;
     setSpacing(5);
+    converters.setId("direct-converters");
+    converters.setPrefWidth(680);
+    inspect.setOnAction(e -> discover.accept(values()));
+    converters.setOnAction(
+        e -> {
+          var c = converters.getValue();
+          if (c != null) converter.setText(c.name());
+        });
+    for (var field : java.util.List.of(control, property, path))
+      field.textProperty().addListener((o, a, b) -> converters.getItems().clear());
+    direction.valueProperty().addListener((o, a, b) -> converters.getItems().clear());
     bindings.setId("direct-bindings");
     bindings.setPrefHeight(100);
     direction.setId("direct-direction");
@@ -73,7 +90,13 @@ final class DirectBindingEditor extends VBox {
         new Label("Direction"),
         direction);
     grid.addRow(1, new Label("Model path"), path, new Label("Converter (optional)"), converter);
-    getChildren().addAll(bindings, grid, new HBox(8, fresh, apply, remove, replace), status);
+    getChildren()
+        .addAll(
+            bindings,
+            grid,
+            new HBox(8, inspect, converters),
+            new HBox(8, fresh, apply, remove, replace),
+            status);
     buttons();
   }
 
@@ -120,6 +143,7 @@ final class DirectBindingEditor extends VBox {
 
   void load(String text, boolean editable) {
     if (source.equals(text) && writable == editable) return;
+    converters.getItems().clear();
     source = text;
     writable = editable;
     loading = true;
@@ -131,8 +155,8 @@ final class DirectBindingEditor extends VBox {
       bindings.getSelectionModel().clearSelection();
       status.setText(
           doc.errors().isEmpty()
-              ? "Select a DirectBinding or choose New binding. Converter types are not yet"
-                  + " verified."
+              ? "Select a DirectBinding or choose New binding. Use Find Converters / Validate to"
+                  + " check this draft."
               : String.join("\n", doc.errors()));
     } catch (Exception error) {
       bindings.getItems().clear();
@@ -160,6 +184,35 @@ final class DirectBindingEditor extends VBox {
                 followingCanvas = false;
               }
             });
+  }
+
+  void metadata(
+      BindingMetadata metadata, DirectBindingDocument.Values requested, String provenance) {
+    status.setText(
+        provenance
+            + "\n"
+            + (metadata.problems().isEmpty()
+                ? "No detected binding errors."
+                : metadata.problems().stream()
+                    .map(
+                        p ->
+                            p.severity()
+                                + " "
+                                + p.control()
+                                + "."
+                                + p.property()
+                                + ": "
+                                + p.message())
+                    .collect(java.util.stream.Collectors.joining("\n"))));
+    if (requested == null || !values().equals(requested)) return;
+    converters.getItems().setAll(metadata.converters());
+    var matches =
+        metadata.converters().stream().filter(c -> c.status().equals("COMPATIBLE")).toList();
+    if (converter.getText().isBlank() && matches.size() == 1) {
+      converters.setValue(matches.getFirst());
+      status.setText(
+          status.getText() + "\nUnique compatible Converter proposed; review and Apply binding.");
+    }
   }
 
   void error(String message) {
