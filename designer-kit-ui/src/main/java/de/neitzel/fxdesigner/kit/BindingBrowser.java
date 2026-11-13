@@ -6,7 +6,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-/** Shared read-only first slice of the binding inspector. */
+/** Shared target discovery with explicit handoff to the binding editor. */
 final class BindingBrowser extends VBox {
   final ComboBox<BindingMetadata.Attribute> paths = new ComboBox<>();
   final ComboBox<String> directions = new ComboBox<>();
@@ -14,7 +14,8 @@ final class BindingBrowser extends VBox {
   final Label status = new Label("Build and Refresh, then discover binding targets.");
   private boolean updating;
 
-  BindingBrowser(BiConsumer<String, String> discover) {
+  BindingBrowser(
+      BiConsumer<String, String> discover, Consumer<DirectBindingDocument.Values> create) {
     setSpacing(5);
     paths.setId("binding-path");
     directions.setId("binding-direction");
@@ -25,6 +26,20 @@ final class BindingBrowser extends VBox {
     directions.setValue("both");
     Button refresh = new Button("Discover bindings");
     refresh.setOnAction(e -> discover.accept(path(), directions.getValue()));
+    Button use = new Button("Use selected target");
+    use.setDisable(true);
+    targets
+        .getSelectionModel()
+        .selectedItemProperty()
+        .addListener((o, a, b) -> use.setDisable(b == null));
+    use.setOnAction(
+        e -> {
+          var target = targets.getSelectionModel().getSelectedItem();
+          if (target != null)
+            create.accept(
+                new DirectBindingDocument.Values(
+                    target.control(), target.property(), path(), directions.getValue(), ""));
+        });
     paths.setOnAction(
         e -> {
           if (!updating) discover.accept(path(), directions.getValue());
@@ -46,7 +61,8 @@ final class BindingBrowser extends VBox {
             new HBox(
                 8, refresh, new Label("Model path"), paths, new Label("Direction"), directions),
             status,
-            targets);
+            targets,
+            use);
   }
 
   private String path() {

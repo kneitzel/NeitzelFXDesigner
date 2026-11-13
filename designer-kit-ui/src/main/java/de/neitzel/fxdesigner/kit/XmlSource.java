@@ -9,7 +9,14 @@ import java.util.regex.*;
 final class XmlSource {
   record Attribute(int start, int end, int valueStart, int valueEnd, char quote) {}
 
-  record Tag(int insert, Map<String, Attribute> attributes) {}
+  record Tag(
+      int start,
+      int insert,
+      int openEnd,
+      int closeStart,
+      int end,
+      boolean selfClosing,
+      Map<String, Attribute> attributes) {}
 
   private static final Pattern ATTRIBUTE =
       Pattern.compile("([^\\s=<>/]+)\\s*=\\s*(['\"])(.*?)\\2", Pattern.DOTALL);
@@ -19,6 +26,7 @@ final class XmlSource {
   XmlSource(String text) throws IOException {
     this.text = text;
     int i = 0;
+    var stack = new ArrayDeque<Integer>();
     while ((i = text.indexOf('<', i)) >= 0) {
       String end =
           text.startsWith("<!--", i)
@@ -53,10 +61,24 @@ final class XmlSource {
                   matcher.start(3),
                   matcher.end(3),
                   matcher.group(2).charAt(0)));
-        tags.add(new Tag(text.charAt(i - 1) == '/' ? i - 1 : i, attrs));
+        boolean self = text.charAt(i - 1) == '/';
+        int index = tags.size();
+        tags.add(
+            new Tag(
+                start, self ? i - 1 : i, i + 1, self ? i - 1 : -1, self ? i + 1 : -1, self, attrs));
+        if (!self) stack.push(index);
+      } else {
+        if (stack.isEmpty()) throw new IOException("Unbalanced XML closing tag");
+        int index = stack.pop();
+        var tag = tags.get(index);
+        tags.set(
+            index,
+            new Tag(
+                tag.start(), tag.insert(), tag.openEnd(), start, i + 1, false, tag.attributes()));
       }
       i++;
     }
+    if (!stack.isEmpty()) throw new IOException("Unclosed XML element");
   }
 
   List<Replacement> attributes(int index, Map<String, String> values) {
