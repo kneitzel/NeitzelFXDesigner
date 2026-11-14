@@ -14,6 +14,12 @@ java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaV
 tasks.withType<JavaCompile>().configureEach { options.release.set(25) }
 val fxPlatform = if (System.getProperty("os.arch") == "aarch64") "mac-aarch64" else "mac"
 dependencies {
+    // Keep aligned with the Maven parent's compile-time-only processor.
+    val lombok = "org.projectlombok:lombok:1.18.42"
+    compileOnly(lombok)
+    annotationProcessor(lombok)
+    testCompileOnly(lombok)
+    testAnnotationProcessor(lombok)
     implementation("de.neitzel.fxdesigner:designer-kit-ui:0.1.0-SNAPSHOT")
     intellijPlatform {
         local(providers.gradleProperty("ideaHome").orElse(providers.environmentVariable("IDEA_HOME")))

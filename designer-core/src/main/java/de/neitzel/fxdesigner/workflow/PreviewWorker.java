@@ -1,7 +1,6 @@
 package de.neitzel.fxdesigner.workflow;
 
 import static de.neitzel.fxdesigner.protocol.WireProtocol.*;
-
 import de.neitzel.fxdesigner.config.DesignerConfiguration;
 import de.neitzel.fxdesigner.protocol.*;
 import java.io.*;
@@ -11,10 +10,12 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
 
 /**
  * One target process, authenticated socket and reserved owner pipe. All blocking calls run off UI.
  */
+@RequiredArgsConstructor
 public final class PreviewWorker implements AutoCloseable {
   private final DraftOverlay overlay;
   private Process process;
@@ -22,10 +23,6 @@ public final class PreviewWorker implements AutoCloseable {
   private ServerSocket server;
   private ProtocolSession protocol;
   private volatile boolean closed;
-
-  public PreviewWorker(DraftOverlay overlay) {
-    this.overlay = overlay;
-  }
 
   public synchronized boolean healthy() {
     return !closed && (process == null || process.isAlive());

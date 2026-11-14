@@ -7,6 +7,8 @@ import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 import java.util.function.BooleanSupplier;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Atomic private copies with persistent last-successful state and cross-process eviction leases.
@@ -234,18 +236,12 @@ public final class SnapshotStore {
     sources.put(source, before);
   }
 
+  @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
   public final class Lease implements AutoCloseable {
     private final Snapshot snapshot;
     private final Path ticket;
     private final FileChannel channel;
     private final FileLock lock;
-
-    private Lease(Snapshot snapshot, Path ticket, FileChannel channel, FileLock lock) {
-      this.snapshot = snapshot;
-      this.ticket = ticket;
-      this.channel = channel;
-      this.lock = lock;
-    }
 
     public Snapshot snapshot() {
       return snapshot;

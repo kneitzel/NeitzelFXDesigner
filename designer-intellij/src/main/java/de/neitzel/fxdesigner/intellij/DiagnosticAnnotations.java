@@ -10,9 +10,11 @@ import de.neitzel.fxdesigner.host.HostServices.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
 
 /** Current published evidence only; annotators never build or execute target application code. */
 @Service(Service.Level.PROJECT)
+@RequiredArgsConstructor
 public final class DiagnosticAnnotations {
   record Publication(
       String owner,
@@ -24,10 +26,6 @@ public final class DiagnosticAnnotations {
 
   private final Map<String, Publication> owners = new ConcurrentHashMap<>();
   private final Project project;
-
-  public DiagnosticAnnotations(Project project) {
-    this.project = project;
-  }
 
   static DiagnosticAnnotations get(Project project) {
     return project.getService(DiagnosticAnnotations.class);

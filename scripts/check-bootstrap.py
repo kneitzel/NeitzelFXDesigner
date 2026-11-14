@@ -45,6 +45,7 @@ run([ROOT / "designer-intellij" / ("gradlew.bat" if os.name == "nt" else "gradle
 run([sys.executable, ROOT / "scripts/check-connected-workflow.py", "--idea-home", args.idea_home, "--target-java-home", args.target_java_home])
 with zipfile.ZipFile(next((ROOT / "designer-intellij/build/distributions").glob("*.zip"))) as plugin:
     names = plugin.namelist()
+    assert not any("lombok" in n.lower() for n in names), "Compile-time Lombok bundled in IDE plugin"
     assert any("javafx-graphics-26-mac" in n for n in names), "Missing host JavaFX implementation"
     assert not any("designer-target-tools" in n or "designer-preview-api" in n or "designer-model-processor" in n or "designer-maven-plugin" in n or "/fx-1.0" in n for n in names), "Target dependency in IDE host"
 for document in [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "THIRD-PARTY-NOTICES.md", *sorted((ROOT / "docs").rglob("*.md"))]:

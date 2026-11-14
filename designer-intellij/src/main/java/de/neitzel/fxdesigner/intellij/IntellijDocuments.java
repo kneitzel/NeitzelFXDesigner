@@ -17,6 +17,8 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Adapts actual IntelliJ Documents and native commands/history; never creates a competing undo
@@ -209,14 +211,11 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
         FileDocumentManager.getInstance().isDocumentUnsaved(s.document));
   }
 
+  @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
   private final class Handle implements DocumentSession {
     private final State s;
     private boolean released;
     private Editor editor;
-
-    Handle(State s) {
-      this.s = s;
-    }
 
     private <T> CompletionStage<T> run(Callable<T> action) {
       return edt(

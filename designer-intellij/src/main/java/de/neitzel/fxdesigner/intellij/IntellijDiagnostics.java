@@ -9,24 +9,19 @@ import de.neitzel.fxdesigner.contracts.DocumentSnapshot;
 import de.neitzel.fxdesigner.host.HostServices;
 import java.nio.file.Path;
 import java.util.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 /** Publishes only current FXML evidence to the IDE's existing Problems collector. */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class IntellijDiagnostics
     implements HostServices.Diagnostics, ProblemsProvider, AutoCloseable {
+  @Getter(onMethod_ = @Override)
   private final Project project;
   private final HostServices.Diagnostics output;
   private final Map<String, List<Problem>> owned = new HashMap<>(); // EDT only
   private volatile boolean closed;
-
-  IntellijDiagnostics(Project project, HostServices.Diagnostics output) {
-    this.project = project;
-    this.output = output;
-  }
-
-  @Override
-  public Project getProject() {
-    return project;
-  }
 
   @Override
   public void report(HostServices.Diagnostic d) {

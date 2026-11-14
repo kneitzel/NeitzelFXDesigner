@@ -2,11 +2,13 @@ package de.neitzel.fxdesigner.generation;
 
 import de.neitzel.fxdesigner.protocol.BindingMetadata;
 import java.util.*;
+import lombok.RequiredArgsConstructor;
 
 /** Pure, deterministic form proposals. Target discovery validates the resulting document. */
 public final class ViewGeneration {
   private ViewGeneration() {}
 
+  @RequiredArgsConstructor
   public enum Control {
     TextField("text"),
     Label("text"),
@@ -16,10 +18,6 @@ public final class ViewGeneration {
     Repeat(""),
     Table("");
     private final String property;
-
-    Control(String property) {
-      this.property = property;
-    }
 
     public String property() {
       return property;

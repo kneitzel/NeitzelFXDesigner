@@ -1,16 +1,19 @@
 package de.neitzel.fxdesigner.target;
 
-import de.neitzel.fxdesigner.protocol.BindingMetadata;
 import de.neitzel.fxdesigner.protocol.BindingMetadata.*;
+import de.neitzel.fxdesigner.protocol.BindingMetadata;
 import java.beans.*;
 import java.io.*;
 import java.lang.reflect.*;
 import java.util.*;
 import javafx.beans.property.Property;
 import javafx.beans.value.ObservableValue;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.w3c.dom.*;
 
 /** Generated-first, non-initializing discovery with shared compiled-signature fallback. */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BindingDiscovery {
   private static final String FX = "http://javafx.com/fxml/1";
   private final ClassLoader loader;
@@ -28,10 +31,6 @@ public final class BindingDiscovery {
   private final Map<String, Class<?>> controlTypes = new HashMap<>();
   private RepeatDiscovery repeats;
   private final Map<String, TargetType> targetTypes = new HashMap<>();
-
-  private BindingDiscovery(ClassLoader loader) {
-    this.loader = loader;
-  }
 
   public static BindingMetadata inspect(
       String fxml, String path, String direction, ClassLoader loader) throws Exception {

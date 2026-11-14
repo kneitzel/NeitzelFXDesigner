@@ -1,8 +1,10 @@
 package de.neitzel.fxdesigner.workflow;
 
 import java.util.concurrent.*;
+import lombok.RequiredArgsConstructor;
 
 /** One retained resource, one running operation and one replaceable pending operation. */
+@RequiredArgsConstructor
 public final class LatestSession<R extends AutoCloseable> implements AutoCloseable {
   public interface Factory<R> {
     R open() throws Exception;
@@ -23,10 +25,6 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
 
   public LatestSession() {
     this(value -> true);
-  }
-
-  public LatestSession(java.util.function.Predicate<R> healthy) {
-    this.healthy = healthy;
   }
 
   private Job<R, ?> pending;
