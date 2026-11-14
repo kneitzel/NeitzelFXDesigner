@@ -32,7 +32,7 @@ if settings.exists() or launch.exists():
 local.mkdir(exist_ok=True)
 with settings.open("x") as file:
     json.dump({"schemaVersion": "1.0", "runtimes": {
-        "java21": {"build": str(java), "target": str(java)}}}, file, indent=2)
+        "java25": {"build": str(java), "target": str(java)}}}, file, indent=2)
 
 
 def prop(value):

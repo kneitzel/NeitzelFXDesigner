@@ -19,10 +19,10 @@ public final class ConnectedWorkflowTest extends BasePlatformTestCase {
     var runtimes =
         new ConfiguredRuntimes(
             Map.of(
-                new ConfiguredRuntimes.Key("java21", HostServices.RuntimeRole.BUILD),
-                new HostServices.RuntimeInstallation(java, 21),
-                new ConfiguredRuntimes.Key("java21", HostServices.RuntimeRole.TARGET),
-                new HostServices.RuntimeInstallation(java, 21)));
+                new ConfiguredRuntimes.Key("java25", HostServices.RuntimeRole.BUILD),
+                new HostServices.RuntimeInstallation(java, 25),
+                new ConfiguredRuntimes.Key("java25", HostServices.RuntimeRole.TARGET),
+                new HostServices.RuntimeInstallation(java, 25)));
     VfsRootAccess.allowRootAccess(
         getTestRootDisposable(), Path.of(fixtures).toRealPath().toString(), root.toString());
     try (var host =

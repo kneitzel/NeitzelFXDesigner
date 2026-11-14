@@ -3,12 +3,13 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--repository", type=Path, default=Path.home() / ".m2/repository")
+parser.add_argument("--repository", type=Path, default=Path(os.environ.get("NEITZELLIB_MAVEN_REPOSITORY", Path.home() / ".m2/repository")))
 args = parser.parse_args()
 manifest = json.loads((ROOT / "docs/runtime/neitzellib-baseline.json").read_text())
 errors = []

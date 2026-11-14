@@ -8,7 +8,7 @@
   </parent>
   <artifactId>designer-preview-api</artifactId>
   <properties>
-    <module.java.release>21</module.java.release>
+    <module.java.release>25</module.java.release>
   </properties>
   <dependencies>
     <dependency>

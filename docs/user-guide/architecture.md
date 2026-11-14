@@ -29,10 +29,10 @@ flowchart TD
 | `designer-kit-ui` | Shared Kit UI, source projection, binding panels and diagnostics |
 | `designer-standalone` | Local document/window implementation and launcher |
 | `designer-intellij` | Native IDE Documents, commands, navigation, Problems and toolkit gate |
-| `designer-preview-api` | Small Java 21 sample provider/session contract, optionally test-scoped in applications |
-| `designer-target-tools` | Java 21 worker, runtime adapter, discovery and rendering |
+| `designer-preview-api` | Small Java 25 sample provider/session contract, optionally test-scoped in applications |
+| `designer-target-tools` | Java 25 worker, runtime adapter, discovery and rendering |
 | `designer-maven-plugin` | Captures Maven's effective application runtime for immutable snapshots |
-| `designer-model-processor` | Optional Java 21 compile-time Model metadata and ViewModel generation |
+| `designer-model-processor` | Optional Java 25 compile-time Model metadata and ViewModel generation |
 
 The application depends on NeitzelLib FX/core/injection and its own JavaFX runtime, not the host. Preview providers depend on the small API; annotation processing depends on the processor. The target tool JARs are supplied by the host. The shared UI uses a narrow patched Kit source with recorded provenance; see [third-party notices](../../THIRD-PARTY-NOTICES.md). The Kit patch retains its BSD-3-Clause notice. The original Designer code currently has no assigned license, as the notices state; a public repository alone does not establish reuse permission. Retain the applicable third-party licenses and notices when redistributing those components. See [module boundaries](../module-host-boundaries.md) for extension points.
 

@@ -30,7 +30,7 @@ shutil.copytree(args.app, app, symlinks=True)
 local = library / ".neitzel-fx-designer"
 local.mkdir()
 settings = local / "runtimes.json"
-settings.write_text(json.dumps({"schemaVersion": "1.0", "runtimes": {"java21": {
+settings.write_text(json.dumps({"schemaVersion": "1.0", "runtimes": {"java25": {
     "build": str(args.target_java_home.resolve()),
     "target": str(args.target_java_home.resolve())}}}))
 classes = output / "agent-classes"

@@ -22,7 +22,7 @@ The Component builder fix is integrated in NeitzelLib main. A [verified local de
 
 ## Validate the foundation
 
-Requirements: JDK 25 for builds, JDK 21 for target linkage validation, Python 3.10+, the recorded local NeitzelLib artifacts, and IntelliJ IDEA SDK build **263.7307.200**. Downloads require network access. Set `JAVA_HOME` to JDK 25 and supply explicit local paths:
+Requirements: JDK 25 for builds and target linkage validation, Python 3.10+, the recorded local NeitzelLib artifacts, and IntelliJ IDEA SDK build **263.7307.200**. Downloads require network access. Set `JAVA_HOME` to JDK 25 and supply explicit local paths:
 
 ```sh
 python3 scripts/check-bootstrap.py --idea-home "$IDEA_HOME" --target-java-home "$TARGET_JAVA_HOME"
@@ -35,7 +35,7 @@ Maven is pinned to **3.9.11** (Wrapper **3.3.4**); the separate IntelliJ build u
 ## Java source conventions
 
 Use focused Lombok annotations for mechanical constructors/accessors/logging,
-as described in [AGENTS.md](AGENTS.md). Lombok **1.18.42** is compile-time-only:
+as described in [AGENTS.md](AGENTS.md). Lombok **1.18.48** is compile-time-only:
 Maven uses `provided` plus an explicit processor path; the IntelliJ Gradle build
 uses `compileOnly` and `annotationProcessor` (also for tests). Keep these versions
 aligned. `lombok.config` stops configuration inheritance outside this checkout.
@@ -58,7 +58,7 @@ python3 scripts/run-fixture-host.py standalone --java-home "$JAVA_HOME" --target
 python3 scripts/run-fixture-host.py intellij --java-home "$JAVA_HOME" --target-java-home "$TARGET_JAVA_HOME" --idea-home "$IDEA_HOME"
 ```
 
-The IntelliJ launcher isolates settings/plugins and disables bundled Scene Builder embedding while retaining JavaFX/FXML language support. Select **Neitzel Designer**, then **Build and Refresh**. Both hosts use JavaFX/Kit 26, with the fixture application running separately on Java 21 / JavaFX 21.0.7.
+The IntelliJ launcher isolates settings/plugins and disables bundled Scene Builder embedding while retaining JavaFX/FXML language support. Select **Neitzel Designer**, then **Build and Refresh**. Both hosts use JavaFX/Kit 26, with the fixture application running separately on Java 25 / JavaFX 27.0.1.
 
 Qualify the registered editor and loaded JavaFX natives in real disposable IDE windows:
 

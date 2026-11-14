@@ -52,7 +52,7 @@ for mode in (('classpath','modulepath','invalid-configuration','missing-runtime'
     document=fixture/'app/src/main/resources/fixture/components/Person.fxml'
     if mode=='missing-runtime':
         settings=fixture/'.neitzel-fx-designer/runtimes.json'
-        values=json.loads(settings.read_text());values['runtimes']['java21']['build']='/missing/build-jdk'
+        values=json.loads(settings.read_text());values['runtimes']['java25']['build']='/missing/build-jdk'
         settings.write_text(json.dumps(values))
     # Only target runtime settings and Maven come from the project; worker tools come from the app.
     config=fixture/'neitzel-fx-designer.json'

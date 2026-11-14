@@ -15,7 +15,7 @@ tasks.withType<JavaCompile>().configureEach { options.release.set(25) }
 val fxPlatform = if (System.getProperty("os.arch") == "aarch64") "mac-aarch64" else "mac"
 dependencies {
     // Keep aligned with the Maven parent's compile-time-only processor.
-    val lombok = "org.projectlombok:lombok:1.18.42"
+    val lombok = "org.projectlombok:lombok:1.18.48"
     compileOnly(lombok)
     annotationProcessor(lombok)
     testCompileOnly(lombok)

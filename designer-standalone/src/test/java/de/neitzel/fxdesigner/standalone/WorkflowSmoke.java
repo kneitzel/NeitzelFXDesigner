@@ -26,10 +26,10 @@ public final class WorkflowSmoke {
     var runtimes =
         new ConfiguredRuntimes(
             Map.of(
-                new ConfiguredRuntimes.Key("java21", HostServices.RuntimeRole.BUILD),
-                new HostServices.RuntimeInstallation(java, 21),
-                new ConfiguredRuntimes.Key("java21", HostServices.RuntimeRole.TARGET),
-                new HostServices.RuntimeInstallation(java, 21)));
+                new ConfiguredRuntimes.Key("java25", HostServices.RuntimeRole.BUILD),
+                new HostServices.RuntimeInstallation(java, 25),
+                new ConfiguredRuntimes.Key("java25", HostServices.RuntimeRole.TARGET),
+                new HostServices.RuntimeInstallation(java, 25)));
     var tools =
         List.of(
             root.resolve("designer-target-tools/target/designer-target-tools-0.1.0-SNAPSHOT.jar"),

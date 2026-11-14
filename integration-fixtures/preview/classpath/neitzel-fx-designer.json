@@ -4,8 +4,10 @@
     "fixture": {
       "applicationModule": "app",
       "launchMode": "classpath",
-      "buildRuntime": "java21",
-      "targetRuntime": "java21",
+      "buildRuntime": "java25",
+      "targetRuntime": "java25",
+      "buildJava": 25,
+      "targetJava": 25,
       "preview": {
         "sourceSet": "test",
         "provider": "fixture.preview.Examples",

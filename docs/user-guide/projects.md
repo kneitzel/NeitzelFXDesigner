@@ -14,8 +14,10 @@ Commit `neitzel-fx-designer.json` at the Maven reactor root. This example select
       "applicationModule": "fx-example",
       "mavenProfiles": ["designer-preview"],
       "launchMode": "classpath",
-      "buildRuntime": "java21",
-      "targetRuntime": "java21",
+      "buildRuntime": "java25",
+      "targetRuntime": "java25",
+      "buildJava": 25,
+      "targetJava": 25,
       "preview": {
         "sourceSet": "test",
         "provider": "de.neitzel.fx.example.preview.DeskPreviewProvider",
@@ -53,9 +55,9 @@ Keep machine paths out of the committed context. An ignored `.neitzel-fx-designe
 {
   "schemaVersion": "1.0",
   "runtimes": {
-    "java21": {
-      "build": "/absolute/path/to/jdk-21",
-      "target": "/absolute/path/to/jdk-21"
+    "java25": {
+      "build": "/absolute/path/to/jdk-25",
+      "target": "/absolute/path/to/jdk-25"
     }
   }
 }
