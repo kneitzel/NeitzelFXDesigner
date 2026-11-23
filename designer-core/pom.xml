@@ -9,12 +9,15 @@
   <artifactId>designer-core</artifactId>
   <properties>
     <module.java.release>25</module.java.release>
+
+    <!-- Dependency versions -->
+    <json-schema-validator.version>1.5.9</json-schema-validator.version>
   </properties>
   <dependencies>
     <dependency>
       <groupId>com.networknt</groupId>
       <artifactId>json-schema-validator</artifactId>
-      <version>1.5.9</version>
+      <version>${json-schema-validator.version}</version>
     </dependency>
     <dependency>
       <groupId>de.neitzel.fxdesigner</groupId>

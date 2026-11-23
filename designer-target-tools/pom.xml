@@ -24,7 +24,7 @@
     <dependency>
       <groupId>de.neitzel.lib</groupId>
       <artifactId>fx</artifactId>
-      <version>1.0-SNAPSHOT</version>
+      <version>${neitzellib.version}</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
