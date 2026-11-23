@@ -9,6 +9,9 @@
   <artifactId>designer-kit-ui</artifactId>
   <properties>
     <module.java.release>25</module.java.release>
+
+    <!-- Dependency versions -->
+    <scenebuilder.kit.version>26.0.0</scenebuilder.kit.version>
   </properties>
   <dependencies>
     <dependency>
@@ -19,7 +22,7 @@
     <dependency>
       <groupId>com.gluonhq.scenebuilder</groupId>
       <artifactId>kit</artifactId>
-      <version>26.0.0</version>
+      <version>${scenebuilder.kit.version}</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

@@ -13,6 +13,16 @@
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!-- Dependency versions -->
+    <designer.version>0.1.0-SNAPSHOT</designer.version>
+    <neitzellib.version>1.0-SNAPSHOT</neitzellib.version>
+
+    <!-- Plugin versions -->
+    <maven.compiler.plugin>3.16.0</maven.compiler.plugin>
+    <maven.jar.plugin>3.5.1</maven.jar.plugin>
+    <maven.resources.plugin>3.5.0</maven.resources.plugin>
+    <maven.surefire.plugin>3.6.1</maven.surefire.plugin>
   </properties>
   <build>
     <pluginManagement>
@@ -20,22 +30,22 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-compiler-plugin</artifactId>
-          <version>3.16.0</version>
+          <version>${maven.compiler.plugin}</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-resources-plugin</artifactId>
-          <version>3.5.0</version>
+          <version>${maven.resources.plugin}</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.6.1</version>
+          <version>${maven.surefire.plugin}</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-jar-plugin</artifactId>
-          <version>3.5.1</version>
+          <version>${maven.jar.plugin}</version>
         </plugin>
       </plugins>
     </pluginManagement>
