@@ -17,7 +17,11 @@ final class ReferenceDocument {
 
   record Clip(String source, int index, String origin) {}
 
-  record Change(List<Replacement> edits, List<String> notes) {}
+  record Change(List<Replacement> edits, List<String> notes, Set<String> importedCommandTargets) {
+    Change(List<Replacement> edits, List<String> notes) {
+      this(edits, notes, Set.of());
+    }
+  }
 
   private record Target(Element binding, Element element, String attribute, String value) {}
 
@@ -54,6 +58,7 @@ final class ReferenceDocument {
 
   private boolean binding(Element e) {
     if (!(xml.named(e, "DirectBinding")
+        || xml.named(e, "CommandBinding")
         || xml.named(e, "ComputedBinding")
         || xml.named(e, "Repeat"))) return false;
     Node parent = e.getParentNode();
@@ -211,9 +216,9 @@ final class ReferenceDocument {
   Change paste(Clip clip, int destination, String origin) throws Exception {
     if (clip == null) throw new IllegalArgumentException("Copy a subtree first");
     Element parent = entry(destination);
-    requireContainer(parent);
     var from = new ReferenceDocument(clip.source());
     Element selected = from.entry(clip.index());
+    String childProperty = childProperty(parent, selected);
     if (!clip.origin().equals(origin))
       for (var e : from.xml.elements)
         if (within(e, selected))
@@ -273,7 +278,7 @@ final class ReferenceDocument {
             .collect(java.util.stream.Collectors.joining("\n"));
     Element container =
         children(parent).stream()
-            .filter(c -> c.getTagName().equals("children"))
+            .filter(c -> c.getTagName().equals(childProperty))
             .findFirst()
             .orElse(parent);
     String result = xml.source.apply(List.of(xml.append(container, fragment, "")));
@@ -299,7 +304,16 @@ final class ReferenceDocument {
                 + " validation.");
     }
     notes.add("Assigned identifiers: " + mapping);
-    return new Change(difference(xml.text, result), List.copyOf(notes));
+    var importedCommands = new HashSet<String>();
+    if (!clip.origin().equals(origin)) {
+      for (var target : from.targets) {
+        if (from.xml.named(target.binding(), "CommandBinding")
+            && mapping.containsKey(target.value()))
+          importedCommands.add(mapping.get(target.value()));
+      }
+    }
+    return new Change(
+        difference(xml.text, result), List.copyOf(notes), Set.copyOf(importedCommands));
   }
 
   private String fragment(Element e, List<Replacement> edits) {
@@ -407,7 +421,23 @@ final class ReferenceDocument {
     return p;
   }
 
-  private void requireContainer(Element e) {
+  private String childProperty(Element e, Element child) {
+    String childName = child.getTagName();
+    String type = childName.substring(childName.lastIndexOf('.') + 1);
+    boolean menuItem =
+        Set.of(
+                "MenuItem",
+                "Menu",
+                "RadioMenuItem",
+                "CheckMenuItem",
+                "CustomMenuItem",
+                "SeparatorMenuItem")
+            .contains(type);
+    if (e.getTagName().equals("Menu") || e.getTagName().equals("javafx.scene.control.Menu")) {
+      if (!menuItem) throw new IllegalArgumentException("A Menu accepts MenuItem children");
+      return "items";
+    }
+    if (menuItem) throw new IllegalArgumentException("Paste a MenuItem into a Menu");
     String name = e.getTagName();
     if (FX.equals(e.getNamespaceURI()) && "root".equals(e.getLocalName()))
       name = e.getAttribute("type");
@@ -427,6 +457,7 @@ final class ReferenceDocument {
           "Paste into a standard Pane; other child properties require Source editing");
     if (children(e).stream().filter(c -> c.getTagName().equals("children")).count() > 1)
       throw new IllegalArgumentException("Ambiguous children containers");
+    return "children";
   }
 
   private String appendBindings(String body) throws Exception {

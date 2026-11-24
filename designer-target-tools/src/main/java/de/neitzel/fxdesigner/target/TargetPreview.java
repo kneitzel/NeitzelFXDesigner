@@ -12,13 +12,12 @@ import javafx.scene.*;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 
-/**
- * One preview session per target JVM: the library retains process-wide Model/ViewModel identities.
- */
+/** A worker owns one preview session and its managed Views. */
 public final class TargetPreview implements AutoCloseable {
   private static final AtomicBoolean CONSUMED = new AtomicBoolean();
   private PreviewSession<?, ?> session;
   private LoadedView view;
+  private final ViewModelContext models = new ViewModelContext();
   private Scene scene;
   private final Occurrences occurrences = new Occurrences();
   private javafx.stage.Stage interactive;
@@ -128,31 +127,9 @@ public final class TargetPreview implements AutoCloseable {
       if (component) {
         String name =
             d.viewResource().substring(0, d.viewResource().length() - 5).replace('/', '.');
-        Class<?> componentType = Class.forName(name, false, loader);
-        if (!Parent.class.isAssignableFrom(componentType))
-          throw new IllegalArgumentException("Component root is not a Parent");
-        byte[] wrapper = ("<" + name + "/>").getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        var wrapped =
-            new java.net.URL(
-                null,
-                "memory:component",
-                new java.net.URLStreamHandler() {
-                  protected java.net.URLConnection openConnection(java.net.URL url) {
-                    return new java.net.URLConnection(url) {
-                      public void connect() {}
-
-                      public java.io.InputStream getInputStream() {
-                        return new java.io.ByteArrayInputStream(wrapper);
-                      }
-                    };
-                  }
-                });
-        view = ViewLoader.load(wrapped, session.model(), context);
-        var model = componentType.getMethod("modelProperty").invoke(view.getRoot());
-        if (!(model instanceof javafx.beans.property.Property property))
-          throw new IllegalArgumentException("Component has no writable Model");
-        property.setValue(session.model());
-      } else view = ViewLoader.load(resource, session.model(), context);
+        var componentType = Class.forName(name, false, loader).asSubclass(Parent.class);
+        view = ViewLoader.loadComponent(componentType, session.model(), context, models);
+      } else view = ViewLoader.load(resource, session.model(), context, models);
       scene = new Scene(view.getRoot(), 420, 240);
       layout(420, 240);
       var wait = session.ready();
@@ -316,7 +293,9 @@ public final class TargetPreview implements AutoCloseable {
     closed = true;
     timer.shutdownNow();
     try {
-      if (session != null) session.close();
+      try (var ownedSession = session) {
+        models.close();
+      }
       cleanup.complete(null);
     } catch (Throwable e) {
       if (failure != null) failure.addSuppressed(e);

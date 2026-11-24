@@ -34,7 +34,7 @@ def run(name, command):
 
 with tempfile.TemporaryDirectory(prefix="designer-connected-") as temporary:
     for host in ("standalone", "intellij"):
-        base = Path(temporary) / host
+        base = (Path(temporary) / host).resolve()
         for mode in ("classpath", "modulepath"):
             fixture = base / mode
             shutil.copytree(ROOT / "integration-fixtures/preview" / mode, fixture,

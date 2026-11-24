@@ -35,6 +35,26 @@ class FxmlProjectionTest {
   }
 
   @Test
+  void editsTheStatusBarBesideAnAttachedMarginWithoutChangingItsXml() throws Exception {
+    String source = """
+        <?import javafx.scene.layout.*?>
+        <?import javafx.geometry.Insets?>
+        <?import de.neitzel.fx.view.BindingList?>
+        <BorderPane xmlns:fx="http://javafx.com/fxml/1">
+          <fx:define><BindingList/></fx:define>
+          <bottom><HBox spacing='8'>
+            <BorderPane.margin><Insets top='5' right='12' bottom='9' left='12'/></BorderPane.margin>
+          </HBox></bottom>
+        </BorderPane>
+        """;
+    var projection = new FxmlProjection(source);
+    String projected = projection.project();
+    String edited = projection.restore(projected.replace("spacing=\"8\"", "spacing=\"10\""));
+    assertEquals(source.replace("spacing='8'", "spacing='10'"), edited);
+    assertEquals(source, projection.restore(projected));
+  }
+
+  @Test
   void rejectsExternalEntitiesAndExecutableFXML() throws Exception {
     assertThrows(
         Exception.class,

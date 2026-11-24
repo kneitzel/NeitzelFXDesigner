@@ -31,6 +31,7 @@ final class BindingEditor extends VBox {
   private final BindingDocument.Kind kind;
   private final ComboBox<BindingMetadata.Converter> converters = new ComboBox<>();
   private final Button inspect = new Button("Find Converters / Validate");
+  private final ComboBox<String> commandPaths = new ComboBox<>(), commandTargets = new ComboBox<>();
   private final ComboBox<String> direction = new ComboBox<>();
   private final CheckBox replace = new CheckBox("Replace conflicting bindings");
   private final Label status = new Label("Open a valid FXML document to edit bindings.");
@@ -50,7 +51,8 @@ final class BindingEditor extends VBox {
     this.kind = kind;
     boolean computed = kind == BindingDocument.Kind.COMPUTED;
     boolean repeat = kind == BindingDocument.Kind.REPEAT;
-    String prefix = repeat ? "repeat-" : computed ? "computed-" : "direct-";
+    boolean command = kind == BindingDocument.Kind.COMMAND;
+    String prefix = command ? "command-" : repeat ? "repeat-" : computed ? "computed-" : "direct-";
     this.navigate = navigate;
     for (var field :
         java.util.List.of(control, property, path, converter, method, pane, component, collection))
@@ -67,6 +69,20 @@ final class BindingEditor extends VBox {
       fresh.setText("New Computed binding");
       apply.setText("Apply Computed binding");
       remove.setText("Remove Computed binding");
+    }
+    if (command) {
+      inspect.setText("Discover / Validate Commands");
+      fresh.setText("New Command binding");
+      apply.setText("Apply Command binding");
+      remove.setText("Remove Command binding");
+      commandPaths.setOnAction(
+          e -> {
+            if (commandPaths.getValue() != null) path.setText(commandPaths.getValue());
+          });
+      commandTargets.setOnAction(
+          e -> {
+            if (commandTargets.getValue() != null) control.setText(commandTargets.getValue());
+          });
     }
     if (repeat) {
       inspect.setText("Discover / Validate Repeat");
@@ -126,7 +142,7 @@ final class BindingEditor extends VBox {
     var grid = new GridPane();
     grid.setHgap(8);
     grid.setVgap(4);
-    if (!computed && !repeat)
+    if (kind == BindingDocument.Kind.DIRECT)
       grid.addRow(
           0,
           new Label("Control (fx:id)"),
@@ -135,13 +151,17 @@ final class BindingEditor extends VBox {
           property,
           new Label("Direction"),
           direction);
-    if (!computed && !repeat)
+    if (kind == BindingDocument.Kind.DIRECT)
       grid.addRow(1, new Label("Model path"), path, new Label("Converter (optional)"), converter);
     else if (computed) {
       grid.addRow(0, new Label("Control (fx:id)"), control, new Label("Property"), property);
       grid.addRow(1, new Label("Controller method"), method);
       for (var field : java.util.List.of(control, property))
         field.textProperty().addListener((o, a, b) -> methods.getItems().clear());
+    }
+    if (command) {
+      grid.addRow(0, new Label("Control (fx:id)"), control, commandTargets);
+      grid.addRow(1, new Label("Command path"), path, commandPaths);
     }
     if (repeat) {
       repeatCollections.setId("repeat-collections");
@@ -177,7 +197,9 @@ final class BindingEditor extends VBox {
         .addAll(
             bindings,
             grid,
-            repeat ? new HBox(8, inspect) : new HBox(8, inspect, computed ? methods : converters),
+            repeat || command
+                ? new HBox(8, inspect)
+                : new HBox(8, inspect, computed ? methods : converters),
             new HBox(8, fresh, apply, remove, replace),
             status);
     buttons();
@@ -209,7 +231,7 @@ final class BindingEditor extends VBox {
     control.setText(v.control());
     property.setText(v.property());
     path.setText(v.path());
-    direction.setValue(v.direction());
+    direction.setValue(kind == BindingDocument.Kind.COMMAND ? "view" : v.direction());
     converter.setText(v.converter());
     method.setText(v.method());
     pane.setText(v.pane());
@@ -329,6 +351,11 @@ final class BindingEditor extends VBox {
       }
       return;
     }
+    if (kind == BindingDocument.Kind.COMMAND) {
+      commandPaths.getItems().setAll(metadata.commandPaths());
+      commandTargets.getItems().setAll(metadata.commandTargets());
+      return;
+    }
     if (requested == null || !values().equals(requested)) return;
     if (kind == BindingDocument.Kind.COMPUTED) {
       methods.getItems().setAll(metadata.computed());
@@ -345,6 +372,8 @@ final class BindingEditor extends VBox {
   }
 
   void invalidateDiscovery() {
+    commandPaths.getItems().clear();
+    commandTargets.getItems().clear();
     updatingChoices = true;
     try {
       repeatCollections.getItems().clear();

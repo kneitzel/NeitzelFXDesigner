@@ -39,7 +39,7 @@ final class ReferenceEditor extends VBox {
         .addAll(
             new Label(
                 "Select a source object or its canvas item. Paste adds children to the selected"
-                    + " Pane."),
+                    + " Pane or Menu."),
             nodes,
             new HBox(
                 6,
@@ -59,7 +59,7 @@ final class ReferenceEditor extends VBox {
                         clipboard = document.copy(selected(), origin);
                         actionStatus =
                             "Copied subtree and its associated bindings. Select a destination Pane"
-                                + " in this or another View.";
+                                + " or Menu in this or another View.";
                         status.setText(actionStatus);
                       } catch (Exception e) {
                         error(e.getMessage());

@@ -11,11 +11,13 @@ final class BindingDocument {
   enum Kind {
     DIRECT,
     COMPUTED,
+    COMMAND,
     REPEAT;
 
     String element() {
       return switch (this) {
         case DIRECT -> "DirectBinding";
+        case COMMAND -> "CommandBinding";
         case COMPUTED -> "ComputedBinding";
         case REPEAT -> "Repeat";
       };
@@ -54,8 +56,7 @@ final class BindingDocument {
       if (!values.pane().isEmpty())
         return values.pane() + " ← " + values.collection() + " (" + values.component() + ")";
       return values.control()
-          + "."
-          + values.property()
+          + (values.property().isEmpty() ? "" : "." + values.property())
           + " ← "
           + (values.method().isEmpty() ? values.path() : values.method());
     }
@@ -214,6 +215,14 @@ final class BindingDocument {
   private boolean conflicts(Element e, Values value) {
     if (kind == Kind.REPEAT)
       return binding(e, "Repeat") && e.getAttribute("pane").equals(value.pane());
+    if (e.getAttribute("control").equals(value.control())) {
+      if (kind == Kind.COMMAND)
+        return binding(e, "CommandBinding")
+            || ((binding(e, "DirectBinding") || binding(e, "ComputedBinding"))
+                && Set.of("disable", "onAction").contains(e.getAttribute("property")));
+      if (binding(e, "CommandBinding"))
+        return Set.of("disable", "onAction").contains(value.property());
+    }
     return (binding(e, "DirectBinding") || binding(e, "ComputedBinding"))
         && e.getAttribute("control").equals(value.control())
         && e.getAttribute("property").equals(value.property());
@@ -228,8 +237,11 @@ final class BindingDocument {
   List<Replacement> write(Integer index, Values value, boolean replaceConflicts) {
     if (kind == Kind.REPEAT && value.pane().isBlank())
       throw new IllegalArgumentException("Choose a pane");
-    if (kind != Kind.REPEAT && (value.control().isBlank() || value.property().isBlank()))
+    if (kind != Kind.REPEAT
+        && (value.control().isBlank() || (kind != Kind.COMMAND && value.property().isBlank())))
       throw new IllegalArgumentException("Choose a control and property");
+    if (kind == Kind.COMMAND && (!qualifiedName(value.path()) || value.path().contains(".")))
+      throw new IllegalArgumentException("Choose a simple Command path");
     Element original = index == null ? null : entry(index);
     if (original != null && hasElementChildren(original))
       throw new IllegalArgumentException(
@@ -256,25 +268,27 @@ final class BindingDocument {
                   value.component(),
                   "collection",
                   value.collection())
-              : kind == Kind.COMPUTED
-                  ? Map.of(
-                      "control",
-                      value.control(),
-                      "property",
-                      value.property(),
-                      "method",
-                      value.method())
-                  : Map.of(
-                      "control",
-                      value.control(),
-                      "property",
-                      value.property(),
-                      "path",
-                      value.path(),
-                      "direction",
-                      value.direction(),
-                      "converter",
-                      value.converter());
+              : kind == Kind.COMMAND
+                  ? Map.of("control", value.control(), "path", value.path())
+                  : kind == Kind.COMPUTED
+                      ? Map.of(
+                          "control",
+                          value.control(),
+                          "property",
+                          value.property(),
+                          "method",
+                          value.method())
+                      : Map.of(
+                          "control",
+                          value.control(),
+                          "property",
+                          value.property(),
+                          "path",
+                          value.path(),
+                          "direction",
+                          value.direction(),
+                          "converter",
+                          value.converter());
       for (var f : fields.entrySet())
         if (!original.getAttribute(f.getKey()).equals(f.getValue()))
           changed.put(
@@ -302,6 +316,15 @@ final class BindingDocument {
                 + XmlSource.escape(value.component(), '"')
                 + "\" collection=\""
                 + XmlSource.escape(value.collection(), '"')
+                + "\"";
+      else if (kind == Kind.COMMAND)
+        node =
+            "<"
+                + PACKAGE
+                + "CommandBinding control=\""
+                + XmlSource.escape(value.control(), '"')
+                + "\" path=\""
+                + XmlSource.escape(value.path(), '"')
                 + "\"";
       else if (kind == Kind.COMPUTED)
         node += " method=\"" + XmlSource.escape(value.method(), '"') + "\"";

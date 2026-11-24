@@ -1,7 +1,7 @@
 package de.neitzel.fxdesigner.target;
 
-import de.neitzel.fxdesigner.protocol.BindingMetadata.*;
 import de.neitzel.fxdesigner.protocol.BindingMetadata;
+import de.neitzel.fxdesigner.protocol.BindingMetadata.*;
 import java.beans.*;
 import java.io.*;
 import java.lang.reflect.*;
@@ -28,6 +28,7 @@ public final class BindingDiscovery {
 
   private record TargetType(Class<?> type, boolean writable) {}
 
+  private final Set<String> actionHandlers = new HashSet<>();
   private final Map<String, Class<?>> controlTypes = new HashMap<>();
   private RepeatDiscovery repeats;
   private final Map<String, TargetType> targetTypes = new HashMap<>();
@@ -313,6 +314,10 @@ public final class BindingDiscovery {
                 ? owner.controller
                 : resolve(e, imports);
         controlTypes.put(id, control);
+        if (e.hasAttribute("onAction")) actionHandlers.add(id);
+        for (Node child = e.getFirstChild(); child != null; child = child.getNextSibling())
+          if (child instanceof Element property && property.getTagName().equals("onAction"))
+            actionHandlers.add(id);
         String componentModel = "";
         var componentResource = control.getResource(control.getSimpleName() + ".fxml");
         if (componentResource != null)
@@ -398,7 +403,8 @@ public final class BindingDiscovery {
             : converters.candidates(source, chosen == null ? null : chosen.type(), direction);
     repeats = new RepeatDiscovery(loader, attributes, owner, incompleteModel, controlTypes, ids);
     var tables = new TableDiscovery(loader, repeats, modelType, owner);
-    var problems = new ArrayList<>(validate(doc, imports, ids, converters));
+    var commands = commandPaths();
+    var problems = new ArrayList<>(validate(doc, imports, ids, converters, commands));
     problems.addAll(tables.validate(doc));
     var componentOptions = repeats.candidates(selected);
     for (var a : attributes)
@@ -421,7 +427,35 @@ public final class BindingDiscovery {
         repeats.panes(),
         tables.collections(),
         tables.rows(selected),
-        tables.columns(selected));
+        tables.columns(selected),
+        commands,
+        controlTypes.entrySet().stream()
+            .filter(e -> commandTarget(e.getValue()))
+            .map(Map.Entry::getKey)
+            .sorted()
+            .toList());
+  }
+
+  private List<String> commandPaths() {
+    if (owner.viewModel == null) return List.of();
+    return Arrays.stream(owner.viewModel.getMethods())
+        .filter(
+            m ->
+                !Modifier.isStatic(m.getModifiers())
+                    && m.getParameterCount() == 0
+                    && m.getName().startsWith("get")
+                    && m.getName().length() > 3
+                    && de.neitzel.fx.view.Command.class.isAssignableFrom(m.getReturnType()))
+        .map(m -> java.beans.Introspector.decapitalize(m.getName().substring(3)))
+        .distinct()
+        .sorted()
+        .toList();
+  }
+
+  private static boolean commandTarget(Class<?> type) {
+    return type != null
+        && (javafx.scene.control.ButtonBase.class.isAssignableFrom(type)
+            || javafx.scene.control.MenuItem.class.isAssignableFrom(type));
   }
 
   private void selectOwner(Document doc, List<String> imports, String resource, Class<?> model)
@@ -492,17 +526,31 @@ public final class BindingDiscovery {
         .anyMatch(a -> a.path().equals(path) && Set.of("COMPLEX", "COLLECTION").contains(a.kind()));
   }
 
+  private static String propertyValue(Element declaration, String name) {
+    if (declaration.hasAttribute(name)) return declaration.getAttribute(name);
+    for (Node n = declaration.getFirstChild(); n != null; n = n.getNextSibling())
+      if (n instanceof Element child && child.getTagName().equals(name))
+        return child.getTextContent().trim();
+    return "";
+  }
+
   private List<Problem> validate(
-      Document doc, List<String> imports, Set<String> ids, ConverterDiscovery converters)
+      Document doc,
+      List<String> imports,
+      Set<String> ids,
+      ConverterDiscovery converters,
+      List<String> commands)
       throws Exception {
     var problems = new ArrayList<Problem>(selectionProblems);
     problems.addAll(owner.problems);
     var occupied = new HashSet<String>();
+    var commandControls = new TreeSet<String>();
     var nodes = doc.getElementsByTagName("*");
     for (int i = 0; i < nodes.getLength(); i++) {
       var e = (Element) nodes.item(i);
       if (!library(e, "DirectBinding", imports)
           && !library(e, "ComputedBinding", imports)
+          && !library(e, "CommandBinding", imports)
           && !library(e, "Repeat", imports)) continue;
       Node parent = e.getParentNode();
       if (parent instanceof Element p && p.getTagName().equals("elements"))
@@ -529,9 +577,39 @@ public final class BindingDiscovery {
         }
         continue;
       }
-      String control = e.getAttribute("control"),
-          property = e.getAttribute("property"),
+      String control = propertyValue(e, "control"),
+          property = propertyValue(e, "property"),
           key = control + "." + property;
+      if (library(e, "CommandBinding", imports)) {
+        String path = propertyValue(e, "path");
+        if (!ids.contains(control))
+          problems.add(
+              new Problem(control, "command", "ERROR", "Unknown Command target fx:id: " + control));
+        else if (!commandTarget(controlTypes.get(control)))
+          problems.add(
+              new Problem(
+                  control,
+                  "command",
+                  "ERROR",
+                  "Command target must be a ButtonBase or MenuItem: " + control));
+        if (path.isBlank() || path.contains("."))
+          problems.add(
+              new Problem(control, "command", "ERROR", "Expected a simple Command path: " + path));
+        else if (!commands.contains(path))
+          problems.add(new Problem(control, "command", "ERROR", "Unknown Command path: " + path));
+        if (!commandControls.add(control))
+          problems.add(
+              new Problem(
+                  control,
+                  "command",
+                  "ERROR",
+                  "Duplicate Command binding for disable and onAction"));
+        if (actionHandlers.contains(control))
+          problems.add(
+              new Problem(
+                  control, "command", "ERROR", "Command conflicts with existing onAction handler"));
+        continue;
+      }
       if (!occupied.add(key))
         problems.add(new Problem(control, property, "ERROR", "Duplicate binding target"));
 
@@ -624,6 +702,15 @@ public final class BindingDiscovery {
       }
       if (!severity.isEmpty()) problems.add(new Problem(control, property, severity, message));
     }
+    for (String control : commandControls)
+      for (String endpoint : List.of("disable", "onAction"))
+        if (occupied.contains(control + "." + endpoint))
+          problems.add(
+              new Problem(
+                  control,
+                  "command",
+                  "ERROR",
+                  "Command conflicts with another binding for " + endpoint));
     return problems;
   }
 

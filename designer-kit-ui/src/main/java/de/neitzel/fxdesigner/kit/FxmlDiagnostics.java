@@ -44,6 +44,9 @@ final class FxmlDiagnostics {
           if ((xml.named(e, "DirectBinding") || xml.named(e, "ComputedBinding"))
               && property(e, "control").equals(p.control())
               && property(e, "property").equals(p.property())) matches.add(i);
+          else if (xml.named(e, "CommandBinding")
+              && p.property().equals("command")
+              && property(e, "control").equals(p.control())) matches.add(i);
           else if (xml.named(e, "Repeat")
               && p.property().equals("children")
               && property(e, "pane").equals(p.control())) matches.add(i);

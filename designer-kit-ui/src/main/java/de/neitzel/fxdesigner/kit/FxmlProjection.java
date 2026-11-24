@@ -212,7 +212,8 @@ public final class FxmlProjection {
                   || attr.getName().equals("vgap"))
               && !attr.getName().equals("fx:id")) e.removeAttributeNode(attr);
         }
-      } else if (Character.isUpperCase(tag.charAt(0))
+      } else if (isObject(e)
+          && Character.isUpperCase(tag.charAt(0))
           && tag.contains(".")
           && !tag.startsWith("javafx."))
         throw new IOException("Unsupported application element: " + tag);

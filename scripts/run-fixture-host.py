@@ -18,13 +18,22 @@ p.add_argument("--target-java-home", type=Path, required=True)
 p.add_argument("--idea-home", type=Path)
 p.add_argument("--check", action="store_true", help="Install the disposable IDE qualification companion")
 p.add_argument("--mode", choices=["classpath","modulepath"], default="classpath")
+p.add_argument("--archiver", type=Path, help="Use a disposable copy of the Archiver project")
 args = p.parse_args()
 base = Path(tempfile.mkdtemp(prefix="neitzel-designer-host-")).resolve()
 project = base / "project"
-subprocess.run([sys.executable, ROOT / "scripts/prepare-fixture-host.py", "--destination", project,
-                "--target-java-home", args.target_java_home, "--mode", args.mode], check=True)
+if args.archiver:
+    if args.host != "intellij" or args.mode != "classpath":
+        p.error("Archiver requires the IntelliJ classpath configuration")
+    shutil.copytree(args.archiver, project, ignore=shutil.ignore_patterns(".git", ".idea", "target", ".neitzel-fx-designer"))
+    subprocess.run([sys.executable, ROOT / "scripts/configure-library-example.py", "--project", project,
+                    "--target-java-home", args.target_java_home], check=True)
+    file = project / "src/main/resources/de/neitzel/archiver/ui/ArchiveWindow.fxml"
+else:
+    subprocess.run([sys.executable, ROOT / "scripts/prepare-fixture-host.py", "--destination", project,
+                    "--target-java-home", args.target_java_home, "--mode", args.mode], check=True)
+    file = project / "app/src/main/resources/fixture/components/Person.fxml"
 settings = project / ".neitzel-fx-designer/host.properties"
-file = project / "app/src/main/resources/fixture/components/Person.fxml"
 env = dict(os.environ)
 if args.host == "standalone":
     cp = os.pathsep.join([str(ROOT / "designer-standalone/target/classes"),
@@ -44,11 +53,26 @@ else:
         checks.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "designer-kit-ui/target/designer-kit-ui-0.1.0-SNAPSHOT-tests.jar", checks)
         jars = [*(args.idea_home / "lib").glob("*.jar"), *(base / "plugins").rglob("*.jar"), *(args.idea_home / "plugins/platform-problemView-plugin").rglob("*.jar")]
+        sources = ROOT / "integration-tests/idea"
+        probe = "ArchiveWorkflowProbe" if args.archiver else "WorkflowProbe"
+        files = [sources / "WorkflowProbe.java"]
+        if args.archiver:
+            files.append(sources / "ArchiveWorkflowProbe.java")
+            agent_classes = base / "agent-classes"
+            agent_classes.mkdir()
+            subprocess.run([args.java_home / "bin/javac", "-cp", os.pathsep.join(map(str,jars)), "-d", agent_classes,
+                            sources / "ArchiveTargetProbe.java"], check=True)
+            agent = base / "archiver-ui-check.jar"
+            with zipfile.ZipFile(agent, "w") as archive:
+                archive.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\nPremain-Class: qualification.ArchiveTargetProbe\n\n")
+                for item in agent_classes.rglob("*.class"):
+                    archive.write(item, item.relative_to(agent_classes))
+            env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + f' "-javaagent:{agent}={base}"'
         subprocess.run([str(args.java_home / "bin/javac"), "-cp", os.pathsep.join(map(str,jars)), "-d", str(classes),
-                        str(ROOT / "integration-tests/idea/WorkflowProbe.java")], check=True)
+                        *files], check=True)
         meta = classes / "META-INF"
         meta.mkdir()
-        (meta / "plugin.xml").write_text('<idea-plugin><id>de.neitzel.fxdesigner.qualification</id><name>Designer workflow qualification</name><version>1</version><vendor>Local tests</vendor><idea-version since-build="263" until-build="263.*"/><depends>com.intellij.modules.platform</depends><depends>de.neitzel.fxdesigner</depends><depends>com.intellij.problemsView</depends><extensions defaultExtensionNs="com.intellij"><postStartupActivity implementation="qualification.WorkflowProbe"/></extensions></idea-plugin>')
+        (meta / "plugin.xml").write_text('<idea-plugin><id>de.neitzel.fxdesigner.qualification</id><name>Designer workflow qualification</name><version>1</version><vendor>Local tests</vendor><idea-version since-build="263" until-build="263.*"/><depends>com.intellij.modules.platform</depends><depends>de.neitzel.fxdesigner</depends><depends>com.intellij.problemsView</depends><extensions defaultExtensionNs="com.intellij"><postStartupActivity implementation="qualification.'+probe+'"/></extensions></idea-plugin>')
         jar = base / "plugins/qualification/lib/qualification.jar"
         jar.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run([str(args.java_home / "bin/jar"), "cf", str(jar), "-C", str(classes), "."], check=True)
