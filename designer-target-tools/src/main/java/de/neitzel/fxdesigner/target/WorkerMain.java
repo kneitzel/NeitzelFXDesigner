@@ -205,13 +205,30 @@ public final class WorkerMain {
                           () -> {
                             if (stopping.get()) return;
                             try {
-                              send(
-                                  socket,
-                                  new Packet(
-                                      Kind.RESULT,
-                                      p.operation(),
-                                      p.identity(),
-                                      response(ready, p, data)));
+                              var result =
+                                  p.operation() == Operation.RENDER
+                                      ? ready.frame(
+                                          data.get("node"),
+                                          p.identity().width(),
+                                          p.identity().height())
+                                      : java.util.concurrent.CompletableFuture.completedFuture(
+                                          response(ready, p, data));
+                              result.whenComplete(
+                                  (payload, failure) -> {
+                                    if (stopping.get()) return;
+                                    if (failure != null) {
+                                      error(socket, p, failure);
+                                      return;
+                                    }
+                                    try {
+                                      send(
+                                          socket,
+                                          new Packet(
+                                              Kind.RESULT, p.operation(), p.identity(), payload));
+                                    } catch (IOException e) {
+                                      error(socket, p, e);
+                                    }
+                                  });
                             } catch (Throwable e) {
                               error(socket, p, e);
                             }
@@ -231,8 +248,6 @@ public final class WorkerMain {
   private static byte[] response(TargetPreview ready, Packet p, Map<String, String> data)
       throws Exception {
     return switch (p.operation()) {
-      case RENDER ->
-          ready.renderNode(data.get("node"), p.identity().width(), p.identity().height());
       case MEASURE ->
           PreviewMessages.encode(
               ready
