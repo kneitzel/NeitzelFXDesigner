@@ -403,6 +403,13 @@ final class BindingDocument {
           t.insert(),
           t.openEnd(),
           attributes + ">" + eol + child + eol + "</" + container.getTagName() + ">");
+    int line = text.lastIndexOf('\n', t.closeStart() - 1) + 1;
+    String indent = text.substring(line, t.closeStart());
+    if (indent.isBlank()) {
+      // Keep the closing tag on its indented line. Blank lines with spaces can trigger
+      // IntelliJ's strip-trailing-whitespace edit on the next automatic save.
+      return new Replacement(line, line, indent + "    " + child + eol);
+    }
     return new Replacement(t.closeStart(), t.closeStart(), eol + child + eol);
   }
 }

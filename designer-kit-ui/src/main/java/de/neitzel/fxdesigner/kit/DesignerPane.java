@@ -446,18 +446,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     bindings.setExpanded(false);
     formEditor =
         new FormEditor(
-            edit ->
-                flush()
-                    .whenComplete(
-                        (ok, error) ->
-                            fx(
-                                () -> {
-                                  if (error != null) report(error);
-                                  else if (draft.writable() && draft.text().equals(edit.source()))
-                                    submit(edit.changes(), "Edit form");
-                                  else
-                                    status.setText("Document changed; select the control again.");
-                                })),
+            this::editForm,
             index -> {
               if (loading || projection == null || kit.editor().getFxomDocument() == null) return;
               String id = projection.canvasId(index);
@@ -761,6 +750,36 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             && instance.getSceneGraphObject() instanceof SnapshotRegion region
         ? region
         : null;
+  }
+
+  private void editForm(FormDocument.Edit edit) {
+    flush()
+        .whenComplete(
+            (ok, error) ->
+                fx(
+                    () -> {
+                      if (error != null) {
+                        report(error);
+                        return;
+                      }
+                      if (pending) {
+                        status.setText("Finishing the previous edit; repeat the form action.");
+                        return;
+                      }
+                      pending = true;
+                      pendingBase = edit.source();
+                      pendingVisual = edit.changes();
+                      document
+                          .snapshot()
+                          .thenCompose(
+                              latest ->
+                                  document.apply(
+                                      new EditBatch(
+                                          latest.revision(),
+                                          "Edit form",
+                                          FormDocument.forCurrentText(edit, latest.text()))))
+                          .whenComplete(this::updated);
+                    }));
   }
 
   private void replace(String text, String name) {

@@ -197,6 +197,33 @@ final class FormDocument {
     return xml.append(owner, snippet, "");
   }
 
+  /** A native autosave can strip trailing whitespace between selection and apply. */
+  static List<Replacement> forCurrentText(Edit edit, String current) {
+    if (edit.source().equals(current)) return edit.changes();
+    var normalized = new StringBuilder();
+    int[] offsets = new int[edit.source().length() + 1];
+    var stripped = java.util.regex.Pattern.compile("(?m)[ \t]+$").matcher(edit.source());
+    int start = 0;
+    while (stripped.find()) {
+      for (int i = start; i < stripped.start(); i++) {
+        offsets[i] = normalized.length();
+        normalized.append(edit.source().charAt(i));
+      }
+      Arrays.fill(offsets, stripped.start(), stripped.end(), normalized.length());
+      start = stripped.end();
+    }
+    for (int i = start; i < edit.source().length(); i++) {
+      offsets[i] = normalized.length();
+      normalized.append(edit.source().charAt(i));
+    }
+    offsets[edit.source().length()] = normalized.length();
+    if (!current.contentEquals(normalized))
+      throw new ConcurrentModificationException("Form changed; select the control again.");
+    return edit.changes().stream()
+        .map(r -> new Replacement(offsets[r.start()], offsets[r.end()], r.text()))
+        .toList();
+  }
+
   Edit add(String type, Slot slot, int at) {
     var host = owner(slot);
     if (!TYPES.containsKey(type)) throw new IllegalArgumentException("Choose a palette control.");
