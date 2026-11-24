@@ -171,16 +171,38 @@ public final class FxmlProjection {
     }
     var imports = new HashMap<String, String>();
     var remove = new ArrayList<Node>();
+    var explicit = new HashMap<String, String>();
+    var conflicts = new HashSet<String>();
+    var unknownPackages = new ArrayList<String>();
+    boolean docking = false;
     for (Node n = d.getFirstChild(); n != null; n = n.getNextSibling())
       if (n instanceof ProcessingInstruction pi && pi.getTarget().equals("import")) {
         String type = pi.getData().trim();
-        if (!type.startsWith("javafx.")) {
-          if (type.endsWith(".*"))
-            throw new IOException("Application wildcard imports need an explicit Component import");
-          imports.put(type.substring(type.lastIndexOf('.') + 1), type);
-          remove.add(n);
+        String simple = type.substring(type.lastIndexOf('.') + 1);
+        if (!simple.equals("*")) {
+          var previous = explicit.putIfAbsent(simple, type);
+          if (previous != null && !previous.equals(type)) conflicts.add(simple);
         }
+        if (type.startsWith("javafx.")) continue;
+        if (type.equals("de.neitzel.fx.docking.*")) docking = true;
+        else if (simple.equals("*")) unknownPackages.add(type);
+        else imports.put(simple, type);
+        remove.add(n);
       }
+    for (int i = 0; i < originals.getLength(); i++) {
+      var element = (Element) originals.item(i);
+      String tag = element.getTagName();
+      if (!isObject(element) || tag.contains(".")) continue;
+      if (conflicts.contains(tag)) throw importError(i, tag, "Conflicting explicit imports");
+      if (explicit.containsKey(tag)) continue;
+      if (!unknownPackages.isEmpty()) {
+        throw importError(
+            i, tag, "Unresolved wildcard import (" + String.join(", ", unknownPackages) + ")");
+      }
+      if (docking
+          && Set.of("DockPane", "DockLayout", "DockGroupDefinition", "DockSplitDefinition")
+              .contains(tag)) imports.put(tag, "de.neitzel.fx.docking." + tag);
+    }
     remove.forEach(d::removeChild);
     d.insertBefore(
         d.createProcessingInstruction("import", SnapshotRegion.class.getName()),
@@ -238,6 +260,21 @@ public final class FxmlProjection {
     }
     baseline = (Document) d.cloneNode(true);
     return xml(d);
+  }
+
+  private IOException importError(int index, String tag, String message) {
+    int offset = source.tags.get(index).start();
+    int line = 1 + (int) source.text.substring(0, offset).chars().filter(c -> c == '\n').count();
+    int column = offset - source.text.lastIndexOf('\n', offset);
+    return new IOException(
+        message
+            + " for <"
+            + tag
+            + "> at line "
+            + line
+            + ", column "
+            + column
+            + ". Use one explicit import for this type.");
   }
 
   private static Map<String, Element> indexed(Document d) throws IOException {

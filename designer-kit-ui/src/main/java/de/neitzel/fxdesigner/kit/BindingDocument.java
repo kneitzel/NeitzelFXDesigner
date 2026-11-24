@@ -106,11 +106,14 @@ final class BindingDocument {
   }
 
   boolean named(Element e, String type) {
-    if (e.getTagName().equals(PACKAGE + type)) return true;
+    return named(e, PACKAGE, type);
+  }
+
+  boolean named(Element e, String pkg, String type) {
+    if (e.getTagName().equals(pkg + type)) return true;
     if (!e.getTagName().equals(type)) return false;
-    boolean own = imports.contains(PACKAGE + type) || imports.contains(PACKAGE + "*");
-    boolean other =
-        imports.stream().anyMatch(i -> i.endsWith("." + type) && !i.equals(PACKAGE + type));
+    boolean own = imports.contains(pkg + type) || imports.contains(pkg + "*");
+    boolean other = imports.stream().anyMatch(i -> i.endsWith("." + type) && !i.equals(pkg + type));
     return own && !other;
   }
 

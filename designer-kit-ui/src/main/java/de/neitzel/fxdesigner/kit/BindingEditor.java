@@ -239,6 +239,18 @@ final class BindingEditor extends VBox {
     collection.setText(v.collection());
   }
 
+  void editProperty(BindingDocument.Values v) {
+    var existing =
+        bindings.getItems().stream()
+            .filter(
+                e ->
+                    e.values().control().equals(v.control())
+                        && e.values().property().equals(v.property()))
+            .findFirst();
+    if (existing.isPresent()) bindings.getSelectionModel().select(existing.get());
+    else newBinding(v);
+  }
+
   void newBinding(BindingDocument.Values v) {
     loading = true;
     bindings.getSelectionModel().clearSelection();

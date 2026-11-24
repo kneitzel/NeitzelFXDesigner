@@ -131,6 +131,8 @@ public final class TargetPreview implements AutoCloseable {
         view = ViewLoader.loadComponent(componentType, session.model(), context, models);
       } else view = ViewLoader.load(resource, session.model(), context, models);
       scene = new Scene(view.getRoot(), 420, 240);
+      interactive = new javafx.stage.Stage();
+      interactive.setScene(scene);
       layout(420, 240);
       var wait = session.ready();
       if (wait == null)
@@ -262,11 +264,7 @@ public final class TargetPreview implements AutoCloseable {
 
   public void showInteractive(String title, Runnable onClosed) {
     fx();
-    if (interactive == null) {
-      interactive = new javafx.stage.Stage();
-      interactive.setScene(scene);
-      interactive.setOnHidden(e -> onClosed.run());
-    }
+    interactive.setOnHidden(e -> onClosed.run());
     interactive.setTitle(title);
     interactive.show();
     interactive.toFront();

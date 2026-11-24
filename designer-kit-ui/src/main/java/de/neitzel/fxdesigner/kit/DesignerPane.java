@@ -35,6 +35,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     return content;
   }
 
+  private GridDockEditor gridDockEditor;
   private FormEditor formEditor;
   private final ImageView wholeImage = new ImageView();
   private final Spinner<Integer> previewWidth = new Spinner<>(120, 1600, 760, 40);
@@ -423,6 +424,15 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     repeatTab.setClosable(false);
     var tableTab = new Tab("Table / Columns", tableEditor);
     tableTab.setClosable(false);
+    gridDockEditor =
+        new GridDockEditor(
+            this::editForm,
+            values -> {
+              directBindingTab.getTabPane().getSelectionModel().select(directBindingTab);
+              bindingEditor.editProperty(values);
+            });
+    var gridDockTab = new Tab("DataGrid / Docking", gridDockEditor);
+    gridDockTab.setClosable(false);
     var problemsTab = new Tab("Problems", diagnosticsPane);
     problemsTab.setClosable(false);
     var structureTab = new Tab("Structure", referenceEditor);
@@ -439,6 +449,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                 commandTab,
                 repeatTab,
                 tableTab,
+                gridDockTab,
                 structureTab,
                 problemsTab,
                 discoveryTab,
@@ -627,6 +638,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             repeatEditor.load(value.text(), value.writable());
             commandEditor.load(value.text(), value.writable());
             tableEditor.load(value.text(), value.writable());
+            gridDockEditor.load(value.text(), value.writable());
             referenceEditor.load(value.text(), value.writable());
             submittedSource = null;
             commitSource();
@@ -663,6 +675,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
       repeatEditor.load(value.text(), value.writable());
       commandEditor.load(value.text(), value.writable());
       tableEditor.load(value.text(), value.writable());
+      gridDockEditor.load(value.text(), value.writable());
       referenceEditor.load(value.text(), value.writable());
       if (!source.getText().equals(value.text())) {
         int anchor = source.getAnchor(), caret = source.getCaretPosition();
@@ -725,6 +738,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     } catch (Throwable error) {
       design.setDisable(true);
       componentInspector.setDisable(true);
+      gridDockEditor.setDisable(true);
       projection = null;
       report(error);
     } finally {
