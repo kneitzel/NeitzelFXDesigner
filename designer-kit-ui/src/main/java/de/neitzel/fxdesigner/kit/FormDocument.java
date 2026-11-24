@@ -43,6 +43,13 @@ final class FormDocument {
   record Edit(String source, List<Replacement> changes, String selectId) {}
 
   record Field(String name, String type, String fallback, boolean editable) {
+    boolean bindable() {
+      return type.equals("ObservableList<String>")
+          || editable
+              && !name.equals("dismissText")
+              && Set.of("Integer", "String", "Boolean", "Number", "CSS", "Insets").contains(type);
+    }
+
     public String toString() {
       return name;
     }
@@ -335,8 +342,12 @@ final class FormDocument {
       field(fields, "initialValue", "Constructor integer", "0");
       field(fields, "number", "Integer", "initialValue");
     }
-    if (item.type().equals("AutoCompleteTextField"))
+    if (item.type().equals("AutoCompleteTextField")) {
       field(fields, "suggestions", "String list", "");
+      fields.put(
+          "suggestionsSource",
+          new Field("suggestionsSource", "ObservableList<String>", "fixed suggestions", false));
+    }
     if (item.type().equals("TagChip")) {
       field(fields, "removable", "Boolean", "false");
       field(fields, "onRemove", "Event handler", "");
@@ -351,6 +362,7 @@ final class FormDocument {
     if (Set.of("Label", "Button", "CheckBox", "TextArea").contains(item.type()))
       field(fields, "wrapText", "Boolean", "false");
     if (item.type().equals("HtmlViewer")) {
+      field(fields, "html", "String", "");
       field(fields, "mediaButtonVisible", "Boolean", "true");
       field(fields, "mediaLoadText", "String", "Load external media");
       field(fields, "mediaReloadText", "String", "Reload external media");

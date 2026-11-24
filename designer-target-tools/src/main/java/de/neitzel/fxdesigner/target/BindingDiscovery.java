@@ -27,7 +27,32 @@ public final class BindingDiscovery {
   private final Map<String, Class<?>> paths = new TreeMap<>();
   private final List<Attribute> attributes = new ArrayList<>();
 
-  private record TargetType(Class<?> type, boolean writable) {}
+  private final Map<String, Class<?>> listElements = new HashMap<>();
+
+  private record TargetType(Class<?> type, boolean writable, Class<?> listElement) {}
+
+  // Invariant element signatures for explicit JavaFX list properties. Keep raw, wildcard
+  // and unresolvable generic declarations in the existing unverified collection path.
+  private static Class<?> listElement(Method method) {
+    if (!(method.getGenericReturnType() instanceof ParameterizedType p)
+        || p.getActualTypeArguments().length != 1) return null;
+    Type value = p.getActualTypeArguments()[0];
+    if (p.getRawType() == javafx.beans.property.ListProperty.class
+        || p.getRawType() == javafx.beans.property.ReadOnlyListProperty.class)
+      return value instanceof Class<?> element ? element : null;
+    if ((p.getRawType() == javafx.beans.property.ObjectProperty.class
+            || p.getRawType() == javafx.beans.property.ReadOnlyObjectProperty.class)
+        && value instanceof ParameterizedType list
+        && list.getRawType() == javafx.collections.ObservableList.class
+        && list.getActualTypeArguments()[0] instanceof Class<?> element) return element;
+    return null;
+  }
+
+  private boolean knownListPair(String path, TargetType target, String direction) {
+    return direction.equals("view")
+        && listElements.containsKey(path)
+        && target.listElement() != null;
+  }
 
   private final Set<String> actionHandlers = new HashSet<>();
   private final Map<String, Class<?>> controlTypes = new HashMap<>();
@@ -344,9 +369,10 @@ public final class BindingDiscovery {
             value = load(componentModel);
             constrained = true;
           }
-          targetTypes.put(
-              id + "." + property,
-              new TargetType(value, Property.class.isAssignableFrom(m.getReturnType())));
+          var target =
+              new TargetType(
+                  value, Property.class.isAssignableFrom(m.getReturnType()), listElement(m));
+          targetTypes.put(id + "." + property, target);
           String status, reason;
           if (!Property.class.isAssignableFrom(m.getReturnType())) {
             status = "INCOMPATIBLE";
@@ -361,6 +387,13 @@ public final class BindingDiscovery {
             status = "UNRESOLVED";
             reason =
                 "Declared types are insufficient; rebuild with specific signatures/Model metadata.";
+          } else if (knownListPair(selected, target, direction)) {
+            boolean matches = listElements.get(selected) == target.listElement();
+            status = matches ? "COMPATIBLE" : "INCOMPATIBLE";
+            reason =
+                matches
+                    ? "Matching observable list element type: " + target.listElement().getName()
+                    : "Observable list element types differ.";
           } else if (Collection.class.isAssignableFrom(source)
               || Collection.class.isAssignableFrom(value)
               || Map.class.isAssignableFrom(source)
@@ -518,6 +551,8 @@ public final class BindingDiscovery {
           || m.isSynthetic()) continue;
       String name = m.getName().substring(0, m.getName().length() - 8);
       if (name.isEmpty() || paths.containsKey(name)) continue;
+      Class<?> element = listElement(m);
+      if (element != null) listElements.put(name, element);
       Class<?> value = propertyType(m.getGenericReturnType(), Map.of());
       Class<?> getter = valueType(vm, name);
       if (value == Number.class && getter != null && Number.class.isAssignableFrom(box(getter)))
@@ -702,6 +737,11 @@ public final class BindingDiscovery {
         if (!c.status().equals("COMPATIBLE")) {
           severity = c.status().equals("UNVERIFIED") ? "WARNING" : "ERROR";
           message = converter + ": " + c.reason();
+        }
+      } else if (knownListPair(path, target, direction)) {
+        if (listElements.get(path) != target.listElement()) {
+          severity = "ERROR";
+          message = "Observable list element types differ.";
         }
       } else if (target.type() == null
           || source == Object.class

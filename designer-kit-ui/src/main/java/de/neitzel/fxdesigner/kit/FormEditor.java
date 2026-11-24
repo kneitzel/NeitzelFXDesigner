@@ -103,11 +103,7 @@ final class FormEditor extends VBox {
                         message.setText("Select a control with an fx:id and a property.");
                         return;
                       }
-                      if (!property.editable()
-                          || !(java.util.Set.of(
-                                  "Integer", "String", "Boolean", "Number", "CSS", "Insets")
-                              .contains(property.type()))
-                          || property.name().equals("dismissText")) {
+                      if (!property.bindable()) {
                         message.setText(
                             "This setting has no writable JavaFX property for DirectBinding.");
                         return;
@@ -185,7 +181,9 @@ final class FormEditor extends VBox {
             + " · default "
             + (f.fallback().isEmpty() ? "(empty)" : f.fallback())
             + " · "
-            + (f.editable() ? "editable" : "read only"));
+            + (f.type().equals("ObservableList<String>")
+                ? "bind to a model list"
+                : f.editable() ? "editable" : "read only"));
     value.setEditable(f.editable());
     value.setText(form.value(item, f));
   }

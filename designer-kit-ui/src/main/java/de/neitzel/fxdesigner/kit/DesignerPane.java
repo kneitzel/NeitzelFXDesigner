@@ -469,7 +469,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             values -> {
               bindings.setExpanded(true);
               directBindingTab.getTabPane().getSelectionModel().select(directBindingTab);
-              bindingEditor.newBinding(values);
+              bindingEditor.editProperty(values);
             });
     var formPane = new TitledPane("Form controls", formEditor);
     formPane.setExpanded(false);

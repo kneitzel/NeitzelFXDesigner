@@ -49,6 +49,14 @@ class ViewModelComputedTest {
       throw new AssertionError("reserved invoked");
     }
 
+    public ReadOnlyListProperty<String> tagsProperty() {
+      throw new AssertionError("property invoked");
+    }
+
+    public ObjectProperty<javafx.collections.ObservableList<Integer>> numbersProperty() {
+      throw new AssertionError("property invoked");
+    }
+
     public ReadOnlyStringProperty readOnlyProperty() {
       throw new AssertionError("readonly invoked");
     }
@@ -235,6 +243,30 @@ class ViewModelComputedTest {
     assertTrue(result.problems().isEmpty(), result.problems().toString());
     for (String key : List.of("vm.metadata.initialized", "controller.metadata.initialized"))
       assertNull(System.getProperty(key));
+  }
+
+  @Test
+  void listTargetsCheckTheDeclaredElementTypeForDiscoveryAndValidation() throws Exception {
+    for (String path : List.of("tags", "numbers")) {
+      String document =
+          xml(
+                  Controller.class,
+                  direct(path).replace("property='text'", "property='suggestionsSource'"))
+              .replace(
+                  "javafx.scene.control.TextField", "de.neitzel.fx.control.AutoCompleteTextField")
+              .replace("<TextField", "<AutoCompleteTextField")
+              .replace("</TextField>", "</AutoCompleteTextField>");
+      var result = BindingDiscovery.inspect(document, path, "view", getClass().getClassLoader());
+      var target =
+          result.targets().stream()
+              .filter(t -> t.property().equals("suggestionsSource"))
+              .findFirst()
+              .orElseThrow();
+      boolean matching = path.equals("tags");
+      assertEquals(matching ? "COMPATIBLE" : "INCOMPATIBLE", target.status());
+      assertEquals(
+          !matching, result.problems().stream().anyMatch(p -> p.severity().equals("ERROR")));
+    }
   }
 
   @Test
