@@ -1,0 +1,197 @@
+package de.neitzel.fxdesigner.kit;
+
+import de.neitzel.fxdesigner.contracts.EditBatch.Replacement;
+import java.util.*;
+import java.util.function.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import org.w3c.dom.Element;
+
+/** Source-backed inspector for the two declarative structures hidden inside Kit proxies. */
+final class GridDockEditor extends VBox {
+  private final TreeView<Element> tree = new TreeView<>();
+  private final ComboBox<String> setting = new ComboBox<>(),
+      value = new ComboBox<>(),
+      area = new ComboBox<>();
+  private final Label message = new Label(),
+      signals =
+          new Label(
+              "Selection outputs (read-only): selectedKey, selectedKeys, selectedElement,"
+                  + " selectedElements");
+  private GridDockDocument doc;
+  private final Consumer<FormDocument.Edit> submit;
+  private final Consumer<BindingDocument.Values> binding;
+  private final Button apply, bind, add, remove, earlier, later, addArea, moveArea, split;
+
+  GridDockEditor(Consumer<FormDocument.Edit> submit, Consumer<BindingDocument.Values> binding) {
+    super(4);
+    this.submit = submit;
+    this.binding = binding;
+    tree.setId("declaration-tree");
+    tree.setShowRoot(false);
+    tree.setPrefHeight(155);
+    tree.setMinHeight(88);
+    tree.setCellFactory(
+        v ->
+            new TreeCell<>() {
+              protected void updateItem(Element e, boolean empty) {
+                super.updateItem(e, empty);
+                setText(empty || e == null ? null : doc.label(e));
+              }
+            });
+    setting.setId("declaration-property");
+    value.setId("declaration-value");
+    message.setId("declaration-message");
+    value.setEditable(true);
+    value.setPrefWidth(180);
+    area.setId("dock-area");
+    area.getItems().addAll(GridDockDocument.AREAS);
+    area.setValue("center");
+    apply =
+        button(
+            "Apply setting",
+            () ->
+                edit(
+                    () ->
+                        doc.set(
+                            selected(), setting.getValue(), value.getEditor().getText().trim())));
+    bind =
+        button(
+            "Edit data binding",
+            () -> {
+              String id = selected().getAttributeNS(BindingDocument.FX, "id");
+              if (id.isEmpty()) {
+                message.setText("Give the grid an fx:id under Structure first.");
+                return;
+              }
+              String field = setting.getValue();
+              binding.accept(new BindingDocument.Values(id, field, "", "view", ""));
+            });
+    add = button("Add column", () -> edit(() -> doc.addColumn(selected())));
+    remove = button("Delete column", () -> edit(() -> doc.removeColumn(selected())));
+    earlier = button("Earlier", () -> edit(() -> doc.move(selected(), -1)));
+    later = button("Later", () -> edit(() -> doc.move(selected(), 1)));
+    addArea =
+        button("Add area with group", () -> edit(() -> doc.addArea(selected(), area.getValue())));
+    moveArea = button("Move area", () -> edit(() -> doc.moveArea(selected(), area.getValue())));
+    split = button("Split branch", () -> edit(() -> doc.split(selected())));
+    signals.setWrapText(true);
+    message.setWrapText(true);
+    getChildren()
+        .addAll(
+            tree,
+            new FlowPane(6, 4, setting, value, apply, bind),
+            new FlowPane(6, 4, add, earlier, later, remove, area, addArea, moveArea, split),
+            signals,
+            message);
+    tree.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> select());
+    setting.valueProperty().addListener((o, a, b) -> showValue());
+  }
+
+  private static Button button(String text, Runnable action) {
+    var button = new Button(text);
+    button.setOnAction(e -> action.run());
+    return button;
+  }
+
+  private Element selected() {
+    var item = tree.getSelectionModel().getSelectedItem();
+    return item == null ? null : item.getValue();
+  }
+
+  private void edit(Supplier<List<Replacement>> action) {
+    try {
+      var edits = action.get();
+      message.setText("");
+      if (!edits.isEmpty()) submit.accept(new FormDocument.Edit(doc.xml.text, edits, ""));
+    } catch (RuntimeException ex) {
+      message.setText(ex.getMessage());
+    }
+  }
+
+  private TreeItem<Element> item(Element e) {
+    var node = new TreeItem<>(e);
+    node.setExpanded(true);
+    for (var c : doc.branches(e)) node.getChildren().add(item(c));
+    return node;
+  }
+
+  void load(String text, boolean writable) {
+    var previous = selected();
+    String label = previous == null ? "" : doc.label(previous);
+    var oldItem = tree.getSelectionModel().getSelectedItem();
+    var path = new LinkedList<Integer>();
+    for (var n = oldItem; n != null && n.getParent() != null; n = n.getParent())
+      path.addFirst(n.getParent().getChildren().indexOf(n));
+    String field = setting.getValue();
+    try {
+      doc = new GridDockDocument(text);
+      var root = new TreeItem<Element>();
+      root.setExpanded(true);
+      for (var e : doc.roots()) root.getChildren().add(item(e));
+      tree.setRoot(root);
+      setDisable(!writable);
+      var match = root;
+      for (int i : path) {
+        if (i >= match.getChildren().size()) break;
+        match = match.getChildren().get(i);
+      }
+      if (match == root && !root.getChildren().isEmpty()) match = root.getChildren().getFirst();
+      if (match.getValue() != null
+          && !doc.label(match.getValue()).equals(label)
+          && match.getParent() != null)
+        match =
+            match.getParent().getChildren().stream()
+                .filter(n -> doc.label(n.getValue()).equals(label))
+                .findFirst()
+                .orElse(match);
+      tree.getSelectionModel().select(match);
+      select();
+      if (setting.getItems().contains(field)) setting.setValue(field);
+      message.setText(root.getChildren().isEmpty() ? "No DataGrid or DockPane in this view." : "");
+    } catch (Exception ex) {
+      tree.setRoot(null);
+      setDisable(true);
+      message.setText(ex.getMessage());
+    }
+  }
+
+  private static void visible(javafx.scene.Node node, boolean flag) {
+    node.setVisible(flag);
+    node.setManaged(flag);
+  }
+
+  private void select() {
+    var e = selected();
+    String type = e == null ? "" : doc.type(e);
+    boolean grid = type.equals("DataGrid"), column = type.equals("DataGridColumn");
+    setting.getItems().setAll(GridDockDocument.SETTINGS.getOrDefault(type, List.of()));
+    setting.getSelectionModel().selectFirst();
+    for (var node : List.of(add, signals)) visible(node, grid || column);
+    for (var node : List.of(earlier, later, remove)) visible(node, column);
+    for (var node : List.of(area, addArea)) visible(node, e != null && !grid && !column);
+    visible(
+        moveArea,
+        e != null
+            && GridDockDocument.AREAS.contains(e.getTagName())
+            && !e.getTagName().equals("center"));
+    visible(split, type.equals("DockGroupDefinition") || type.equals("DockSplitDefinition"));
+    visible(setting, !setting.getItems().isEmpty());
+    message.setText("");
+    showValue();
+  }
+
+  private void showValue() {
+    String field = setting.getValue();
+    var e = selected();
+    boolean input = "items".equals(field) || "source".equals(field);
+    boolean editable = e != null && field != null && !input;
+    visible(bind, input);
+    visible(apply, editable);
+    visible(value, editable);
+    if (!editable) return;
+    value.getItems().setAll(GridDockDocument.options(field));
+    value.setValue(e.getAttribute(field));
+    value.getEditor().setText(e.getAttribute(field));
+  }
+}

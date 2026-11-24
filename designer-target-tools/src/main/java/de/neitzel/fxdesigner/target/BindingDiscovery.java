@@ -1,7 +1,7 @@
 package de.neitzel.fxdesigner.target;
 
-import de.neitzel.fxdesigner.protocol.BindingMetadata.*;
 import de.neitzel.fxdesigner.protocol.BindingMetadata;
+import de.neitzel.fxdesigner.protocol.BindingMetadata.*;
 import java.beans.*;
 import java.io.*;
 import java.lang.reflect.*;
@@ -23,11 +23,38 @@ public final class BindingDiscovery {
   private final Map<String, String> generatedElements = new HashMap<>();
   private ControllerMetadata owner;
   private final List<Problem> selectionProblems = new ArrayList<>();
+  private final Set<String> readOnlySources = new HashSet<>();
   private final Map<String, Class<?>> paths = new TreeMap<>();
   private final List<Attribute> attributes = new ArrayList<>();
 
-  private record TargetType(Class<?> type, boolean writable) {}
+  private final Map<String, Class<?>> listElements = new HashMap<>();
 
+  private record TargetType(Class<?> type, boolean writable, Class<?> listElement) {}
+
+  // Invariant element signatures for explicit JavaFX list properties. Keep raw, wildcard
+  // and unresolvable generic declarations in the existing unverified collection path.
+  private static Class<?> listElement(Method method) {
+    if (!(method.getGenericReturnType() instanceof ParameterizedType p)
+        || p.getActualTypeArguments().length != 1) return null;
+    Type value = p.getActualTypeArguments()[0];
+    if (p.getRawType() == javafx.beans.property.ListProperty.class
+        || p.getRawType() == javafx.beans.property.ReadOnlyListProperty.class)
+      return value instanceof Class<?> element ? element : null;
+    if ((p.getRawType() == javafx.beans.property.ObjectProperty.class
+            || p.getRawType() == javafx.beans.property.ReadOnlyObjectProperty.class)
+        && value instanceof ParameterizedType list
+        && list.getRawType() == javafx.collections.ObservableList.class
+        && list.getActualTypeArguments()[0] instanceof Class<?> element) return element;
+    return null;
+  }
+
+  private boolean knownListPair(String path, TargetType target, String direction) {
+    return direction.equals("view")
+        && listElements.containsKey(path)
+        && target.listElement() != null;
+  }
+
+  private final Set<String> actionHandlers = new HashSet<>();
   private final Map<String, Class<?>> controlTypes = new HashMap<>();
   private RepeatDiscovery repeats;
   private final Map<String, TargetType> targetTypes = new HashMap<>();
@@ -313,6 +340,10 @@ public final class BindingDiscovery {
                 ? owner.controller
                 : resolve(e, imports);
         controlTypes.put(id, control);
+        if (e.hasAttribute("onAction")) actionHandlers.add(id);
+        for (Node child = e.getFirstChild(); child != null; child = child.getNextSibling())
+          if (child instanceof Element property && property.getTagName().equals("onAction"))
+            actionHandlers.add(id);
         String componentModel = "";
         var componentResource = control.getResource(control.getSimpleName() + ".fxml");
         if (componentResource != null)
@@ -338,13 +369,17 @@ public final class BindingDiscovery {
             value = load(componentModel);
             constrained = true;
           }
-          targetTypes.put(
-              id + "." + property,
-              new TargetType(value, Property.class.isAssignableFrom(m.getReturnType())));
+          var target =
+              new TargetType(
+                  value, Property.class.isAssignableFrom(m.getReturnType()), listElement(m));
+          targetTypes.put(id + "." + property, target);
           String status, reason;
           if (!Property.class.isAssignableFrom(m.getReturnType())) {
             status = "INCOMPATIBLE";
             reason = "Runtime bindings require a writable JavaFX Property accessor.";
+          } else if (readOnlySources.contains(selected) && !direction.equals("view")) {
+            status = "INCOMPATIBLE";
+            reason = "Read-only source requires direction=view.";
           } else if (source == null
               || source == Object.class
               || value == null
@@ -352,6 +387,13 @@ public final class BindingDiscovery {
             status = "UNRESOLVED";
             reason =
                 "Declared types are insufficient; rebuild with specific signatures/Model metadata.";
+          } else if (knownListPair(selected, target, direction)) {
+            boolean matches = listElements.get(selected) == target.listElement();
+            status = matches ? "COMPATIBLE" : "INCOMPATIBLE";
+            reason =
+                matches
+                    ? "Matching observable list element type: " + target.listElement().getName()
+                    : "Observable list element types differ.";
           } else if (Collection.class.isAssignableFrom(source)
               || Collection.class.isAssignableFrom(value)
               || Map.class.isAssignableFrom(source)
@@ -377,7 +419,6 @@ public final class BindingDiscovery {
           }
           targets.add(
               new Target(id, property, value == null ? "?" : value.getName(), status, reason));
-          if (targets.size() > 2048) throw new IOException("Too many binding targets");
         }
       } catch (ClassNotFoundException | LinkageError ex) {
         diagnostics.add(id + ": unavailable target type: " + ex.getMessage());
@@ -390,6 +431,15 @@ public final class BindingDiscovery {
                         .indexOf(t.status()))
             .thenComparing(Target::control)
             .thenComparing(Target::property));
+    // Validate every declaration. Bound only the suggestions sent to the editor.
+    if (targets.size() > 2048) {
+      targets.sort(Comparator.comparing(t -> !t.control().equals(selectedControl)));
+      diagnostics.add(
+          "Showing 2048 of "
+              + targets.size()
+              + " target properties. Select a control in the form inspector to edit its bindings.");
+      targets.subList(2048, targets.size()).clear();
+    }
     var converters = new ConverterDiscovery(loader);
     var chosen = targetTypes.get(selectedControl + "." + selectedProperty);
     var candidates =
@@ -398,7 +448,8 @@ public final class BindingDiscovery {
             : converters.candidates(source, chosen == null ? null : chosen.type(), direction);
     repeats = new RepeatDiscovery(loader, attributes, owner, incompleteModel, controlTypes, ids);
     var tables = new TableDiscovery(loader, repeats, modelType, owner);
-    var problems = new ArrayList<>(validate(doc, imports, ids, converters));
+    var commands = commandPaths();
+    var problems = new ArrayList<>(validate(doc, imports, ids, converters, commands));
     problems.addAll(tables.validate(doc));
     var componentOptions = repeats.candidates(selected);
     for (var a : attributes)
@@ -421,7 +472,35 @@ public final class BindingDiscovery {
         repeats.panes(),
         tables.collections(),
         tables.rows(selected),
-        tables.columns(selected));
+        tables.columns(selected),
+        commands,
+        controlTypes.entrySet().stream()
+            .filter(e -> commandTarget(e.getValue()))
+            .map(Map.Entry::getKey)
+            .sorted()
+            .toList());
+  }
+
+  private List<String> commandPaths() {
+    if (owner.viewModel == null) return List.of();
+    return Arrays.stream(owner.viewModel.getMethods())
+        .filter(
+            m ->
+                !Modifier.isStatic(m.getModifiers())
+                    && m.getParameterCount() == 0
+                    && m.getName().startsWith("get")
+                    && m.getName().length() > 3
+                    && de.neitzel.fx.view.Command.class.isAssignableFrom(m.getReturnType()))
+        .map(m -> java.beans.Introspector.decapitalize(m.getName().substring(3)))
+        .distinct()
+        .sorted()
+        .toList();
+  }
+
+  private static boolean commandTarget(Class<?> type) {
+    return type != null
+        && (javafx.scene.control.ButtonBase.class.isAssignableFrom(type)
+            || javafx.scene.control.MenuItem.class.isAssignableFrom(type));
   }
 
   private void selectOwner(Document doc, List<String> imports, String resource, Class<?> model)
@@ -466,22 +545,29 @@ public final class BindingDiscovery {
     for (Method m : vm.getMethods()) {
       if (m.getParameterCount() != 0
           || !m.getName().endsWith("Property")
-          || !Property.class.isAssignableFrom(m.getReturnType())
+          || !ObservableValue.class.isAssignableFrom(m.getReturnType())
+          || Modifier.isStatic(m.getModifiers())
           || m.isBridge()
           || m.isSynthetic()) continue;
       String name = m.getName().substring(0, m.getName().length() - 8);
       if (name.isEmpty() || paths.containsKey(name)) continue;
+      Class<?> element = listElement(m);
+      if (element != null) listElements.put(name, element);
       Class<?> value = propertyType(m.getGenericReturnType(), Map.of());
       Class<?> getter = valueType(vm, name);
       if (value == Number.class && getter != null && Number.class.isAssignableFrom(box(getter)))
         value = getter;
       else if (value != null && getter != null && box(value) != box(getter)) value = null;
+      boolean readOnly = !Property.class.isAssignableFrom(m.getReturnType());
+      if (readOnly) readOnlySources.add(name);
       paths.put(name, value == null ? Object.class : value);
       attributes.add(
           new Attribute(
               name,
               value == null ? "?" : value.getName(),
-              value == null || value == Object.class ? "UNRESOLVED" : "VIEWMODEL",
+              readOnly
+                  ? "READ_ONLY"
+                  : value == null || value == Object.class ? "UNRESOLVED" : "VIEWMODEL",
               ""));
       if (attributes.size() > 256) throw new IOException("Too many ViewModel properties");
     }
@@ -492,17 +578,31 @@ public final class BindingDiscovery {
         .anyMatch(a -> a.path().equals(path) && Set.of("COMPLEX", "COLLECTION").contains(a.kind()));
   }
 
+  private static String propertyValue(Element declaration, String name) {
+    if (declaration.hasAttribute(name)) return declaration.getAttribute(name);
+    for (Node n = declaration.getFirstChild(); n != null; n = n.getNextSibling())
+      if (n instanceof Element child && child.getTagName().equals(name))
+        return child.getTextContent().trim();
+    return "";
+  }
+
   private List<Problem> validate(
-      Document doc, List<String> imports, Set<String> ids, ConverterDiscovery converters)
+      Document doc,
+      List<String> imports,
+      Set<String> ids,
+      ConverterDiscovery converters,
+      List<String> commands)
       throws Exception {
     var problems = new ArrayList<Problem>(selectionProblems);
     problems.addAll(owner.problems);
     var occupied = new HashSet<String>();
+    var commandControls = new TreeSet<String>();
     var nodes = doc.getElementsByTagName("*");
     for (int i = 0; i < nodes.getLength(); i++) {
       var e = (Element) nodes.item(i);
       if (!library(e, "DirectBinding", imports)
           && !library(e, "ComputedBinding", imports)
+          && !library(e, "CommandBinding", imports)
           && !library(e, "Repeat", imports)) continue;
       Node parent = e.getParentNode();
       if (parent instanceof Element p && p.getTagName().equals("elements"))
@@ -529,9 +629,39 @@ public final class BindingDiscovery {
         }
         continue;
       }
-      String control = e.getAttribute("control"),
-          property = e.getAttribute("property"),
+      String control = propertyValue(e, "control"),
+          property = propertyValue(e, "property"),
           key = control + "." + property;
+      if (library(e, "CommandBinding", imports)) {
+        String path = propertyValue(e, "path");
+        if (!ids.contains(control))
+          problems.add(
+              new Problem(control, "command", "ERROR", "Unknown Command target fx:id: " + control));
+        else if (!commandTarget(controlTypes.get(control)))
+          problems.add(
+              new Problem(
+                  control,
+                  "command",
+                  "ERROR",
+                  "Command target must be a ButtonBase or MenuItem: " + control));
+        if (path.isBlank() || path.contains("."))
+          problems.add(
+              new Problem(control, "command", "ERROR", "Expected a simple Command path: " + path));
+        else if (!commands.contains(path))
+          problems.add(new Problem(control, "command", "ERROR", "Unknown Command path: " + path));
+        if (!commandControls.add(control))
+          problems.add(
+              new Problem(
+                  control,
+                  "command",
+                  "ERROR",
+                  "Duplicate Command binding for disable and onAction"));
+        if (actionHandlers.contains(control))
+          problems.add(
+              new Problem(
+                  control, "command", "ERROR", "Command conflicts with existing onAction handler"));
+        continue;
+      }
       if (!occupied.add(key))
         problems.add(new Problem(control, property, "ERROR", "Duplicate binding target"));
 
@@ -591,6 +721,9 @@ public final class BindingDiscovery {
       } else if (!target.writable()) {
         severity = "ERROR";
         message = "Runtime requires a writable JavaFX Property";
+      } else if (readOnlySources.contains(path) && !direction.equals("view")) {
+        severity = "ERROR";
+        message = "Read-only source " + path + " requires direction=view";
       } else if (source == null) {
         severity = incompleteModel ? "WARNING" : "ERROR";
         message = "Unknown or unresolved Model path: " + path;
@@ -604,6 +737,11 @@ public final class BindingDiscovery {
         if (!c.status().equals("COMPATIBLE")) {
           severity = c.status().equals("UNVERIFIED") ? "WARNING" : "ERROR";
           message = converter + ": " + c.reason();
+        }
+      } else if (knownListPair(path, target, direction)) {
+        if (listElements.get(path) != target.listElement()) {
+          severity = "ERROR";
+          message = "Observable list element types differ.";
         }
       } else if (target.type() == null
           || source == Object.class
@@ -624,6 +762,15 @@ public final class BindingDiscovery {
       }
       if (!severity.isEmpty()) problems.add(new Problem(control, property, severity, message));
     }
+    for (String control : commandControls)
+      for (String endpoint : List.of("disable", "onAction"))
+        if (occupied.contains(control + "." + endpoint))
+          problems.add(
+              new Problem(
+                  control,
+                  "command",
+                  "ERROR",
+                  "Command conflicts with another binding for " + endpoint));
     return problems;
   }
 

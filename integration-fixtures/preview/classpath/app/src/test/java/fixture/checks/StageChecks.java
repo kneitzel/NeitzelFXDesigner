@@ -20,17 +20,25 @@ public final class StageChecks {
     if (!started.await(10, TimeUnit.SECONDS)) throw new AssertionError("FX startup");
     var descriptor =
         ExampleCatalog.discover(StageChecks.class.getClassLoader()).stream()
-            .filter(e -> e.id().equals(mode.equals("unstable") ? "full" : mode))
+            .filter(
+                e ->
+                    e.id()
+                        .equals(
+                            mode.equals("unstable")
+                                ? "full"
+                                : mode.equals("command-card") ? "card" : mode))
             .findFirst()
             .orElseThrow();
-    if (mode.equals("unstable"))
+    if (mode.equals("unstable") || mode.equals("command-card"))
       descriptor =
           new de.neitzel.fxdesigner.preview.ExampleDescriptor(
               descriptor.id(),
               descriptor.label(),
               descriptor.modelType(),
               descriptor.providerClass(),
-              "fixture/components/Unstable.fxml",
+              mode.equals("unstable")
+                  ? "fixture/components/Unstable.fxml"
+                  : "fixture/components/CommandCard.fxml",
               descriptor.componentPackage());
     var preview =
         TargetPreview.open(descriptor, StageChecks.class.getClassLoader(), Duration.ofSeconds(15));
@@ -55,7 +63,15 @@ public final class StageChecks {
       PreviewChecks.fx(
           () -> {
             var root = ready.loadedView().getRoot();
-            if (mode.equals("card")) {
+            if (mode.equals("command-card")) {
+              var button = (Button) root.lookup("#run");
+              var model = (fixture.model.Address) ((CommandCard) root).modelProperty().get();
+              button.fire();
+              PreviewChecks.check(
+                  model.getStreet().equals("Command executed"), "Component command");
+              PreviewChecks.check(
+                  button.isDisabled(), "Component command disabled after execution");
+            } else if (mode.equals("card")) {
               var card = (Card) root;
               PreviewChecks.check(
                   card.street().getText().equals("Independent Card sample"),
@@ -82,6 +98,13 @@ public final class StageChecks {
                   Examples.person.getRank() == 7, "Conversion failure changed Model");
               rank.setText("42");
               PreviewChecks.check(Examples.person.getRank() == 42, "Conversion recovery");
+              var spinner =
+                  (de.neitzel.fx.control.NonNegativeIntegerSpinner) root.lookup("#rankSpinner");
+              PreviewChecks.check(spinner.getNumber() == 42, "Bound spinner received changed rank");
+              spinner.increment();
+              PreviewChecks.check(
+                  Examples.person.getRank() == 43 && rank.getText().contains("43"),
+                  "Spinner writes through the numeric binding");
               ((Button) root.lookup("#action")).fire();
               PreviewChecks.check(
                   Examples.person.getName().equals("Controller action"), "Controller action");

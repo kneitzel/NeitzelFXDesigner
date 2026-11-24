@@ -15,6 +15,7 @@ public class PersonController implements de.neitzel.fx.view.HasViewModel {
     return "Uncertain";
   }
 
+  public static PersonController boundController;
   public final Greeting greeting;
   public de.neitzel.fx.view.ViewModel received;
 
@@ -25,6 +26,7 @@ public class PersonController implements de.neitzel.fx.view.HasViewModel {
 
   public void setViewModel(de.neitzel.fx.view.ViewModel vm) {
     received = vm;
+    boundController = this;
   }
 
   public void action() {

@@ -18,13 +18,44 @@ p.add_argument("--target-java-home", type=Path, required=True)
 p.add_argument("--idea-home", type=Path)
 p.add_argument("--check", action="store_true", help="Install the disposable IDE qualification companion")
 p.add_argument("--mode", choices=["classpath","modulepath"], default="classpath")
+p.add_argument("--archiver", type=Path, help="Use a disposable copy of the Archiver project")
+forms = p.add_mutually_exclusive_group()
+forms.add_argument("--connection-form", action="store_true", help="Open and qualify the Archiver connection form")
+forms.add_argument("--grid-docking", type=Path, metavar="REFERENCE_FXML", help="Qualify the Archiver grid, dock layout and the supplied reference workspace")
+forms.add_argument("--document-tabs", action="store_true", help="Qualify the production Archiver HTML document tabs")
+forms.add_argument("--saved-document", action="store_true", help="Open the Archiver saved HTML and tag example")
 args = p.parse_args()
+if (args.connection_form or args.grid_docking or args.saved_document or args.document_tabs) and not args.archiver:
+    p.error("Selecting an Archiver view requires --archiver")
 base = Path(tempfile.mkdtemp(prefix="neitzel-designer-host-")).resolve()
 project = base / "project"
-subprocess.run([sys.executable, ROOT / "scripts/prepare-fixture-host.py", "--destination", project,
-                "--target-java-home", args.target_java_home, "--mode", args.mode], check=True)
+if args.archiver:
+    if args.host != "intellij" or args.mode != "classpath":
+        p.error("Archiver requires the IntelliJ classpath configuration")
+    shutil.copytree(args.archiver, project, ignore=shutil.ignore_patterns(".git", ".idea", "target", ".neitzel-fx-designer"))
+    subprocess.run([sys.executable, ROOT / "scripts/configure-library-example.py", "--project", project,
+                    "--target-java-home", args.target_java_home], check=True)
+    view = "ConnectionForm" if args.connection_form else "ArchiveWindow"
+    if args.grid_docking:
+        view = "FolderTab"
+        shutil.copyfile(args.grid_docking, project / "src/main/resources/ReferenceWorkspace.fxml")
+    file = project / f"src/main/resources/de/neitzel/archiver/ui/{view}.fxml"
+    if args.saved_document:
+        file = project / "src/designer/resources/de/neitzel/archiver/preview/SavedDocument.fxml"
+        if args.check:
+            # Start the authoring test with both destinations unbound in the disposable copy.
+            source = file.read_text()
+            for control, prop, path in (("article", "html", "html"), ("dynamic", "suggestionsSource", "tags")):
+                declaration = f'<DirectBinding control="{control}" property="{prop}" path="{path}" direction="view"/>'
+                if source.count(declaration) != 1:
+                    raise ValueError(f"Expected the shipped sample binding for {control}.{prop}")
+                source = source.replace(declaration, "")
+            file.write_text(source)
+else:
+    subprocess.run([sys.executable, ROOT / "scripts/prepare-fixture-host.py", "--destination", project,
+                    "--target-java-home", args.target_java_home, "--mode", args.mode], check=True)
+    file = project / "app/src/main/resources/fixture/components/Person.fxml"
 settings = project / ".neitzel-fx-designer/host.properties"
-file = project / "app/src/main/resources/fixture/components/Person.fxml"
 env = dict(os.environ)
 if args.host == "standalone":
     cp = os.pathsep.join([str(ROOT / "designer-standalone/target/classes"),
@@ -44,11 +75,38 @@ else:
         checks.parent.mkdir(parents=True)
         shutil.copyfile(ROOT / "designer-kit-ui/target/designer-kit-ui-0.1.0-SNAPSHOT-tests.jar", checks)
         jars = [*(args.idea_home / "lib").glob("*.jar"), *(base / "plugins").rglob("*.jar"), *(args.idea_home / "plugins/platform-problemView-plugin").rglob("*.jar")]
+        sources = ROOT / "integration-tests/idea"
+        suite = "Archive"
+        if args.connection_form:
+            suite = "Connection"
+        elif args.grid_docking:
+            suite = "GridDock"
+        elif args.document_tabs:
+            suite = "DocumentTabs"
+        elif args.saved_document:
+            suite = "SavedDocument"
+        probe = f"{suite}WorkflowProbe" if args.archiver else "WorkflowProbe"
+        files = [sources / "WorkflowProbe.java"]
+        if args.connection_form or args.saved_document or args.document_tabs:
+            files.append(sources / "FormWorkflowProbe.java")
+        if args.archiver:
+            files.append(sources / f"{probe}.java")
+            target_probe = f"{suite}TargetProbe"
+            agent_classes = base / "agent-classes"
+            agent_classes.mkdir()
+            subprocess.run([args.java_home / "bin/javac", "-cp", os.pathsep.join(map(str,jars)), "-d", agent_classes,
+                            sources / f"{target_probe}.java"], check=True)
+            agent = base / "archiver-ui-check.jar"
+            with zipfile.ZipFile(agent, "w") as archive:
+                archive.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\nPremain-Class: qualification.{target_probe}\n\n")
+                for item in agent_classes.rglob("*.class"):
+                    archive.write(item, item.relative_to(agent_classes))
+            env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + f' "-javaagent:{agent}={base}"'
         subprocess.run([str(args.java_home / "bin/javac"), "-cp", os.pathsep.join(map(str,jars)), "-d", str(classes),
-                        str(ROOT / "integration-tests/idea/WorkflowProbe.java")], check=True)
+                        *files], check=True)
         meta = classes / "META-INF"
         meta.mkdir()
-        (meta / "plugin.xml").write_text('<idea-plugin><id>de.neitzel.fxdesigner.qualification</id><name>Designer workflow qualification</name><version>1</version><vendor>Local tests</vendor><idea-version since-build="263" until-build="263.*"/><depends>com.intellij.modules.platform</depends><depends>de.neitzel.fxdesigner</depends><depends>com.intellij.problemsView</depends><extensions defaultExtensionNs="com.intellij"><postStartupActivity implementation="qualification.WorkflowProbe"/></extensions></idea-plugin>')
+        (meta / "plugin.xml").write_text('<idea-plugin><id>de.neitzel.fxdesigner.qualification</id><name>Designer workflow qualification</name><version>1</version><vendor>Local tests</vendor><idea-version since-build="263" until-build="263.*"/><depends>com.intellij.modules.platform</depends><depends>de.neitzel.fxdesigner</depends><depends>com.intellij.problemsView</depends><extensions defaultExtensionNs="com.intellij"><postStartupActivity implementation="qualification.'+probe+'"/></extensions></idea-plugin>')
         jar = base / "plugins/qualification/lib/qualification.jar"
         jar.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run([str(args.java_home / "bin/jar"), "cf", str(jar), "-C", str(classes), "."], check=True)

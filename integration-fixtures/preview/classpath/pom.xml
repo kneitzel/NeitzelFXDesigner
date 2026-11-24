@@ -14,7 +14,7 @@
 
     <!-- Dependency versions -->
     <designer.version>0.1.0-SNAPSHOT</designer.version>
-    <neitzellib.version>1.0-SNAPSHOT</neitzellib.version>
+    <neitzellib.version>1.0.6-SNAPSHOT</neitzellib.version>
 
     <!-- Plugin versions -->
     <maven.compiler.plugin>3.16.0</maven.compiler.plugin>

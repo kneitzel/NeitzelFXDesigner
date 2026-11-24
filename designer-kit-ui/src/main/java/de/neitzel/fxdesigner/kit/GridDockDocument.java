@@ -1,0 +1,373 @@
+package de.neitzel.fxdesigner.kit;
+
+import de.neitzel.fxdesigner.contracts.EditBatch.Replacement;
+import java.util.*;
+import org.w3c.dom.*;
+
+/** Address declarations by their source elements. Replacing a branch retains its complete XML. */
+final class GridDockDocument {
+  static final String DOCK = "de.neitzel.fx.docking.";
+  static final List<String> AREAS = List.of("center", "left", "right", "top", "bottom");
+  static final Map<String, List<String>> SETTINGS =
+      Map.of(
+          "DataGrid",
+              List.of(
+                  "keyAttribute",
+                  "pageSize",
+                  "maximumPageSize",
+                  "selectionMode",
+                  "groupingEnabled",
+                  "groupBy",
+                  "groupsCollapsed",
+                  "items",
+                  "source"),
+          "DataGridColumn",
+              List.of(
+                  "id",
+                  "attribute",
+                  "header",
+                  "type",
+                  "kind",
+                  "width",
+                  "minimumWidth",
+                  "maximumWidth",
+                  "filterable",
+                  "checklist",
+                  "groupAttribute"),
+          "DockGroupDefinition",
+              List.of(
+                  "destinationId",
+                  "tabSide",
+                  "mode",
+                  "visibleWhenEmpty",
+                  "releaseSpaceWhenEmpty",
+                  "collapsible",
+                  "preferredWidth",
+                  "preferredHeight"),
+          "DockSplitDefinition", List.of("destinationId", "orientation", "position"));
+
+  static List<String> options(String field) {
+    return switch (field) {
+      case "filterable",
+          "groupingEnabled",
+          "groupsCollapsed",
+          "visibleWhenEmpty",
+          "releaseSpaceWhenEmpty",
+          "collapsible" ->
+          List.of("true", "false");
+      case "checklist" -> List.of("DISABLED", "INHERIT", "CURRENT_PAGE", "SOURCE_WIDE");
+      case "selectionMode" -> List.of("NONE", "SINGLE", "MULTIPLE");
+      case "tabSide" -> List.of("TOP", "RIGHT", "BOTTOM", "LEFT");
+      case "mode" -> List.of("DOCKED", "OVERLAY");
+      case "orientation" -> List.of("HORIZONTAL", "VERTICAL");
+      case "kind" -> List.of("TEXT", "INTEGER", "DECIMAL", "BOOLEAN");
+      default -> List.of();
+    };
+  }
+
+  final BindingDocument xml;
+
+  GridDockDocument(String text) throws Exception {
+    xml = new BindingDocument(text);
+  }
+
+  String type(Element e) {
+    String tag = e.getTagName(), name = tag.substring(tag.lastIndexOf('.') + 1);
+    if ((name.equals("DataGrid") || name.equals("DataGridColumn")) && xml.named(e, name))
+      return name;
+    if (Set.of("DockPane", "DockLayout", "DockGroupDefinition", "DockSplitDefinition")
+            .contains(name)
+        && xml.named(e, DOCK, name)) return name;
+    return "";
+  }
+
+  List<Element> roots() {
+    return xml.elements.stream()
+        .filter(e -> Set.of("DataGrid", "DockPane").contains(type(e)))
+        .toList();
+  }
+
+  static List<Element> children(Element e) {
+    var result = new ArrayList<Element>();
+    for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling())
+      if (n instanceof Element c) result.add(c);
+    return result;
+  }
+
+  private Element property(Element e, String name) {
+    var list = children(e).stream().filter(c -> c.getTagName().equals(name)).toList();
+    if (list.size() > 1) throw new IllegalArgumentException("Multiple declarations of " + name);
+    return list.isEmpty() ? null : list.getFirst();
+  }
+
+  Element parentOfType(Element e, String type) {
+    for (Node n = e; n instanceof Element p; n = n.getParentNode())
+      if (type(p).equals(type)) return p;
+    throw new IllegalArgumentException("Missing " + type);
+  }
+
+  private Element columnsOwner(Element grid) {
+    var wrapper = property(grid, "columns");
+    if (wrapper != null && children(grid).stream().anyMatch(c -> type(c).equals("DataGridColumn")))
+      throw new IllegalArgumentException(
+          "Mixed column containers. Edit the declaration in Source.");
+    return wrapper == null ? grid : wrapper;
+  }
+
+  List<Element> branches(Element e) {
+    if (type(e).equals("DataGrid"))
+      return children(columnsOwner(e)).stream()
+          .filter(c -> type(c).equals("DataGridColumn"))
+          .toList();
+    if (type(e).equals("DataGridColumn") || type(e).equals("DockGroupDefinition")) return List.of();
+    return children(e).stream()
+        .filter(
+            c ->
+                !type(c).isEmpty()
+                    || AREAS.contains(c.getTagName())
+                    || Set.of("initialLayout", "first", "second").contains(c.getTagName()))
+        .toList();
+  }
+
+  String label(Element e) {
+    String label = type(e);
+    if (label.isEmpty()) return e.getTagName();
+    String id =
+        e.hasAttribute("destinationId") ? e.getAttribute("destinationId") : e.getAttribute("id");
+    if (id.isEmpty()) id = e.getAttributeNS(BindingDocument.FX, "id");
+    return id.isEmpty() ? label : label + " · " + id;
+  }
+
+  private XmlSource.Tag tag(Element e) {
+    return xml.source.tags.get(xml.elements.indexOf(e));
+  }
+
+  private String fragment(Element e) {
+    var t = tag(e);
+    return xml.text.substring(t.start(), t.end());
+  }
+
+  private Replacement replace(Element e, String snippet) {
+    var t = tag(e);
+    return new Replacement(t.start(), t.end(), snippet);
+  }
+
+  private List<String> grouped(Element grid) {
+    return Arrays.stream(grid.getAttribute("groupBy").split(","))
+        .map(String::trim)
+        .filter(s -> !s.isEmpty())
+        .toList();
+  }
+
+  private List<Element> destinations(Element e) {
+    var pane = parentOfType(e, "DockPane");
+    return xml.elements.stream()
+        .filter(
+            c ->
+                (pane.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_CONTAINED_BY) != 0
+                    && Set.of("DockGroupDefinition", "DockSplitDefinition").contains(type(c)))
+        .toList();
+  }
+
+  private String fresh(List<Element> elements, String attr, String base) {
+    var used = new HashSet<String>();
+    elements.forEach(e -> used.add(e.getAttribute(attr)));
+    String id = base;
+    for (int i = 2; used.contains(id); i++) id = base + i;
+    return id;
+  }
+
+  List<Replacement> set(Element e, String field, String value) {
+    if (!SETTINGS.getOrDefault(type(e), List.of()).contains(field)
+        || Set.of("items", "source").contains(field))
+      throw new IllegalArgumentException("Use a model binding for the data input.");
+    if (property(e, field) != null)
+      throw new IllegalArgumentException(
+          "The property has a nested declaration. Edit it in Source.");
+    if (e.getAttribute(field).matches("^[%$#].*"))
+      throw new IllegalArgumentException("This property is a reference. Edit it in Source.");
+    boolean required =
+        field.equals("id") || field.equals("destinationId") || field.equals("header");
+    if (required && value.isBlank())
+      throw new IllegalArgumentException("A value is required for " + field);
+    var opts = options(field);
+    if (!value.isEmpty() && !opts.isEmpty() && !opts.contains(value))
+      throw new IllegalArgumentException("Choose one of " + opts);
+    if (!value.isEmpty()
+        && Set.of(
+                "width",
+                "minimumWidth",
+                "maximumWidth",
+                "preferredWidth",
+                "preferredHeight",
+                "position")
+            .contains(field)) {
+      double n = Double.parseDouble(value);
+      if (!Double.isFinite(n) || n <= 0 || field.equals("position") && n >= 1)
+        throw new IllegalArgumentException("Invalid " + field);
+    }
+    if (!value.isEmpty()
+        && Set.of("pageSize", "maximumPageSize").contains(field)
+        && Integer.parseInt(value) < 1)
+      throw new IllegalArgumentException("Positive page size required");
+    var edits = new ArrayList<Replacement>();
+    if (field.equals("destinationId")
+        && destinations(e).stream().anyMatch(c -> c != e && c.getAttribute(field).equals(value)))
+      throw new IllegalArgumentException("Destination already exists: " + value);
+    if (field.equals("id")) {
+      var grid = parentOfType(e, "DataGrid");
+      if (branches(grid).stream().anyMatch(c -> c != e && c.getAttribute("id").equals(value)))
+        throw new IllegalArgumentException("Column already exists: " + value);
+      var groups = new ArrayList<>(grouped(grid));
+      if (Collections.replaceAll(groups, e.getAttribute("id"), value))
+        edits.addAll(
+            xml.source.attributes(
+                xml.elements.indexOf(grid), Map.of("groupBy", String.join(", ", groups))));
+      // The library defaults the row attribute to the column id.
+      if (!e.hasAttribute("attribute")
+          && !e.getAttribute("id").equals(value)
+          && !e.getAttribute("id").isEmpty()) {
+        edits.addAll(
+            xml.source.attributes(
+                xml.elements.indexOf(e), Map.of("id", value, "attribute", e.getAttribute("id"))));
+        return edits;
+      }
+    }
+    if (field.equals("groupBy") && !value.isBlank()) {
+      var ids = branches(e).stream().map(c -> c.getAttribute("id")).toList();
+      var seen = new HashSet<String>();
+      for (String token : value.split(",", -1))
+        if (!ids.contains(token.trim()) || !seen.add(token.trim()))
+          throw new IllegalArgumentException("Unknown or repeated grouping column: " + token);
+    }
+    edits.addAll(
+        xml.source.attributes(
+            xml.elements.indexOf(e),
+            Collections.singletonMap(field, value.isEmpty() ? null : value)));
+    return edits;
+  }
+
+  List<Replacement> addColumn(Element e) {
+    var grid = parentOfType(e, "DataGrid");
+    var cols = branches(grid);
+    String id = fresh(cols, "id", "column");
+    // Start with an existing row attribute so the new column can render immediately.
+    String attribute = cols.isEmpty() ? "value" : cols.getFirst().getAttribute("attribute");
+    if (attribute.isEmpty() && !cols.isEmpty()) attribute = cols.getFirst().getAttribute("id");
+    return List.of(
+        xml.append(
+            columnsOwner(grid),
+            "<de.neitzel.fx.view.DataGridColumn id=\""
+                + id
+                + "\" attribute=\""
+                + XmlSource.escape(attribute, '"')
+                + "\" header=\""
+                + id
+                + "\"/>",
+            ""));
+  }
+
+  List<Replacement> move(Element col, int delta) {
+    var columns = branches(parentOfType(col, "DataGrid"));
+    int index = columns.indexOf(col);
+    if (index < 0) throw new IllegalArgumentException("Select a column.");
+    if (index + delta < 0 || index + delta >= columns.size()) return List.of();
+    var other = columns.get(index + delta);
+    return List.of(replace(other, fragment(col)), replace(col, fragment(other)));
+  }
+
+  List<Replacement> removeColumn(Element col) {
+    if (!type(col).equals("DataGridColumn")) throw new IllegalArgumentException("Select a column.");
+    if (grouped(parentOfType(col, "DataGrid")).contains(col.getAttribute("id")))
+      throw new IllegalArgumentException("Remove the column from groupBy first.");
+    var span = tag(col);
+    int start = xml.text.lastIndexOf('\n', span.start() - 1) + 1;
+    int end = xml.text.indexOf('\n', span.end());
+    if (end >= 0
+        && xml.text.substring(start, span.start()).isBlank()
+        && xml.text.substring(span.end(), end).isBlank())
+      return List.of(new Replacement(start, end + 1, ""));
+    return List.of(replace(col, ""));
+  }
+
+  private String group(String id) {
+    return "<" + DOCK + "DockGroupDefinition destinationId=\"" + id + "\"/>";
+  }
+
+  List<Replacement> addArea(Element e, String area) {
+    if (!AREAS.contains(area)) throw new IllegalArgumentException("Choose a dock area.");
+    var pane = parentOfType(e, "DockPane");
+    var initial = property(pane, "initialLayout");
+    var child =
+        "<"
+            + area
+            + ">"
+            + group(fresh(destinations(pane), "destinationId", area))
+            + "</"
+            + area
+            + ">";
+    if (initial == null) {
+      if (pane.hasAttribute("initialLayout"))
+        throw new IllegalArgumentException("The layout is supplied by reference.");
+      if (!area.equals("center"))
+        throw new IllegalArgumentException("Create the center area first.");
+      return List.of(
+          xml.append(
+              pane,
+              "<initialLayout><"
+                  + DOCK
+                  + "DockLayout>"
+                  + child
+                  + "</"
+                  + DOCK
+                  + "DockLayout></initialLayout>",
+              ""));
+    }
+    var layout =
+        children(initial).stream()
+            .filter(c -> type(c).equals("DockLayout"))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("An inline DockLayout is required."));
+    if (property(layout, area) != null || layout.hasAttribute(area))
+      throw new IllegalArgumentException("Area already exists: " + area);
+    return List.of(xml.append(layout, child, ""));
+  }
+
+  List<Replacement> moveArea(Element origin, String target) {
+    if (!AREAS.contains(origin.getTagName())
+        || !AREAS.contains(target)
+        || origin.getTagName().equals("center"))
+      throw new IllegalArgumentException("Select a side area to move.");
+    var layout = parentOfType(origin, "DockLayout");
+    if (property(layout, target) != null || layout.hasAttribute(target))
+      throw new IllegalArgumentException("Area already exists: " + target);
+    var t = tag(origin);
+    String name = origin.getTagName();
+    if (t.selfClosing())
+      return List.of(new Replacement(t.start() + 1, t.start() + 1 + name.length(), target));
+    return List.of(
+        new Replacement(t.start() + 1, t.start() + 1 + name.length(), target),
+        new Replacement(t.closeStart() + 2, t.closeStart() + 2 + name.length(), target));
+  }
+
+  List<Replacement> split(Element e) {
+    if (!Set.of("DockGroupDefinition", "DockSplitDefinition").contains(type(e)))
+      throw new IllegalArgumentException("Select a dock group or split.");
+    var destinations = destinations(e);
+    String id = fresh(destinations, "destinationId", "split");
+    return List.of(
+        replace(
+            e,
+            "<"
+                + DOCK
+                + "DockSplitDefinition destinationId=\""
+                + id
+                + "\" orientation=\"HORIZONTAL\"><first>"
+                + fragment(e)
+                + "</first><second>"
+                + group(fresh(destinations, "destinationId", "group"))
+                + "</second></"
+                + DOCK
+                + "DockSplitDefinition>"));
+  }
+}

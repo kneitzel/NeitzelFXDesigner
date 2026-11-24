@@ -35,6 +35,14 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     return content;
   }
 
+  private GridDockEditor gridDockEditor;
+  private FormEditor formEditor;
+  private final ImageView wholeImage = new ImageView();
+  private final Spinner<Integer> previewWidth = new Spinner<>(120, 1600, 760, 40);
+  private final Spinner<Integer> previewHeight = new Spinner<>(100, 1200, 520, 40);
+  private final Label previewState = new Label("Build and Refresh, then select an example.");
+  private boolean showWhole;
+
   private final VBox componentInspector = new VBox(4);
 
   private void componentSelection() {
@@ -43,9 +51,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     var hit = kit.editor().getSelection().getHitItem();
     if (hit == null) return;
     String id = hit.getFxId();
+    if (formEditor != null) formEditor.selectIndex(projection.sourceIndex(id));
     if (bindingEditor != null) bindingEditor.selectControl(id);
     if (computedEditor != null) computedEditor.selectControl(id);
     if (repeatEditor != null) repeatEditor.selectControl(id);
+    if (commandEditor != null) commandEditor.selectControl(id);
     if (tableEditor != null) tableEditor.selectControl(id);
     if (referenceEditor != null) referenceEditor.selectIndex(projection.sourceIndex(id));
     if (id == null || !projection.components().containsKey(id)) return;
@@ -120,7 +130,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
   private DesignerWorkflow bindingWorkflow;
   private ViewGenerationPane viewGeneration;
   private BindingBrowser bindingBrowser;
-  private BindingEditor bindingEditor, computedEditor, repeatEditor;
+  private BindingEditor bindingEditor, computedEditor, repeatEditor, commandEditor;
   private TableEditor tableEditor;
   private ReferenceEditor referenceEditor;
   private DiagnosticsPane diagnosticsPane;
@@ -194,36 +204,10 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             launch.maven(),
             launch.tools(),
             this::log);
-    bindingEditor =
-        new BindingEditor(
-            BindingDocument.Kind.DIRECT,
-            this::editBinding,
-            id -> {
-              if (kit.editor().getFxomDocument() == null) return;
-              var target = new FXOMFxIdIndex(kit.editor().getFxomDocument()).lookup(id);
-              if (target != null) kit.editor().getSelection().select(target);
-            },
-            values -> validateBindings(values, false));
-    computedEditor =
-        new BindingEditor(
-            BindingDocument.Kind.COMPUTED,
-            this::editBinding,
-            id -> {
-              if (kit.editor().getFxomDocument() == null) return;
-              var target = new FXOMFxIdIndex(kit.editor().getFxomDocument()).lookup(id);
-              if (target != null) kit.editor().getSelection().select(target);
-            },
-            values -> validateBindings(values, false));
-    repeatEditor =
-        new BindingEditor(
-            BindingDocument.Kind.REPEAT,
-            this::editBinding,
-            id -> {
-              if (kit.editor().getFxomDocument() == null) return;
-              var target = new FXOMFxIdIndex(kit.editor().getFxomDocument()).lookup(id);
-              if (target != null) kit.editor().getSelection().select(target);
-            },
-            values -> validateBindings(values, false));
+    bindingEditor = editor(BindingDocument.Kind.DIRECT);
+    computedEditor = editor(BindingDocument.Kind.COMPUTED);
+    repeatEditor = editor(BindingDocument.Kind.REPEAT);
+    commandEditor = editor(BindingDocument.Kind.COMMAND);
     tableEditor =
         new TableEditor(
             this::editTable, this::navigateComponent, values -> validateBindings(values, false));
@@ -258,7 +242,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                     fx(
                         () -> {
                           invalidateBindings("Document changed; discover bindings again.");
-                          if (interactiveRequested)
+                          if (interactiveRequested && affectsInteractive(uri))
                             interactiveStatus.setText(
                                 "Interactive preview uses earlier drafts; rerun or save to"
                                     + " restart");
@@ -277,7 +261,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                   if (Path.of(uri).startsWith(reactorRoot))
                     fx(
                         () -> {
-                          if (interactiveRequested) {
+                          if (interactiveRequested && affectsInteractive(uri)) {
                             interactiveRestart = true;
                             interactiveRequest++;
                             interactiveWorkflow.cancel();
@@ -355,13 +339,68 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             return null;
           }
         });
+    examples.setId("preview-example");
+    examples
+        .valueProperty()
+        .addListener(
+            (o, before, after) -> {
+              renderSequence.incrementAndGet();
+              clearFormPreview(
+                  after == null
+                      ? "Build and Refresh, then select an example."
+                      : "Rendering " + after.label() + "…");
+              if (interactiveRequested) {
+                interactiveRequest++;
+                interactiveWorkflow.cancel();
+                interactiveRestart = true;
+              }
+              resize.playFromStart();
+            });
+    previewWidth.setId("preview-width");
+    previewHeight.setId("preview-height");
+    previewState.setId("preview-state");
+    wholeImage.setId("full-preview-image");
+    wholeImage.setPreserveRatio(true);
+    var picture = new ScrollPane(wholeImage);
+    picture.setMinSize(0, 0);
+    picture
+        .viewportBoundsProperty()
+        .addListener(
+            (o, a, bounds) -> {
+              wholeImage.setFitWidth(Math.max(1, bounds.getWidth()));
+              wholeImage.setFitHeight(Math.max(1, bounds.getHeight()));
+            });
+    VBox.setVgrow(picture, Priority.ALWAYS);
+    var fullPreview =
+        new VBox(
+            4,
+            new FlowPane(
+                5, 4, new Label("Width"), previewWidth, new Label("Height"), previewHeight),
+            previewState,
+            picture);
+    previewWidth.valueProperty().addListener((o, a, b) -> previewSizeChanged());
+    previewHeight.valueProperty().addListener((o, a, b) -> previewSizeChanged());
     var split = new SplitPane(source, design);
+    split
+        .getItems()
+        .addListener(
+            (javafx.collections.ListChangeListener<javafx.scene.Node>)
+                change -> {
+                  showWhole = split.getItems().contains(fullPreview);
+                });
     sourceSplit = split;
     split.setDividerPositions(.3);
     var modes =
         new ToolBar(
             button("Source", () -> split.getItems().setAll(source)),
             button("Design", () -> split.getItems().setAll(design)),
+            button(
+                "Form preview",
+                () -> {
+                  split.getItems().setAll(design, fullPreview);
+                  split.setDividerPositions(.48);
+                  render();
+                }),
             button(
                 "Split",
                 () -> {
@@ -379,10 +418,21 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     directBindingTab.setClosable(false);
     var computedTab = new Tab("Computed bindings", computedEditor);
     computedTab.setClosable(false);
+    var commandTab = new Tab("Command bindings", commandEditor);
+    commandTab.setClosable(false);
     var repeatTab = new Tab("Repeat bindings", repeatEditor);
     repeatTab.setClosable(false);
     var tableTab = new Tab("Table / Columns", tableEditor);
     tableTab.setClosable(false);
+    gridDockEditor =
+        new GridDockEditor(
+            this::editForm,
+            values -> {
+              directBindingTab.getTabPane().getSelectionModel().select(directBindingTab);
+              bindingEditor.editProperty(values);
+            });
+    var gridDockTab = new Tab("DataGrid / Docking", gridDockEditor);
+    gridDockTab.setClosable(false);
     var problemsTab = new Tab("Problems", diagnosticsPane);
     problemsTab.setClosable(false);
     var structureTab = new Tab("Structure", referenceEditor);
@@ -396,14 +446,46 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             new TabPane(
                 directBindingTab,
                 computedTab,
+                commandTab,
                 repeatTab,
                 tableTab,
+                gridDockTab,
                 structureTab,
                 problemsTab,
                 discoveryTab,
                 generationTab));
     bindings.setExpanded(false);
-    center.setBottom(new VBox(properties, bindings));
+    formEditor =
+        new FormEditor(
+            this::editForm,
+            index -> {
+              if (loading || projection == null || kit.editor().getFxomDocument() == null) return;
+              String id = projection.canvasId(index);
+              if (id == null) return;
+              var object = new FXOMFxIdIndex(kit.editor().getFxomDocument()).lookup(id);
+              if (object != null && kit.editor().getSelection().getHitItem() != object)
+                kit.editor().getSelection().select(object);
+            },
+            values -> {
+              bindings.setExpanded(true);
+              directBindingTab.getTabPane().getSelectionModel().select(directBindingTab);
+              bindingEditor.editProperty(values);
+            });
+    var formPane = new TitledPane("Form controls", formEditor);
+    formPane.setExpanded(false);
+    formPane
+        .expandedProperty()
+        .addListener(
+            (o, a, b) -> {
+              if (b) bindings.setExpanded(false);
+            });
+    bindings
+        .expandedProperty()
+        .addListener(
+            (o, a, b) -> {
+              if (b) formPane.setExpanded(false);
+            });
+    center.setBottom(new VBox(properties, formPane, bindings));
     output.setEditable(false);
     output.setPrefRowCount(5);
     Path origin = file.resolveSibling(file.getFileName() + ".origin");
@@ -443,7 +525,8 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                                 fx(
                                     () -> {
                                       if (error != null) report(error);
-                                      else if (draft == null || d.revision() != draft.revision())
+                                      else if (!pending
+                                          && (draft == null || d.revision() > draft.revision()))
                                         load(d);
                                     }));
                 }));
@@ -502,6 +585,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             new HostServices.Diagnostic(
                 "Designer", HostServices.Severity.ERROR, String.valueOf(error), Optional.empty()));
     if (draft != null && diagnosticsPane != null) validationUnavailable(error);
+    if (showWhole)
+      clearFormPreview(
+          "Preview unavailable · "
+              + error.getMessage()
+              + " · use Build and Refresh after correcting the problem.");
     status.setText("Designer: " + error.getMessage());
     log(error.toString());
   }
@@ -542,11 +630,15 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
               }
             }
             draft = value;
+            formEditor.load(value.text(), value.writable());
+            clearFormPreview("Draft changed · select an example to render the current revision.");
             publishDiagnostics("Source checked; target validation outdated", java.util.List.of());
             bindingEditor.load(value.text(), value.writable());
             computedEditor.load(value.text(), value.writable());
             repeatEditor.load(value.text(), value.writable());
+            commandEditor.load(value.text(), value.writable());
             tableEditor.load(value.text(), value.writable());
+            gridDockEditor.load(value.text(), value.writable());
             referenceEditor.load(value.text(), value.writable());
             submittedSource = null;
             commitSource();
@@ -574,11 +666,16 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
       var hit = kit.editor().getSelection().getHitItem();
       String selectedId = hit == null ? null : hit.getFxId();
       draft = value;
+      String requestedSelection = formEditor.load(value.text(), value.writable());
+      if (!requestedSelection.isEmpty()) selectedId = requestedSelection;
+      clearFormPreview("Draft changed · select an example to render the current revision.");
       publishDiagnostics("Source checked; target validation outdated", java.util.List.of());
       bindingEditor.load(value.text(), value.writable());
       computedEditor.load(value.text(), value.writable());
       repeatEditor.load(value.text(), value.writable());
+      commandEditor.load(value.text(), value.writable());
       tableEditor.load(value.text(), value.writable());
+      gridDockEditor.load(value.text(), value.writable());
       referenceEditor.load(value.text(), value.writable());
       if (!source.getText().equals(value.text())) {
         int anchor = source.getAnchor(), caret = source.getCaretPosition();
@@ -641,13 +738,14 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     } catch (Throwable error) {
       design.setDisable(true);
       componentInspector.setDisable(true);
+      gridDockEditor.setDisable(true);
       projection = null;
       report(error);
     } finally {
       loading = false;
       // The change debounce may already have fired against the previous draft.
       // Render only after the authoritative revision and its projection agree.
-      if (projection != null && examples.getValue() != null) resize.playFromStart();
+      if ((projection != null || showWhole) && examples.getValue() != null) resize.playFromStart();
       if (pendingSourceOffset != null) {
         int offset = pendingSourceOffset;
         pendingSourceOffset = null;
@@ -666,6 +764,36 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             && instance.getSceneGraphObject() instanceof SnapshotRegion region
         ? region
         : null;
+  }
+
+  private void editForm(FormDocument.Edit edit) {
+    flush()
+        .whenComplete(
+            (ok, error) ->
+                fx(
+                    () -> {
+                      if (error != null) {
+                        report(error);
+                        return;
+                      }
+                      if (pending) {
+                        status.setText("Finishing the previous edit; repeat the form action.");
+                        return;
+                      }
+                      pending = true;
+                      pendingBase = edit.source();
+                      pendingVisual = edit.changes();
+                      document
+                          .snapshot()
+                          .thenCompose(
+                              latest ->
+                                  document.apply(
+                                      new EditBatch(
+                                          latest.revision(),
+                                          "Edit form",
+                                          FormDocument.forCurrentText(edit, latest.text()))))
+                          .whenComplete(this::updated);
+                    }));
   }
 
   private void replace(String text, String name) {
@@ -750,6 +878,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     bindingWorkflow.cancel();
     bindingBrowser.invalidate(message);
     repeatEditor.invalidateDiscovery();
+    commandEditor.invalidateDiscovery();
     tableEditor.invalidateDiscovery();
   }
 
@@ -846,6 +975,10 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             if (!draft.writable()) throw new IllegalStateException("Document is read-only");
             if (!draft.text().equals(intent.source()))
               throw new IllegalStateException("Document changed; select the source object again");
+            if (!intent.change().importedCommandTargets().isEmpty()) {
+              validateCommandPaste(intent);
+              return;
+            }
             if (intent.validate())
               pendingReferenceValidation = apply(draft.text(), intent.change().edits());
             submit(intent.change().edits(), intent.label());
@@ -853,6 +986,58 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             referenceEditor.error(e.getMessage());
           }
         });
+  }
+
+  /** Validate imported Command paths against the destination snapshot before the first write. */
+  private void validateCommandPaste(ReferenceEditor.Intent intent) {
+    var original = draft;
+    String proposed = apply(original.text(), intent.change().edits());
+    var candidate =
+        new DocumentSnapshot(
+            original.document(), original.revision(), proposed, original.writable(), true);
+    bindingWorkflow
+        .bindingDetails(last, candidate, "", "view", "", "")
+        .whenComplete(
+            (metadata, error) ->
+                fx(
+                    () -> {
+                      if (closed) return;
+                      if (error != null) {
+                        referenceEditor.error(
+                            "Cannot validate the destination Commands: " + error.getMessage());
+                        return;
+                      }
+                      if (draft.revision() != original.revision()
+                          || !source.getText().equals(original.text())) {
+                        referenceEditor.error(
+                            "Destination changed. Select the destination and paste again.");
+                        return;
+                      }
+                      if (!metadata
+                          .commandTargets()
+                          .containsAll(intent.change().importedCommandTargets())) {
+                        referenceEditor.error(
+                            "The destination build could not resolve the copied Command targets.");
+                        return;
+                      }
+                      var conflicts =
+                          metadata.problems().stream()
+                              .filter(
+                                  p ->
+                                      p.severity().equals("ERROR")
+                                          && intent
+                                              .change()
+                                              .importedCommandTargets()
+                                              .contains(p.control()))
+                              .map(p -> p.message())
+                              .toList();
+                      if (!conflicts.isEmpty()) {
+                        referenceEditor.error(String.join("; ", conflicts));
+                        return;
+                      }
+                      pendingReferenceValidation = proposed;
+                      submit(intent.change().edits(), intent.label());
+                    }));
   }
 
   private void editTable(TableEditor.Intent intent) {
@@ -867,6 +1052,19 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             tableEditor.error(error.getMessage());
           }
         });
+  }
+
+  private BindingEditor editor(BindingDocument.Kind kind) {
+    return new BindingEditor(
+        kind,
+        this::editBinding,
+        id -> {
+          var document = kit.editor().getFxomDocument();
+          if (document == null) return;
+          var selection = new FXOMFxIdIndex(document).lookup(id);
+          if (selection != null) kit.editor().getSelection().select(selection);
+        },
+        values -> validateBindings(kind == BindingDocument.Kind.COMMAND ? null : values, false));
   }
 
   private void editBinding(BindingEditor.Intent intent) {
@@ -891,7 +1089,9 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                     ? repeatEditor
                     : intent.kind() == BindingDocument.Kind.COMPUTED
                         ? computedEditor
-                        : bindingEditor)
+                        : intent.kind() == BindingDocument.Kind.COMMAND
+                            ? commandEditor
+                            : bindingEditor)
                 .error(error.getMessage());
           }
         });
@@ -904,6 +1104,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
       errors.addAll(new ReferenceDocument(draft.text()).referenceErrors());
       if (errors.isEmpty()) return true;
       status.setText("Preview blocked: " + String.join("; ", errors));
+      clearFormPreview(status.getText());
       if (projection != null)
         for (String id : projection.components().keySet()) {
           var region = proxy(id);
@@ -954,6 +1155,10 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                               validationUnavailable(error);
                               status.setText(
                                   "Binding validation unavailable: " + error.getMessage());
+                              clearFormPreview(
+                                  status.getText()
+                                      + " · use Build and Refresh, or choose Preview last"
+                                      + " successful.");
                               return;
                             }
                             validatedSource = captured.text();
@@ -979,6 +1184,10 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                                         : "Current successful build")
                                     + " · draft revision "
                                     + captured.revision());
+                            commandEditor.metadata(
+                                metadata,
+                                values,
+                                last ? "Retained build" : "Current successful build");
                             repeatEditor.metadata(
                                 metadata,
                                 values,
@@ -1060,6 +1269,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     withDraft(
         () -> {
           renderSequence.incrementAndGet();
+          clearFormPreview("Building selected context…");
           status.setText("Building selected context…");
           buildRun = workflow.build(approvals);
           buildRun
@@ -1095,6 +1305,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                               }
                             } else if (result.status() == BuildRefresh.Status.READY)
                               discover(false);
+                            else
+                              clearFormPreview(
+                                  result.message()
+                                      + " · correct the build and use Build and Refresh, or choose"
+                                      + " Preview last successful.");
                           }));
         });
   }
@@ -1141,6 +1356,27 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  private void clearFormPreview(String message) {
+    wholeImage.setImage(null);
+    previewState.setText(message);
+  }
+
+  private void previewSizeChanged() {
+    renderSequence.incrementAndGet();
+    wholeImage.setImage(null);
+    previewState.setText("Rendering selected size…");
+    resize.playFromStart();
+  }
+
+  private boolean affectsInteractive(java.net.URI uri) {
+    if (file.toUri().equals(uri) || Path.of(uri).equals(file)) return true;
+    if (projection == null) return false;
+    String path = Path.of(uri).toString().replace(java.io.File.separatorChar, '/');
+    return java.util.stream.Stream.concat(
+            projection.navigationTypes().values().stream(), projection.rowComponents().stream())
+        .anyMatch(type -> path.endsWith("/" + type.replace('.', '/') + ".fxml"));
+  }
+
   public void render() {
     withDraft(
         () -> {
@@ -1156,10 +1392,18 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                         .filter(p -> p.severity().equals("ERROR"))
                         .map(p -> p.message())
                         .collect(java.util.stream.Collectors.joining("; ")));
+            clearFormPreview(status.getText());
             return;
           }
           var selected = examples.getValue();
-          if (selected == null || projection == null) return;
+          if (selected == null) {
+            previewState.setText(
+                "Select a preview example after Build and Refresh. If none is listed, register an"
+                    + " example for this FXML.");
+            status.setText(previewState.getText());
+            return;
+          }
+          if (projection == null && !interactiveRequested && !showWhole) return;
           long ticket = renderSequence.incrementAndGet();
           host.documents()
               .snapshots()
@@ -1191,7 +1435,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                                 new DocumentSnapshot(
                                     draft.document(),
                                     draft.revision(),
-                                    projection.previewText(),
+                                    projection == null ? draft.text() : projection.previewText(),
                                     draft.writable(),
                                     draft.dirty()));
                             renderComponents(List.copyOf(drafts.values()), selected.id(), ticket);
@@ -1202,7 +1446,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
   private void renderComponents(List<DocumentSnapshot> drafts, String example, long ticket) {
     if (ticket != renderSequence.get() || closed) return;
     var nodes = new LinkedHashMap<String, DesignerWorkflow.Size>();
-    for (String id : projection.components().keySet()) {
+    for (String id : projection == null ? Set.<String>of() : projection.components().keySet()) {
       var region = proxy(id);
       if (region == null) continue;
       int
@@ -1245,8 +1489,13 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                                       + " restart");
                       }));
     }
+    if (showWhole)
+      nodes.put("", new DesignerWorkflow.Size(previewWidth.getValue(), previewHeight.getValue()));
     if (nodes.isEmpty()) {
-      status.setText("No embedded Components; use Interactive preview for this View");
+      status.setText(
+          projection == null
+              ? "Canvas projection unavailable; interactive preview uses the FXML draft"
+              : "No embedded Components; use Interactive preview for this View");
       return;
     }
     workflow
@@ -1257,14 +1506,19 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                     () -> {
                       if (ticket != renderSequence.get()) return;
                       if (error != null) {
-                        projection
-                            .components()
-                            .keySet()
-                            .forEach(
-                                id -> {
-                                  var region = proxy(id);
-                                  if (region != null) region.failed();
-                                });
+                        if (showWhole) {
+                          wholeImage.setImage(null);
+                          previewState.setText("Preview failed: " + error.getMessage());
+                        }
+                        if (projection != null)
+                          projection
+                              .components()
+                              .keySet()
+                              .forEach(
+                                  id -> {
+                                    var region = proxy(id);
+                                    if (region != null) region.failed();
+                                  });
                         report(error);
                         return;
                       }
@@ -1291,6 +1545,21 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                                 argb,
                                 0,
                                 width);
+                        if (frame.node().isEmpty()) {
+                          wholeImage.setImage(image);
+                          previewState.setText(
+                              (last
+                                      ? "Retained build · Build and Refresh for current sources · "
+                                      : "")
+                                  + examples.getValue().label()
+                                  + " · "
+                                  + width
+                                  + " × "
+                                  + height
+                                  + " · revision "
+                                  + draft.revision());
+                          continue;
+                        }
                         images.put(frame.node(), image);
                         var region = proxy(frame.node());
                         if (region != null) {
@@ -1302,14 +1571,15 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                       layoutPasses = measurementsChanged ? layoutPasses + 1 : 0;
                       if (layoutPasses >= 8) {
                         resize.stop();
-                        projection
-                            .components()
-                            .keySet()
-                            .forEach(
-                                id -> {
-                                  var region = proxy(id);
-                                  if (region != null) region.failed();
-                                });
+                        if (projection != null)
+                          projection
+                              .components()
+                              .keySet()
+                              .forEach(
+                                  id -> {
+                                    var region = proxy(id);
+                                    if (region != null) region.failed();
+                                  });
                         status.setText("Target layout did not stabilize; retaining last layout");
                         return;
                       }

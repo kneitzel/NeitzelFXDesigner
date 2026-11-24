@@ -12,16 +12,19 @@ import javafx.scene.*;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 
-/**
- * One preview session per target JVM: the library retains process-wide Model/ViewModel identities.
- */
+/** A worker owns one preview session and its managed Views. */
 public final class TargetPreview implements AutoCloseable {
   private static final AtomicBoolean CONSUMED = new AtomicBoolean();
   private PreviewSession<?, ?> session;
   private LoadedView view;
+  private final ViewModelContext models = new ViewModelContext();
   private Scene scene;
   private final Occurrences occurrences = new Occurrences();
   private javafx.stage.Stage interactive;
+
+  private record WindowGeometry(double x, double y, double width, double height, double opacity) {}
+
+  private WindowGeometry beforeWebSnapshot;
   private boolean closed;
   private final CompletableFuture<TargetPreview> ready = new CompletableFuture<>();
   private final CompletableFuture<Void> cleanup = new CompletableFuture<>();
@@ -128,32 +131,12 @@ public final class TargetPreview implements AutoCloseable {
       if (component) {
         String name =
             d.viewResource().substring(0, d.viewResource().length() - 5).replace('/', '.');
-        Class<?> componentType = Class.forName(name, false, loader);
-        if (!Parent.class.isAssignableFrom(componentType))
-          throw new IllegalArgumentException("Component root is not a Parent");
-        byte[] wrapper = ("<" + name + "/>").getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        var wrapped =
-            new java.net.URL(
-                null,
-                "memory:component",
-                new java.net.URLStreamHandler() {
-                  protected java.net.URLConnection openConnection(java.net.URL url) {
-                    return new java.net.URLConnection(url) {
-                      public void connect() {}
-
-                      public java.io.InputStream getInputStream() {
-                        return new java.io.ByteArrayInputStream(wrapper);
-                      }
-                    };
-                  }
-                });
-        view = ViewLoader.load(wrapped, session.model(), context);
-        var model = componentType.getMethod("modelProperty").invoke(view.getRoot());
-        if (!(model instanceof javafx.beans.property.Property property))
-          throw new IllegalArgumentException("Component has no writable Model");
-        property.setValue(session.model());
-      } else view = ViewLoader.load(resource, session.model(), context);
+        var componentType = Class.forName(name, false, loader).asSubclass(Parent.class);
+        view = ViewLoader.loadComponent(componentType, session.model(), context, models);
+      } else view = ViewLoader.load(resource, session.model(), context, models);
       scene = new Scene(view.getRoot(), 420, 240);
+      interactive = new javafx.stage.Stage();
+      interactive.setScene(scene);
       layout(420, 240);
       var wait = session.ready();
       if (wait == null)
@@ -216,6 +199,15 @@ public final class TargetPreview implements AutoCloseable {
   }
 
   public byte[] renderNode(String nodeId, int width, int height) {
+    return snapshotNode(nodeId, width, height, false).toCompletableFuture().join();
+  }
+
+  CompletionStage<byte[]> frame(String nodeId, int width, int height) {
+    return snapshotNode(nodeId, width, height, true);
+  }
+
+  private CompletionStage<byte[]> snapshotNode(
+      String nodeId, int width, int height, boolean waitForWeb) {
     fx();
     if (closed || !ready.isDone() || ready.isCompletedExceptionally())
       throw new IllegalStateException("Preview not ready");
@@ -226,7 +218,31 @@ public final class TargetPreview implements AutoCloseable {
         || (long) width * height * 4 > 16 * 1024 * 1024)
       throw new IllegalArgumentException("Image exceeds protocol limits");
     var node = occurrences.resolve(view.getRoot(), nodeId);
-    if (node == view.getRoot()) layout(width, height);
+    boolean web = waitForWeb && node != null && node.lookup("WebView") != null;
+    if (web && !interactive.isShowing()) {
+      beforeWebSnapshot =
+          new WindowGeometry(
+              interactive.getX(),
+              interactive.getY(),
+              interactive.getWidth(),
+              interactive.getHeight(),
+              interactive.getOpacity());
+      double right =
+          javafx.stage.Screen.getScreens().stream()
+              .mapToDouble(s -> s.getBounds().getMaxX())
+              .max()
+              .orElse(0);
+      interactive.setX(right + 1);
+      interactive.setOpacity(0);
+      interactive.show();
+    }
+    if (node == view.getRoot()) {
+      if (web && beforeWebSnapshot != null) {
+        interactive.setWidth(width + Math.max(0, interactive.getWidth() - scene.getWidth()));
+        interactive.setHeight(height + Math.max(0, interactive.getHeight() - scene.getHeight()));
+      }
+      layout(width, height);
+    }
     if (node == null) throw new IllegalArgumentException("Unknown rendered node: " + nodeId);
     boolean isolate = node != view.getRoot() && node.isResizable();
     boolean managed = node.isManaged();
@@ -243,21 +259,73 @@ public final class TargetPreview implements AutoCloseable {
       parameters.setFill(Color.TRANSPARENT);
       var bounds = node.getBoundsInParent();
       parameters.setViewport(new Rectangle2D(bounds.getMinX(), bounds.getMinY(), width, height));
-      var image = node.snapshot(parameters, new WritableImage(width, height));
-      byte[] bytes = new byte[width * height * 4];
-      var pixels = image.getPixelReader();
-      for (int y = 0; y < height; y++)
-        for (int x = 0; x < width; x++) {
-          int argb = pixels.getArgb(x, y), i = (y * width + x) * 4;
-          bytes[i] = (byte) (argb >>> 16);
-          bytes[i + 1] = (byte) (argb >>> 8);
-          bytes[i + 2] = (byte) argb;
-          bytes[i + 3] = (byte) (argb >>> 24);
-        }
-      return bytes;
-    } finally {
+      var image = new WritableImage(width, height);
+      if (web) {
+        var frame = webFrame(node, parameters, image);
+        return frame.whenComplete(
+            (ignored, error) -> {
+              if (isolate) node.setManaged(managed);
+            });
+      }
+      var bytes = pixels(node.snapshot(parameters, image));
       if (isolate) node.setManaged(managed);
+      return CompletableFuture.completedFuture(bytes);
+    } catch (Throwable error) {
+      if (isolate) node.setManaged(managed);
+      throw error;
     }
+  }
+
+  /**
+   * WebKit updates its render queue on a stage pulse, before scene layout. Give it a pulse at the
+   * new layout size before reading the next snapshot.
+   */
+  private CompletionStage<byte[]> webFrame(
+      Node node, SnapshotParameters parameters, WritableImage image) {
+    var result = new CompletableFuture<byte[]>();
+    Scene owner = scene;
+    owner.addPostLayoutPulseListener(
+        new Runnable() {
+          public void run() {
+            owner.removePostLayoutPulseListener(this);
+            Platform.runLater(
+                () -> {
+                  try {
+                    if (closed) throw new CancellationException("Preview closed");
+                    node.snapshot(
+                        snapshot -> {
+                          try {
+                            result.complete(pixels(snapshot.getImage()));
+                          } catch (Throwable error) {
+                            result.completeExceptionally(error);
+                          }
+                          return null;
+                        },
+                        parameters,
+                        image);
+                  } catch (Throwable error) {
+                    result.completeExceptionally(error);
+                  }
+                });
+          }
+        });
+    Platform.requestNextPulse();
+    return result;
+  }
+
+  private static byte[] pixels(javafx.scene.image.Image image) {
+    int width = (int) image.getWidth(), height = (int) image.getHeight();
+    byte[] bytes = new byte[width * height * 4];
+    var pixels = image.getPixelReader();
+    for (int y = 0; y < height; y++)
+      for (int x = 0; x < width; x++) {
+        int argb = pixels.getArgb(x, y), i = (y * width + x) * 4;
+        bytes[i] = (byte) (argb >>> 16);
+        bytes[i + 1] = (byte) (argb >>> 8);
+        bytes[i + 2] = (byte) argb;
+        bytes[i + 3] = (byte) (argb >>> 24);
+      }
+    return bytes;
   }
 
   public de.neitzel.fxdesigner.protocol.LayoutMetrics measure(String key, int width, int height) {
@@ -285,11 +353,19 @@ public final class TargetPreview implements AutoCloseable {
 
   public void showInteractive(String title, Runnable onClosed) {
     fx();
-    if (interactive == null) {
-      interactive = new javafx.stage.Stage();
-      interactive.setScene(scene);
-      interactive.setOnHidden(e -> onClosed.run());
+    if (beforeWebSnapshot != null) {
+      var previous = beforeWebSnapshot;
+      beforeWebSnapshot = null;
+      interactive.hide();
+      interactive.setOpacity(previous.opacity());
+      if (Double.isFinite(previous.width())) interactive.setWidth(previous.width());
+      if (Double.isFinite(previous.height())) interactive.setHeight(previous.height());
+      if (Double.isFinite(previous.x()) && Double.isFinite(previous.y())) {
+        interactive.setX(previous.x());
+        interactive.setY(previous.y());
+      } else interactive.centerOnScreen();
     }
+    interactive.setOnHidden(e -> onClosed.run());
     interactive.setTitle(title);
     interactive.show();
     interactive.toFront();
@@ -316,7 +392,9 @@ public final class TargetPreview implements AutoCloseable {
     closed = true;
     timer.shutdownNow();
     try {
-      if (session != null) session.close();
+      try (var ownedSession = session) {
+        models.close();
+      }
       cleanup.complete(null);
     } catch (Throwable e) {
       if (failure != null) failure.addSuppressed(e);

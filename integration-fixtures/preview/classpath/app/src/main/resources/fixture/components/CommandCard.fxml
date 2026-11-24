@@ -1,0 +1,8 @@
+<?neitzel-model fixture.model.Address?>
+<?import javafx.scene.control.Button?>
+<?import de.neitzel.fx.view.BindingList?>
+<?import de.neitzel.fx.view.CommandBinding?>
+<fx:root xmlns:fx="http://javafx.com/fxml/1" type="javafx.scene.layout.VBox">
+  <fx:define><BindingList><CommandBinding control="run" path="run"/></BindingList></fx:define>
+  <Button fx:id="run" text="Run"/>
+</fx:root>

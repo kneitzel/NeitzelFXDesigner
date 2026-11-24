@@ -97,6 +97,26 @@ class ReferenceDocumentTest {
   }
 
   @Test
+  void copiesMenuCommandsWithFreshIdsAndTracksTargetsForDestinationValidation() throws Exception {
+    String text =
+        "<?import de.neitzel.fx.view.*?><?import javafx.scene.control.*?>"
+            + "<Menu xmlns:fx='http://javafx.com/fxml/1' fx:id='file'><fx:define><BindingList>"
+            + "<CommandBinding control='open' path='open'/></BindingList></fx:define>"
+            + "<items><MenuItem fx:id='open' accelerator='Shortcut+O'/></items></Menu>";
+    var menu = new ReferenceDocument(text);
+    var clip = menu.copy(index(menu, "open"), "source");
+    var copied = menu.paste(clip, index(menu, "file"), "destination");
+    assertEquals(Set.of("openCopy"), copied.importedCommandTargets());
+    String result = apply(text, copied);
+    assertTrue(result.contains("fx:id='openCopy' accelerator='Shortcut+O'"));
+    assertTrue(result.contains("control='openCopy' path='open'"));
+    var layout = new ReferenceDocument(XML);
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> layout.paste(clip, index(layout, "box"), "destination"));
+  }
+
+  @Test
   void carriesNamespacesImportsAndReportsDestinationContextDifferences() throws Exception {
     String source =
         XML.replace(

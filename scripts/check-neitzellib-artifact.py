@@ -21,5 +21,5 @@ for artifact in manifest["artifacts"]:
         errors.append(f"Different build: {path}")
 if errors:
     print("\n".join(errors), file=sys.stderr)
-    sys.exit("Runtime identity mismatch. See docs/runtime/neitzellib-baseline.md; do not bypass this check merely because the version is 1.0-SNAPSHOT.")
+    sys.exit("Runtime identity mismatch. See docs/runtime/neitzellib-baseline.md.")
 print(f"PASS {len(manifest['artifacts'])} runtime artifacts match tested source {manifest['sourceRevision']}; no corrected release version is claimed")

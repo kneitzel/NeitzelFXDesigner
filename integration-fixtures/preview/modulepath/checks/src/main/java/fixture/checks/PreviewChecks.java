@@ -52,7 +52,8 @@ public final class PreviewChecks {
     if (mode.equals("unstable")
         || mode.equals("full")
         || mode.equals("full-empty")
-        || mode.equals("card")) {
+        || mode.equals("card")
+        || mode.equals("command-card")) {
       StageChecks.run(mode);
       return;
     }
@@ -345,7 +346,7 @@ public final class PreviewChecks {
             () -> {
               var view = ready.loadedView();
               check(view.getViewModel() instanceof PersonViewModel, "Named ViewModel not selected");
-              var controller = Examples.context.getComponent(PersonController.class);
+              var controller = PersonController.boundController;
               check(controller.received == view.getViewModel(), "Controller ViewModel handoff");
               check(controller.greeting == Examples.service, "Configured service not injected");
               var card = (Card) view.getRoot().lookup("#card");
