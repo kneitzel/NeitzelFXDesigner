@@ -1,8 +1,10 @@
 <?neitzel-model fixture.model.Person?>
+<?import de.neitzel.fx.control.NonNegativeIntegerSpinner?>
 <?import javafx.scene.layout.VBox?><?import javafx.scene.control.TextField?><?import javafx.scene.control.Button?><?import fixture.components.AddressForm?><?import de.neitzel.fx.view.BindingList?><?import de.neitzel.fx.view.DirectBinding?><?import de.neitzel.fx.view.Repeat?><?import de.neitzel.fx.view.Table?><?import de.neitzel.fx.view.Column?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="fixture.components.PersonController" prefWidth="640" prefHeight="700">
-<fx:define><BindingList><DirectBinding control="rankInput" property="text" path="rank" direction="both" converter="fixture.components.RankConverter"/><DirectBinding control="home" property="model" path="home" direction="both"/><Repeat pane="visits" component="fixture.components.AddressForm" collection="visits"/></BindingList></fx:define>
+<fx:define><BindingList><DirectBinding control="rankSpinner" property="number" path="rank" direction="both"/><DirectBinding control="rankInput" property="text" path="rank" direction="both" converter="fixture.components.RankConverter"/><DirectBinding control="home" property="model" path="home" direction="both"/><Repeat pane="visits" component="fixture.components.AddressForm" collection="visits"/></BindingList></fx:define>
 <AddressForm fx:id="home" id="different-css-id"/>
 <VBox fx:id="visits"/>
 <Table fx:id="table" collection="visits" row="fixture.components.VisitRow" prefHeight="250"><Column header="Street" attribute="street"/></Table>
+<NonNegativeIntegerSpinner fx:id="rankSpinner" minimum="0" maximum="100" initialValue="1"/>
 <TextField fx:id="rankInput"/><Button fx:id="action" text="Run action" onAction="#action"/></VBox>

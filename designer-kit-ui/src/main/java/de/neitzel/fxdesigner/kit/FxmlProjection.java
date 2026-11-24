@@ -96,6 +96,14 @@ public final class FxmlProjection {
     return sourceNodes.get(id);
   }
 
+  String canvasId(int index) {
+    return sourceNodes.entrySet().stream()
+        .filter(e -> e.getValue() == index)
+        .map(Map.Entry::getKey)
+        .findFirst()
+        .orElse(null);
+  }
+
   public Map<String, String> components() {
     return Map.copyOf(components);
   }
@@ -193,6 +201,7 @@ public final class FxmlProjection {
           && tag.contains(".")
           && Character.isUpperCase(tag.charAt(tag.lastIndexOf('.') + 1))
           && !tag.startsWith("javafx.")) componentType = tag;
+      if (componentType != null && componentType.startsWith("java.lang.")) componentType = null;
       if (componentType == null && repeated.containsKey(e.getAttributeNS(FX, "id")))
         componentType = tag.contains(".") ? tag : "javafx.scene.layout." + tag;
       if (componentType != null) {
@@ -221,7 +230,8 @@ public final class FxmlProjection {
       var attrs = e.getAttributes();
       for (int a = attrs.getLength() - 1; a >= 0; a--) {
         var attr = (Attr) attrs.item(a);
-        if (attr.getValue().startsWith("#")
+        if (attr.getValue().startsWith("%")) attr.setValue(attr.getValue().substring(1));
+        else if (attr.getValue().startsWith("#")
             || attr.getValue().startsWith("$")
             || attr.getName().startsWith("on")) e.removeAttributeNode(attr);
       }
@@ -357,7 +367,9 @@ public final class FxmlProjection {
             || before.get(id).hasAttribute(attr) != after.get(id).hasAttribute(attr)) {
           var target = sourceElements.get(id);
           String originalValue = target.getAttribute(attr);
-          if (originalValue.startsWith("$") || originalValue.startsWith("#"))
+          if (originalValue.startsWith("$")
+              || originalValue.startsWith("#")
+              || originalValue.startsWith("%"))
             throw new IOException("Bound attributes must be edited in source");
           values.put(attr, after.get(id).hasAttribute(attr) ? value : null);
           if (after.get(id).hasAttribute(attr) && attr.contains(".")) {

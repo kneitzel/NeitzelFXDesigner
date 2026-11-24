@@ -216,7 +216,21 @@ class ViewModelComputedTest {
     assertEquals(String.class.getName(), types.get("badge"));
     assertEquals(String.class.getName(), types.get("name"));
     assertEquals(String.class.getName(), types.get("latestMessage"));
-    assertFalse(types.containsKey("readOnly"));
+    assertEquals(String.class.getName(), types.get("readOnly"));
+    assertTrue(
+        result.attributes().stream()
+            .anyMatch(a -> a.path().equals("readOnly") && a.kind().equals("READ_ONLY")));
+    for (String direction : List.of("view", "model", "both")) {
+      var validation =
+          inspect(
+              xml(
+                  Controller.class,
+                  direct("readOnly").replace("direction='view'", "direction='" + direction + "'")));
+      assertEquals(
+          !direction.equals("view"),
+          validation.problems().stream()
+              .anyMatch(p -> p.message().contains("requires direction=view")));
+    }
     assertEquals(Custom.class.getName(), result.viewModel());
     assertTrue(result.problems().isEmpty(), result.problems().toString());
     for (String key : List.of("vm.metadata.initialized", "controller.metadata.initialized"))
