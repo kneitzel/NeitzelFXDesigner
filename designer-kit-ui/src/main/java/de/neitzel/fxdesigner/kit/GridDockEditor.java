@@ -260,7 +260,23 @@ final class GridDockEditor extends VBox {
               "minimumWidth ≤ width ≤ maximumWidth. FXML references are resolved at runtime."));
     } else value.setTooltip(null);
     value.setPromptText(hint);
-    value.getItems().setAll(GridDockDocument.options(field));
+    if ("attribute".equals(field) || "groupAttribute".equals(field)) {
+      var columns = doc.branches(doc.parentOfType(e, "DataGrid"));
+      value
+          .getItems()
+          .setAll(
+              columns.stream()
+                  .map(
+                      column ->
+                          column.getAttribute(
+                              column.hasAttribute("attribute") ? "attribute" : "id"))
+                  .filter(name -> !name.isBlank())
+                  .distinct()
+                  .toList());
+      value.setTooltip(
+          new Tooltip(
+              "Row attributes used by this grid. You can also enter another row attribute."));
+    } else value.getItems().setAll(GridDockDocument.options(field));
     value.setValue(e.getAttribute(field));
     value.getEditor().setText(e.getAttribute(field));
   }
