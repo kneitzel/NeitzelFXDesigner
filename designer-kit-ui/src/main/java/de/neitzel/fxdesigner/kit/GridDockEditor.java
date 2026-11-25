@@ -241,6 +241,16 @@ final class GridDockEditor extends VBox {
     visible(apply, editable);
     visible(value, editable);
     if (!editable) return;
+    String hint =
+        doc.type(e).equals("DockGroupDefinition")
+            ? switch (field) {
+              case "minimumWidth", "minimumHeight" -> "Default: 80 px";
+              case "persistent" -> "Default: true";
+              case "splitDirections" -> "Default: ALL";
+              default -> "";
+            }
+            : "";
+    value.setPromptText(hint);
     value.getItems().setAll(GridDockDocument.options(field));
     value.setValue(e.getAttribute(field));
     value.getEditor().setText(e.getAttribute(field));

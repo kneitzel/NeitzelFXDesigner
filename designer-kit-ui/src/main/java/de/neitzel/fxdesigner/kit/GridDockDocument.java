@@ -47,7 +47,11 @@ final class GridDockDocument {
                   "releaseSpaceWhenEmpty",
                   "collapsible",
                   "preferredWidth",
-                  "preferredHeight"),
+                  "preferredHeight",
+                  "minimumWidth",
+                  "minimumHeight",
+                  "persistent",
+                  "splitDirections"),
           "DockSplitDefinition", List.of("destinationId", "orientation", "position"));
 
   static List<String> options(String field) {
@@ -56,6 +60,7 @@ final class GridDockDocument {
           "groupingEnabled",
           "groupsCollapsed",
           "visibleWhenEmpty",
+          "persistent",
           "releaseSpaceWhenEmpty",
           "collapsible" ->
           List.of("true", "false");
@@ -63,6 +68,7 @@ final class GridDockDocument {
       case "selectionMode" -> List.of("NONE", "SINGLE", "MULTIPLE");
       case "tabSide" -> List.of("TOP", "RIGHT", "BOTTOM", "LEFT");
       case "mode" -> List.of("DOCKED", "OVERLAY");
+      case "splitDirections" -> List.of("ALL", "NONE", "HORIZONTAL", "VERTICAL");
       case "orientation" -> List.of("HORIZONTAL", "VERTICAL");
       case "kind" -> List.of("TEXT", "INTEGER", "DECIMAL", "BOOLEAN");
       default -> List.of();
@@ -246,14 +252,22 @@ final class GridDockDocument {
         && Set.of(
                 "width",
                 "minimumWidth",
+                "minimumHeight",
                 "maximumWidth",
                 "preferredWidth",
                 "preferredHeight",
                 "position")
             .contains(field)) {
       double n = Double.parseDouble(value);
-      if (!Double.isFinite(n) || n <= 0 || field.equals("position") && n >= 1)
+      boolean groupMinimum =
+          type(e).equals("DockGroupDefinition")
+              && (field.equals("minimumWidth") || field.equals("minimumHeight"));
+      if (groupMinimum) {
+        if (!Double.isFinite(n) || n < 0)
+          throw new IllegalArgumentException("Enter a finite group minimum of 0 or more pixels.");
+      } else if (!Double.isFinite(n) || n <= 0 || field.equals("position") && n >= 1) {
         throw new IllegalArgumentException("Invalid " + field);
+      }
     }
     if (!value.isEmpty()
         && Set.of("pageSize", "maximumPageSize").contains(field)

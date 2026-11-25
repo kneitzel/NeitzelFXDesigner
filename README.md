@@ -83,6 +83,8 @@ In **Form controls**, select the palette type, destination child list and insert
 
 Use **TabPane / tabs** for a Tab, **SplitPane / items** for an ordered child, or select the named content slot on a Tab, ScrollPane or BorderPane. Add `--media-layout-grid` to the Archiver host check to exercise these destinations, the document media button and the folder grid. [Form and grid editing](docs/user-guide/authoring.md)
 
+In `ArchiveWindow.fxml`, select a named DockGroupDefinition to edit minimum dimensions, allowed split directions and persistence. The Archiver host check accepts `--dock-rules` to exercise the document tab context menus at two window sizes and compare the destinations after closing the last tab. [Dock group settings and example](docs/user-guide/authoring.md#dock-group-size-splitting-and-persistence)
+
 Open **Bindings → DataGrid / Docking** in `FolderTab.fxml` to select the grid or one of its columns. **Apply setting** writes the selected property. Clear an optional value to restore its FXML default. **Edit data binding** opens the direct binding for `items` or `source`. The **Archivordner · Beispieldateien** example loads two local files using the grid's declared columns and grouping.
 
 In `ArchiveWindow.fxml`, select a layout branch to split it or an outer side area to move it. **Add area with group** creates a destination in an unused area. The **Beispielarchiv** example opens a document and its details in the declared destinations. Both the embedded image and the interactive window use this layout. To repeat both acceptance scenarios, add `--grid-docking ../NeitzelLib/fx-example/src/main/resources/de/neitzel/fx/example/docking/workspace/ReferenceWorkspace.fxml` to the Archiver host check.
