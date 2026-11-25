@@ -25,6 +25,7 @@ forms.add_argument("--grid-docking", type=Path, metavar="REFERENCE_FXML", help="
 forms.add_argument("--dock-rules", action="store_true", help="Verify group minima, split directions and persistence in the Archiver")
 forms.add_argument("--media-layout-grid", action="store_true", help="Verify media permissions, form destinations and grid setups in the Archiver")
 forms.add_argument("--management-readers", action="store_true", help="Verify account and trash commands and the five reader toolbars")
+forms.add_argument("--reader-states", action="store_true", help="Verify the Archiver tag template, attachment export and HTML recovery")
 forms.add_argument("--viewer-import", action="store_true", help="Verify HtmlViewer references and retry in the Archiver import dialog")
 forms.add_argument("--row-menus", action="store_true", help="Edit Archiver row menu bindings and literal grid group labels")
 forms.add_argument("--folder-profiles", action="store_true", help="Check the Archiver profile commands and metadata columns")
@@ -33,7 +34,7 @@ forms.add_argument("--import-form", action="store_true", help="Check generic bin
 forms.add_argument("--document-tabs", action="store_true", help="Qualify the production Archiver HTML document tabs")
 forms.add_argument("--saved-document", action="store_true", help="Open the Archiver saved HTML and tag example")
 args = p.parse_args()
-if (args.connection_form or args.grid_docking or args.saved_document or args.document_tabs or args.import_form or args.folder_actions or args.viewer_import or args.row_menus or args.folder_profiles or args.management_readers or args.media_layout_grid or args.dock_rules) and not args.archiver:
+if (args.connection_form or args.grid_docking or args.saved_document or args.document_tabs or args.import_form or args.folder_actions or args.reader_states or args.viewer_import or args.row_menus or args.folder_profiles or args.management_readers or args.media_layout_grid or args.dock_rules) and not args.archiver:
     p.error("Selecting an Archiver view requires --archiver")
 base = Path(tempfile.mkdtemp(prefix="neitzel-designer-host-")).resolve()
 project = base / "project"
@@ -44,10 +45,12 @@ if args.archiver:
     subprocess.run([sys.executable, ROOT / "scripts/configure-library-example.py", "--project", project,
                     "--target-java-home", args.target_java_home], check=True)
     view = "ConnectionForm" if args.connection_form else "ArchiveWindow"
-    if args.media_layout_grid or args.viewer_import:
+    if args.media_layout_grid or args.reader_states or args.viewer_import:
         view = "HtmlDocument"
     if args.management_readers:
         view = "MailControls"
+    if args.reader_states:
+        view = "DocumentTag"
     if args.folder_profiles or args.row_menus:
         view = "FolderTab"
     if args.folder_actions:
@@ -121,6 +124,8 @@ else:
             suite = "MediaLayoutGrid"
         elif args.management_readers:
             suite = "ManagementReaders"
+        elif args.reader_states:
+            suite = "ReaderStates"
         elif args.viewer_import:
             suite = "ViewerImport"
         elif args.row_menus:
@@ -137,9 +142,9 @@ else:
             suite = "SavedDocument"
         probe = f"{suite}WorkflowProbe" if args.archiver else "WorkflowProbe"
         files = [sources / "WorkflowProbe.java"]
-        if args.connection_form or args.saved_document or args.document_tabs or args.import_form or args.folder_actions or args.viewer_import or args.row_menus or args.folder_profiles or args.management_readers or args.media_layout_grid or args.dock_rules:
+        if args.connection_form or args.saved_document or args.document_tabs or args.import_form or args.folder_actions or args.reader_states or args.viewer_import or args.row_menus or args.folder_profiles or args.management_readers or args.media_layout_grid or args.dock_rules:
             files.append(sources / "FormWorkflowProbe.java")
-        if args.media_layout_grid or args.dock_rules or args.viewer_import or args.row_menus or args.folder_profiles:
+        if args.media_layout_grid or args.dock_rules or args.reader_states or args.viewer_import or args.row_menus or args.folder_profiles:
             files.append(sources / "DeclarationWorkflowProbe.java")
         if args.archiver:
             files.append(sources / f"{probe}.java")
@@ -147,7 +152,7 @@ else:
             agent_classes = base / "agent-classes"
             agent_classes.mkdir()
             subprocess.run([args.java_home / "bin/javac", "-cp", os.pathsep.join(map(str,jars)), "-d", agent_classes,
-                            sources / f"{target_probe}.java", *([sources / "FolderActionsTargetProbe.java"] if args.folder_profiles or args.viewer_import or args.row_menus else [])], check=True)
+                            sources / f"{target_probe}.java", *([sources / "DocumentTabsTargetProbe.java"] if args.reader_states else []), *([sources / "FolderActionsTargetProbe.java"] if args.folder_profiles or args.reader_states or args.viewer_import or args.row_menus else [])], check=True)
             agent = base / "archiver-ui-check.jar"
             with zipfile.ZipFile(agent, "w") as archive:
                 archive.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\nPremain-Class: qualification.{target_probe}\n\n")
