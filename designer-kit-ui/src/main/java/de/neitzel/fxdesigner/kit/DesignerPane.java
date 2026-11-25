@@ -68,6 +68,22 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         .componentAttributes(id)
         .forEach(
             (name, value) -> {
+              if (name.equals("viewer")
+                  && projection
+                      .components()
+                      .get(id)
+                      .equals("de.neitzel.archiver.ui.HtmlMediaButton")) {
+                var edit = new Button("Choose HtmlViewer");
+                edit.setOnAction(
+                    e -> {
+                      var panel = (TitledPane) lookup("#form-controls-inspector");
+                      panel.setExpanded(true);
+                      formEditor.selectIndex(projection.sourceIndex(id));
+                      formEditor.selectViewerField();
+                    });
+                componentInspector.getChildren().add(new HBox(4, new Label(name), edit));
+                return;
+              }
               var field = new TextField(value);
               field.setId("component-property-" + name);
               field.setOnAction(
@@ -481,6 +497,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
               bindingEditor.editProperty(values);
             });
     var formPane = new TitledPane("Form controls", formEditor);
+    formPane.setId("form-controls-inspector");
     formPane.setExpanded(false);
     formPane
         .expandedProperty()

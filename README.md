@@ -111,6 +111,8 @@ Worker startup cancellation and ready-preview cleanup are covered by the [native
 
 These graphical checks require a macOS desktop session; other platforms are not qualified. See [workflow limits](docs/first-connected-workflow.md#limits-and-next-stage) before using arbitrary application documents.
 
+In Archiver `HtmlDocument.fxml`, **Form controls** offers `HtmlMediaButton` in the palette. Select its **viewer** property, choose an earlier `HtmlViewer` with an `fx:id` and click **Set property**. **Reset property** clears the reference. **Bindings → Structure → Rename identifier** updates the reference when renaming the target. The `--viewer-import` IntelliJ qualification uses the local-image reference example and the real import dialog with a controlled file error and retry.
+
 ## Implementation references
 
 - [Lombok adoption](docs/lombok-adoption.md): scope, API preservation and build/host validation.

@@ -14,6 +14,7 @@ final class FormEditor extends VBox {
   private final Spinner<Integer> position = new Spinner<>(0, 0, 0);
   private final ComboBox<FormDocument.Item> selected = combo("form-control");
   private final ComboBox<FormDocument.Field> field = combo("form-property");
+  private final ComboBox<String> viewers = combo("form-viewer-reference");
   private final ComboBox<String> handlers = combo("form-event-handlers");
   private Optional<List<String>> verifiedHandlers = Optional.empty();
   private final TextArea value = new TextArea();
@@ -29,13 +30,6 @@ final class FormEditor extends VBox {
       Consumer<BindingDocument.Values> bind) {
     super(5);
     this.submit = submit;
-    palette
-        .getItems()
-        .setAll(
-            FormDocument.TYPES.keySet().stream()
-                .filter(type -> !type.equals("ContextMenu"))
-                .toList());
-    palette.setValue("Label");
     position.setId("form-position");
     position.setPrefWidth(74);
     handlers.setPromptText("Choose controller method");
@@ -45,6 +39,9 @@ final class FormEditor extends VBox {
         e -> {
           if (handlers.getValue() != null) value.setText(handlers.getValue());
         });
+    viewers.setPromptText("Choose HtmlViewer");
+    viewers.managedProperty().bind(viewers.visibleProperty());
+    value.managedProperty().bind(value.visibleProperty());
     value.setId("form-value");
     value.setPrefRowCount(2);
     details.setId("form-field-type");
@@ -96,6 +93,7 @@ final class FormEditor extends VBox {
                                     position.getValue())))),
             row(new Label("Property"), field, details),
             handlers,
+            viewers,
             value,
             row(
                 button(
@@ -112,7 +110,12 @@ final class FormEditor extends VBox {
                                         + " for ActionEvent. Choose a listed method with no"
                                         + " argument or a compatible event argument.");
                               return form.set(
-                                  selected.getValue(), field.getValue(), value.getText(), false);
+                                  selected.getValue(),
+                                  field.getValue(),
+                                  viewers.isVisible()
+                                      ? Objects.toString(viewers.getValue(), "")
+                                      : value.getText(),
+                                  false);
                             })),
                 button(
                     "Reset property",
@@ -163,6 +166,13 @@ final class FormEditor extends VBox {
     } catch (RuntimeException ex) {
       message.setText(ex.getMessage());
     }
+  }
+
+  void selectViewerField() {
+    field.getItems().stream()
+        .filter(property -> property.type().equals(FormDocument.VIEWER_REFERENCE))
+        .findFirst()
+        .ifPresent(field::setValue);
   }
 
   void selectIndex(Integer index) {
@@ -218,6 +228,11 @@ final class FormEditor extends VBox {
     handlers.getSelectionModel().clearSelection();
     var f = field.getValue();
     var item = selected.getValue();
+    boolean viewerReference = f != null && f.type().equals(FormDocument.VIEWER_REFERENCE);
+    viewers.setVisible(viewerReference);
+    value.setVisible(!viewerReference);
+    viewers.getItems().clear();
+    viewers.setValue(null);
     if (form == null || item == null || f == null) {
       details.setText("");
       value.clear();
@@ -232,8 +247,17 @@ final class FormEditor extends VBox {
                 ? "bind to a model list"
                 : f.editable() ? "editable" : "read only"));
     if (eventSelected()) showHandlerStatus();
+    String current = form.value(item, f);
+    if (viewerReference) {
+      viewers.getItems().setAll(form.viewerTargets(item));
+      if (viewers.getItems().contains(current)) viewers.setValue(current);
+      else if (!current.isEmpty())
+        details.setText("Unresolved or incompatible HtmlViewer target " + current);
+      else if (viewers.getItems().isEmpty())
+        details.setText("No HtmlViewer with an earlier fx:id.");
+    }
     value.setEditable(f.editable());
-    value.setText(form.value(item, f));
+    value.setText(current);
   }
 
   String load(String source, boolean writable) {
@@ -248,6 +272,9 @@ final class FormEditor extends VBox {
     loading = true;
     try {
       form = new FormDocument(source);
+      String paletteType = palette.getValue();
+      palette.getItems().setAll(form.palette());
+      palette.setValue(palette.getItems().contains(paletteType) ? paletteType : "Label");
       selected.getItems().setAll(form.items);
       destination.getItems().setAll(form.slots);
       selected.setValue(
