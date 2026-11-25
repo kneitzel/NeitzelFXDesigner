@@ -250,6 +250,15 @@ final class GridDockEditor extends VBox {
               default -> "";
             }
             : "";
+    if (doc.type(e).equals("DataGridColumn") && GridDockDocument.COLUMN_WIDTHS.containsKey(field)) {
+      hint =
+          GridDockDocument.property(e, field) == null
+              ? "Default: " + GridDockDocument.COLUMN_WIDTHS.get(field) + " px"
+              : "Nested FXML value";
+      value.setTooltip(
+          new Tooltip(
+              "minimumWidth ≤ width ≤ maximumWidth. FXML references are resolved at runtime."));
+    } else value.setTooltip(null);
     value.setPromptText(hint);
     value.getItems().setAll(GridDockDocument.options(field));
     value.setValue(e.getAttribute(field));
