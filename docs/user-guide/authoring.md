@@ -39,3 +39,31 @@ Paste targets supported standard Pane children (VBox, HBox, Pane, AnchorPane, St
 Problems are scoped to open designer documents and current build/draft evidence. Selecting a problem navigates to the affected FXML location. Source underlines follow the same ranges. IntelliJ also exposes Problems entries, native XML annotations and **Alt+Enter** actions. This is not a whole-project background inspection or precise Java-source navigation service.
 
 Errors block new previews; warnings remain visible and permit preview. Stale diagnostic actions are withdrawn after edits or build changes. Available fixes are deliberately narrow: explicit DirectBinding direction choices, removing a later duplicate Direct/Computed target, and removal of eligible simple invalid Direct/Computed/Repeat declarations. Tables, unknown/nested payloads, warnings and declarations with `fx:id` do not get speculative deletion fixes. No action is auto-selected. Fixes preserve unrelated source and use normal Undo/Redo; see [supported fixes](../source-highlighting-fixes.md).
+
+### Form properties and controller events
+
+In **Form controls**, select a control and property. **Set property** writes the FXML attribute. **Reset property** removes it and restores its JavaFX default. The accessible name is inherited from Node. Text fields including AutoCompleteTextField accept a non-negative integer for `prefColumnCount`. Layout results such as `width` are read-only.
+
+After **Build and Refresh**, select `onAction` on a supported action control, `onDismiss` on ToolBarPane, or `onRemove` on TagChip. Choose a compiled controller method in the list, or enter its `#method` reference and select **Set property**. The target checks accessible no-argument methods and methods accepting ActionEvent or Event, including inherited and FXML-annotated handlers. Without current controller metadata the inspector indicates that a build is needed for method checking. Undo, Redo and Save use the same FXML document as the bindings editor.
+
+### Tabs, split panes and border panes
+
+In **Form controls**, choose **Tab** from the palette and **TabPane / tabs** as the destination. Set its text under **Selected control**. Select **Tab / content** to add a layout or a ScrollPane. Each Tab, ScrollPane and named BorderPane region has one content slot. The inspector shows its occupant. To reuse an occupied slot, move its existing control to a free destination first. **Move to destination** keeps the subtree, its identifiers, event handlers and bindings together. For **SplitPane / items**, **Position** is the zero-based insertion index.
+
+### Grid setups and group headings
+
+Under **Bindings → DataGrid / Docking**, select the grid to edit `setupId` or `setupVersion`. Clear the field and use **Apply setting** to restore the default. Persisted settings identify the grid by its setup ID. Restoring an older definition version requires a migration for that version.
+
+Select a column and set `fixedPosition` to its current zero-based index. Clear the field or enter `-1` to make it movable. Under `groupLabels`, select or enter a literal FXML map key and its display text, then use **Set group label** or **Remove group label**. For the Archiver folder example, group by `folder` and label `Post` as **Posteingang**. Collapsing that heading still stores the key `Post`. Keys represented by resource references or nested declarations can be reviewed in **Source**.
+
+### Dock group size, splitting and persistence
+
+Open `ArchiveWindow.fxml` and select **Bindings → DataGrid / Docking → DockGroupDefinition · messages**. Select a property and use **Apply setting**. Clearing the value restores its FXML default.
+
+| Group property | Values and effect |
+| --- | --- |
+| `minimumWidth`, `minimumHeight` | Finite pixel values from 0 upwards, default 80 each. Both groups and their divider must fit before a split is available. |
+| `splitDirections` | `HORIZONTAL` allows left and right, `VERTICAL` allows above and below, `NONE` disables splitting and `ALL` is the default. |
+| `persistent` | The default `true` keeps an empty root group available as a destination. With `false`, closing its last tab removes the group. Inside a split, the surviving sibling fills the vacated branch. |
+
+After saving, choose **Form preview → Build and Refresh → Archiver · HTML-Dokumenttabs → Interactive preview**. Open the context menu of **Lieferschein.html** and use **Split**. Unavailable directions show the reason in the menu. Resize the window to test the minimum dimensions. To inspect persistence, move the delivery tab to `details` and close the invoice. Open **Move to** on the remaining delivery tab to see whether `messages` is still available.

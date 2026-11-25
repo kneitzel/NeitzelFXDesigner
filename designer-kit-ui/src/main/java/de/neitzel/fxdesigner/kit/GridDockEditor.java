@@ -13,6 +13,13 @@ final class GridDockEditor extends VBox {
   private final ComboBox<String> setting = new ComboBox<>(),
       value = new ComboBox<>(),
       area = new ComboBox<>();
+  private final ComboBox<String> groupKey = new ComboBox<>();
+  private final TextField groupText = new TextField();
+  private final FlowPane groupFields = new FlowPane(6, 4);
+  private final Label setupHint =
+      new Label(
+          "Saved setups use the setup ID and version. Restoring an older version requires a"
+              + " migration.");
   private final Label message = new Label(),
       signals =
           new Label(
@@ -55,6 +62,38 @@ final class GridDockEditor extends VBox {
                     () ->
                         doc.set(
                             selected(), setting.getValue(), value.getEditor().getText().trim())));
+    groupKey.setId("group-label-key");
+    groupKey.setEditable(true);
+    groupKey.setPromptText("Group key");
+    groupText.setId("group-label-text");
+    groupText.setPromptText("Displayed label");
+    groupKey.setOnAction(
+        event -> {
+          if (selected() != null && groupKey.getValue() != null)
+            groupText.setText(doc.groupLabels(selected()).getOrDefault(groupKey.getValue(), ""));
+        });
+    groupFields
+        .getChildren()
+        .addAll(
+            groupKey,
+            groupText,
+            button(
+                "Set group label",
+                () ->
+                    edit(
+                        () ->
+                            doc.groupLabel(
+                                selected(),
+                                groupKey.getEditor().getText(),
+                                groupText.getText(),
+                                false))),
+            button(
+                "Remove group label",
+                () ->
+                    edit(
+                        () ->
+                            doc.groupLabel(selected(), groupKey.getEditor().getText(), "", true))));
+    setupHint.setWrapText(true);
     bind =
         button(
             "Edit data binding",
@@ -82,6 +121,8 @@ final class GridDockEditor extends VBox {
             tree,
             new FlowPane(6, 4, setting, value, apply, bind),
             new FlowPane(6, 4, add, earlier, later, remove, area, addArea, moveArea, split),
+            groupFields,
+            setupHint,
             signals,
             message);
     tree.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> select());
@@ -185,11 +226,31 @@ final class GridDockEditor extends VBox {
     String field = setting.getValue();
     var e = selected();
     boolean input = "items".equals(field) || "source".equals(field);
-    boolean editable = e != null && field != null && !input;
+    boolean labels = e != null && "groupLabels".equals(field);
+    visible(groupFields, labels);
+    visible(setupHint, "setupId".equals(field) || "setupVersion".equals(field));
+    if (labels) {
+      groupKey.getItems().setAll(doc.groupLabels(e).keySet());
+      groupKey.getSelectionModel().clearSelection();
+      groupKey.getEditor().clear();
+      groupText.clear();
+      groupKey.getSelectionModel().selectFirst();
+    }
+    boolean editable = e != null && field != null && !input && !labels;
     visible(bind, input);
     visible(apply, editable);
     visible(value, editable);
     if (!editable) return;
+    String hint =
+        doc.type(e).equals("DockGroupDefinition")
+            ? switch (field) {
+              case "minimumWidth", "minimumHeight" -> "Default: 80 px";
+              case "persistent" -> "Default: true";
+              case "splitDirections" -> "Default: ALL";
+              default -> "";
+            }
+            : "";
+    value.setPromptText(hint);
     value.getItems().setAll(GridDockDocument.options(field));
     value.setValue(e.getAttribute(field));
     value.getEditor().setText(e.getAttribute(field));

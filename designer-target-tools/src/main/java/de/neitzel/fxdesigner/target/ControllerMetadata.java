@@ -117,6 +117,50 @@ final class ControllerMetadata {
     }
   }
 
+  /** FXMLLoader gives an event-taking overload precedence over a parameterless handler. */
+  Optional<List<String>> actionEventHandlers() {
+    if (unknownController && controller == null) return Optional.empty();
+    var names = new TreeSet<String>();
+    var effectiveEvents = new HashMap<String, Boolean>();
+    for (Class<?> type = controller;
+        type != null
+            && !type.getPackageName().startsWith("java.")
+            && !type.getPackageName().startsWith("javafx.");
+        type = type.getSuperclass()) {
+      var declaredEvents = new HashMap<String, Boolean>();
+      for (var method : type.getDeclaredMethods()) {
+        int modifiers = method.getModifiers();
+        boolean publicAccess =
+            Modifier.isPublic(modifiers) && Modifier.isPublic(type.getModifiers());
+        if (Modifier.isStatic(modifiers)
+            || Modifier.isNative(modifiers)
+            || method.isSynthetic()
+            || method.isBridge()
+            || (!publicAccess && !method.isAnnotationPresent(javafx.fxml.FXML.class))
+            || method.getName().equals("initialize")) continue;
+        Module module = type.getModule(), fxml = javafx.fxml.FXMLLoader.class.getModule();
+        if (!module.isOpen(type.getPackageName(), fxml)
+            && !(publicAccess && module.isExported(type.getPackageName(), fxml))) continue;
+        var parameters = method.getParameterTypes();
+        if (parameters.length == 0) names.add("#" + method.getName());
+        if (parameters.length == 1 && javafx.event.Event.class.isAssignableFrom(parameters[0])) {
+          declaredEvents.merge(
+              "#" + method.getName(),
+              parameters[0].isAssignableFrom(javafx.event.ActionEvent.class),
+              Boolean::logicalAnd);
+        }
+      }
+      // FXMLLoader indexes EVENT methods by name, with the subclass taking precedence.
+      declaredEvents.forEach(effectiveEvents::putIfAbsent);
+    }
+    effectiveEvents.forEach(
+        (name, acceptsAction) -> {
+          if (acceptsAction) names.add(name);
+          else names.remove(name);
+        });
+    return Optional.of(List.copyOf(names));
+  }
+
   List<Computed> methods(Class<?> target) {
     if (controller == null) return List.of();
     var result = new TreeMap<String, Computed>();

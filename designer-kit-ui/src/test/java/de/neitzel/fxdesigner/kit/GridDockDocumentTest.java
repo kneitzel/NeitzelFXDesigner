@@ -6,6 +6,50 @@ import org.junit.jupiter.api.Test;
 
 class GridDockDocumentTest {
   @Test
+  void dockMinimaAllowZeroWithoutChangingGridColumnRules() throws Exception {
+    var source =
+        "<?import de.neitzel.fx.docking.*?><DockGroupDefinition destinationId='messages'/>";
+    var doc = new GridDockDocument(source);
+    var group = doc.xml.elements.getFirst();
+    for (String field : java.util.List.of("minimumWidth", "minimumHeight")) {
+      for (String invalid : java.util.List.of("-1", "NaN", "Infinity", "wide"))
+        assertThrows(IllegalArgumentException.class, () -> doc.set(group, field, invalid));
+      var changed = new GridDockDocument(doc.xml.source.apply(doc.set(group, field, "0")));
+      var reset =
+          new GridDockDocument(
+              changed.xml.source.apply(changed.set(changed.xml.elements.getFirst(), field, "")));
+      var result = reset.xml.elements.getFirst();
+      assertFalse(result.hasAttribute(field));
+      assertEquals("messages", result.getAttribute("destinationId"));
+    }
+    assertThrows(IllegalArgumentException.class, () -> doc.set(group, "persistent", "yes"));
+    assertThrows(IllegalArgumentException.class, () -> doc.set(group, "splitDirections", "RIGHT"));
+    var grid = new GridDockDocument("<?import de.neitzel.fx.view.*?><DataGridColumn/>");
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> grid.set(grid.xml.elements.getFirst(), "minimumWidth", "0"));
+  }
+
+  @Test
+  void updatingOneGroupLabelRetainsReferencesCommentsAndNestedEntries() throws Exception {
+    String source =
+        """
+        <?import de.neitzel.fx.view.*?>
+        <DataGrid><DataGridColumn id="folder" header="Folder"><groupLabels other="%localized" Post='old'>
+        <!-- keep --><custom><Unknown/></custom></groupLabels></DataGridColumn></DataGrid>
+        """;
+    var doc = new GridDockDocument(source);
+    var col = doc.branches(doc.roots().getFirst()).getFirst();
+    assertEquals(
+        source.replace("Post='old'", "Post='Post &amp; Briefe'"),
+        doc.xml.source.apply(doc.groupLabel(col, "Post", "Post & Briefe", false)));
+    assertThrows(
+        IllegalArgumentException.class, () -> doc.groupLabel(col, "other", "changed", false));
+    assertThrows(IllegalArgumentException.class, () -> doc.groupLabel(col, "custom", "", true));
+    assertThrows(IllegalArgumentException.class, () -> doc.set(col, "fixedPosition", "2"));
+  }
+
+  @Test
   void implicitRowAttributeAndGroupingSurviveRename() throws Exception {
     var source =
         """

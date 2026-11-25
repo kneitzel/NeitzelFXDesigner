@@ -31,27 +31,23 @@ public final class BindingDiscovery {
 
   private record TargetType(Class<?> type, boolean writable, Class<?> listElement) {}
 
-  // Invariant element signatures for explicit JavaFX list properties. Keep raw, wildcard
-  // and unresolvable generic declarations in the existing unverified collection path.
-  private static Class<?> listElement(Method method) {
-    if (!(method.getGenericReturnType() instanceof ParameterizedType p)
-        || p.getActualTypeArguments().length != 1) return null;
-    Type value = p.getActualTypeArguments()[0];
-    if (p.getRawType() == javafx.beans.property.ListProperty.class
-        || p.getRawType() == javafx.beans.property.ReadOnlyListProperty.class)
-      return value instanceof Class<?> element ? element : null;
-    if ((p.getRawType() == javafx.beans.property.ObjectProperty.class
-            || p.getRawType() == javafx.beans.property.ReadOnlyObjectProperty.class)
-        && value instanceof ParameterizedType list
-        && list.getRawType() == javafx.collections.ObservableList.class
-        && list.getActualTypeArguments()[0] instanceof Class<?> element) return element;
-    return null;
-  }
-
   private boolean knownListPair(String path, TargetType target, String direction) {
     return direction.equals("view")
         && listElements.containsKey(path)
-        && target.listElement() != null;
+        && target.listElement() != null
+        && target.type() != null
+        && target.type().isAssignableFrom(paths.get(path));
+  }
+
+  private static boolean disjointCollectionTypes(Class<?> source, Class<?> target) {
+    if (source == null || target == null || source == Object.class || target == Object.class)
+      return false;
+    return (Collection.class.isAssignableFrom(source)
+            || Map.class.isAssignableFrom(source)
+            || Collection.class.isAssignableFrom(target)
+            || Map.class.isAssignableFrom(target))
+        && !source.isAssignableFrom(target)
+        && !target.isAssignableFrom(source);
   }
 
   private final Set<String> actionHandlers = new HashSet<>();
@@ -352,6 +348,7 @@ public final class BindingDiscovery {
             if (b.length > 512 * 1024) throw new IOException("Component FXML exceeds limit");
             componentModel = model(parse(new String(b, java.nio.charset.StandardCharsets.UTF_8)));
           }
+        var fieldTypes = GenericPropertyType.controlBindings(owner.controller, id, control);
         for (Method m : control.getMethods()) {
           if (Modifier.isStatic(m.getModifiers())
               || m.getParameterCount() != 0
@@ -360,10 +357,12 @@ public final class BindingDiscovery {
           String property = m.getName().substring(0, m.getName().length() - 8);
           if (property.isEmpty()) continue;
           Class<?> getter = valueType(control, property);
-          Class<?> value = propertyType(m.getGenericReturnType(), Map.of());
+          var signature = GenericPropertyType.of(control, m, fieldTypes);
+          Class<?> value = signature.value();
           if (value == Number.class && getter != null && Number.class.isAssignableFrom(box(getter)))
             value = getter;
-          else if (value != null && getter != null && box(value) != box(getter)) value = null;
+          else if (value != null && getter != null && !box(getter).isAssignableFrom(box(value)))
+            value = null;
           boolean constrained = false;
           if (property.equals("model") && !componentModel.isEmpty()) {
             value = load(componentModel);
@@ -371,7 +370,9 @@ public final class BindingDiscovery {
           }
           var target =
               new TargetType(
-                  value, Property.class.isAssignableFrom(m.getReturnType()), listElement(m));
+                  value,
+                  Property.class.isAssignableFrom(m.getReturnType()),
+                  signature.listElement());
           targetTypes.put(id + "." + property, target);
           String status, reason;
           if (!Property.class.isAssignableFrom(m.getReturnType())) {
@@ -386,7 +387,8 @@ public final class BindingDiscovery {
               || value == Object.class) {
             status = "UNRESOLVED";
             reason =
-                "Declared types are insufficient; rebuild with specific signatures/Model metadata.";
+                "Declared types are insufficient. Declare the fx:id field with its concrete generic"
+                    + " type in the FXML controller and rebuild.";
           } else if (knownListPair(selected, target, direction)) {
             boolean matches = listElements.get(selected) == target.listElement();
             status = matches ? "COMPATIBLE" : "INCOMPATIBLE";
@@ -394,14 +396,17 @@ public final class BindingDiscovery {
                 matches
                     ? "Matching observable list element type: " + target.listElement().getName()
                     : "Observable list element types differ.";
+          } else if (disjointCollectionTypes(source, value)) {
+            status = "INCOMPATIBLE";
+            reason = "Collection and scalar types cannot be directly bound.";
           } else if (Collection.class.isAssignableFrom(source)
               || Collection.class.isAssignableFrom(value)
               || Map.class.isAssignableFrom(source)
               || Map.class.isAssignableFrom(value)) {
             status = "UNRESOLVED";
             reason =
-                "Collection variance requires further metadata; use Repeat/Table for Model"
-                    + " collections.";
+                "Unresolved collection element types. Declare concrete element types on the model"
+                    + " and the fx:id controller field.";
           } else {
             Class<?> a = box(source), b = box(value);
             boolean view = b.isAssignableFrom(a), back = a.isAssignableFrom(b);
@@ -478,7 +483,8 @@ public final class BindingDiscovery {
             .filter(e -> commandTarget(e.getValue()))
             .map(Map.Entry::getKey)
             .sorted()
-            .toList());
+            .toList(),
+        owner.actionEventHandlers());
   }
 
   private List<String> commandPaths() {
@@ -551,13 +557,15 @@ public final class BindingDiscovery {
           || m.isSynthetic()) continue;
       String name = m.getName().substring(0, m.getName().length() - 8);
       if (name.isEmpty() || paths.containsKey(name)) continue;
-      Class<?> element = listElement(m);
+      var signature = GenericPropertyType.of(vm, m, Map.of());
+      Class<?> element = signature.listElement();
       if (element != null) listElements.put(name, element);
-      Class<?> value = propertyType(m.getGenericReturnType(), Map.of());
+      Class<?> value = signature.value();
       Class<?> getter = valueType(vm, name);
       if (value == Number.class && getter != null && Number.class.isAssignableFrom(box(getter)))
         value = getter;
-      else if (value != null && getter != null && box(value) != box(getter)) value = null;
+      else if (value != null && getter != null && !box(getter).isAssignableFrom(box(value)))
+        value = null;
       boolean readOnly = !Property.class.isAssignableFrom(m.getReturnType());
       if (readOnly) readOnlySources.add(name);
       paths.put(name, value == null ? Object.class : value);
@@ -743,6 +751,9 @@ public final class BindingDiscovery {
           severity = "ERROR";
           message = "Observable list element types differ.";
         }
+      } else if (disjointCollectionTypes(source, target.type())) {
+        severity = "ERROR";
+        message = "Collection and scalar types cannot be directly bound.";
       } else if (target.type() == null
           || source == Object.class
           || target.type() == Object.class
@@ -751,7 +762,9 @@ public final class BindingDiscovery {
           || Map.class.isAssignableFrom(source)
           || Map.class.isAssignableFrom(target.type())) {
         severity = "WARNING";
-        message = "Value types require additional metadata";
+        message =
+            "Value types require additional metadata. Declare concrete types on the model and the"
+                + " fx:id controller field.";
       } else {
         Class<?> a = box(source), b = box(target.type());
         if ((!direction.equals("model") && !b.isAssignableFrom(a))
@@ -806,33 +819,6 @@ public final class BindingDiscovery {
     }
     if (candidates.size() != 1) throw new ClassNotFoundException("No unique import for " + tag);
     return candidates.iterator().next();
-  }
-
-  static Class<?> propertyType(Type type, Map<TypeVariable<?>, Type> inherited) {
-    Class<?> raw;
-    var bindings = new HashMap<>(inherited);
-    if (type instanceof ParameterizedType p && p.getRawType() instanceof Class<?> c) {
-      raw = c;
-      for (int i = 0; i < c.getTypeParameters().length; i++) {
-        Type argument = p.getActualTypeArguments()[i];
-        if (argument instanceof TypeVariable<?> v) argument = bindings.getOrDefault(v, v);
-        bindings.put(c.getTypeParameters()[i], argument);
-      }
-    } else if (type instanceof Class<?> c) raw = c;
-    else return null;
-    if (raw == ObservableValue.class) {
-      Type value = bindings.get(raw.getTypeParameters()[0]);
-      return value instanceof Class<?> c
-          ? c
-          : value instanceof ParameterizedType p && p.getRawType() instanceof Class<?> c ? c : null;
-    }
-    for (Type parent : raw.getGenericInterfaces()) {
-      Class<?> value = propertyType(parent, bindings);
-      if (value != null) return value;
-    }
-    return raw.getGenericSuperclass() == null
-        ? null
-        : propertyType(raw.getGenericSuperclass(), bindings);
   }
 
   private static Class<?> valueType(Class<?> control, String name) {
