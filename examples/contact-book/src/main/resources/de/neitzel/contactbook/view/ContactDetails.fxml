@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?neitzel-model de.neitzel.contactbook.model.Contact?>
+
+<?import de.neitzel.fx.view.BindingList?>
+<?import de.neitzel.fx.view.DirectBinding?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1" spacing="10"
+      prefWidth="480" prefHeight="220" style="-fx-background-color: white;">
+    <fx:define>
+        <BindingList>
+            <DirectBinding control="nameField" property="text" path="name" direction="both"/>
+        </BindingList>
+    </fx:define>
+    <padding>
+        <Insets top="18" right="18" bottom="18" left="18"/>
+    </padding>
+    <Label text="Kontaktdetails" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+    <Label text="Name"/>
+    <TextField fx:id="nameField" id="nameField" promptText="Name des Kontakts"/>
+    <Label text="Der Name wird direkt im ausgewählten Model gespeichert." wrapText="true"/>
+</VBox>

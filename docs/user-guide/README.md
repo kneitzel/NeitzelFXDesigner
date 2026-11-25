@@ -2,10 +2,11 @@
 
 Neitzel FX Designer edits ordinary FXML while understanding NeitzelLib Models, bindings and reusable Components. The standalone application and the IntelliJ editor share the same Scene Builder Kit UI. This guide describes the current implementation; the older work-package documents record implementation history and test evidence.
 
-Start with the [Person desk quick start](quick-start.md). It uses the real `fx-example` module in NeitzelLib, rather than a separate imitation. The module shows direct and computed bindings, converters, nested/repeated Components, a Table, selection, messages and dependency injection. The optional Designer profile adds sample previews and generated metadata without putting the Designer in the application's runtime dependencies.
+Choose a starting point: the [Kontaktverwaltung-Tutorial](kontakt-tutorial.md) builds a small independent application step by step; the [Person desk quick start](quick-start.md) is the broader NeitzelLib reference. The contact example is part of this Designer checkout and runs without the editor. The Person desk uses NeitzelLib's `fx-example` module to demonstrate direct and computed bindings, converters, nested/repeated Components, a Table, selection, messages and dependency injection.
 
 | I want to… | Read |
 | --- | --- |
+| Build and preview the contact-book starter | [Kontaktverwaltung-Tutorial](kontakt-tutorial.md) |
 | Run the example and open it in the Designer | [Quick start](quick-start.md) |
 | Start a JavaFX project and connect it to the Designer | [Projects and configuration](projects.md) |
 | Understand sample Models, build snapshots and previews | [Preview and build workflow](previews.md) |
