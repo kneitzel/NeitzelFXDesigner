@@ -37,6 +37,8 @@ if args.archiver:
     subprocess.run([sys.executable, ROOT / "scripts/configure-library-example.py", "--project", project,
                     "--target-java-home", args.target_java_home], check=True)
     view = "ConnectionForm" if args.connection_form else "ArchiveWindow"
+    if args.document_tabs and args.check:
+        view = "DocumentTag"
     if args.grid_docking:
         view = "FolderTab"
         shutil.copyfile(args.grid_docking, project / "src/main/resources/ReferenceWorkspace.fxml")
