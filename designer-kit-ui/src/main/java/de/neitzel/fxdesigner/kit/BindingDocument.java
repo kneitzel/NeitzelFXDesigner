@@ -110,8 +110,12 @@ final class BindingDocument {
   }
 
   boolean named(Element e, String pkg, String type) {
-    if (e.getTagName().equals(pkg + type)) return true;
-    if (!e.getTagName().equals(type)) return false;
+    return resolves(e.getTagName(), pkg, type);
+  }
+
+  boolean resolves(String tag, String pkg, String type) {
+    if (tag.equals(pkg + type)) return true;
+    if (!tag.equals(type)) return false;
     boolean own = imports.contains(pkg + type) || imports.contains(pkg + "*");
     boolean other = imports.stream().anyMatch(i -> i.endsWith("." + type) && !i.equals(pkg + type));
     return own && !other;

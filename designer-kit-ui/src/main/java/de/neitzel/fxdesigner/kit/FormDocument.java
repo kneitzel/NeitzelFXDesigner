@@ -9,19 +9,22 @@ import org.w3c.dom.*;
  * Visual form operations use ranges from the current source so bindings keep their original text.
  */
 final class FormDocument {
+  static final String VIEWER_REFERENCE = "HtmlViewer reference";
+  private static final String MEDIA_BUTTON = "HtmlMediaButton";
   static final Map<String, String> TYPES = new TreeMap<>();
 
   static {
     register(
         "javafx.scene.control",
         "Label TextField TextArea PasswordField Button CheckBox ComboBox ToolBar Tab TabPane"
-            + " ScrollPane SplitPane");
+            + " ScrollPane SplitPane MenuItem ContextMenu");
     register(
         "javafx.scene.layout",
         "GridPane VBox HBox StackPane AnchorPane FlowPane TilePane Pane BorderPane");
     register(
         "de.neitzel.fx.control",
         "StatusBar ToolBarPane AutoCompleteTextField TagChip NonNegativeIntegerSpinner HtmlViewer");
+    register("de.neitzel.archiver.ui", MEDIA_BUTTON);
     register("de.neitzel.fx.view", "DataGrid Table");
     register("de.neitzel.fx.docking", "DockPane");
   }
@@ -62,10 +65,14 @@ final class FormDocument {
   final List<Slot> slots = new ArrayList<>();
   private final Map<String, String> imports = new HashMap<>();
   private final Set<String> packages = new HashSet<>();
-  private final Set<String> ids = new HashSet<>();
+  private final Set<String> ids = new HashSet<>(), duplicateIds = new HashSet<>();
 
   FormDocument(String text) throws Exception {
-    xml = new BindingDocument(text);
+    this(new BindingDocument(text));
+  }
+
+  FormDocument(BindingDocument xml) {
+    this.xml = xml;
     for (Node n = xml.document.getFirstChild(); n != null; n = n.getNextSibling()) {
       if (n instanceof ProcessingInstruction pi && pi.getTarget().equals("import")) {
         String type = pi.getData().trim();
@@ -76,7 +83,7 @@ final class FormDocument {
     for (int i = 0; i < xml.elements.size(); i++) {
       var e = xml.elements.get(i);
       String id = e.getAttributeNS(BindingDocument.FX, "id");
-      if (!id.isEmpty()) ids.add(id);
+      if (!id.isEmpty() && !ids.add(id)) duplicateIds.add(id);
       String tag = e.getTagName();
       if (BindingDocument.FX.equals(e.getNamespaceURI()) && e.getLocalName().equals("root"))
         tag = e.getAttribute("type");
@@ -86,6 +93,56 @@ final class FormDocument {
       items.add(item);
       for (String property : childLists(type)) slots.add(new Slot(item, property));
     }
+  }
+
+  List<String> palette() {
+    boolean mediaButtonInDocument = items.stream().anyMatch(i -> i.type().equals(MEDIA_BUTTON));
+    return TYPES.keySet().stream()
+        .filter(type -> !type.equals("ContextMenu"))
+        .filter(
+            type ->
+                !type.equals(MEDIA_BUTTON)
+                    || mediaButtonInDocument
+                    || resolves(MEDIA_BUTTON, TYPES.get(MEDIA_BUTTON)))
+        .toList();
+  }
+
+  List<String> viewerTargets(Item item) {
+    var owner = element(item);
+    return xml.elements.subList(0, item.index()).stream()
+        .filter(
+            e ->
+                isViewer(e)
+                    && (e.compareDocumentPosition(owner) & Node.DOCUMENT_POSITION_CONTAINED_BY)
+                        == 0)
+        .map(e -> e.getAttributeNS(BindingDocument.FX, "id"))
+        .filter(id -> !id.isEmpty() && !duplicateIds.contains(id))
+        .map(id -> "$" + id)
+        .toList();
+  }
+
+  private boolean isViewer(Element e) {
+    String tag =
+        BindingDocument.FX.equals(e.getNamespaceURI()) && "root".equals(e.getLocalName())
+            ? e.getAttribute("type")
+            : e.getTagName();
+    return resolves(tag, TYPES.get("HtmlViewer"));
+  }
+
+  List<String> viewerReferenceErrors() {
+    var errors = new ArrayList<String>();
+    for (var item : items) {
+      if (!item.type().equals(MEDIA_BUTTON)) continue;
+      String value = element(item).getAttribute("viewer");
+      if (!value.isEmpty() && !value.startsWith("${") && !viewerTargets(item).contains(value))
+        errors.add(viewerReferenceError(value));
+    }
+    return errors;
+  }
+
+  private static String viewerReferenceError(String value) {
+    return "HtmlMediaButton.viewer requires a unique HtmlViewer fx:id declared before the button: "
+        + value;
   }
 
   private boolean resolves(String tag, String type) {
@@ -112,7 +169,7 @@ final class FormDocument {
       case "TabPane" -> List.of("tabs");
       case "Tab", "ScrollPane" -> List.of("content");
       case "BorderPane" -> List.of("center", "top", "bottom", "left", "right");
-      case "SplitPane", "ToolBarPane", "ToolBar" -> List.of("items");
+      case "ContextMenu", "SplitPane", "ToolBarPane", "ToolBar" -> List.of("items");
       case "StatusBar" -> List.of("leftItems", "rightItems");
       default -> List.of();
     };
@@ -216,6 +273,11 @@ final class FormDocument {
   }
 
   private void accept(String type, Slot slot, Element moving) {
+    if (type.equals("ContextMenu"))
+      throw new IllegalArgumentException("A ContextMenu belongs to its owning control.");
+    if (type.equals("MenuItem") != slot.owner().type().equals("ContextMenu"))
+      throw new IllegalArgumentException(
+          "A ContextMenu accepts MenuItems. Other destinations accept controls.");
     if (type.equals("Tab") != slot.property().equals("tabs"))
       throw new IllegalArgumentException(
           slot.property().equals("tabs")
@@ -249,6 +311,7 @@ final class FormDocument {
     if (container != null) return xml.append(container, snippet, "");
     if ((single(slot) && members.isEmpty())
         || slot.owner().type().equals("StatusBar")
+        || slot.owner().type().equals("ContextMenu")
         || (slot.owner().type().equals("ToolBarPane") && members.isEmpty()))
       snippet = "<" + slot.property() + ">" + snippet + "</" + slot.property() + ">";
     return xml.append(owner, snippet, "");
@@ -283,7 +346,7 @@ final class FormDocument {
 
   Edit add(String type, Slot slot, int at) {
     var host = owner(slot);
-    if (!TYPES.containsKey(type)) throw new IllegalArgumentException("Choose a palette control.");
+    if (!palette().contains(type)) throw new IllegalArgumentException("Choose a palette control.");
     accept(type, slot, null);
     String id = fresh(type), prefix = fxPrefix(host), qualified = TYPES.get(type);
     var edits = new ArrayList<Replacement>();
@@ -298,6 +361,7 @@ final class FormDocument {
     String extra =
         type.equals("Label")
                 || type.equals("Button")
+                || type.equals("MenuItem")
                 || type.equals("TagChip")
                 || type.equals("Tab")
             ? " text=\"" + type + "\""
@@ -371,6 +435,14 @@ final class FormDocument {
   List<Field> fields(Item item) {
     var e = element(item);
     var fields = new LinkedHashMap<String, Field>();
+    if (item.type().equals("ContextMenu")) return withSourceFields(e, fields);
+    if (item.type().equals("MenuItem")) {
+      field(fields, "text", "String", "");
+      field(fields, "disable", "Boolean", "false");
+      field(fields, "visible", "Boolean", "true");
+      field(fields, "onAction", "Event handler", "");
+      return withSourceFields(e, fields);
+    }
     if (item.type().equals("Tab")) {
       field(fields, "text", "String", "");
       field(fields, "closable", "Boolean", "true");
@@ -430,6 +502,7 @@ final class FormDocument {
         .contains(item.type())) field(fields, "editable", "Boolean", "true");
     if (Set.of("Label", "Button", "CheckBox", "TextArea").contains(item.type()))
       field(fields, "wrapText", "Boolean", "false");
+    if (item.type().equals(MEDIA_BUTTON)) field(fields, "viewer", VIEWER_REFERENCE, "none");
     if (item.type().equals("HtmlViewer")) {
       field(fields, "html", "String", "");
       field(fields, "mediaButtonVisible", "Boolean", "true");
@@ -561,6 +634,10 @@ final class FormDocument {
     }
     if (!reset) {
       switch (field.type()) {
+        case VIEWER_REFERENCE -> {
+          if (!viewerTargets(item).contains(input))
+            throw new IllegalArgumentException(viewerReferenceError(input));
+        }
         case "Boolean" -> {
           if (!Set.of("true", "false").contains(input))
             throw new IllegalArgumentException("Choose true or false.");

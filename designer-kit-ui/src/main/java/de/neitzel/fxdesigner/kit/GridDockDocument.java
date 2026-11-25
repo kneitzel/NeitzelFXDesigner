@@ -104,7 +104,7 @@ final class GridDockDocument {
     return result;
   }
 
-  private Element property(Element e, String name) {
+  static Element property(Element e, String name) {
     var list = children(e).stream().filter(c -> c.getTagName().equals(name)).toList();
     if (list.size() > 1) throw new IllegalArgumentException("Multiple declarations of " + name);
     return list.isEmpty() ? null : list.getFirst();
@@ -196,9 +196,42 @@ final class GridDockDocument {
         if (attr.getNamespaceURI() == null
             && literalKey(attr.getNodeName())
             && !reference(attr.getNodeValue()))
-          names.put(attr.getNodeName(), attr.getNodeValue().replaceFirst("^\\\\", ""));
+          names.put(attr.getNodeName(), literal(attr.getNodeValue()));
       }
+    for (var pair : labelPairs(column)) {
+      if (pair.hasAttribute("key")
+          && pair.hasAttribute("value")
+          && !reference(pair.getAttribute("key"))
+          && !reference(pair.getAttribute("value"))) {
+        names.put(literal(pair.getAttribute("key")), literal(pair.getAttribute("value")));
+      }
+    }
     return names;
+  }
+
+  private List<Element> labelPairs(Element column) {
+    return children(column).stream()
+        .filter(
+            child -> {
+              String tag = child.getTagName();
+              String suffix = ".groupLabel";
+              return tag.endsWith(suffix)
+                  && xml.resolves(
+                      tag.substring(0, tag.length() - suffix.length()),
+                      "de.neitzel.fx.view.",
+                      "DataGridColumn");
+            })
+        .flatMap(child -> children(child).stream())
+        .filter(child -> xml.named(child, "javafx.util.", "Pair"))
+        .toList();
+  }
+
+  private static String literal(String value) {
+    return value.startsWith("\\") ? value.substring(1) : value;
+  }
+
+  private static String fxmlLiteral(String value) {
+    return reference(value) || value.startsWith("\\") ? "\\" + value : value;
   }
 
   private static boolean literalKey(String key) {
@@ -213,23 +246,121 @@ final class GridDockDocument {
   }
 
   List<Replacement> groupLabel(Element column, String key, String label, boolean remove) {
-    if (!type(column).equals("DataGridColumn") || !literalKey(key))
-      throw new IllegalArgumentException(
-          "Use a literal FXML map key (letters, digits, underscores or hyphens).");
+    if (!type(column).equals("DataGridColumn") || key.isEmpty())
+      throw new IllegalArgumentException("Enter a group key.");
     if (column.hasAttribute("groupLabels"))
       throw new IllegalArgumentException("This groupLabels map is supplied by an attribute.");
     var map = property(column, "groupLabels");
-    if (map != null && (property(map, key) != null || reference(map.getAttribute(key))))
+    if (map != null
+        && literalKey(key)
+        && (property(map, key) != null || reference(map.getAttribute(key))))
       throw new IllegalArgumentException("This key is supplied by a nested value or reference.");
-    if (remove && (map == null || !map.hasAttribute(key))) return List.of();
     if (!remove && label.isBlank()) throw new IllegalArgumentException("Enter a group label.");
-    String encoded = (reference(label) || label.startsWith("\\")) ? "\\" + label : label;
+    String encoded = fxmlLiteral(label);
+    var pairs =
+        labelPairs(column).stream()
+            .filter(
+                pair ->
+                    pair.hasAttribute("key")
+                        && !reference(pair.getAttribute("key"))
+                        && literal(pair.getAttribute("key")).equals(key))
+            .toList();
+    if (pairs.size() > 1
+        || !pairs.isEmpty() && literalKey(key) && map != null && map.hasAttribute(key))
+      throw new IllegalArgumentException(
+          "Duplicate group key. Resolve the declarations in Source.");
+    if (!pairs.isEmpty()) {
+      var pair = pairs.getFirst();
+      if (!pair.hasAttribute("value")
+          || reference(pair.getAttribute("value"))
+          || !children(pair).isEmpty())
+        throw new IllegalArgumentException("This key is supplied by a nested value or reference.");
+      if (remove) {
+        var property = (Element) pair.getParentNode();
+        if (children(property).size() > 1) return List.of(replace(pair, ""));
+        var wrapper = tag(property);
+        var entry = tag(pair);
+        String remaining =
+            xml.text.substring(wrapper.openEnd(), entry.start())
+                + xml.text.substring(entry.end(), wrapper.closeStart());
+        return List.of(replace(property, remaining.isBlank() ? "" : remaining));
+      }
+      return xml.source.attributes(xml.elements.indexOf(pair), Map.of("value", encoded));
+    }
+    if (remove && (map == null || !map.hasAttribute(key))) return List.of();
+    if (!literalKey(key)) {
+      String property = column.getTagName() + ".groupLabel";
+      String snippet =
+          "<"
+              + property
+              + "><javafx.util.Pair key=\""
+              + XmlSource.escape(fxmlLiteral(key), '"')
+              + "\" value=\""
+              + XmlSource.escape(encoded, '"')
+              + "\"/></"
+              + property
+              + ">";
+      return List.of(xml.append(column, snippet, ""));
+    }
     if (map == null)
       return List.of(
           xml.append(
               column, "<groupLabels " + key + "=\"" + XmlSource.escape(encoded, '"') + "\"/>", ""));
     return xml.source.attributes(
         xml.elements.indexOf(map), Collections.singletonMap(key, remove ? null : encoded));
+  }
+
+  // DataGridColumn defaults in the target library. The Kit does not load target classes.
+  static final Map<String, String> COLUMN_WIDTHS =
+      Map.of("minimumWidth", "80", "width", "150", "maximumWidth", "1200");
+
+  private record ColumnWidth(String description, Double literal) {
+    static ColumnWidth read(Element column, String name, String edited, String proposed) {
+      String text = column.getAttribute(name);
+      if (name.equals(edited)) text = proposed;
+      else {
+        var nested = property(column, name);
+        if (nested != null) {
+          if (!children(nested).isEmpty()) return new ColumnWidth(name + "=<nested FXML>", null);
+          text = nested.getTextContent().strip();
+        }
+      }
+      boolean useDefault = text.isEmpty();
+      if (useDefault) text = COLUMN_WIDTHS.get(name);
+      String label = name + "=" + text;
+      if (reference(text) || text.startsWith("#")) {
+        if (name.equals(edited))
+          throw new IllegalArgumentException("Enter a literal pixel width for " + name);
+        return new ColumnWidth(label + " (resolved at runtime)", null);
+      }
+      double pixels;
+      try {
+        pixels = Double.parseDouble(text);
+      } catch (NumberFormatException ex) {
+        throw new IllegalArgumentException("Expected a pixel width for " + label);
+      }
+      if (!Double.isFinite(pixels) || pixels <= 0)
+        throw new IllegalArgumentException("Expected a finite, positive pixel width for " + label);
+      return new ColumnWidth(label + (useDefault ? " (default)" : ""), pixels);
+    }
+
+    boolean exceeds(ColumnWidth other) {
+      return literal != null && other.literal != null && literal > other.literal;
+    }
+  }
+
+  private static void validateColumnWidths(Element column, String edited, String proposed) {
+    var minimum = ColumnWidth.read(column, "minimumWidth", edited, proposed);
+    var width = ColumnWidth.read(column, "width", edited, proposed);
+    var maximum = ColumnWidth.read(column, "maximumWidth", edited, proposed);
+    if (minimum.exceeds(width) || width.exceeds(maximum) || minimum.exceeds(maximum))
+      throw new IllegalArgumentException(
+          "Expected minimumWidth ≤ width ≤ maximumWidth: "
+              + minimum.description()
+              + ", "
+              + width.description()
+              + ", "
+              + maximum.description());
   }
 
   List<Replacement> set(Element e, String field, String value) {
@@ -239,7 +370,7 @@ final class GridDockDocument {
     if (property(e, field) != null)
       throw new IllegalArgumentException(
           "The property has a nested declaration. Edit it in Source.");
-    if (e.getAttribute(field).matches("^[%$#].*"))
+    if (reference(e.getAttribute(field)) || e.getAttribute(field).startsWith("#"))
       throw new IllegalArgumentException("This property is a reference. Edit it in Source.");
     boolean required =
         field.equals("id") || field.equals("destinationId") || field.equals("header");
@@ -248,7 +379,9 @@ final class GridDockDocument {
     var opts = options(field);
     if (!value.isEmpty() && !opts.isEmpty() && !opts.contains(value))
       throw new IllegalArgumentException("Choose one of " + opts);
-    if (!value.isEmpty()
+    if (type(e).equals("DataGridColumn") && COLUMN_WIDTHS.containsKey(field)) {
+      validateColumnWidths(e, field, value);
+    } else if (!value.isEmpty()
         && Set.of(
                 "width",
                 "minimumWidth",

@@ -19,14 +19,14 @@ public final class FolderActionsTargetProbe {
       Thread.ofPlatform().daemon().start(() -> Worker.run(Path.of(dir)));
   }
 
-  private static final class Worker {
-    private static <T> T fx(Callable<T> action) throws Exception {
+  static final class Worker {
+    static <T> T fx(Callable<T> action) throws Exception {
       var task = new FutureTask<>(action);
       Platform.runLater(task);
       return task.get(10, TimeUnit.SECONDS);
     }
 
-    private static void await(String description, Callable<Boolean> test) throws Exception {
+    static void await(String description, Callable<Boolean> test) throws Exception {
       long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(22);
       while (System.nanoTime() < end) {
         if (fx(test)) return;
@@ -35,34 +35,38 @@ public final class FolderActionsTargetProbe {
       throw new AssertionError(description);
     }
 
-    private static void require(boolean value, String message) {
+    static void require(boolean value, String message) {
       if (!value) throw new AssertionError(message);
+    }
+
+    static Stage previewStage() throws Exception {
+      Stage stage = null;
+      while (stage == null) {
+        Thread.sleep(120);
+        try {
+          stage =
+              fx(
+                  () ->
+                      Window.getWindows().stream()
+                          .filter(
+                              w ->
+                                  w instanceof Stage s
+                                      && s.isShowing()
+                                      && s.getOpacity() > 0
+                                      && s.getTitle() != null
+                                      && s.getTitle().startsWith("Neitzel preview"))
+                          .map(Stage.class::cast)
+                          .findFirst()
+                          .orElse(null));
+        } catch (IllegalStateException starting) {
+        }
+      }
+      return stage;
     }
 
     private static void run(Path dir) {
       try {
-        Stage stage = null;
-        while (stage == null) {
-          Thread.sleep(120);
-          try {
-            stage =
-                fx(
-                    () ->
-                        Window.getWindows().stream()
-                            .filter(
-                                w ->
-                                    w instanceof Stage s
-                                        && s.isShowing()
-                                        && s.getOpacity() > 0
-                                        && s.getTitle() != null
-                                        && s.getTitle().startsWith("Neitzel preview"))
-                            .map(Stage.class::cast)
-                            .findFirst()
-                            .orElse(null));
-          } catch (IllegalStateException starting) {
-          }
-        }
-        Stage shown = stage;
+        Stage shown = previewStage();
         var root =
             fx(
                 () -> {
@@ -106,19 +110,19 @@ public final class FolderActionsTargetProbe {
       }
     }
 
-    private static List<?> rows(Node grid) throws Exception {
+    static List<?> rows(Node grid) throws Exception {
       return (List<?>) grid.getClass().getMethod("getItems").invoke(grid);
     }
 
-    private static String attr(Object row, String name) throws Exception {
+    static String attr(Object row, String name) throws Exception {
       return (String) row.getClass().getMethod(name).invoke(row);
     }
 
-    private static void select(Node grid, List<String> keys) throws Exception {
+    static void select(Node grid, List<String> keys) throws Exception {
       grid.getClass().getMethod("selectKeys", Collection.class).invoke(grid, keys);
     }
 
-    private static MenuItem move(Node grid, String file) {
+    static MenuItem move(Node grid, String file) {
       Node anchor =
           grid.lookupAll(".label").stream()
               .filter(n -> n instanceof Label l && l.getText().equals(file))
@@ -140,7 +144,7 @@ public final class FolderActionsTargetProbe {
           .orElseThrow();
     }
 
-    private static boolean visible(Node grid, String column) throws Exception {
+    static boolean visible(Node grid, String column) throws Exception {
       return (boolean)
           grid.getClass().getMethod("isColumnVisible", String.class).invoke(grid, column);
     }
@@ -283,7 +287,7 @@ public final class FolderActionsTargetProbe {
               + " Dateityp; Kurzansicht restored hidden Dateityp.");
     }
 
-    private static void image(Node node, Path path) throws Exception {
+    static void image(Node node, Path path) throws Exception {
       var img = node.snapshot(null, null);
       int w = (int) img.getWidth(), h = (int) img.getHeight();
       var out = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);

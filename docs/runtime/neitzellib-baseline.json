@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "verified-local-development-snapshot",
   "sourceRepository": "ssh://git@gitea.neitzel.de:2222/konrad/NeitzelLib.git",
-  "sourceRevision": "e4f1fd3c96f79f22da8998f5a03d05363e30b1e2",
+  "sourceRevision": "2625616b2fa9f4bccb2f891b2b2ae60cafeccd3d",
   "minimumReleasedVersion": null,
-  "requiredCapability": "managed-views-command-bindings-and-document-inputs",
+  "requiredCapability": "managed-views-command-bindings-document-inputs-and-group-label-entries",
   "javaVersion": "25",
   "javafxVersion": "27.0.1",
   "testResults": {
@@ -21,7 +21,7 @@
       "skipped": 0
     },
     "fx": {
-      "tests": 408,
+      "tests": 409,
       "failures": 0,
       "errors": 0,
       "skipped": 12
@@ -110,7 +110,7 @@
       "version": "1.0.6-SNAPSHOT",
       "extension": "jar",
       "repositoryPath": "de/neitzel/lib/fx/1.0.6-SNAPSHOT/fx-1.0.6-SNAPSHOT.jar",
-      "sha256": "6c1b95e963073ccca21bf2214ce33b9baf2fccae506b97e8215ef0130282b192"
+      "sha256": "626df132f37dcdc2da28ae0a2750ddf172a824c7b41058900cb1be18c0126a9a"
     }
   ],
   "generatedViewModelSupport": "stored-property-access-and-declarative-service-registry",

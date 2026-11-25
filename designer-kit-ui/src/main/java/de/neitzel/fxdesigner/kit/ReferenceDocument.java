@@ -401,6 +401,7 @@ final class ReferenceDocument {
             && a.getNodeName().equals("source")) id = a.getNodeValue();
         if (id != null && !available.contains(id)) result.add("Unresolved FXML reference: " + id);
       }
+    result.addAll(new FormDocument(xml).viewerReferenceErrors());
     return List.copyOf(result);
   }
 

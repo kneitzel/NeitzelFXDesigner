@@ -1,6 +1,7 @@
 package de.neitzel.fxdesigner.kit;
 
 import com.oracle.javafx.scenebuilder.kit.editor.panel.content.ContentPanelController;
+import com.oracle.javafx.scenebuilder.kit.editor.panel.content.driver.AbstractDriver;
 import com.oracle.javafx.scenebuilder.kit.editor.panel.hierarchy.HierarchyPanelController;
 import com.oracle.javafx.scenebuilder.kit.editor.panel.inspector.InspectorPanelController;
 import com.oracle.javafx.scenebuilder.kit.fxom.*;
@@ -67,6 +68,22 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         .componentAttributes(id)
         .forEach(
             (name, value) -> {
+              if (name.equals("viewer")
+                  && projection
+                      .components()
+                      .get(id)
+                      .equals("de.neitzel.archiver.ui.HtmlMediaButton")) {
+                var edit = new Button("Choose HtmlViewer");
+                edit.setOnAction(
+                    e -> {
+                      var panel = (TitledPane) lookup("#form-controls-inspector");
+                      panel.setExpanded(true);
+                      formEditor.selectIndex(projection.sourceIndex(id));
+                      formEditor.selectViewerField();
+                    });
+                componentInspector.getChildren().add(new HBox(4, new Label(name), edit));
+                return;
+              }
               var field = new TextField(value);
               field.setId("component-property-" + name);
               field.setOnAction(
@@ -172,7 +189,15 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     this.file = file;
     Thread.currentThread().setContextClassLoader(getClass().getClassLoader());
     kit = new KitView(host);
-    content = new ContentPanelController(kit.editor());
+    content =
+        new ContentPanelController(kit.editor()) {
+          @Override
+          public AbstractDriver lookupDriver(FXOMObject object) {
+            // Popup menus have no editable Scene accessory or bounds on the form canvas.
+            if (object.getSceneGraphObject() instanceof ContextMenu) return null;
+            return super.lookupDriver(object);
+          }
+        };
     design =
         new SplitPane(
             new HierarchyPanelController(kit.editor()).getPanelRoot(),
@@ -472,6 +497,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
               bindingEditor.editProperty(values);
             });
     var formPane = new TitledPane("Form controls", formEditor);
+    formPane.setId("form-controls-inspector");
     formPane.setExpanded(false);
     formPane
         .expandedProperty()

@@ -6,6 +6,33 @@ import org.junit.jupiter.api.Test;
 
 class GridDockDocumentTest {
   @Test
+  void columnBoundsIncludeDefaultsResetsAndKnownPartsOfDynamicWidths() throws Exception {
+    var doc =
+        new GridDockDocument(
+            "<?import de.neitzel.fx.view.*?><DataGridColumn width='230' minimumWidth='200'/>");
+    var col = doc.xml.elements.getFirst();
+    assertThrows(IllegalArgumentException.class, () -> doc.set(col, "width", ""));
+    assertThrows(IllegalArgumentException.class, () -> doc.set(col, "minimumWidth", "300"));
+    assertThrows(IllegalArgumentException.class, () -> doc.set(col, "maximumWidth", "100"));
+    assertThrows(IllegalArgumentException.class, () -> doc.set(col, "width", "%size"));
+    assertDoesNotThrow(() -> doc.set(col, "maximumWidth", "230"));
+    assertDoesNotThrow(() -> doc.set(col, "minimumWidth", ""));
+    var dynamic =
+        new GridDockDocument(
+            "<?import de.neitzel.fx.view.*?><DataGridColumn width='%start' maximumWidth='200'/>");
+    var bound = dynamic.xml.elements.getFirst();
+    assertTrue(
+        assertThrows(
+                IllegalArgumentException.class, () -> dynamic.set(bound, "minimumWidth", "201"))
+            .getMessage()
+            .contains("%start (resolved at runtime)"));
+    assertEquals(
+        dynamic.xml.text.replace("200", "210"),
+        dynamic.xml.source.apply(dynamic.set(bound, "maximumWidth", "210")));
+    assertThrows(IllegalArgumentException.class, () -> dynamic.set(bound, "width", ""));
+  }
+
+  @Test
   void dockMinimaAllowZeroWithoutChangingGridColumnRules() throws Exception {
     var source =
         "<?import de.neitzel.fx.docking.*?><DockGroupDefinition destinationId='messages'/>";
@@ -47,6 +74,47 @@ class GridDockDocumentTest {
         IllegalArgumentException.class, () -> doc.groupLabel(col, "other", "changed", false));
     assertThrows(IllegalArgumentException.class, () -> doc.groupLabel(col, "custom", "", true));
     assertThrows(IllegalArgumentException.class, () -> doc.set(col, "fixedPosition", "2"));
+  }
+
+  @Test
+  void pathLabelsRoundTripWithoutChangingNeighbouringMapEntries() throws Exception {
+    String source =
+        """
+        <?import de.neitzel.fx.view.*?>
+        <DataGridColumn><groupLabels Post='Alt' another="%reference"/><!-- keep --></DataGridColumn>
+        """;
+    for (String key : java.util.List.of("/", "Post/Eingang West", "Ohne Endung", "$path & more")) {
+      var doc = new GridDockDocument(source);
+      String edited =
+          doc.xml.source.apply(doc.groupLabel(doc.xml.elements.getFirst(), key, "%T & T", false));
+      var changed = new GridDockDocument(edited);
+      var col = changed.xml.elements.getFirst();
+      assertEquals("%T & T", changed.groupLabels(col).get(key));
+      assertTrue(edited.contains("<groupLabels Post='Alt' another=\"%reference\"/><!-- keep -->"));
+      String removed = changed.xml.source.apply(changed.groupLabel(col, key, "", true));
+      var restored = new GridDockDocument(removed);
+      assertEquals(
+          java.util.Map.of("Post", "Alt"), restored.groupLabels(restored.xml.elements.getFirst()));
+      assertTrue(removed.contains("<groupLabels Post='Alt' another=\"%reference\"/><!-- keep -->"));
+    }
+  }
+
+  @Test
+  void deletingAPairPreservesSiblingsAndReferences() throws Exception {
+    String source =
+        """
+        <?import de.neitzel.fx.view.*?>
+        <DataGridColumn><DataGridColumn.groupLabel><!-- keep -->
+        <javafx.util.Pair key="/" value="Archiv"/><javafx.util.Pair key="Post/Eingang" value="%title"/>
+        </DataGridColumn.groupLabel></DataGridColumn>
+        """;
+    var doc = new GridDockDocument(source);
+    var col = doc.xml.elements.getFirst();
+    assertEquals(
+        source.replace("<javafx.util.Pair key=\"/\" value=\"Archiv\"/>", ""),
+        doc.xml.source.apply(doc.groupLabel(col, "/", "", true)));
+    assertThrows(
+        IllegalArgumentException.class, () -> doc.groupLabel(col, "Post/Eingang", "", true));
   }
 
   @Test
