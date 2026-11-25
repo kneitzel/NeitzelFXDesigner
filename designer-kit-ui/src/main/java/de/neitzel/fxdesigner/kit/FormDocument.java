@@ -316,6 +316,12 @@ final class FormDocument {
   List<Field> fields(Item item) {
     var e = element(item);
     var fields = new LinkedHashMap<String, Field>();
+    field(fields, "accessibleText", "String", "");
+    if (Set.of("TextField", "PasswordField", "AutoCompleteTextField").contains(item.type()))
+      field(fields, "prefColumnCount", "Integer", "12");
+    if (Set.of(
+            "TextField", "PasswordField", "AutoCompleteTextField", "Button", "CheckBox", "ComboBox")
+        .contains(item.type())) field(fields, "onAction", "Event handler", "");
     field(fields, "styleClass", "CSS classes", "control default");
     field(fields, "padding", "Insets", item.type().equals("StatusBar") ? "4 8 4 8" : "0");
     field(fields, "style", "CSS", "");

@@ -26,11 +26,12 @@ p.add_argument("--archiver", type=Path, help="Qualify ArchiveWindow.fxml in a di
 forms = p.add_mutually_exclusive_group()
 forms.add_argument("--connection-form", action="store_true", help="Qualify the Archiver connection form")
 forms.add_argument("--grid-docking", type=Path, metavar="REFERENCE_FXML", help="Qualify the Archiver grid, dock layout and the supplied reference workspace")
+forms.add_argument("--folder-actions", action="store_true", help="Check visual event references, folder search, selection and display profiles")
 forms.add_argument("--import-form", action="store_true", help="Check generic binding types and the Archiver import collision")
 forms.add_argument("--document-tabs", action="store_true", help="Qualify the production Archiver HTML document tabs")
 forms.add_argument("--saved-document", action="store_true", help="Open the Archiver saved HTML and tag example")
 args = p.parse_args()
-if (args.connection_form or args.grid_docking or args.saved_document or args.document_tabs or args.import_form) and not args.archiver:
+if (args.connection_form or args.grid_docking or args.saved_document or args.document_tabs or args.import_form or args.folder_actions) and not args.archiver:
     p.error("Selecting an Archiver view requires --archiver")
 if args.repeat < 1:
     p.error("--repeat must be positive")
@@ -42,7 +43,7 @@ modes = ("classpath",) if args.archiver else (("classpath", "modulepath") if arg
 for run_number, mode in ((n, mode) for n in range(1, args.repeat + 1) for mode in modes):
     crashes = NativeCrashGuard(ROOT)
     launch = subprocess.run([sys.executable, ROOT / "scripts/run-fixture-host.py", "intellij",
-        "--check", *(["--import-form"] if args.import_form else []), *(["--document-tabs"] if args.document_tabs else []), *(["--saved-document"] if args.saved_document else []), *(["--grid-docking", str(args.grid_docking.resolve())] if args.grid_docking else []), *(["--connection-form"] if args.connection_form else []), *(["--archiver", str(args.archiver.resolve())] if args.archiver else []), "--mode", mode, "--java-home", args.java_home,
+        "--check", *(["--folder-actions"] if args.folder_actions else []), *(["--import-form"] if args.import_form else []), *(["--document-tabs"] if args.document_tabs else []), *(["--saved-document"] if args.saved_document else []), *(["--grid-docking", str(args.grid_docking.resolve())] if args.grid_docking else []), *(["--connection-form"] if args.connection_form else []), *(["--archiver", str(args.archiver.resolve())] if args.archiver else []), "--mode", mode, "--java-home", args.java_home,
         "--target-java-home", args.target_java_home, "--idea-home", args.idea_home],
         cwd=ROOT, text=True, capture_output=True, timeout=60)
     if launch.returncode:
@@ -86,7 +87,7 @@ for run_number, mode in ((n, mode) for n in range(1, args.repeat + 1) for mode i
         shutil.copyfile(base / "intellij.png", output / (mode + ".png"))
         (evidence / "proof.json").write_text(json.dumps(proof, indent=2) + "\n")
     finally:
-        for name in ("details-invoice-tags.png", "details-delivery-tags.png", "details-invoice.png", "details-delivery.png", "details-readonly.png", "details-busy.png", "html-invoice.png", "html-delivery.png", "rechnung-zwei-tags.png", "import-collision.png", "import-accepted.png", "result-import-free", "result-import-busy", "result-import-collision", "result-import-grid", "SUCCESS.txt", "FAILURE.txt", "ui-state.txt", "launcher.log", "steps.txt", "target-error.txt", "preview-restored.png", "imap.png", "jmap.png", "invoice.png", "delivery.png", "saved-document-result", "saved-bindings.fxml", "binding-article.png", "binding-dynamic.png", "tags-Pr.png", "tags-Re.png", "tags-Li.png", "document-tabs-result", "rechnung-tab.png", "lieferschein-tab.png", "rechnung-tab-tags.png", "lieferschein-tab-tags.png", "folder.png", "right.png", "bottom.png", "result-folder", "result-right", "result-bottom", "intellij.png"):
+        for name in ("folder-events.png", "folder-search.png", "folder-profile.png", "result-folder-actions", "result-detail-action", "details-invoice-tags.png", "details-delivery-tags.png", "details-invoice.png", "details-delivery.png", "details-readonly.png", "details-busy.png", "html-invoice.png", "html-delivery.png", "rechnung-zwei-tags.png", "import-collision.png", "import-accepted.png", "result-import-free", "result-import-busy", "result-import-collision", "result-import-grid", "SUCCESS.txt", "FAILURE.txt", "ui-state.txt", "launcher.log", "steps.txt", "target-error.txt", "preview-restored.png", "imap.png", "jmap.png", "invoice.png", "delivery.png", "saved-document-result", "saved-bindings.fxml", "binding-article.png", "binding-dynamic.png", "tags-Pr.png", "tags-Re.png", "tags-Li.png", "document-tabs-result", "rechnung-tab.png", "lieferschein-tab.png", "rechnung-tab-tags.png", "lieferschein-tab-tags.png", "folder.png", "right.png", "bottom.png", "result-folder", "result-right", "result-bottom", "intellij.png"):
             if (base / name).exists():
                 shutil.copyfile(base / name, evidence / name)
         workers = descendant_workers(pid)

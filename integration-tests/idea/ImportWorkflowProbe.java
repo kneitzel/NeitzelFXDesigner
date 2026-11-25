@@ -22,7 +22,7 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
     target("protocol", "both", "protocol", "value", "COMPATIBLE");
     target("security", "both", "security", "value", "COMPATIBLE");
 
-    open(project, "FolderTab", 1);
+    open(project, "FolderTab", 2);
     discover();
     target("view", "both", "view", "value", "COMPATIBLE");
     target("grouping", "both", "grouping", "value", "COMPATIBLE");
@@ -31,7 +31,7 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
     target("rows", "view", "clearLayout", "accessibleHelp", "INCOMPATIBLE");
     target("view", "both", "untypedPick", "value", "UNRESOLVED");
     target("rows", "view", "grid", "items", "COMPATIBLE");
-    applyAndReopen(project, "FolderTab", 1, "grid", "items", "rows", "view");
+    applyAndReopen(project, "FolderTab", 2, "grid", "items", "rows", "view");
     preview("archive-folder", "import-grid");
 
     open(project, "ImportForm", 3);

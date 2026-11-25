@@ -876,6 +876,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     validatingSource = null;
     validationPreview = false;
     bindingWorkflow.cancel();
+    formEditor.eventHandlers(Optional.empty());
     bindingBrowser.invalidate(message);
     repeatEditor.invalidateDiscovery();
     commandEditor.invalidateDiscovery();
@@ -1163,6 +1164,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                             }
                             validatedSource = captured.text();
                             bindingProblems = metadata.problems();
+                            formEditor.eventHandlers(metadata.actionEventHandlers());
                             publishDiagnostics(
                                 last
                                     ? "Explicit retained build (outdated)"
@@ -1243,6 +1245,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                             }
                             validatedSource = captured.text();
                             bindingProblems = metadata.problems();
+                            formEditor.eventHandlers(metadata.actionEventHandlers());
                             publishDiagnostics(
                                 last
                                     ? "Explicit retained build (outdated)"

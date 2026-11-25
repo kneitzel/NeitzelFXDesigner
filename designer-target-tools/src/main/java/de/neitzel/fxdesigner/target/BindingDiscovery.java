@@ -483,7 +483,8 @@ public final class BindingDiscovery {
             .filter(e -> commandTarget(e.getValue()))
             .map(Map.Entry::getKey)
             .sorted()
-            .toList());
+            .toList(),
+        owner.actionEventHandlers());
   }
 
   private List<String> commandPaths() {
