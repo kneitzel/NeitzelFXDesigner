@@ -29,7 +29,12 @@ final class FormEditor extends VBox {
       Consumer<BindingDocument.Values> bind) {
     super(5);
     this.submit = submit;
-    palette.getItems().setAll(FormDocument.TYPES.keySet());
+    palette
+        .getItems()
+        .setAll(
+            FormDocument.TYPES.keySet().stream()
+                .filter(type -> !type.equals("ContextMenu"))
+                .toList());
     palette.setValue("Label");
     position.setId("form-position");
     position.setPrefWidth(74);

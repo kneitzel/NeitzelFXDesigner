@@ -15,7 +15,7 @@ final class FormDocument {
     register(
         "javafx.scene.control",
         "Label TextField TextArea PasswordField Button CheckBox ComboBox ToolBar Tab TabPane"
-            + " ScrollPane SplitPane");
+            + " ScrollPane SplitPane MenuItem ContextMenu");
     register(
         "javafx.scene.layout",
         "GridPane VBox HBox StackPane AnchorPane FlowPane TilePane Pane BorderPane");
@@ -112,7 +112,7 @@ final class FormDocument {
       case "TabPane" -> List.of("tabs");
       case "Tab", "ScrollPane" -> List.of("content");
       case "BorderPane" -> List.of("center", "top", "bottom", "left", "right");
-      case "SplitPane", "ToolBarPane", "ToolBar" -> List.of("items");
+      case "ContextMenu", "SplitPane", "ToolBarPane", "ToolBar" -> List.of("items");
       case "StatusBar" -> List.of("leftItems", "rightItems");
       default -> List.of();
     };
@@ -216,6 +216,11 @@ final class FormDocument {
   }
 
   private void accept(String type, Slot slot, Element moving) {
+    if (type.equals("ContextMenu"))
+      throw new IllegalArgumentException("A ContextMenu belongs to its owning control.");
+    if (type.equals("MenuItem") != slot.owner().type().equals("ContextMenu"))
+      throw new IllegalArgumentException(
+          "A ContextMenu accepts MenuItems. Other destinations accept controls.");
     if (type.equals("Tab") != slot.property().equals("tabs"))
       throw new IllegalArgumentException(
           slot.property().equals("tabs")
@@ -249,6 +254,7 @@ final class FormDocument {
     if (container != null) return xml.append(container, snippet, "");
     if ((single(slot) && members.isEmpty())
         || slot.owner().type().equals("StatusBar")
+        || slot.owner().type().equals("ContextMenu")
         || (slot.owner().type().equals("ToolBarPane") && members.isEmpty()))
       snippet = "<" + slot.property() + ">" + snippet + "</" + slot.property() + ">";
     return xml.append(owner, snippet, "");
@@ -298,6 +304,7 @@ final class FormDocument {
     String extra =
         type.equals("Label")
                 || type.equals("Button")
+                || type.equals("MenuItem")
                 || type.equals("TagChip")
                 || type.equals("Tab")
             ? " text=\"" + type + "\""
@@ -371,6 +378,14 @@ final class FormDocument {
   List<Field> fields(Item item) {
     var e = element(item);
     var fields = new LinkedHashMap<String, Field>();
+    if (item.type().equals("ContextMenu")) return withSourceFields(e, fields);
+    if (item.type().equals("MenuItem")) {
+      field(fields, "text", "String", "");
+      field(fields, "disable", "Boolean", "false");
+      field(fields, "visible", "Boolean", "true");
+      field(fields, "onAction", "Event handler", "");
+      return withSourceFields(e, fields);
+    }
     if (item.type().equals("Tab")) {
       field(fields, "text", "String", "");
       field(fields, "closable", "Boolean", "true");

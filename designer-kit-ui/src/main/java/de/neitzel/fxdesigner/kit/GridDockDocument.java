@@ -196,9 +196,42 @@ final class GridDockDocument {
         if (attr.getNamespaceURI() == null
             && literalKey(attr.getNodeName())
             && !reference(attr.getNodeValue()))
-          names.put(attr.getNodeName(), attr.getNodeValue().replaceFirst("^\\\\", ""));
+          names.put(attr.getNodeName(), literal(attr.getNodeValue()));
       }
+    for (var pair : labelPairs(column)) {
+      if (pair.hasAttribute("key")
+          && pair.hasAttribute("value")
+          && !reference(pair.getAttribute("key"))
+          && !reference(pair.getAttribute("value"))) {
+        names.put(literal(pair.getAttribute("key")), literal(pair.getAttribute("value")));
+      }
+    }
     return names;
+  }
+
+  private List<Element> labelPairs(Element column) {
+    return children(column).stream()
+        .filter(
+            child -> {
+              String tag = child.getTagName();
+              String suffix = ".groupLabel";
+              return tag.endsWith(suffix)
+                  && xml.resolves(
+                      tag.substring(0, tag.length() - suffix.length()),
+                      "de.neitzel.fx.view.",
+                      "DataGridColumn");
+            })
+        .flatMap(child -> children(child).stream())
+        .filter(child -> xml.named(child, "javafx.util.", "Pair"))
+        .toList();
+  }
+
+  private static String literal(String value) {
+    return value.startsWith("\\") ? value.substring(1) : value;
+  }
+
+  private static String fxmlLiteral(String value) {
+    return reference(value) || value.startsWith("\\") ? "\\" + value : value;
   }
 
   private static boolean literalKey(String key) {
@@ -213,17 +246,62 @@ final class GridDockDocument {
   }
 
   List<Replacement> groupLabel(Element column, String key, String label, boolean remove) {
-    if (!type(column).equals("DataGridColumn") || !literalKey(key))
-      throw new IllegalArgumentException(
-          "Use a literal FXML map key (letters, digits, underscores or hyphens).");
+    if (!type(column).equals("DataGridColumn") || key.isEmpty())
+      throw new IllegalArgumentException("Enter a group key.");
     if (column.hasAttribute("groupLabels"))
       throw new IllegalArgumentException("This groupLabels map is supplied by an attribute.");
     var map = property(column, "groupLabels");
-    if (map != null && (property(map, key) != null || reference(map.getAttribute(key))))
+    if (map != null
+        && literalKey(key)
+        && (property(map, key) != null || reference(map.getAttribute(key))))
       throw new IllegalArgumentException("This key is supplied by a nested value or reference.");
-    if (remove && (map == null || !map.hasAttribute(key))) return List.of();
     if (!remove && label.isBlank()) throw new IllegalArgumentException("Enter a group label.");
-    String encoded = (reference(label) || label.startsWith("\\")) ? "\\" + label : label;
+    String encoded = fxmlLiteral(label);
+    var pairs =
+        labelPairs(column).stream()
+            .filter(
+                pair ->
+                    pair.hasAttribute("key")
+                        && !reference(pair.getAttribute("key"))
+                        && literal(pair.getAttribute("key")).equals(key))
+            .toList();
+    if (pairs.size() > 1
+        || !pairs.isEmpty() && literalKey(key) && map != null && map.hasAttribute(key))
+      throw new IllegalArgumentException(
+          "Duplicate group key. Resolve the declarations in Source.");
+    if (!pairs.isEmpty()) {
+      var pair = pairs.getFirst();
+      if (!pair.hasAttribute("value")
+          || reference(pair.getAttribute("value"))
+          || !children(pair).isEmpty())
+        throw new IllegalArgumentException("This key is supplied by a nested value or reference.");
+      if (remove) {
+        var property = (Element) pair.getParentNode();
+        if (children(property).size() > 1) return List.of(replace(pair, ""));
+        var wrapper = tag(property);
+        var entry = tag(pair);
+        String remaining =
+            xml.text.substring(wrapper.openEnd(), entry.start())
+                + xml.text.substring(entry.end(), wrapper.closeStart());
+        return List.of(replace(property, remaining.isBlank() ? "" : remaining));
+      }
+      return xml.source.attributes(xml.elements.indexOf(pair), Map.of("value", encoded));
+    }
+    if (remove && (map == null || !map.hasAttribute(key))) return List.of();
+    if (!literalKey(key)) {
+      String property = column.getTagName() + ".groupLabel";
+      String snippet =
+          "<"
+              + property
+              + "><javafx.util.Pair key=\""
+              + XmlSource.escape(fxmlLiteral(key), '"')
+              + "\" value=\""
+              + XmlSource.escape(encoded, '"')
+              + "\"/></"
+              + property
+              + ">";
+      return List.of(xml.append(column, snippet, ""));
+    }
     if (map == null)
       return List.of(
           xml.append(
