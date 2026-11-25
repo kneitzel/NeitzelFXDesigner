@@ -10,6 +10,7 @@ import javafx.scene.layout.*;
 final class FormEditor extends VBox {
   private final ComboBox<String> palette = combo("form-palette");
   private final ComboBox<FormDocument.Slot> destination = combo("form-destination");
+  private final Label destinationInfo = new Label();
   private final Spinner<Integer> position = new Spinner<>(0, 0, 0);
   private final ComboBox<FormDocument.Item> selected = combo("form-control");
   private final ComboBox<FormDocument.Field> field = combo("form-property");
@@ -75,6 +76,7 @@ final class FormEditor extends VBox {
                                     palette.getValue(),
                                     destination.getValue(),
                                     position.getValue())))),
+            destinationInfo,
             row(
                 new Label("Selected control"),
                 selected,
@@ -171,6 +173,10 @@ final class FormEditor extends VBox {
 
   private void setPosition() {
     var slot = destination.getValue();
+    String hint = form == null ? "" : form.destinationInfo(slot);
+    destinationInfo.setText(hint);
+    destinationInfo.setVisible(!hint.isEmpty());
+    destinationInfo.setManaged(!hint.isEmpty());
     int size = form == null || slot == null ? 0 : form.size(slot);
     position.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, size, size));
   }

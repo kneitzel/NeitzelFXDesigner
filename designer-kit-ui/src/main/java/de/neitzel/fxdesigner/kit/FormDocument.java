@@ -14,9 +14,11 @@ final class FormDocument {
   static {
     register(
         "javafx.scene.control",
-        "Label TextField TextArea PasswordField Button CheckBox ComboBox ToolBar");
+        "Label TextField TextArea PasswordField Button CheckBox ComboBox ToolBar Tab TabPane"
+            + " ScrollPane SplitPane");
     register(
-        "javafx.scene.layout", "GridPane VBox HBox StackPane AnchorPane FlowPane TilePane Pane");
+        "javafx.scene.layout",
+        "GridPane VBox HBox StackPane AnchorPane FlowPane TilePane Pane BorderPane");
     register(
         "de.neitzel.fx.control",
         "StatusBar ToolBarPane AutoCompleteTextField TagChip NonNegativeIntegerSpinner HtmlViewer");
@@ -107,7 +109,10 @@ final class FormDocument {
     return switch (type) {
       case "GridPane", "HBox", "VBox", "StackPane", "Pane", "AnchorPane", "FlowPane", "TilePane" ->
           List.of("children");
-      case "ToolBarPane", "ToolBar" -> List.of("items");
+      case "TabPane" -> List.of("tabs");
+      case "Tab", "ScrollPane" -> List.of("content");
+      case "BorderPane" -> List.of("center", "top", "bottom", "left", "right");
+      case "SplitPane", "ToolBarPane", "ToolBar" -> List.of("items");
       case "StatusBar" -> List.of("leftItems", "rightItems");
       default -> List.of();
     };
@@ -174,13 +179,57 @@ final class FormDocument {
 
   private List<Element> members(Slot slot) {
     Element host = owner(slot), list = property(host, slot.property());
-    if (list == null && slot.owner().type().equals("StatusBar")) return List.of();
-    return children(list == null ? host : list).stream()
-        .filter(
-            e ->
-                !BindingDocument.FX.equals(e.getNamespaceURI())
-                    && Character.isUpperCase(simple(e.getTagName()).charAt(0)))
-        .toList();
+    if (list == null
+        && (slot.owner().type().equals("StatusBar") || slot.owner().type().equals("BorderPane")))
+      return List.of();
+    return children(list == null ? host : list).stream().filter(FormDocument::instance).toList();
+  }
+
+  private static boolean instance(Element child) {
+    if (BindingDocument.FX.equals(child.getNamespaceURI()))
+      return Set.of("include", "reference", "copy").contains(child.getLocalName());
+    return Character.isUpperCase(simple(child.getTagName()).charAt(0));
+  }
+
+  private static boolean single(Slot slot) {
+    return slot.property().equals("content") || slot.owner().type().equals("BorderPane");
+  }
+
+  String destinationInfo(Slot slot) {
+    if (slot == null || !single(slot)) return "";
+    var host = owner(slot);
+    if (host.hasAttribute(slot.property())) return "Single place · supplied by an FXML attribute.";
+    var children = members(slot);
+    if (!children.isEmpty()) {
+      var child = children.getFirst();
+      boolean movable = items.stream().anyMatch(item -> element(item) == child);
+      return "Single place · occupied by "
+          + child.getTagName()
+          + (movable
+              ? ". Move that child to a free destination first."
+              : ". Choose another destination or edit this place in Source.");
+    }
+    var wrapper = property(host, slot.property());
+    if (wrapper != null && (!children(wrapper).isEmpty() || !wrapper.getTextContent().isBlank()))
+      return "Single place · supplied by FXML content. Review this place in Source.";
+    return "Single place · empty";
+  }
+
+  private void accept(String type, Slot slot, Element moving) {
+    if (type.equals("Tab") != slot.property().equals("tabs"))
+      throw new IllegalArgumentException(
+          slot.property().equals("tabs")
+              ? "TabPane.tabs accepts Tab only."
+              : "A Tab belongs in TabPane.tabs. This destination accepts Nodes.");
+    if (owner(slot).hasAttribute(slot.property()))
+      throw new IllegalArgumentException("This destination is supplied by an FXML attribute.");
+    var wrapper = property(owner(slot), slot.property());
+    if (single(slot)
+        && (members(slot).stream().anyMatch(e -> e != moving)
+            || wrapper != null
+                && members(slot).isEmpty()
+                && (!wrapper.getTextContent().isBlank() || !children(wrapper).isEmpty())))
+      throw new IllegalArgumentException("Occupied: " + slot + ". " + destinationInfo(slot));
   }
 
   int size(Slot slot) {
@@ -198,7 +247,8 @@ final class FormDocument {
     }
     var container = property(owner, slot.property());
     if (container != null) return xml.append(container, snippet, "");
-    if (slot.owner().type().equals("StatusBar")
+    if ((single(slot) && members.isEmpty())
+        || slot.owner().type().equals("StatusBar")
         || (slot.owner().type().equals("ToolBarPane") && members.isEmpty()))
       snippet = "<" + slot.property() + ">" + snippet + "</" + slot.property() + ">";
     return xml.append(owner, snippet, "");
@@ -234,6 +284,7 @@ final class FormDocument {
   Edit add(String type, Slot slot, int at) {
     var host = owner(slot);
     if (!TYPES.containsKey(type)) throw new IllegalArgumentException("Choose a palette control.");
+    accept(type, slot, null);
     String id = fresh(type), prefix = fxPrefix(host), qualified = TYPES.get(type);
     var edits = new ArrayList<Replacement>();
     String tagName = type;
@@ -245,7 +296,10 @@ final class FormDocument {
       }
     }
     String extra =
-        type.equals("Label") || type.equals("Button") || type.equals("TagChip")
+        type.equals("Label")
+                || type.equals("Button")
+                || type.equals("TagChip")
+                || type.equals("Tab")
             ? " text=\"" + type + "\""
             : "";
     if (slot.owner().type().equals("GridPane")) {
@@ -292,6 +346,7 @@ final class FormDocument {
       throw new IllegalArgumentException("Only a child in a supported list can be moved.");
     for (Node n = host; n != null; n = n.getParentNode())
       if (n == source) throw new IllegalArgumentException("Cannot move a control into itself.");
+    accept(item.type(), slot, source);
     var current = members(slot);
     int old = current.indexOf(source);
     if (old >= 0 && (at == old || at == old + 1)) return edit(List.of(), item.id());
@@ -316,6 +371,14 @@ final class FormDocument {
   List<Field> fields(Item item) {
     var e = element(item);
     var fields = new LinkedHashMap<String, Field>();
+    if (item.type().equals("Tab")) {
+      field(fields, "text", "String", "");
+      field(fields, "closable", "Boolean", "true");
+      field(fields, "disable", "Boolean", "false");
+      field(fields, "style", "CSS", "");
+      field(fields, "styleClass", "CSS classes", "tab");
+      return withSourceFields(e, fields);
+    }
     field(fields, "accessibleText", "String", "");
     if (Set.of("TextField", "PasswordField", "AutoCompleteTextField").contains(item.type()))
       field(fields, "prefColumnCount", "Integer", "12");
@@ -394,6 +457,10 @@ final class FormDocument {
     }
     for (String name : List.of("width", "height"))
       fields.put(name, new Field(name, "Number", "layout", false));
+    return withSourceFields(e, fields);
+  }
+
+  private static List<Field> withSourceFields(Element e, Map<String, Field> fields) {
     for (int i = 0; i < e.getAttributes().getLength(); i++) {
       var a = e.getAttributes().item(i);
       if (a.getNamespaceURI() == null)

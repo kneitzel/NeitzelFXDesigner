@@ -46,6 +46,28 @@ class FormDocumentTest {
   }
 
   @Test
+  void singleSlotsRespectReferencesAndDefaultTabContent() throws Exception {
+    source =
+        """
+        <?import javafx.scene.control.*?>
+        <?import javafx.scene.layout.*?>
+        <BorderPane xmlns:fx="http://javafx.com/fxml/1" bottom="$footer">
+          <center><TabPane fx:id="tabs"><Tab fx:id="first"><ScrollPane fx:id="scroll">
+            <content><fx:include source="Other.fxml"/></content>
+          </ScrollPane></Tab></TabPane></center>
+        </BorderPane>
+        """;
+    add("Tab", "tabs", "tabs");
+    assertThrows(IllegalArgumentException.class, () -> add("Label", "first", "content"));
+    assertThrows(IllegalArgumentException.class, () -> add("Label", "scroll", "content"));
+    assertThrows(IllegalArgumentException.class, () -> add("Label", "", "bottom"));
+    assertThrows(IllegalArgumentException.class, () -> add("Label", "tabs", "tabs"));
+    apply(doc().move(item("scroll"), slot("tab", "content"), 0));
+    assertTrue(source.contains("<content><fx:include source=\"Other.fxml\"/></content>"));
+    add("Label", "first", "content");
+  }
+
+  @Test
   void emptyGridAndNamedListsKeepReferencesAndRejectCycles() throws Exception {
     assertEquals(
         9, FormDocument.TYPES.values().stream().filter(n -> n.startsWith("de.neitzel.")).count());

@@ -13,6 +13,8 @@ final class GridDockDocument {
           "DataGrid",
               List.of(
                   "keyAttribute",
+                  "setupId",
+                  "setupVersion",
                   "pageSize",
                   "maximumPageSize",
                   "selectionMode",
@@ -33,7 +35,9 @@ final class GridDockDocument {
                   "maximumWidth",
                   "filterable",
                   "checklist",
-                  "groupAttribute"),
+                  "groupAttribute",
+                  "fixedPosition",
+                  "groupLabels"),
           "DockGroupDefinition",
               List.of(
                   "destinationId",
@@ -177,9 +181,54 @@ final class GridDockDocument {
     return id;
   }
 
+  Map<String, String> groupLabels(Element column) {
+    var names = new TreeMap<String, String>();
+    var map = property(column, "groupLabels");
+    if (map != null)
+      for (int i = 0; i < map.getAttributes().getLength(); i++) {
+        var attr = map.getAttributes().item(i);
+        if (attr.getNamespaceURI() == null
+            && literalKey(attr.getNodeName())
+            && !reference(attr.getNodeValue()))
+          names.put(attr.getNodeName(), attr.getNodeValue().replaceFirst("^\\\\", ""));
+      }
+    return names;
+  }
+
+  private static boolean literalKey(String key) {
+    // FXMLLoader reads an inline, read-only Map's ordinary property attributes as keys.
+    return key.matches("[\\p{L}_][\\p{L}\\p{N}_-]*")
+        && !key.equals("xmlns")
+        && !key.startsWith("on");
+  }
+
+  private static boolean reference(String text) {
+    return !text.isEmpty() && "%@$".indexOf(text.charAt(0)) >= 0;
+  }
+
+  List<Replacement> groupLabel(Element column, String key, String label, boolean remove) {
+    if (!type(column).equals("DataGridColumn") || !literalKey(key))
+      throw new IllegalArgumentException(
+          "Use a literal FXML map key (letters, digits, underscores or hyphens).");
+    if (column.hasAttribute("groupLabels"))
+      throw new IllegalArgumentException("This groupLabels map is supplied by an attribute.");
+    var map = property(column, "groupLabels");
+    if (map != null && (property(map, key) != null || reference(map.getAttribute(key))))
+      throw new IllegalArgumentException("This key is supplied by a nested value or reference.");
+    if (remove && (map == null || !map.hasAttribute(key))) return List.of();
+    if (!remove && label.isBlank()) throw new IllegalArgumentException("Enter a group label.");
+    String encoded = (reference(label) || label.startsWith("\\")) ? "\\" + label : label;
+    if (map == null)
+      return List.of(
+          xml.append(
+              column, "<groupLabels " + key + "=\"" + XmlSource.escape(encoded, '"') + "\"/>", ""));
+    return xml.source.attributes(
+        xml.elements.indexOf(map), Collections.singletonMap(key, remove ? null : encoded));
+  }
+
   List<Replacement> set(Element e, String field, String value) {
     if (!SETTINGS.getOrDefault(type(e), List.of()).contains(field)
-        || Set.of("items", "source").contains(field))
+        || Set.of("items", "source", "groupLabels").contains(field))
       throw new IllegalArgumentException("Use a model binding for the data input.");
     if (property(e, field) != null)
       throw new IllegalArgumentException(
@@ -210,6 +259,15 @@ final class GridDockDocument {
         && Set.of("pageSize", "maximumPageSize").contains(field)
         && Integer.parseInt(value) < 1)
       throw new IllegalArgumentException("Positive page size required");
+    if (field.equals("setupVersion") && !value.isEmpty() && Integer.parseInt(value) < 1)
+      throw new IllegalArgumentException("Setup version must be a positive integer.");
+    if (field.equals("fixedPosition") && !value.isEmpty()) {
+      int index = branches(parentOfType(e, "DataGrid")).indexOf(e);
+      int fixed = Integer.parseInt(value);
+      if (fixed != -1 && fixed != index)
+        throw new IllegalArgumentException(
+            "Use " + index + " for this column, or -1 to allow moving it.");
+    }
     var edits = new ArrayList<Replacement>();
     if (field.equals("destinationId")
         && destinations(e).stream().anyMatch(c -> c != e && c.getAttribute(field).equals(value)))
@@ -273,13 +331,24 @@ final class GridDockDocument {
     if (index < 0) throw new IllegalArgumentException("Select a column.");
     if (index + delta < 0 || index + delta >= columns.size()) return List.of();
     var other = columns.get(index + delta);
+    if (fixed(col) || fixed(other))
+      throw new IllegalArgumentException("Clear the fixed position before moving these columns.");
     return List.of(replace(other, fragment(col)), replace(col, fragment(other)));
+  }
+
+  private boolean fixed(Element col) {
+    return property(col, "fixedPosition") != null
+        || col.hasAttribute("fixedPosition") && !col.getAttribute("fixedPosition").equals("-1");
   }
 
   List<Replacement> removeColumn(Element col) {
     if (!type(col).equals("DataGridColumn")) throw new IllegalArgumentException("Select a column.");
     if (grouped(parentOfType(col, "DataGrid")).contains(col.getAttribute("id")))
       throw new IllegalArgumentException("Remove the column from groupBy first.");
+    var columns = branches(parentOfType(col, "DataGrid"));
+    if (columns.subList(columns.indexOf(col) + 1, columns.size()).stream().anyMatch(this::fixed))
+      throw new IllegalArgumentException(
+          "Removing this column shifts a fixed column. Clear its fixed position first.");
     var span = tag(col);
     int start = xml.text.lastIndexOf('\n', span.start() - 1) + 1;
     int end = xml.text.indexOf('\n', span.end());
