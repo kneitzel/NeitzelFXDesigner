@@ -211,6 +211,9 @@ public final class ViewerImportTargetProbe {
           () -> {
             require(window.isShowing() && !name.isDisabled(), "Dialog and editable draft survive");
             require(
+                status.getText().contains("Rechnung.md"),
+                "Expected missing-source error, got " + status.getText());
+            require(
                 name.getText().equals("Wiederholung.md")
                     && tags.getText().equals("Abnahme, Test")
                     && ((Label) pane.lookup("#target")).getText().equals("Belege"),
