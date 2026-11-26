@@ -28,7 +28,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <designer.version>0.1.1-SNAPSHOT</designer.version>
+        <designer.version>0.1.1</designer.version>
         <javafx.version>27.0.1</javafx.version>
         <junit.version>6.1.3</junit.version>
         <jackson.version>2.20.1</jackson.version>

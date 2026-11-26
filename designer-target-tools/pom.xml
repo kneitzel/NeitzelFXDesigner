@@ -4,7 +4,7 @@
   <parent>
     <groupId>de.neitzel.fxdesigner</groupId>
     <artifactId>neitzel-fx-designer</artifactId>
-    <version>0.1.1-SNAPSHOT</version>
+    <version>0.1.1</version>
   </parent>
   <artifactId>designer-target-tools</artifactId>
   <properties>
@@ -25,6 +25,8 @@
       <groupId>de.neitzel.lib</groupId>
       <artifactId>fx</artifactId>
       <version>${neitzellib.version}</version>
+      <!-- The captured target application supplies FX at runtime. -->
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

@@ -18,6 +18,7 @@ p.add_argument("--target-java-home", type=Path, required=True)
 p.add_argument("--idea-home", type=Path)
 p.add_argument("--check", action="store_true", help="Install the disposable IDE qualification companion")
 p.add_argument("--mode", choices=["classpath","modulepath"], default="classpath")
+p.add_argument("--spring-di", action="store_true", help="Use the Spring DI preview fixture")
 p.add_argument("--archiver", type=Path, help="Use a disposable copy of the Archiver project")
 forms = p.add_mutually_exclusive_group()
 forms.add_argument("--connection-form", action="store_true", help="Open and qualify the Archiver connection form")
@@ -36,6 +37,8 @@ forms.add_argument("--saved-document", action="store_true", help="Open the Archi
 args = p.parse_args()
 if (args.connection_form or args.grid_docking or args.saved_document or args.document_tabs or args.import_form or args.folder_actions or args.reader_states or args.viewer_import or args.row_menus or args.folder_profiles or args.management_readers or args.media_layout_grid or args.dock_rules) and not args.archiver:
     p.error("Selecting an Archiver view requires --archiver")
+if args.spring_di and args.archiver:
+    p.error("Choose only one fixture")
 base = Path(tempfile.mkdtemp(prefix="neitzel-designer-host-")).resolve()
 project = base / "project"
 if args.archiver:
@@ -88,17 +91,39 @@ if args.archiver:
                     raise ValueError(f"Expected the shipped sample binding for {control}.{prop}")
                 source = source.replace(declaration, "")
             file.write_text(source)
+elif args.spring_di:
+    shutil.copytree(ROOT / "integration-fixtures/spring-di", project,
+                    ignore=shutil.ignore_patterns("target", ".neitzel-fx-designer"))
+    subprocess.run([sys.executable, ROOT / "scripts/configure-library-example.py", "--project", project,
+                    "--target-java-home", args.target_java_home], check=True)
+    file = project / "app/src/main/resources/fixture/spring/ui/Book.fxml"
 else:
     subprocess.run([sys.executable, ROOT / "scripts/prepare-fixture-host.py", "--destination", project,
                     "--target-java-home", args.target_java_home, "--mode", args.mode], check=True)
     file = project / "app/src/main/resources/fixture/components/Person.fxml"
 settings = project / ".neitzel-fx-designer/host.properties"
 env = dict(os.environ)
+if args.spring_di and args.check:
+    agent_classes = base / "agent-classes"
+    classpath = (ROOT / "designer-standalone/target/smoke-classpath.txt").read_text().strip()
+    subprocess.run([args.java_home / "bin/javac", "-cp", classpath, "-d", agent_classes,
+                    ROOT / "integration-tests/idea/SpringTargetProbe.java"], check=True)
+    agent = base / "spring-ui-check.jar"
+    with zipfile.ZipFile(agent, "w") as archive:
+        archive.writestr("META-INF/MANIFEST.MF",
+                         "Manifest-Version: 1.0\nPremain-Class: qualification.SpringTargetProbe\n\n")
+        for item in agent_classes.rglob("*.class"):
+            archive.write(item, item.relative_to(agent_classes))
+    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + f' "-javaagent:{agent}={base}"'
 if args.host == "standalone":
     cp = os.pathsep.join([str(ROOT / "designer-standalone/target/classes"),
                          (ROOT / "designer-standalone/target/smoke-classpath.txt").read_text().strip()])
     command = [str(args.java_home / "bin/java"), "--enable-native-access=ALL-UNNAMED", "-cp", cp,
                "de.neitzel.fxdesigner.standalone.Launcher", str(settings), str(file)]
+    if args.spring_di and args.check:
+        command[3] = str(ROOT / "designer-standalone/target/test-classes") + os.pathsep + cp
+        command[4] = "de.neitzel.fxdesigner.standalone.SpringPreviewHostSmoke"
+        command.append(str(base))
 else:
     if args.idea_home is None:
         p.error("--idea-home is required for IntelliJ")
@@ -110,7 +135,7 @@ else:
         classes.mkdir()
         checks = base / "plugins/qualification/lib/projection-checks.jar"
         checks.parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / "designer-kit-ui/target/designer-kit-ui-0.1.1-SNAPSHOT-tests.jar", checks)
+        shutil.copyfile(ROOT / "designer-kit-ui/target/designer-kit-ui-0.1.1-tests.jar", checks)
         jars = [*(args.idea_home / "lib").glob("*.jar"), *(base / "plugins").rglob("*.jar"), *(args.idea_home / "plugins/platform-problemView-plugin").rglob("*.jar")]
         sources = ROOT / "integration-tests/idea"
         suite = "Archive"
@@ -142,6 +167,9 @@ else:
             suite = "SavedDocument"
         probe = f"{suite}WorkflowProbe" if args.archiver else "WorkflowProbe"
         files = [sources / "WorkflowProbe.java"]
+        if args.spring_di:
+            probe = "SpringWorkflowProbe"
+            files.append(sources / f"{probe}.java")
         if args.connection_form or args.saved_document or args.document_tabs or args.import_form or args.folder_actions or args.reader_states or args.viewer_import or args.row_menus or args.folder_profiles or args.management_readers or args.media_layout_grid or args.dock_rules:
             files.append(sources / "FormWorkflowProbe.java")
         if args.media_layout_grid or args.dock_rules or args.reader_states or args.viewer_import or args.row_menus or args.folder_profiles:

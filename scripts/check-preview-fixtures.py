@@ -7,15 +7,21 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--target-java-home", required=True)
+parser.add_argument("--neitzellib-version", help="Use this preinstalled legacy FX version for the old fixtures")
+parser.add_argument("--spring-di", action="store_true",
+                    help="Also run Spring previews with the separated FX release")
 args = parser.parse_args()
 java_home = Path(args.target_java_home).resolve()
 env = dict(os.environ, JAVA_HOME=str(java_home))
 output = ROOT / "designer-target-tools/target/preview-fixtures"
+if args.neitzellib_version:
+    output = output / args.neitzellib_version
 output.mkdir(parents=True, exist_ok=True)
 results = []
 
@@ -33,7 +39,8 @@ def run(label, command, timeout=180):
 def build(path, label):
     run(label, [ROOT / "mvnw", "-B", "-ntp", "-f", path / "pom.xml", "package",
                 "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath",
-                "-DincludeScope=test", "-Dmdep.outputFile=target/runtime.txt"])
+                "-DincludeScope=test", "-Dmdep.outputFile=target/runtime.txt",
+                *([f"-Dneitzellib.version={args.neitzellib_version}"] if args.neitzellib_version else [])])
 
 
 def launch(path, arrangement, mode, label):
@@ -81,3 +88,7 @@ with tempfile.TemporaryDirectory(prefix="designer-preview-") as temp:
                 descriptor.write_text(original)
 (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
 print(f"PASS {len(results)} target processes, {sum(r['checks'] for r in results)} fixture checks")
+
+if args.spring_di:
+    subprocess.run([sys.executable, ROOT / "scripts/check-spring-preview.py",
+                    "--target-java-home", java_home], env=env, cwd=ROOT, check=True)

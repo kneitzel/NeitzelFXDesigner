@@ -141,5 +141,195 @@
       "repositoryPath": "de/neitzel/lib/fx-test/1.0.6/fx-test-1.0.6.jar",
       "sha256": "0cae3772377ad161535ab6b8414b350df37970c09a5872db35a00f305d6fdad3"
     }
-  ]
+  ],
+  "diAdapterSnapshot": {
+    "status": "qualified-development-snapshot",
+    "version": "1.0.7-SNAPSHOT",
+    "sourceBaseRevision": "efda8c2d14c0b812ba9f217a3cebbb81787278ea",
+    "sourceTree": "57f803dab0812e8ef44f0087f80326f44df24d62",
+    "requiredCapability": "ViewDependencies and managed loader methods",
+    "javaVersion": "25.0.5",
+    "javafxVersion": "27.0.1",
+    "springVersion": "6.2.11",
+    "testResults": {
+      "core": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "injection": {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "data-grid": {
+        "tests": 33,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "fx": {
+        "tests": 415,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 12
+      },
+      "fx-test": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "artifacts": [
+      {
+        "repositoryPath": "de/neitzel/lib/neitzellib/1.0.7-SNAPSHOT/neitzellib-1.0.7-SNAPSHOT.pom",
+        "sha256": "54e80182ab74387914298165318b175adffbc6011b8c7c80f4b7034c9c5da6cc"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/core/1.0.7-SNAPSHOT/core-1.0.7-SNAPSHOT.pom",
+        "sha256": "c164de433753bf35e9e748cb169e499737e91787b962036bcd0192fd537da0a1"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/core/1.0.7-SNAPSHOT/core-1.0.7-SNAPSHOT.jar",
+        "sha256": "3ed354f7975eadcf20774ae86311c67c0486bd074b4ee7d1eb23bb809a53411d"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/injection/1.0.7-SNAPSHOT/injection-1.0.7-SNAPSHOT.pom",
+        "sha256": "65968ade4a6d4be69a4bacce363c8f2282f66e900d7ec4600c0a2a11b89b8d40"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/injection/1.0.7-SNAPSHOT/injection-1.0.7-SNAPSHOT.jar",
+        "sha256": "541976f22b80ac65faec1b9181b7446040c578c2fc564062eedee1a6219ebf7a"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/data-grid/1.0.7-SNAPSHOT/data-grid-1.0.7-SNAPSHOT.pom",
+        "sha256": "852feff1ec1652aed8c8cd13ec7138a648c08b77b8444f3bc28d08ef0d152a2c"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/data-grid/1.0.7-SNAPSHOT/data-grid-1.0.7-SNAPSHOT.jar",
+        "sha256": "69ae9be16f71b0fb0c09c565a74e88f324df649a7ba24165eac9b87148708910"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx/1.0.7-SNAPSHOT/fx-1.0.7-SNAPSHOT.pom",
+        "sha256": "72b1e07a0f1784e91fb015542ce424f9681267d2c8d7573f01a00209e2908c87"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx/1.0.7-SNAPSHOT/fx-1.0.7-SNAPSHOT.jar",
+        "sha256": "d34b25a15715c27c26b4fc3c94a28695b5cf49d78edecc9f5e28cb3633bbaed5"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx-test/1.0.7-SNAPSHOT/fx-test-1.0.7-SNAPSHOT.pom",
+        "sha256": "07decf3a7f28cdefca6800508b392bbd92b5d4f78bd00ca463e3deb40133048d"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx-test/1.0.7-SNAPSHOT/fx-test-1.0.7-SNAPSHOT.jar",
+        "sha256": "a7e42ab2b1cc6254d2c487f87a291627e774c0a2b70ba76fffbdb953019e6e5d"
+      }
+    ]
+  },
+  "fxInjectionSplit": {
+    "status": "qualified-development-snapshot",
+    "version": "1.0.7-SNAPSHOT",
+    "sourceBaseRevision": "efda8c2d14c0b812ba9f217a3cebbb81787278ea",
+    "sourceTree": "323f30c1e513da1189fb61fd8589fcca81d82cbc",
+    "requiredCapability": "FX managed ViewDependencies without injection or Reflections",
+    "javaVersion": "25.0.5",
+    "javafxVersion": "27.0.1",
+    "springVersion": "6.2.11",
+    "testResults": {
+      "core": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "injection": {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "data-grid": {
+        "tests": 33,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "fx": {
+        "tests": 413,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 12
+      },
+      "fx-test": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "fx-injection": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "artifacts": [
+      {
+        "repositoryPath": "de/neitzel/lib/neitzellib/1.0.7-SNAPSHOT/neitzellib-1.0.7-SNAPSHOT.pom",
+        "sha256": "602d99dbc1633fe5f131dc7816babb07fe34a72c2cf31a79449c3f2e373a1849"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/core/1.0.7-SNAPSHOT/core-1.0.7-SNAPSHOT.pom",
+        "sha256": "d88f50c5d3e57f598426b91e808b86a3993da0fa56feb61dc2c50327eb0e695e"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/core/1.0.7-SNAPSHOT/core-1.0.7-SNAPSHOT.jar",
+        "sha256": "246c9b8ed7044569bcfeffcbe0d1bab9e2205c5fcf881f1938cab7fef7194f11"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/injection/1.0.7-SNAPSHOT/injection-1.0.7-SNAPSHOT.pom",
+        "sha256": "65968ade4a6d4be69a4bacce363c8f2282f66e900d7ec4600c0a2a11b89b8d40"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/injection/1.0.7-SNAPSHOT/injection-1.0.7-SNAPSHOT.jar",
+        "sha256": "a81a89bc94277d9454fa3991a964ac3411dafbecb709272f48e5c78d51720279"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/data-grid/1.0.7-SNAPSHOT/data-grid-1.0.7-SNAPSHOT.pom",
+        "sha256": "852feff1ec1652aed8c8cd13ec7138a648c08b77b8444f3bc28d08ef0d152a2c"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/data-grid/1.0.7-SNAPSHOT/data-grid-1.0.7-SNAPSHOT.jar",
+        "sha256": "9c250c149deb81812bbb310cd14fc58bb1a29b334863db798ecc2ed4eaa02956"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx/1.0.7-SNAPSHOT/fx-1.0.7-SNAPSHOT.pom",
+        "sha256": "b1613c38a8775283101f9bc89b1c908a28e66273337ff47e180b8735645e5cc7"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx/1.0.7-SNAPSHOT/fx-1.0.7-SNAPSHOT.jar",
+        "sha256": "f65dee75a7a960118ddcf747eee756ac1786bc85713cc638d9246c6f44db0782"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx-test/1.0.7-SNAPSHOT/fx-test-1.0.7-SNAPSHOT.pom",
+        "sha256": "07decf3a7f28cdefca6800508b392bbd92b5d4f78bd00ca463e3deb40133048d"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx-test/1.0.7-SNAPSHOT/fx-test-1.0.7-SNAPSHOT.jar",
+        "sha256": "fc9a5d4b2f697394d3c7e2eeb29e8f06e95b737799d03673d1c41947d19ed945"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx-injection/1.0.7-SNAPSHOT/fx-injection-1.0.7-SNAPSHOT.pom",
+        "sha256": "8dcee2ca40dbf0ae8789f54f592b7695f1c2569b95ccfcc668b9c39fe00a2b10"
+      },
+      {
+        "repositoryPath": "de/neitzel/lib/fx-injection/1.0.7-SNAPSHOT/fx-injection-1.0.7-SNAPSHOT.jar",
+        "sha256": "82868e661ed791dd5e349e238841a9bb4f1ed456aced99625f2de55604e2cabc"
+      }
+    ]
+  }
 }
