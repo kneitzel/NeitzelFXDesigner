@@ -22,7 +22,7 @@
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-    <designer.version>0.1.1</designer.version>
+    <designer.version>0.1.2-SNAPSHOT</designer.version>
     <jakarta-annotation.version>2.1.1</jakarta-annotation.version>
     <jakarta-inject.version>2.0.1</jakarta-inject.version>
     <neitzellib.version>1.0.7</neitzellib.version>

@@ -345,11 +345,11 @@ public final class BuildRefresh implements AutoCloseable {
         List.of(
             "-DskipTests=true",
             "-Dmaven.test.skip=false",
-            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.1:plan",
+            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.2-SNAPSHOT:plan",
             "clean",
-            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.1:dependencies",
+            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.2-SNAPSHOT:dependencies",
             "package",
-            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.1:capture",
+            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.2-SNAPSHOT:capture",
             "-Ddesigner.captureDir=" + metadata));
     return List.copyOf(command);
   }

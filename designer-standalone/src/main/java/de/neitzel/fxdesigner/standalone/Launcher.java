@@ -9,7 +9,7 @@ public final class Launcher {
     }
     if (args.length == 1 && args[0].equals("--version")) {
       System.out.println(
-          "Neitzel FX Designer 0.1.1; Java "
+          "Neitzel FX Designer 0.1.2-SNAPSHOT; Java "
               + System.getProperty("java.version")
               + "; runtime "
               + System.getProperty("java.home"));
