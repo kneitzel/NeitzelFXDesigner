@@ -30,7 +30,11 @@
                 <Button id="addContactButton" text="Kontakt hinzufügen" onAction="#addContact"/>
                 <Button fx:id="deleteContactButton" id="deleteContactButton" text="Ausgewählten Kontakt löschen"
                         onAction="#deleteContact"/>
+                <Button id="saveContactBookButton" text="Speichern" onAction="#saveBook"/>
+                <Button id="loadContactBookButton" text="Laden" onAction="#loadBook"/>
             </HBox>
+            <Label fx:id="phoneValidationSummary" id="phoneValidationSummary" text="Alle Telefonnummern sind gültig."/>
+            <Label fx:id="storageStatus" id="storageStatus" wrapText="true"/>
         </VBox>
     </top>
     <left>

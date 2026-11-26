@@ -1,6 +1,6 @@
 # Kontaktverwaltung · JavaFX-Einstieg mit NeitzelLib FX
 
-Ein kleines Maven-Projekt für den Einstieg in JavaFX und MVVM. Die Anwendung verwaltet fiktive Kontakte mit Kontaktliste, Auswahl und editierbarem Namen. Das ausführliche [Tutorial](../../docs/user-guide/kontakt-tutorial.md) führt durch Maven-Import, Model/View/ViewModel/Controller, das erste Binding und die IntelliJ-Vorschau.
+Ein kleines Maven-Projekt für den Einstieg in JavaFX und MVVM. Die Anwendung verwaltet Kontakte mit Kontaktliste, editierbarem Namen und wiederholten Telefon- und Adress-Components. Der [Kurzstart](../../docs/user-guide/kontakt-kurzstart.md) führt zur App und zur ersten Vorschau; das [Tutorial](../../docs/user-guide/kontakt-tutorial.md) erklärt Aufbau, Bindings, `Repeat`, Eingabeprüfung und JSON-Persistenz. Die [Designer-Oberfläche](../../docs/user-guide/kontakt-designer.md) ist separat beschrieben.
 
 ## Bauen und starten
 
@@ -12,22 +12,30 @@ mvn -B -ntp test
 mvn -B -ntp javafx:run
 ```
 
-Die normale App benötigt weder NeitzelFXDesigner noch dessen Vorschau-Artefakte. Die Daten werden nur im Arbeitsspeicher gehalten und beim nächsten Start durch frische Beispieldaten ersetzt.
+Die normale App benötigt weder NeitzelFXDesigner noch dessen Vorschau-Artefakte. Beim ersten Start ist das Kontaktbuch leer; **Speichern** und **Laden** verwenden standardmäßig `~/.contact-book/contacts.json` (unter macOS also im Benutzerordner). Gültige Telefonnummern werden je Zeile als ein kanonischer String gespeichert; ein ungültiger Entwurf behält den letzten gültigen Wert bei und erscheint in der Übersicht. Adressen lassen sich je Kontakt ergänzen und als eigene Component bearbeiten; auch die Postleitzahl bleibt Text.
 
 ## Dem Ablauf folgen
 
 | Datei | Aufgabe |
 | --- | --- |
 | `src/main/java/de/neitzel/contactbook/Main.java` | Startet JavaFX über `Application.launch`. |
-| `ContactBookApp` | Erzeugt das Beispieldatenmodell, `ApplicationContext`, `Scene` und Haupt-View. |
-| `model/ContactBook`, `model/Contact` | Einfache JavaBeans ohne JavaFX-Properties. |
-| `view/ContactBook.fxml` | Kontaktliste, Aktionen und Binding der Model-Liste. |
-| `view/ContactDetails.fxml` | Detail-View mit dem bidirektionalen Namens-Binding. |
-| `view/ContactBookController` | Synchronisiert Auswahl und Aktionen; schließt die alte Detail-View beim Wechsel. |
-| `src/test/.../ContactBookLoadsTest` | Prüft die echte FXML, Model-Schreibzugriff und Auswahlwechsel. |
-| `src/designer/.../ContactBookPreviewProvider` | Optionaler, frischer Vorschauzustand außerhalb des normalen App-Builds. |
+| `ContactBookApp` | Erzeugt das leere Startmodell, `ApplicationContext`, `Scene` und Haupt-View. |
+| `storage/ContactBookStorage` | Stellt den Dateispeicher im Anwendungskontext bereit; das JSON enthält nur Kontaktdaten, keine Auswahl oder UI-Entwürfe. |
+| `storage/JsonContactBookStore`, `storage/ContactBookJsonCodec` | Prüfen das JSON-Schema und Telefonnummern; Schreibvorgänge ersetzen die Datei atomar. |
+| `model/ContactBook`, `model/Contact`, `model/PhoneNumber`, `model/Address` | JavaBeans ohne JavaFX-Properties; Telefonnummern enthalten einen kanonischen Wert sowie flüchtigen Entwurfs-/Fehlerzustand, Adressfelder sind Strings. |
+| `view/ContactBook.fxml` | Kontaktliste, Aktionen, globale Telefonnummern-Fehlerübersicht und Binding der Model-Liste. |
+| `view/ContactDetails.fxml` | Scrollbare Detail-View, bidirektionales Namens-Binding und `Repeat` für Telefon- und Adress-Components. |
+| `view/PhoneNumberEditor.fxml` | Eigenständige `fx:root`-Component mit Länderwahl, nationalem Eingabefeld und Validierungshinweis. |
+| `view/PhoneNumberEditor`, `view/ContactDetailsController` | Java koordiniert Telefon-Controls, prüft Beispielregeln und fügt Nummern sowie Adressen am ausgewählten Kontakt hinzu. |
+| `view/AddressEditor.fxml` | Eigenständige `fx:root`-Component mit sechs direkten bidirektionalen Feld-Bindings. |
+| `view/AddressEditor` | Zeigt die Entfernen-Aktion nur innerhalb eines Kontakts; die sechs Textfelder bindet NeitzelLib direkt. |
+| `src/test/.../PhoneNumberEditorTest` | Prüft echte Views, unabhängige Zeilen, Eingabeprüfung, Korrektur, spätes Setzen und Listenaktionen. |
+| `src/designer/.../PhoneNumberPreviewProvider` | Eigenständiger frischer Vorschauzustand für die Telefonnummern-Component. |
+| `src/test/.../AddressEditorTest` | Prüft echte Views, alle Adressfelder, führende PLZ-Nullen, Listenaktionen und den Kontaktwechsel. |
+| `src/designer/.../AddressPreviewProvider` | Eigenständiger frischer Vorschauzustand für die Adress-Component. |
+| `src/test/.../JsonContactBookStoreTest`, `ContactBookPersistenceTest` | Prüfen UTF-8-Rundlauf, Datenvalidierung, Dateifehler, UI-Aktionen und Fehler über Kontaktwechsel hinweg. |
 
-`ContactBookApp.sample()` erstellt `Ada Lovelace` und `Grace Hopper`. Das Beispiel enthält vorerst keine Telefon-/Adressfelder und keine Persistenz.
+`ContactBookApp.sample()` stellt für die Designer-Vorschau `Ada Lovelace` und `Grace Hopper` mit fiktiven Telefonnummern und unterschiedlichen Adressen bereit. Die normale App lädt dagegen die lokale Datei und bleibt ohne gespeicherte Datei leer. `Address.postalCode` ist ein String, damit Werte wie `00123` erhalten bleiben. Die Beispielregeln für Telefonnummern ersetzen keine vollständige nationale Nummernplan-Validierung.
 
 ## Optionale Designer-Vorschau
 
@@ -37,4 +45,4 @@ Die Vorschau hängt am Maven-Profil `designer-preview` und der eingecheckten `ne
 mvn -B -ntp -Pdesigner-preview test
 ```
 
-Das Profil ergänzt die Vorschau-API mit `test`-Scope und registriert einen Provider mit frischen Models. Es ist nicht erforderlich, um die normale Anwendung zu kompilieren, zu testen oder zu starten.
+Das Profil ergänzt die Vorschau-API mit `test`-Scope und registriert Provider mit frischen Models für Kontaktbuch, Telefon und Adresse. Die Kontaktbuch-Vorschau speichert ausschließlich in einem Snapshot der jeweiligen Session; sie liest oder schreibt niemals `~/.contact-book/contacts.json` und startet nach einem Vorschau-Neustart wieder mit den Beispieldaten. Das Profil ist nicht erforderlich, um die normale Anwendung zu kompilieren, zu testen oder zu starten.

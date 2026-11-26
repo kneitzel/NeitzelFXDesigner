@@ -3,6 +3,7 @@ package de.neitzel.contactbook.view;
 import de.neitzel.contactbook.ContactBookApp;
 import de.neitzel.contactbook.model.Contact;
 import de.neitzel.contactbook.model.ContactBook;
+import de.neitzel.contactbook.storage.ContactBookStorage;
 import de.neitzel.fx.test.FxFixture;
 import de.neitzel.fx.test.FxTest;
 import de.neitzel.fx.view.LoadedView;
@@ -10,6 +11,8 @@ import de.neitzel.injection.ApplicationContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,8 +84,15 @@ class ContactBookLoadsTest {
     }
 
     private static LoadedView load(FxFixture fx, ContactBook book) throws Exception {
-        return fx.load(ContactBookController.class.getResource("ContactBook.fxml"),
-                book, new ApplicationContext(ContactBookApp.class));
+        ApplicationContext context = new ApplicationContext(ContactBookApp.class);
+        context.getComponent(ContactBookStorage.class).useSnapshot();
+        LoadedView view = fx.load(ContactBookController.class.getResource("ContactBook.fxml"),
+                book, context);
+        fx.run(() -> {
+            new Scene((Parent) view.getRoot());
+            view.getRoot().applyCss();
+        });
+        return view;
     }
 
     private static boolean hasNameField(FxFixture fx, LoadedView view) {

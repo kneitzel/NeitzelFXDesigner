@@ -2,6 +2,7 @@ package de.neitzel.contactbook.preview;
 
 import de.neitzel.contactbook.ContactBookApp;
 import de.neitzel.contactbook.model.ContactBook;
+import de.neitzel.contactbook.storage.ContactBookStorage;
 import de.neitzel.fxdesigner.preview.PreviewProvider;
 import de.neitzel.fxdesigner.preview.PreviewSession;
 import de.neitzel.injection.ApplicationContext;
@@ -18,7 +19,9 @@ public final class ContactBookPreviewProvider implements PreviewProvider<Contact
         if (!"contact-book".equals(exampleId)) {
             throw new IllegalArgumentException("Unbekanntes Kontaktbeispiel: " + exampleId);
         }
-        return new ContactBookSession(ContactBookApp.sample(), new ApplicationContext(ContactBookApp.class));
+        ApplicationContext context = new ApplicationContext(ContactBookApp.class);
+        context.getComponent(ContactBookStorage.class).useSnapshot();
+        return new ContactBookSession(ContactBookApp.sample(), context);
     }
 
     private record ContactBookSession(ContactBook model, ApplicationContext context)

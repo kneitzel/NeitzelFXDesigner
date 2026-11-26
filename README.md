@@ -4,7 +4,7 @@ Shared Scene Builder Kit designer for NeitzelLib FX, with minimal standalone and
 
 ## Start here
 
-Read the [current user and developer guide](docs/user-guide/README.md), beginning with the [real NeitzelLib fx-example quick start](docs/user-guide/quick-start.md). It covers project configuration, both hosts, preview providers, binding authoring, generation and troubleshooting. The implementation records below retain dated evidence and historical scope.
+New to JavaFX and MVVM? Start with the German [Kontakt-Kurzstart](docs/user-guide/kontakt-kurzstart.md) to run the contact book and preview the same FXML in IntelliJ. The [user and developer guide](docs/user-guide/README.md) also links to the broader [Person Desk example](docs/user-guide/quick-start.md) and covers project configuration, both hosts, preview providers, bindings, generation and troubleshooting. The implementation records below retain dated evidence and historical scope.
 
 ## Current state
 

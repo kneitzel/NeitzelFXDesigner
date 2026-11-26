@@ -2,12 +2,15 @@
 
 Neitzel FX Designer edits ordinary FXML while understanding NeitzelLib Models, bindings and reusable Components. The standalone application and the IntelliJ editor share the same Scene Builder Kit UI. This guide describes the current implementation; the older work-package documents record implementation history and test evidence.
 
-Choose a starting point: the [Kontaktverwaltung-Tutorial](kontakt-tutorial.md) builds a small independent application step by step; the [Person desk quick start](quick-start.md) is the broader NeitzelLib reference. The contact example is part of this Designer checkout and runs without the editor. The Person desk uses NeitzelLib's `fx-example` module to demonstrate direct and computed bindings, converters, nested/repeated Components, a Table, selection, messages and dependency injection.
+Start with the German contact-book guide or use the [Person desk quick start](quick-start.md) as a broader NeitzelLib reference. The Person desk uses NeitzelLib's `fx-example` module to demonstrate direct and computed bindings, converters, nested/repeated Components, a Table, selection, messages and dependency injection.
 
 | I want to… | Read |
 | --- | --- |
-| Build and preview the contact-book starter | [Kontaktverwaltung-Tutorial](kontakt-tutorial.md) |
-| Run the example and open it in the Designer | [Quick start](quick-start.md) |
+| Run the contact book and open the first IntelliJ preview | [Kontakt-Kurzstart](kontakt-kurzstart.md) |
+| Follow the example from the first binding to JSON storage | [Kontakt-Tutorial](kontakt-tutorial.md) |
+| Find a tool in the IntelliJ editor | [Designer-Oberfläche am Kontaktbuch](kontakt-designer.md) |
+| Open the complete Maven example without the Designer | [Fertige Kontaktverwaltung](../../examples/contact-book/README.md) |
+| Run the broader NeitzelLib reference application | [Person desk quick start](quick-start.md) |
 | Start a JavaFX project and connect it to the Designer | [Projects and configuration](projects.md) |
 | Understand sample Models, build snapshots and previews | [Preview and build workflow](previews.md) |
 | Edit layouts, Components, bindings and collections | [Authoring reference](authoring.md) |

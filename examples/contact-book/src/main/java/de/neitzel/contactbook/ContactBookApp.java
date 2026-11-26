@@ -1,7 +1,9 @@
 package de.neitzel.contactbook;
 
+import de.neitzel.contactbook.model.Address;
 import de.neitzel.contactbook.model.Contact;
 import de.neitzel.contactbook.model.ContactBook;
+import de.neitzel.contactbook.model.PhoneNumber;
 import de.neitzel.contactbook.view.ContactBookController;
 import de.neitzel.fx.view.LoadedView;
 import de.neitzel.fx.view.ViewLoader;
@@ -21,7 +23,15 @@ public class ContactBookApp extends Application {
     public static ContactBook sample() {
         ContactBook book = new ContactBook();
         Contact ada = new Contact("Ada Lovelace");
-        book.setContacts(new ArrayList<>(List.of(ada, new Contact("Grace Hopper"))));
+        ada.addPhoneNumber(new PhoneNumber("+49 301234567"));
+        ada.addPhoneNumber(new PhoneNumber("+43 12345678"));
+        ada.addAddress(new Address("12 Analytical Engine Way", "4B", "00123", "London",
+                "Vereinigtes Königreich", "Hinterhaus"));
+        ada.addAddress(new Address("Musterstraße", "22", "01234", "Dresden", "Deutschland", ""));
+        Contact grace = new Contact("Grace Hopper");
+        grace.addPhoneNumber(new PhoneNumber("+41 446681818"));
+        grace.addAddress(new Address("1600 Amphitheatre Parkway", "1", "94043", "Mountain View", "USA", ""));
+        book.setContacts(new ArrayList<>(List.of(ada, grace)));
         book.setSelectedContact(ada);
         return book;
     }
@@ -31,7 +41,7 @@ public class ContactBookApp extends Application {
         ApplicationContext services = new ApplicationContext(ContactBookApp.class);
         ViewModelContext models = new ViewModelContext();
         LoadedView view = ViewLoader.load(
-                ContactBookController.class.getResource("ContactBook.fxml"), sample(), services, models);
+                ContactBookController.class.getResource("ContactBook.fxml"), new ContactBook(), services, models);
         stage.setTitle("Kontaktverwaltung · NeitzelLib FX");
         stage.setMinWidth(680);
         stage.setMinHeight(420);
