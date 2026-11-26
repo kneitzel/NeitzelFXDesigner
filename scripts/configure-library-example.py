@@ -24,7 +24,7 @@ if not all((java / "bin" / name).is_file() for name in ("java", "javac")):
     parser.error("Supply a full application JDK installation")
 if not maven.is_file() or not os.access(maven, os.X_OK):
     parser.error("Supply an executable Maven wrapper or Maven installation")
-tools = [ROOT / f"designer-{name}/target/designer-{name}-0.1.0.jar"
+tools = [ROOT / f"designer-{name}/target/designer-{name}-0.1.1-SNAPSHOT.jar"
          for name in ("target-tools", "contracts", "preview-api")]
 if not all(file.is_file() for file in tools):
     parser.error("Build/install the Designer Maven modules first")

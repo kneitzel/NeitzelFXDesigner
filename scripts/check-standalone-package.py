@@ -30,7 +30,7 @@ assert 'Neitzel FX Designer' in subprocess.check_output([launcher,'--help'],env=
 invalid=subprocess.run([launcher,'--unknown'],env=env,text=True,capture_output=True)
 assert invalid.returncode==2 and 'Unknown' in invalid.stderr,invalid
 jars=list((app/'Contents/app').glob('*.jar'))
-checks=ROOT/'designer-kit-ui/target/designer-kit-ui-0.1.0-tests.jar'
+checks=ROOT/'designer-kit-ui/target/designer-kit-ui-0.1.1-SNAPSHOT-tests.jar'
 classes=evidence/'agent-classes';classes.mkdir()
 subprocess.run([a.java_home/'bin/javac','-cp',os.pathsep.join(map(str,[*jars,checks])), '-d',classes,
                 ROOT/'integration-tests/standalone/PackageProbe.java'],check=True)
