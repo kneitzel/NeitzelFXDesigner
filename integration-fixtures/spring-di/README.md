@@ -70,6 +70,8 @@ Components, Repeat and Table release, cleanup after load/readiness failure
 and cancellation, module resource diagnostics, and the required runtime
 diagnostic against FX 1.0.6. The host checks use disposably copied project
 files and exercise the canvas, form preview and interactive preview.
+The interactive check captures the initial field value before the native
+window becomes visible and exercises editing in the opened window.
 
 Each Spring context verifies that the running application or preview
 cannot load Neitzel's `ApplicationContext` or Reflections and that
