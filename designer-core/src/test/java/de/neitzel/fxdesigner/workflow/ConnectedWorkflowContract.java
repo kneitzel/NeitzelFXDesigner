@@ -22,9 +22,9 @@ public final class ConnectedWorkflowContract {
   public int run(HostServices host, Path root, Path fixture) throws Exception {
     var tools =
         List.of(
-            root.resolve("designer-target-tools/target/designer-target-tools-0.1.1-SNAPSHOT.jar"),
-            root.resolve("designer-contracts/target/designer-contracts-0.1.1-SNAPSHOT.jar"),
-            root.resolve("designer-preview-api/target/designer-preview-api-0.1.1-SNAPSHOT.jar"));
+            root.resolve("designer-target-tools/target/designer-target-tools-0.1.1.jar"),
+            root.resolve("designer-contracts/target/designer-contracts-0.1.1.jar"),
+            root.resolve("designer-preview-api/target/designer-preview-api-0.1.1.jar"));
     var workflow =
         new DesignerWorkflow(
             host,
