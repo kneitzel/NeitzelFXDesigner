@@ -15,7 +15,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--target-java-home", required=True)
 parser.add_argument("--neitzellib-version", help="Use this preinstalled legacy FX version for the old fixtures")
 parser.add_argument("--spring-di", action="store_true",
-                    help="Also run Spring previews with the locally installed DI adapter snapshot")
+                    help="Also run Spring previews with the separated FX release")
 args = parser.parse_args()
 java_home = Path(args.target_java_home).resolve()
 env = dict(os.environ, JAVA_HOME=str(java_home))

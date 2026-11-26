@@ -10,14 +10,22 @@
     <module>preview</module>
   </modules>
 
+  <repositories>
+    <repository>
+      <id>gitea-neitzelfxdesigner</id>
+      <url>https://gitea.neitzel.de/api/packages/konrad/maven</url>
+      <snapshots><enabled>false</enabled></snapshots>
+    </repository>
+  </repositories>
+
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-    <designer.version>0.1.1-SNAPSHOT</designer.version>
+    <designer.version>0.1.1</designer.version>
     <jakarta-annotation.version>2.1.1</jakarta-annotation.version>
     <jakarta-inject.version>2.0.1</jakarta-inject.version>
-    <neitzellib.version>1.0.7-SNAPSHOT</neitzellib.version>
+    <neitzellib.version>1.0.7</neitzellib.version>
     <spring.version>6.2.11</spring.version>
 
     <javafx-maven-plugin.version>0.0.8</javafx-maven-plugin.version>

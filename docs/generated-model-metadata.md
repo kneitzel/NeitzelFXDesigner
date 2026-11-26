@@ -12,7 +12,7 @@ Configure the application module's Maven compiler plugin (3.14.1 in the qualifie
     <path>
       <groupId>de.neitzel.fxdesigner</groupId>
       <artifactId>designer-model-processor</artifactId>
-      <version>0.1.1-SNAPSHOT</version>
+      <version>0.1.1</version>
     </path>
   </annotationProcessorPaths>
   <compilerArgs>

@@ -33,7 +33,7 @@ On macOS `IDEA_HOME` points to the IDE application's `Contents` directory. The c
 Maven is pinned to **3.9.11** (Wrapper **3.3.4**); the separate IntelliJ build uses **Gradle 9.1.0** and IntelliJ Platform Gradle Plugin **2.20.1**. Wrapper distributions have pinned checksums. Shared-module-only validation is `./mvnw -B -ntp clean verify`; it does not qualify IntelliJ packaging. Plugin output is under `designer-intellij/build/distributions/`.
 
 The [Spring DI fixture](integration-fixtures/spring-di/README.md) qualifies
-application-owned dependency injection with the development FX API. It has
+application-owned dependency injection with FX 1.0.7. It has
 an independent JavaFX launcher and checks for target previews, Standalone
 and the registered IntelliJ editor.
 

@@ -1,7 +1,7 @@
 # Preview API and target adapter qualification
 
 The compatibility checks below cover the published 1.0.6 target, the earlier
-DI adapter snapshot and the separated FX snapshot. The rest of the page
+DI adapter snapshot and the separated FX release 1.0.7. The rest of the page
 records the original Java 21 bootstrap qualification. The
 [first connected workflow](first-connected-workflow.md) documents worker
 transport, draft overlays and runnable minimal hosts.
@@ -20,7 +20,7 @@ To repeat the legacy checks on the earlier development snapshot, point
 `MAVEN_OPTS` at its separate repository and add
 `--neitzellib-version 1.0.7-SNAPSHOT`. Follow the
 [Spring fixture guide](../integration-fixtures/spring-di/README.md) for the
-separated snapshot and the runtime checks without Neitzel's injection
+separated release and the runtime checks without Neitzel's injection
 implementation or Reflections. See the
 [baseline record](runtime/neitzellib-baseline.md) for artifact identity.
 

@@ -68,7 +68,7 @@ The [local settings schema](../../designer-contracts/src/main/resources/schema/l
 ## Typed sample providers
 
 Add `de.neitzel.fxdesigner:designer-preview-api` with test scope, preferably
-in an opt-in profile. Use `0.1.1-SNAPSHOT` with locally built Designer tools.
+in an opt-in profile. Use `0.1.1` with Designer 0.1.1 or use the tools and API built from your checkout.
 The version of the preview API is separate from the FX version. The public
 no-argument constructor and `open(exampleId)` run in the target JVM after
 selection. `modelType()` declares the Model contract.
@@ -128,11 +128,11 @@ Descriptors are discovered without constructing providers. Per-document selectio
 | --- | --- |
 | Published 1.0.6, including the contact-book tutorial | `ApplicationContext` |
 | Earlier DI adapter qualification snapshot | `ApplicationContext` or `ViewDependencies` |
-| Separated 1.0.7-SNAPSHOT | `ViewDependencies` |
+| Separated FX 1.0.7 | `ViewDependencies` |
 
 The worker selects the loader in the captured application runtime. The
-[two snapshot variants](../runtime/neitzellib-baseline.md#separated-fx-development-qualification)
-use the same Maven coordinates. If a provider still returns a raw
+[historical snapshot qualification](../runtime/neitzellib-baseline.md#separated-fx-development-qualification)
+records both development builds that preceded 1.0.7. If a provider still returns a raw
 `ApplicationContext` after upgrading to separated FX, change the provider's
 context type and return the configured adapter. Install
 `de.neitzel.lib:fx-injection` and register the application's concrete FXML
@@ -156,7 +156,7 @@ Each View receives its own Controller.
 The target worker also accepts `PreviewSession<Model, ViewDependencies>`
 when the captured application uses NeitzelLib FX with the DI adapter API.
 The [Spring fixture](../../integration-fixtures/spring-di/README.md) uses
-the separated NeitzelLib `1.0.7-SNAPSHOT` development runtime from an isolated Maven repository. Both application and preview run without Neitzel's injection JAR and Reflections.
+the published NeitzelLib `1.0.7` runtime. Both application and preview run without Neitzel's injection JAR and Reflections.
 
 Register concrete Controller and Component classes as Spring prototype beans.
 The fixture looks up shared services by class, checks Component membership

@@ -1,20 +1,19 @@
 # Spring contact book
 
 This Maven fixture runs as a JavaFX application and as a NeitzelFXDesigner
-preview. It uses Spring Framework 6.2.11, the separated NeitzelLib `1.0.7-SNAPSHOT`,
+preview. It uses Spring Framework 6.2.11, NeitzelLib `1.0.7`,
 JavaFX 27.0.1 in the target and JDK 25. Views use the same FXML and adapter
 in both environments. Spring owns the application services. Each Controller
 and Component is a prototype.
 
 ## Run it
 
-Set `JAVA_HOME` to JDK 25 and use a separate local Maven repository to stage
-the development artifacts. From the Designer checkout:
+Set `JAVA_HOME` to JDK 25. The fixture resolves the released NeitzelLib
+artifacts from the Gitea Maven registry. From the Designer checkout:
 
 ```sh
 export DI_MAVEN_REPOSITORY="/absolute/path/to/di-repository"
 export MAVEN_OPTS="-Dmaven.repo.local=$DI_MAVEN_REPOSITORY"
-(cd ../NeitzelLib && ./mvnw -pl fx-test -am clean install)
 ./mvnw -B -ntp install
 ./mvnw -f integration-fixtures/spring-di/app/pom.xml javafx:run
 ```

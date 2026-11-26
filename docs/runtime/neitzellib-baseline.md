@@ -44,7 +44,8 @@ To recheck the previous snapshot, use its own repository in
 `--neitzellib-version 1.0.7-SNAPSHOT`. Install the current Designer tools
 into that repository while preserving its FX artifacts. Run the
 [Spring checks](../../integration-fixtures/spring-di/README.md) against
-the separated snapshot repository.
+FX 1.0.7. The manifest sections for the two snapshots retain the original
+development qualification hashes.
 
 ## Original Java 21 qualification
 
