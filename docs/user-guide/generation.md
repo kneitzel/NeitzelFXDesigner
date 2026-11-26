@@ -4,7 +4,7 @@ These are three separate operations: describe existing Java Models at compile ti
 
 ## Compile-time Model descriptions
 
-Add `de.neitzel.fxdesigner:designer-model-processor:0.1.0` to Maven compiler `annotationProcessorPaths`, preserving existing processors such as Lombok. Enable annotation processing and select Models with:
+Add `de.neitzel.fxdesigner:designer-model-processor:0.1.1-SNAPSHOT` to Maven compiler `annotationProcessorPaths`, preserving existing processors such as Lombok. Enable annotation processing and select Models with:
 
 ```xml
 <compilerArgs>
