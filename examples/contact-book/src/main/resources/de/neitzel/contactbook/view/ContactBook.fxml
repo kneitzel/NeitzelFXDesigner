@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?neitzel-model de.neitzel.contactbook.model.ContactBook?>
+
+<?import de.neitzel.fx.view.BindingList?>
+<?import de.neitzel.fx.view.DirectBinding?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="de.neitzel.contactbook.view.ContactBookController"
+            prefWidth="860" prefHeight="560">
+    <fx:define>
+        <BindingList>
+            <DirectBinding control="contactList" property="items" path="contacts" direction="view"/>
+        </BindingList>
+    </fx:define>
+    <top>
+        <VBox spacing="8">
+            <padding>
+                <Insets top="16" right="18" bottom="12" left="18"/>
+            </padding>
+            <Label text="Kontaktverwaltung" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+            <HBox spacing="8">
+                <Button id="addContactButton" text="Kontakt hinzufügen" onAction="#addContact"/>
+                <Button fx:id="deleteContactButton" id="deleteContactButton" text="Ausgewählten Kontakt löschen"
+                        onAction="#deleteContact"/>
+                <Button id="saveContactBookButton" text="Speichern" onAction="#saveBook"/>
+                <Button id="loadContactBookButton" text="Laden" onAction="#loadBook"/>
+            </HBox>
+            <Label fx:id="phoneValidationSummary" id="phoneValidationSummary" text="Alle Telefonnummern sind gültig."/>
+            <Label fx:id="storageStatus" id="storageStatus" wrapText="true"/>
+        </VBox>
+    </top>
+    <left>
+        <VBox spacing="8" prefWidth="260">
+            <padding>
+                <Insets top="12" right="12" bottom="16" left="18"/>
+            </padding>
+            <Label text="Kontakte" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+            <ListView fx:id="contactList" id="contactList" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </left>
+    <center>
+        <StackPane fx:id="detailContainer" id="detailContainer">
+            <padding>
+                <Insets top="12" right="18" bottom="16" left="12"/>
+            </padding>
+            <Label fx:id="emptyState" id="emptyState" text="Wähle einen Kontakt aus, um die Details zu bearbeiten."/>
+        </StackPane>
+    </center>
+</BorderPane>

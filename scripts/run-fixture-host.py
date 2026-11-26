@@ -110,7 +110,7 @@ else:
         classes.mkdir()
         checks = base / "plugins/qualification/lib/projection-checks.jar"
         checks.parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / "designer-kit-ui/target/designer-kit-ui-0.1.0-SNAPSHOT-tests.jar", checks)
+        shutil.copyfile(ROOT / "designer-kit-ui/target/designer-kit-ui-0.1.0-tests.jar", checks)
         jars = [*(args.idea_home / "lib").glob("*.jar"), *(base / "plugins").rglob("*.jar"), *(args.idea_home / "plugins/platform-problemView-plugin").rglob("*.jar")]
         sources = ROOT / "integration-tests/idea"
         suite = "Archive"

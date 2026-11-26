@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "contexts": {
+    "contact-book": {
+      "applicationModule": ".",
+      "mavenProfiles": ["designer-preview"],
+      "launchMode": "classpath",
+      "buildRuntime": "java25",
+      "targetRuntime": "java25",
+      "buildJava": 25,
+      "targetJava": 25,
+      "preview": {
+        "sourceSet": "test",
+        "provider": "de.neitzel.contactbook.preview.ContactBookPreviewProvider",
+        "defaultExample": "contact-book"
+      }
+    }
+  }
+}

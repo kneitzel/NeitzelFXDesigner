@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
+  <title id="title">Neitzel Designer in Split</title>
+  <desc id="desc">Schematischer Aufbau mit Werkzeugleisten, Quelltext, Palette und Hierarchie, Canvas, Inspektoren, Bindings und Status.</desc>
+  <style>
+    text {font: 15px system-ui, sans-serif; fill:#142a43}
+    .heading {font-weight:700}
+    .muted {fill:#3b536e; font-size:13px}
+    .code {font:14px monospace}
+    .box {fill:#fff; stroke:#9aadc2}
+    .band {fill:#e8eff7}
+    .number {fill:#174d7b}
+    .digit {fill:#fff; font-weight:700; text-anchor:middle}
+  </style>
+  <rect x="1" y="1" width="958" height="478" rx="12" fill="#f4f7fa" stroke="#9aadc2"/>
+  <rect x="14" y="14" width="932" height="62" rx="5" class="band"/>
+  <circle cx="35" cy="35" r="12" class="number"/><text x="35" y="40" class="digit">1</text>
+  <text x="55" y="40" class="heading">Build and Refresh</text>
+  <text x="220" y="40">Beispiel ▾</text><text x="317" y="40">Interactive preview</text>
+  <text x="487" y="40">Save · Undo · Redo</text><text x="665" y="40">Open Component</text>
+  <text x="55" y="62">Source  /  Design  /  <tspan class="heading">Split</tspan>  /  Form preview</text>
+
+  <rect x="14" y="88" width="260" height="251" rx="4" class="box"/>
+  <circle cx="35" cy="110" r="12" class="number"/><text x="35" y="115" class="digit">2</text>
+  <text x="55" y="115" class="heading">Source</text>
+  <text x="28" y="147" class="code">&lt;TextField</text>
+  <text x="40" y="170" class="code">fx:id="nameField"</text>
+  <text x="40" y="193" class="code">promptText="…"/&gt;</text>
+
+  <rect x="284" y="88" width="170" height="251" rx="4" class="box"/>
+  <circle cx="305" cy="110" r="12" class="number"/><text x="305" y="115" class="digit">3</text>
+  <text x="324" y="115" class="heading">Hierarchie</text>
+  <text x="299" y="148">▾ ScrollPane</text><text x="311" y="173">▾ VBox</text>
+  <text x="326" y="198" class="muted">nameField</text>
+
+  <rect x="464" y="88" width="294" height="251" rx="4" class="box"/>
+  <circle cx="485" cy="110" r="12" class="number"/><text x="485" y="115" class="digit">4</text>
+  <text x="504" y="115" class="heading">Canvas</text>
+  <rect x="484" y="134" width="254" height="181" rx="4" fill="#f4f7fa"/>
+  <text x="501" y="165" class="heading">Kontaktdetails</text><text x="501" y="194">Name</text>
+  <rect x="501" y="205" width="214" height="30" rx="4" fill="#fff" stroke="#174d7b" stroke-width="2"/>
+  <text x="514" y="225" class="muted">Name des Kontakts</text>
+  <text x="501" y="264">Telefonnummern</text><text x="501" y="290">Adressen</text>
+
+  <rect x="768" y="88" width="178" height="251" rx="4" class="box"/>
+  <circle cx="789" cy="110" r="12" class="number"/><text x="789" y="115" class="digit">5</text>
+  <text x="808" y="115" class="heading">Inspektor</text>
+  <text x="783" y="148">Properties</text><text x="783" y="174">Layout</text><text x="783" y="200">Code</text>
+
+  <rect x="14" y="351" width="932" height="59" rx="5" class="band"/>
+  <circle cx="35" cy="375" r="12" class="number"/><text x="35" y="380" class="digit">6</text>
+  <text x="55" y="380" class="heading">Form controls</text><text x="351" y="380" class="heading">Bindings</text>
+  <text x="55" y="398" class="muted">Palette · Destination · Property</text>
+  <text x="351" y="398" class="muted">Direct bindings · … · Structure · Problems · Discover targets · Generate View</text>
+
+  <rect x="14" y="422" width="932" height="44" rx="5" class="band"/>
+  <circle cx="35" cy="444" r="12" class="number"/><text x="35" y="449" class="digit">7</text>
+  <text x="55" y="449">Status und Ausgabe</text>
+  <text x="927" y="449" class="muted" text-anchor="end">Schema · nicht maßstabsgetreu</text>
+</svg>

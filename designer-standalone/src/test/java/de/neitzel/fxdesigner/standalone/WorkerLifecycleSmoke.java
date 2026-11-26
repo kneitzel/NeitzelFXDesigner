@@ -18,7 +18,7 @@ public final class WorkerLifecycleSmoke {
         List.of("target-tools", "contracts", "preview-api").stream()
             .map(
                 n ->
-                    root.resolve("designer-" + n + "/target/designer-" + n + "-0.1.0-SNAPSHOT.jar"))
+                    root.resolve("designer-" + n + "/target/designer-" + n + "-0.1.0.jar"))
             .toList();
     for (int i = 0; i < count; i++) {
       var output = new StringBuffer();

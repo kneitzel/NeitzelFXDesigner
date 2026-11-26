@@ -5,13 +5,19 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.neitzel.fxdesigner</groupId>
   <artifactId>neitzel-fx-designer</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <packaging>pom</packaging>
   <modules>
     <module>designer-contracts</module><module>designer-model-processor</module><module>designer-preview-api</module>
     <module>designer-core</module><module>designer-kit-ui</module>
     <module>designer-standalone</module><module>designer-target-tools</module><module>designer-maven-plugin</module>
   </modules>
+  <distributionManagement>
+    <repository>
+      <id>gitea-neitzelfxdesigner</id>
+      <url>https://gitea.neitzel.de/api/packages/konrad/maven</url>
+    </repository>
+  </distributionManagement>
   <name>Neitzel FX Designer</name>
   <description>Repository foundation for the shared Kit designer and its standalone and IntelliJ hosts.</description>
   <url>https://gitea.neitzel.de/konrad/NeitzelFXDesigner</url>
@@ -27,6 +33,7 @@
     <!-- Plugin versions -->
     <maven.clean.plugin>3.5.0</maven.clean.plugin>
     <maven.compiler.plugin>3.16.0</maven.compiler.plugin>
+    <maven.deploy.plugin>3.2.0</maven.deploy.plugin>
     <maven.enforcer.plugin>3.7.0</maven.enforcer.plugin>
     <maven.install.plugin>3.2.0</maven.install.plugin>
     <maven.jar.plugin>3.5.1</maven.jar.plugin>
@@ -37,7 +44,7 @@
     <connection>scm:git:ssh://git@gitea.neitzel.de:2222/konrad/NeitzelFXDesigner.git</connection>
     <developerConnection>scm:git:ssh://git@gitea.neitzel.de:2222/konrad/NeitzelFXDesigner.git</developerConnection>
     <url>https://gitea.neitzel.de/konrad/NeitzelFXDesigner</url>
-    <tag>HEAD</tag>
+    <tag>v0.1.0</tag>
   </scm>
   <dependencyManagement><dependencies>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>${junit.version}</version><scope>test</scope></dependency>
@@ -51,6 +58,7 @@
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>${maven.surefire.plugin}</version><configuration><testFailureIgnore>false</testFailureIgnore></configuration></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId><version>${maven.resources.plugin}</version></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>${maven.jar.plugin}</version></plugin>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-deploy-plugin</artifactId><version>${maven.deploy.plugin}</version></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-install-plugin</artifactId><version>${maven.install.plugin}</version></plugin>
     </plugins></pluginManagement>
     <plugins>

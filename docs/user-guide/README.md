@@ -2,11 +2,15 @@
 
 Neitzel FX Designer edits ordinary FXML while understanding NeitzelLib Models, bindings and reusable Components. The standalone application and the IntelliJ editor share the same Scene Builder Kit UI. This guide describes the current implementation; the older work-package documents record implementation history and test evidence.
 
-Start with the [Person desk quick start](quick-start.md). It uses the real `fx-example` module in NeitzelLib, rather than a separate imitation. The module shows direct and computed bindings, converters, nested/repeated Components, a Table, selection, messages and dependency injection. The optional Designer profile adds sample previews and generated metadata without putting the Designer in the application's runtime dependencies.
+Start with the German contact-book guide or use the [Person desk quick start](quick-start.md) as a broader NeitzelLib reference. The Person desk uses NeitzelLib's `fx-example` module to demonstrate direct and computed bindings, converters, nested/repeated Components, a Table, selection, messages and dependency injection.
 
 | I want to… | Read |
 | --- | --- |
-| Run the example and open it in the Designer | [Quick start](quick-start.md) |
+| Run the contact book and open the first IntelliJ preview | [Kontakt-Kurzstart](kontakt-kurzstart.md) |
+| Follow the example from the first binding to JSON storage | [Kontakt-Tutorial](kontakt-tutorial.md) |
+| Find a tool in the IntelliJ editor | [Designer-Oberfläche am Kontaktbuch](kontakt-designer.md) |
+| Open the complete Maven example without the Designer | [Fertige Kontaktverwaltung](../../examples/contact-book/README.md) |
+| Run the broader NeitzelLib reference application | [Person desk quick start](quick-start.md) |
 | Start a JavaFX project and connect it to the Designer | [Projects and configuration](projects.md) |
 | Understand sample Models, build snapshots and previews | [Preview and build workflow](previews.md) |
 | Edit layouts, Components, bindings and collections | [Authoring reference](authoring.md) |
@@ -27,7 +31,7 @@ Start with the [Person desk quick start](quick-start.md). It uses the real `fx-e
 
 The tested host baseline is macOS arm64, Java 25 and JavaFX/Kit 26. The reference application uses Java 25 and JavaFX 27.0.1. IntelliJ is qualified against build **263.7307.200**. These are tested combinations, not a claim that arbitrary JavaFX, JDK, IDE or OS versions work.
 
-The current artifacts are development snapshots: NeitzelLib `1.0-SNAPSHOT` and Designer tooling `0.1.0-SNAPSHOT`. They must be built/installed locally or obtained from an explicitly provided development build. There is no published stable runtime minimum, public Maven repository or signed/notarized release implied by these instructions.
+The Designer tooling uses version `0.1.0`. Install the Maven modules locally or configure the [Gitea Maven registry](https://gitea.neitzel.de/api/packages/konrad/maven) as both a dependency and plugin repository. The target applications and examples use the separately installed [NeitzelLib `1.0.6-SNAPSHOT` baseline](../runtime/neitzellib-baseline.md).
 
 ## Scope and conventions
 
