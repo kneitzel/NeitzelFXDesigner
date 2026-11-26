@@ -4,7 +4,7 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 group = "de.neitzel.fxdesigner"
-version = "0.1.0-SNAPSHOT"
+version = "0.1.0"
 repositories {
     mavenLocal { content { includeGroup("de.neitzel.fxdesigner") } }
     mavenCentral()
@@ -20,7 +20,7 @@ dependencies {
     annotationProcessor(lombok)
     testCompileOnly(lombok)
     testAnnotationProcessor(lombok)
-    implementation("de.neitzel.fxdesigner:designer-kit-ui:0.1.0-SNAPSHOT")
+    implementation("de.neitzel.fxdesigner:designer-kit-ui:0.1.0")
     intellijPlatform {
         local(providers.gradleProperty("ideaHome").orElse(providers.environmentVariable("IDEA_HOME")))
         testFramework(TestFrameworkType.Platform)
@@ -31,7 +31,7 @@ dependencies {
         implementation("org.openjfx:javafx-$it:26:$fxPlatform")
     }
     testImplementation("junit:junit:4.13.2")
-    testImplementation("de.neitzel.fxdesigner:designer-core:0.1.0-SNAPSHOT:tests")
+    testImplementation("de.neitzel.fxdesigner:designer-core:0.1.0:tests")
 }
 intellijPlatform {
     pluginConfiguration {

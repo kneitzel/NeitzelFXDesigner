@@ -14,7 +14,7 @@ Die überprüfte Ausgangskombination für dieses Beispiel ist:
 | Maven | 3.9.11 oder neuer |
 | JavaFX der Anwendung | 27.0.1 |
 | NeitzelLib FX | `1.0.6-SNAPSHOT`, lokal gebautes Entwicklungsartefakt |
-| IntelliJ-Plugin | NeitzelFXDesigner `0.1.0-SNAPSHOT`, lokal gebaut |
+| IntelliJ-Plugin | NeitzelFXDesigner `0.1.0`, lokal gebaut |
 | IntelliJ-Host | SDK `263.7307.200` auf macOS; JavaFX/Scene Builder Kit 26 im Host |
 
 Die JDK-/JavaFX-Version der Anwendung ist unabhängig vom JavaFX-Toolkit des IntelliJ-Prozesses. Anwendungs- und Vorschau-Code läuft im Zielprozess. Diese Kombination ist eine Entwicklungsbaseline, kein veröffentlichtes Release oder eine Zusage für andere IDE- und Betriebssystemversionen. Die zugehörigen Quellstände und Artefaktgrenzen stehen in der [NeitzelLib-Baseline](../runtime/neitzellib-baseline.md).

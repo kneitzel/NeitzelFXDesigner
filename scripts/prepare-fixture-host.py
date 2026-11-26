@@ -16,7 +16,7 @@ shutil.copytree(ROOT / "integration-fixtures/preview" / args.mode, destination,
 local = destination / ".neitzel-fx-designer"
 local.mkdir()
 (local / "runtimes.json").write_text(json.dumps({"schemaVersion":"1.0","runtimes":{"java25":{"build":str(args.target_java_home.resolve()),"target":str(args.target_java_home.resolve())}}}))
-tools = [ROOT / ("designer-" + name) / "target" / ("designer-" + name + "-0.1.0-SNAPSHOT.jar")
+tools = [ROOT / ("designer-" + name) / "target" / ("designer-" + name + "-0.1.0.jar")
          for name in ("target-tools","contracts","preview-api")]
 # Properties separators in values do not need escaping; double backslashes do.
 def prop(value): return str(value).replace("\\", "\\\\")
