@@ -25,6 +25,8 @@
       <groupId>de.neitzel.lib</groupId>
       <artifactId>fx</artifactId>
       <version>${neitzellib.version}</version>
+      <!-- The captured target application supplies FX at runtime. -->
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

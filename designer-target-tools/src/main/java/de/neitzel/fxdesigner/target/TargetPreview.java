@@ -2,7 +2,6 @@ package de.neitzel.fxdesigner.target;
 
 import de.neitzel.fx.view.*;
 import de.neitzel.fxdesigner.preview.*;
-import de.neitzel.injection.ApplicationContext;
 import java.time.Duration;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -84,14 +83,6 @@ public final class TargetPreview implements AutoCloseable {
     var previous = Thread.currentThread().getContextClassLoader();
     Thread.currentThread().setContextClassLoader(loader);
     try {
-      // Named modules need this one package open for Reflections' ClassLoader resource enumeration.
-      for (Module module : ModuleLayer.boot().modules())
-        if (module.getPackages().contains(d.componentPackage())
-            && !module.isOpen(d.componentPackage()))
-          throw failure(
-              PreviewFailure.Code.MODULE_ACCESS,
-              "Open component package " + d.componentPackage() + " for NeitzelLib scanning",
-              null);
       Class<?> type = Class.forName(d.providerClass(), false, loader);
       if (!PreviewProvider.class.isAssignableFrom(type))
         throw failure(
@@ -103,21 +94,37 @@ public final class TargetPreview implements AutoCloseable {
       if (provider.modelType() != modelType)
         throw failure(
             PreviewFailure.Code.MODEL_TYPE, "Descriptor/provider Model types differ", null);
-      session = provider.open(d.id());
-      if (session == null || session.model() == null || !modelType.isInstance(session.model()))
+      try {
+        session = provider.open(d.id());
+      } catch (Throwable error) {
+        if (closedModulePackage(d.componentPackage()) && failedNeitzelLookup(error))
+          throw scanAccess(d, error);
+        throw error;
+      }
+      Object model = session == null ? null : session.model();
+      if (!modelType.isInstance(model))
         throw failure(
             PreviewFailure.Code.MODEL_TYPE, "Provider returned an incompatible Model", null);
-      if (!(session.context() instanceof ApplicationContext context))
-        throw failure(
-            PreviewFailure.Code.CONTEXT_TYPE,
-            "NeitzelLib preview requires an ApplicationContext",
-            null);
+      Object context = session.context();
+      if (context == null)
+        throw failure(PreviewFailure.Code.CONTEXT_TYPE, "Preview session returned no context", null);
+      var viewLoader = PreviewViewLoader.forContext(context);
+      if (viewLoader.legacy() && closedModulePackage(d.componentPackage()))
+        throw scanAccess(d, null);
       var resource = loader.getResource(d.viewResource());
-      if (resource == null)
+      if (resource == null) {
+        int slash = d.viewResource().lastIndexOf('/');
+        if (slash > 0) {
+          String resourcePackage = d.viewResource().substring(0, slash).replace('/', '.');
+          if (closedModulePackage(resourcePackage))
+            throw failure(
+                PreviewFailure.Code.MODULE_ACCESS,
+                "Open FXML resource package " + resourcePackage + " to load " + d.viewResource(),
+                null);
+        }
         throw failure(
-            PreviewFailure.Code.RESOURCE,
-            "View resource unavailable: " + d.viewResource() + "; check module resource openness",
-            null);
+            PreviewFailure.Code.RESOURCE, "View resource unavailable: " + d.viewResource(), null);
+      }
       var xml = javax.xml.parsers.DocumentBuilderFactory.newInstance();
       xml.setNamespaceAware(true);
       xml.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -128,12 +135,13 @@ public final class TargetPreview implements AutoCloseable {
             "http://javafx.com/fxml/1".equals(element.getNamespaceURI())
                 && "root".equals(element.getLocalName());
       }
+      Class<? extends Parent> componentType = null;
       if (component) {
         String name =
             d.viewResource().substring(0, d.viewResource().length() - 5).replace('/', '.');
-        var componentType = Class.forName(name, false, loader).asSubclass(Parent.class);
-        view = ViewLoader.loadComponent(componentType, session.model(), context, models);
-      } else view = ViewLoader.load(resource, session.model(), context, models);
+        componentType = Class.forName(name, false, loader).asSubclass(Parent.class);
+      }
+      view = viewLoader.load(resource, componentType, model, context, models);
       scene = new Scene(view.getRoot(), 420, 240);
       interactive = new javafx.stage.Stage();
       interactive.setScene(scene);
@@ -166,13 +174,38 @@ public final class TargetPreview implements AutoCloseable {
     }
   }
 
+  private static boolean closedModulePackage(String name) {
+    return ModuleLayer.boot().modules().stream()
+        .anyMatch(module -> module.getPackages().contains(name) && !module.isOpen(name));
+  }
+
+  private static boolean failedNeitzelLookup(Throwable error) {
+    for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+      for (var frame : cause.getStackTrace()) {
+        String owner = frame.getClassName();
+        if (owner.equals("de.neitzel.injection.ApplicationContext")
+            || owner.equals("de.neitzel.injection.ComponentScanner")) return true;
+      }
+    }
+    return false;
+  }
+
+  private static PreviewFailure scanAccess(ExampleDescriptor descriptor, Throwable cause) {
+    return failure(
+        PreviewFailure.Code.MODULE_ACCESS,
+        "Open component package " + descriptor.componentPackage() + " for NeitzelLib scanning",
+        cause);
+  }
+
   private static PreviewFailure failure(PreviewFailure.Code code, String text, Throwable e) {
     return new PreviewFailure(code, text, e);
   }
 
   private static PreviewFailure classify(Throwable e) {
     if (e instanceof PreviewFailure f) return f;
-    for (Throwable t = e; t != null; t = t.getCause())
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (PreviewViewLoader.missingContract(t))
+        return PreviewViewLoader.missingCapability(e);
       if (t instanceof java.lang.reflect.InaccessibleObjectException
           || t instanceof IllegalAccessException
           || t instanceof IllegalAccessError)
@@ -180,6 +213,7 @@ public final class TargetPreview implements AutoCloseable {
             PreviewFailure.Code.MODULE_ACCESS,
             "Target module access denied; inspect declared exports/opens",
             e);
+    }
     return failure(PreviewFailure.Code.LOAD, "NeitzelLib View load failed", e);
   }
 

@@ -1,0 +1,45 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>de.neitzel.fxdesigner.fixtures</groupId>
+    <artifactId>spring-di</artifactId>
+    <version>1</version>
+  </parent>
+  <artifactId>spring-di-app</artifactId>
+
+  <dependencies>
+    <dependency>
+      <groupId>de.neitzel.lib</groupId>
+      <artifactId>fx</artifactId>
+      <version>${neitzellib.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-context</artifactId>
+      <version>${spring.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.annotation</groupId>
+      <artifactId>jakarta.annotation-api</artifactId>
+      <version>${jakarta-annotation.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.inject</groupId>
+      <artifactId>jakarta.inject-api</artifactId>
+      <version>${jakarta-inject.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>${javafx-maven-plugin.version}</version>
+        <configuration>
+          <mainClass>fixture.spring.app/fixture.spring.app.SpringBook</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

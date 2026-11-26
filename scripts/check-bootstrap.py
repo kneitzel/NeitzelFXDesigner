@@ -23,7 +23,7 @@ def run(command):
 wrapper = ROOT / ("mvnw.cmd" if os.name == "nt" else "mvnw")
 run([sys.executable, ROOT / "scripts/check-neitzellib-artifact.py", "--resolve"])
 run([wrapper, "-B", "-ntp", "clean", "install"])
-run([wrapper, "-B", "-ntp", "-pl", "designer-target-tools", "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath", "-DincludeScope=runtime", "-Dmdep.outputFile=target/runtime-classpath.txt"])
+run([wrapper, "-B", "-ntp", "-pl", "designer-target-tools", "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath", "-DincludeScope=compile", "-Dmdep.outputFile=target/runtime-classpath.txt"])
 for module in ("contracts", "model-processor", "preview-api", "core", "kit-ui", "standalone", "target-tools", "maven-plugin"):
     name = "designer-" + module
     expected = 69

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?neitzel-model fixture.spring.model.Book?>
+<?import de.neitzel.fx.view.BindingList?>
+<?import de.neitzel.fx.view.Column?>
+<?import de.neitzel.fx.view.DirectBinding?>
+<?import de.neitzel.fx.view.Repeat?>
+<?import de.neitzel.fx.view.Table?>
+<?import fixture.spring.ui.EntryPanel?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="fixture.spring.ui.BookController" spacing="8">
+    <fx:define>
+        <BindingList>
+            <DirectBinding control="bookName" property="text" path="name" direction="both"/>
+            <DirectBinding control="convertedName" property="text" path="name" direction="view"
+                           converter="fixture.spring.app.SpringBookContext$NameConverter"/>
+            <DirectBinding control="featured" property="model" path="featured" direction="both"/>
+            <Repeat pane="entries" component="fixture.spring.ui.EntryCard" collection="entries"/>
+        </BindingList>
+    </fx:define>
+    <TextField fx:id="bookName"/>
+    <Label fx:id="convertedName"/>
+    <EntryPanel fx:id="featured"/>
+    <VBox fx:id="entries"/>
+    <Table fx:id="entriesTable" collection="entries" row="fixture.spring.ui.EntryCard" prefHeight="120">
+        <Column header="Entry" attribute="name"/>
+    </Table>
+</VBox>

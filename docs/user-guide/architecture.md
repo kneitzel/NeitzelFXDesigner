@@ -1,6 +1,6 @@
 # Architecture, development and troubleshooting
 
-The host owns editing; the target owns application execution. This separation lets a JavaFX 26 editor design applications using the qualified JavaFX 21 runtime without importing their classes or native toolkit into the host.
+The host owns editing; the target owns application execution. The JavaFX 26 editor can preview an application running JavaFX 27.0.1 in its own process, with its own classes and native toolkit.
 
 ```mermaid
 flowchart TD
@@ -12,7 +12,8 @@ flowchart TD
     BUILD --> STORE[Immutable snapshot and leases]
     CORE --> WORKER[Authenticated target JVM]
     STORE --> WORKER
-    WORKER --> LIB[NeitzelLib ViewLoader and injection]
+    WORKER --> LIB[Application's NeitzelLib ViewLoader]
+    LIB --> DI[Application-chosen View dependencies]
     LIB --> MODEL[Fresh sample Model and ViewModel graph]
     LIB --> VIEW[Real FXML Components and bindings]
     WORKER --> PIXELS[Images and sizing metadata]
@@ -34,7 +35,12 @@ flowchart TD
 | `designer-maven-plugin` | Captures Maven's effective application runtime for immutable snapshots |
 | `designer-model-processor` | Optional Java 25 compile-time Model metadata and ViewModel generation |
 
-The application depends on NeitzelLib FX/core/injection and its own JavaFX runtime, not the host. Preview providers depend on the small API; annotation processing depends on the processor. The target tool JARs are supplied by the host. The shared UI uses a narrow patched Kit source with recorded provenance; see [third-party notices](../../THIRD-PARTY-NOTICES.md). The Kit patch retains its BSD-3-Clause notice. The original Designer code currently has no assigned license, as the notices state; a public repository alone does not establish reuse permission. Retain the applicable third-party licenses and notices when redistributing those components. See [module boundaries](../module-host-boundaries.md) for extension points.
+The application supplies its FX and JavaFX artifacts. With separated FX, it
+can use `fx-injection` or supply its own `ViewDependencies`. The host supplies
+the target tool JARs. The worker chooses the loader from the captured FX
+runtime according to the provider's context. Providers use the small preview
+API, and projects that generate Model metadata use the optional processor.
+See [provider setup and compatibility](projects.md#use-the-separated-fx-runtime-with-neitzel-di). The shared UI uses a narrow patched Kit source with recorded provenance; see [third-party notices](../../THIRD-PARTY-NOTICES.md). The Kit patch retains its BSD-3-Clause notice. The original Designer code currently has no assigned license, as the notices state; a public repository alone does not establish reuse permission. Retain the applicable third-party licenses and notices when redistributing those components. See [module boundaries](../module-host-boundaries.md) for extension points.
 
 ## Trust and lifecycle
 
@@ -61,6 +67,7 @@ The [real fx-example qualification](quick-start.md#verify-this-reference-integra
 | Blank/stale Component image | Successful Build and Refresh, matching sample descriptor, Model PI, captured resource mapping and target logs |
 | New preview refused after Java/POM change | Build again, or explicitly select last successful build with its outdated state |
 | Child View has no sample | Add a descriptor matching that resource and a compatible fresh provider; rebuild |
+| Preview reports missing DI contract or legacy loader | Match the provider's context type to the captured FX runtime, then rebuild and refresh |
 | Preview fails loading a class/property | Verify the original application first, correct FXML/imports/JPMS access, inspect target logs; no broad opens are injected |
 | Converter warning | Declare/test capabilities when supported; an unverified warning is distinct from a known incompatible binding |
 | Metadata stale or duplicate | Clean build after processor/Model changes; ensure one owning source compilation emits it |

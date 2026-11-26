@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?neitzel-model fixture.spring.model.Entry?>
+<?import de.neitzel.fx.view.BindingList?>
+<?import de.neitzel.fx.view.DirectBinding?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+<fx:root type="javafx.scene.layout.VBox" xmlns:fx="http://javafx.com/fxml/1">
+    <fx:define>
+        <BindingList>
+            <DirectBinding control="entryName" property="text" path="name" direction="both"/>
+        </BindingList>
+    </fx:define>
+    <TextField fx:id="entryName"/>
+</fx:root>

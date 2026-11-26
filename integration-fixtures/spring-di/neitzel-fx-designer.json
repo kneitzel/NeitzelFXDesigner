@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "contexts": {
+    "spring": {
+      "applicationModule": "app",
+      "launchMode": "module-path",
+      "buildRuntime": "java25",
+      "targetRuntime": "java25",
+      "buildJava": 25,
+      "targetJava": 25,
+      "preview": {
+        "sourceSet": "module",
+        "module": "preview",
+        "provider": "fixture.spring.preview.BookExamples",
+        "defaultExample": "book"
+      },
+      "modulePath": {
+        "entryModule": "fixture.spring.preview"
+      }
+    }
+  }
+}
