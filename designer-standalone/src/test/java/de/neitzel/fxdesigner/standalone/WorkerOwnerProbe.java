@@ -15,9 +15,9 @@ public final class WorkerOwnerProbe {
             new DraftOverlay(store.lease(store.state("fixture").lastSuccessful()), List.of()))) {
       worker.start(
           List.of(
-              root.resolve("designer-target-tools/target/designer-target-tools-0.1.1.jar"),
-              root.resolve("designer-contracts/target/designer-contracts-0.1.1.jar"),
-              root.resolve("designer-preview-api/target/designer-preview-api-0.1.1.jar")),
+              root.resolve("designer-target-tools/target/designer-target-tools-0.1.2-SNAPSHOT.jar"),
+              root.resolve("designer-contracts/target/designer-contracts-0.1.2-SNAPSHOT.jar"),
+              root.resolve("designer-preview-api/target/designer-preview-api-0.1.2-SNAPSHOT.jar")),
           s -> {});
       Files.writeString(pid, Long.toString(worker.pid()));
       Thread.sleep(60000);

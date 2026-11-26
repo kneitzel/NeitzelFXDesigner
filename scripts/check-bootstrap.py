@@ -27,7 +27,7 @@ run([wrapper, "-B", "-ntp", "-pl", "designer-target-tools", "org.apache.maven.pl
 for module in ("contracts", "model-processor", "preview-api", "core", "kit-ui", "standalone", "target-tools", "maven-plugin"):
     name = "designer-" + module
     expected = 69
-    with zipfile.ZipFile(ROOT / name / "target" / (name + "-0.1.1.jar")) as jar:
+    with zipfile.ZipFile(ROOT / name / "target" / (name + "-0.1.2-SNAPSHOT.jar")) as jar:
         classes = [n for n in jar.namelist() if n.endswith(".class")]
         assert classes, name
         assert all(int.from_bytes(jar.read(n)[6:8], "big") == expected for n in classes), name

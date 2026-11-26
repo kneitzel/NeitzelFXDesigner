@@ -5,7 +5,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>de.neitzel.fxdesigner</groupId>
   <artifactId>neitzel-fx-designer</artifactId>
-  <version>0.1.1</version>
+  <version>0.1.2-SNAPSHOT</version>
   <packaging>pom</packaging>
   <modules>
     <module>designer-contracts</module><module>designer-model-processor</module><module>designer-preview-api</module>

@@ -21,7 +21,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <!-- Dependency versions -->
-    <designer.version>0.1.1</designer.version>
+    <designer.version>0.1.2-SNAPSHOT</designer.version>
     <neitzellib.version>1.0.6</neitzellib.version>
 
     <!-- Plugin versions -->
