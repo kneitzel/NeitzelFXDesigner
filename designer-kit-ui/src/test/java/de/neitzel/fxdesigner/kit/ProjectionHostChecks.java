@@ -114,6 +114,79 @@ public final class ProjectionHostChecks {
             new javafx.scene.input.PickResult(node, p.getX() + dx, p.getY() + dy)));
   }
 
+  public static void resizeWorkspace(DesignerPane pane) throws Exception {
+    click(pane, "Split");
+    fx(
+        () -> {
+          pane.applyCss();
+          pane.layout();
+          var views = (SplitPane) pane.lookup("#designer-view-split");
+          var canvas = (SplitPane) pane.lookup("#designer-canvas-split");
+          var workspace = (SplitPane) pane.lookup("#designer-workspace-split");
+          dragDivider(pane, views, 0, 36);
+          dragDivider(pane, canvas, 0, 36);
+          dragDivider(pane, canvas, 1, -36);
+          dragDivider(pane, workspace, 0, -36);
+          dragDivider(pane, workspace, 1, -36);
+          return null;
+        });
+    System.out.println("PASS mouse resizing of source, canvas, hierarchy, inspector, tools and output");
+  }
+
+  private static void dragDivider(DesignerPane pane, SplitPane split, int index, double distance) {
+    boolean vertical = split.getOrientation() == javafx.geometry.Orientation.VERTICAL;
+    var dividers =
+        split.getChildrenUnmodifiable().stream()
+            .filter(child -> child.getStyleClass().contains("split-pane-divider"))
+            .sorted(
+                Comparator.comparingDouble(
+                    child ->
+                        vertical
+                            ? child.getBoundsInParent().getMinY()
+                            : child.getBoundsInParent().getMinX()))
+            .toList();
+    var divider = dividers.get(index);
+    var item = split.getItems().get(index);
+    double before = vertical ? item.getLayoutBounds().getHeight() : item.getLayoutBounds().getWidth();
+    double[] positions = split.getDividerPositions();
+    double dx = vertical ? 0 : distance;
+    double dy = vertical ? distance : 0;
+    mouse(divider, javafx.scene.input.MouseEvent.MOUSE_PRESSED, 0, 0, true);
+    mouse(divider, javafx.scene.input.MouseEvent.MOUSE_DRAGGED, dx, dy, true);
+    mouse(divider, javafx.scene.input.MouseEvent.MOUSE_RELEASED, dx, dy, false);
+    pane.layout();
+    double after = vertical ? item.getLayoutBounds().getHeight() : item.getLayoutBounds().getWidth();
+    check((after - before) * Math.signum(distance) > 12, split.getId() + " divider did not resize the pane");
+    split.setDividerPositions(positions);
+    pane.layout();
+  }
+
+  public static void openComponentProperties(DesignerPane pane, String id) throws Exception {
+    var propertyScroll = fx(
+        () -> {
+          var inspector = pane.lookup("#designer-inspector-sections");
+          var properties = (TitledPane) inspector.lookup("#component-properties");
+          var selection = pane.kit().editor().getSelection();
+          selection.select(object(pane, "name"));
+          check(
+              !properties.isVisible() && !properties.isManaged(),
+              "Component properties shown for a standard control");
+          selection.select(object(pane, id));
+          check(properties.isVisible() && properties.isManaged(), "Component properties missing");
+          properties.setExpanded(true);
+          pane.applyCss();
+          pane.layout();
+          var workspace = (SplitPane) pane.lookup("#designer-workspace-split");
+          var tools = (ScrollPane) workspace.getItems().get(1);
+          var toolSections = (javafx.scene.layout.VBox) tools.getContent();
+          check(
+              "form-controls-inspector".equals(toolSections.getChildren().getFirst().getId()),
+              "Form controls must be the first section in the tool area");
+          return (ScrollPane) properties.getContent();
+        });
+    await(() -> fx(() -> propertyScroll.getViewportBounds().getHeight() >= 80));
+  }
+
   public static void resizeCorner(DesignerPane pane, DocumentSession document) throws Exception {
     String before = document.snapshot().toCompletableFuture().get().text();
     fx(
@@ -1982,6 +2055,7 @@ public final class ProjectionHostChecks {
   }
 
   public static void run(DesignerPane pane, DocumentSession document) throws Exception {
+    resizeWorkspace(pane);
     renderRevisionRace(pane, document);
     String original = document.snapshot().toCompletableFuture().get().text();
     // The same real application, now with nested, fully-qualified Component declarations.
@@ -1998,11 +2072,7 @@ public final class ProjectionHostChecks {
     check(!nested.equals(original), "Fixture must add nested Component");
     set(document, nested);
     await(() -> fx(() -> source(pane).getText().equals(nested) && object(pane, "second") != null));
-    fx(
-        () -> {
-          pane.kit().editor().getSelection().select(object(pane, "second"));
-          return null;
-        });
+    openComponentProperties(pane, "second");
     await(() -> fx(() -> pane.lookup("#component-property-caption") != null));
     fx(
         () -> {

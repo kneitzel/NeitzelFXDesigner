@@ -149,6 +149,7 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
         () -> {
           var kit = pane.kit().editor();
           kit.getSelection().select(new FXOMFxIdIndex(kit.getFxomDocument()).lookup("previous"));
+          ((javafx.scene.control.TitledPane) pane.lookup("#component-properties")).setExpanded(true);
           return null;
         });
     await(() -> fx(() -> pane.lookup("#component-property-" + name) != null));
