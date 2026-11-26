@@ -14,6 +14,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import javafx.animation.*;
 import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.*;
 import javafx.scene.layout.*;
@@ -44,14 +47,16 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
   private final Label previewState = new Label("Build and Refresh, then select an example.");
   private boolean showWhole;
 
-  private final VBox componentInspector = new VBox(4);
+  private final VBox componentInspector = new VBox(8);
+  private final TitledPane componentProperties;
 
   private void componentSelection() {
     componentInspector.getChildren().clear();
-    if (projection == null) return;
     var hit = kit.editor().getSelection().getHitItem();
-    if (hit == null) return;
-    String id = hit.getFxId();
+    String id = hit == null ? null : hit.getFxId();
+    String type = projection == null || id == null ? null : projection.components().get(id);
+    componentProperties.setVisible(type != null);
+    if (projection == null || hit == null) return;
     if (formEditor != null) formEditor.selectIndex(projection.sourceIndex(id));
     if (bindingEditor != null) bindingEditor.selectControl(id);
     if (computedEditor != null) computedEditor.selectControl(id);
@@ -59,21 +64,18 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     if (commandEditor != null) commandEditor.selectControl(id);
     if (tableEditor != null) tableEditor.selectControl(id);
     if (referenceEditor != null) referenceEditor.selectIndex(projection.sourceIndex(id));
-    if (id == null || !projection.components().containsKey(id)) return;
-    componentInspector.getChildren().add(new Label(projection.components().get(id) + " · " + id));
-    componentInspector
-        .getChildren()
-        .add(new Label("Declared FXML properties (validated by target runtime)"));
+    if (type == null) return;
+    var component = new Label(type.substring(type.lastIndexOf('.') + 1) + " · " + id);
+    component.setWrapText(true);
+    component.setTooltip(new Tooltip(type));
+    componentInspector.getChildren().add(component);
     projection
         .componentAttributes(id)
         .forEach(
             (name, value) -> {
-              if (name.equals("viewer")
-                  && projection
-                      .components()
-                      .get(id)
-                      .equals("de.neitzel.archiver.ui.HtmlMediaButton")) {
+              if (name.equals("viewer") && type.equals("de.neitzel.archiver.ui.HtmlMediaButton")) {
                 var edit = new Button("Choose HtmlViewer");
+                edit.setWrapText(true);
                 edit.setOnAction(
                     e -> {
                       var panel = (TitledPane) lookup("#form-controls-inspector");
@@ -81,7 +83,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                       formEditor.selectIndex(projection.sourceIndex(id));
                       formEditor.selectViewerField();
                     });
-                componentInspector.getChildren().add(new HBox(4, new Label(name), edit));
+                componentInspector.getChildren().add(new VBox(2, new Label(name), edit));
                 return;
               }
               var field = new TextField(value);
@@ -96,7 +98,10 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                       report(error);
                     }
                   });
-              componentInspector.getChildren().add(new HBox(4, new Label(name), field));
+              var label = new Label(name);
+              label.setLabelFor(field);
+              label.setWrapText(true);
+              componentInspector.getChildren().add(new VBox(2, label, field));
             });
   }
 
@@ -198,11 +203,27 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             return super.lookupDriver(object);
           }
         };
+    var inspector = new InspectorPanelController(kit.editor());
+    var inspectorRoot = inspector.getPanelRoot();
+    componentInspector.setPadding(new Insets(8));
+    var componentScroll = new ScrollPane(componentInspector);
+    componentScroll.setFitToWidth(true);
+    componentProperties = new TitledPane("Component properties", componentScroll);
+    componentProperties.setId("component-properties");
+    componentProperties.setExpanded(false);
+    componentProperties.setVisible(false);
+    componentProperties.managedProperty().bind(componentProperties.visibleProperty());
+    var inspectorColumn = new BorderPane(inspectorRoot);
+    inspectorColumn.setBottom(componentProperties);
+    inspectorColumn.setId("designer-inspector-sections");
+    inspectorColumn.setMinWidth(120);
+    componentScroll.prefViewportHeightProperty().bind(inspectorColumn.heightProperty().multiply(.42));
     design =
         new SplitPane(
-            new HierarchyPanelController(kit.editor()).getPanelRoot(),
-            content.getPanelRoot(),
-            new InspectorPanelController(kit.editor()).getPanelRoot());
+            withMinimumWidth(new HierarchyPanelController(kit.editor()).getPanelRoot(), 96),
+            withMinimumWidth(content.getPanelRoot(), 136),
+            inspectorColumn);
+    design.setId("designer-canvas-split");
     design.setDividerPositions(.18, .72);
     kit.editor().getSelection().revisionProperty().addListener((o, a, b) -> componentSelection());
     workflow =
@@ -403,9 +424,12 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                 5, 4, new Label("Width"), previewWidth, new Label("Height"), previewHeight),
             previewState,
             picture);
+    fullPreview.setMinWidth(112);
+    source.setMinWidth(112);
     previewWidth.valueProperty().addListener((o, a, b) -> previewSizeChanged());
     previewHeight.valueProperty().addListener((o, a, b) -> previewSizeChanged());
     var split = new SplitPane(source, design);
+    split.setId("designer-view-split");
     split
         .getItems()
         .addListener(
@@ -432,11 +456,6 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                   split.getItems().setAll(source, design);
                   split.setDividerPositions(.3);
                 }));
-    var center = new BorderPane(split);
-    center.setTop(modes);
-    var properties = new ScrollPane(componentInspector);
-    properties.setFitToWidth(true);
-    properties.setPrefViewportHeight(100);
     var discoveryTab = new Tab("Discover targets", bindingBrowser);
     discoveryTab.setClosable(false);
     directBindingTab = new Tab("Direct bindings", bindingEditor);
@@ -511,9 +530,19 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             (o, a, b) -> {
               if (b) formPane.setExpanded(false);
             });
-    center.setBottom(new VBox(properties, formPane, bindings));
+    var tools = new ScrollPane(new VBox(formPane, bindings));
+    tools.setFitToWidth(true);
+    tools.setMinHeight(52);
     output.setEditable(false);
-    output.setPrefRowCount(5);
+    output.setMinHeight(0);
+    var buildOutput = new VBox(status, interactiveStatus, output);
+    VBox.setVgrow(output, Priority.ALWAYS);
+    var workspace = new SplitPane(split, tools, buildOutput);
+    workspace.setId("designer-workspace-split");
+    workspace.setOrientation(Orientation.VERTICAL);
+    workspace.setDividerPositions(.68, .83);
+    var center = new BorderPane(workspace);
+    center.setTop(modes);
     Path origin = file.resolveSibling(file.getFileName() + ".origin");
     setTop(
         java.nio.file.Files.isRegularFile(origin)
@@ -521,7 +550,6 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                 new Label("Read-only origin: " + java.nio.file.Files.readString(origin)), bar)
             : bar);
     setCenter(center);
-    setBottom(new VBox(status, interactiveStatus, output));
     source
         .textProperty()
         .addListener(
@@ -575,6 +603,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                       d.snapshot().whenComplete(this::updated);
                       poll.play();
                     }));
+  }
+
+  private static Parent withMinimumWidth(Parent panel, double width) {
+    if (panel instanceof Region region) region.setMinWidth(width);
+    return panel;
   }
 
   private Button button(String text, Runnable action) {
