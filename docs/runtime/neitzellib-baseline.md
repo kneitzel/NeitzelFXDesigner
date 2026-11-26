@@ -1,23 +1,20 @@
-# NeitzelLib development runtime
+# NeitzelLib release baseline
 
-The IntelliJ Archiver preview uses `de.neitzel.lib:fx:1.0.6-SNAPSHOT` on JDK 25 and JavaFX 27.0.1. The target uses managed Views, CommandBindings and the direct `ViewLoader.loadComponent` entry point for fx:root previews. The Archiver document example uses the one-way HTML and observable suggestion-source inputs. The target also accepts literal group keys in DataGridColumn.groupLabel entries. The host uses JavaFX 26. Source revision, build timestamp, test totals and the nine installed POM/JAR checksums are in the [active manifest](neitzellib-baseline.json).
+NeitzelFXDesigner uses `de.neitzel.lib:fx:1.0.6` on JDK 25 and JavaFX 27.0.1 for target tooling and its fixtures. That release provides managed Views, CommandBindings, direct `ViewLoader.loadComponent` loading for `fx:root` previews, one-way HTML and suggestion-list bindings, and literal DataGrid group-label keys. The Designer hosts use JavaFX 26.
 
-## Rebuild and verify
+The [baseline manifest](neitzellib-baseline.json) records the source revision, tag, Surefire totals and SHA-256 checksums of the published POMs and JARs. It includes the `fx-test` module used by the contact-book example. See the [NeitzelLib 1.0.6 release](https://gitea.neitzel.de/konrad/NeitzelLib/releases/tag/v1.0.6).
 
-Use the manifest's NeitzelLib commit with a clean source tree, JDK 25 and the Maven wrapper. Select an absolute repository path on the development machine. Both Maven and Gradle must resolve the same local snapshot during Designer builds.
+## Resolve and verify
+
+With JDK 25, run this command from the Designer checkout:
 
 ```sh
-export NEITZELLIB_MAVEN_REPOSITORY=/absolute/path/to/preview-repository
-export MAVEN_OPTS="-Dmaven.repo.local=$NEITZELLIB_MAVEN_REPOSITORY"
-export GRADLE_OPTS="$MAVEN_OPTS"
-# In the NeitzelLib checkout
-./mvnw -B -ntp -pl fx,fx-test -am -Dversions.skip=true \
-  -Dproject.build.outputTimestamp=2026-11-24T00:00:00Z clean install
-# In the NeitzelFXDesigner checkout
-python3 scripts/check-neitzellib-artifact.py
+python3 scripts/check-neitzellib-artifact.py --resolve
 ```
 
-The verifier identifies missing files and changed bytes independently of the Maven coordinates. Inspect the module Surefire reports for platform skips. These artifacts are development snapshots installed locally.
+Maven resolves the release from the Gitea Maven registry. The verifier reads `~/.m2/repository` by default. For a separate local Maven repository, set `NEITZELLIB_MAVEN_REPOSITORY` to its absolute path and configure Maven and Gradle to use the same path with `-Dmaven.repo.local`. Run without `--resolve` to verify only the cached files.
+
+If you are qualifying a source change, use a separate local Maven repository. A new local build can produce different JAR bytes. The manifest identifies the registry artifacts used for the Designer release.
 
 ## Original Java 21 qualification
 

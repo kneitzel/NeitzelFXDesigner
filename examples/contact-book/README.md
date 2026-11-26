@@ -4,7 +4,7 @@ Ein kleines Maven-Projekt für den Einstieg in JavaFX und MVVM. Die Anwendung ve
 
 ## Bauen und starten
 
-Voraussetzungen sind `de.neitzel.lib:fx:1.0.6-SNAPSHOT` (für die Tests zusätzlich `fx-test`), JDK 25 und Maven 3.9.11 oder neuer. Der lokale Entwicklungs-Snapshot wird aus dem NeitzelLib-Checkout gebaut; siehe [Baseline und Rebuild](../../docs/runtime/neitzellib-baseline.md). Aus diesem Ordner:
+Voraussetzungen sind `de.neitzel.lib:fx:1.0.6` (für die Tests zusätzlich `fx-test`), JDK 25 und Maven 3.9.11 oder neuer. Die Beispiel-POM bezieht die Bibliothek aus der Gitea Maven-Registry. Die [NeitzelLib-Baseline](../../docs/runtime/neitzellib-baseline.md) dokumentiert die geprüften Artefakte. Aus diesem Ordner:
 
 ```sh
 mvn -version

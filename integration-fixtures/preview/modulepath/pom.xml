@@ -10,13 +10,21 @@
     <module>preview</module>
     <module>checks</module>
   </modules>
+  <repositories>
+    <repository>
+      <id>gitea-neitzelfxdesigner</id>
+      <url>https://gitea.neitzel.de/api/packages/konrad/maven</url>
+      <snapshots><enabled>false</enabled></snapshots>
+    </repository>
+  </repositories>
+
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <!-- Dependency versions -->
     <designer.version>0.1.0</designer.version>
-    <neitzellib.version>1.0.6-SNAPSHOT</neitzellib.version>
+    <neitzellib.version>1.0.6</neitzellib.version>
 
     <!-- Plugin versions -->
     <maven.compiler.plugin>3.16.0</maven.compiler.plugin>
