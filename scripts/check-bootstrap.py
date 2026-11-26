@@ -21,9 +21,9 @@ if info["buildNumber"] != "263.7307.200":
 def run(command):
     subprocess.run([str(x) for x in command], cwd=ROOT, check=True)
 wrapper = ROOT / ("mvnw.cmd" if os.name == "nt" else "mvnw")
-run([sys.executable, ROOT / "scripts/check-neitzellib-artifact.py"])
+run([sys.executable, ROOT / "scripts/check-neitzellib-artifact.py", "--resolve"])
 run([wrapper, "-B", "-ntp", "clean", "install"])
-run([wrapper, "-B", "-ntp", "-pl", "designer-target-tools", "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath", "-DincludeScope=test", "-Dmdep.outputFile=target/runtime-classpath.txt"])
+run([wrapper, "-B", "-ntp", "-pl", "designer-target-tools", "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath", "-DincludeScope=runtime", "-Dmdep.outputFile=target/runtime-classpath.txt"])
 for module in ("contracts", "model-processor", "preview-api", "core", "kit-ui", "standalone", "target-tools", "maven-plugin"):
     name = "designer-" + module
     expected = 69

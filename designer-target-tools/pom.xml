@@ -25,8 +25,6 @@
       <groupId>de.neitzel.lib</groupId>
       <artifactId>fx</artifactId>
       <version>${neitzellib.version}</version>
-      <!-- The target application's captured classpath supplies NeitzelLib. -->
-      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

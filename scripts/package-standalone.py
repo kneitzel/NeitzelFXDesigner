@@ -15,7 +15,7 @@ for output in (app,destination/'package-manifest.json',destination/'NeitzelFXDes
 env=dict(os.environ, JAVA_HOME=str(java))
 def run(cmd): subprocess.run(list(map(str,cmd)),cwd=ROOT,env=env,check=True)
 run([java/'bin/java','-version'])
-run([os.sys.executable,ROOT/'scripts/check-neitzellib-artifact.py'])
+run([os.sys.executable,ROOT/'scripts/check-neitzellib-artifact.py','--resolve'])
 run([ROOT/'mvnw','-B','-ntp','-pl','designer-standalone,designer-target-tools','-am','install'])
 run([ROOT/'mvnw','-B','-ntp','-pl','designer-standalone','org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath','-DincludeScope=runtime','-Dmdep.outputFile=target/package-classpath.txt'])
 with tempfile.TemporaryDirectory(prefix='designer-package-') as tmp:
