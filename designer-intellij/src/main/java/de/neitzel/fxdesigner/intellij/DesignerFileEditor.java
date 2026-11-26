@@ -6,7 +6,6 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.UserDataHolderBase;
 import com.intellij.openapi.vfs.VirtualFile;
 import de.neitzel.fxdesigner.kit.DesignerPane;
-import de.neitzel.fxdesigner.workflow.HostLaunch;
 import java.awt.BorderLayout;
 import java.beans.*;
 import java.nio.file.*;
@@ -35,19 +34,11 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
             () -> {
               try {
                 ToolkitGate.check(project, file);
-                Path settings =
-                    Path.of(project.getBasePath(), ".neitzel-fx-designer", "host.properties");
-                String explicit = System.getProperty("neitzel.designer.launch");
-                if (explicit != null) {
-                  var configured = HostLaunch.load(Path.of(explicit));
-                  if (configured
-                      .configuration()
-                      .getParent()
-                      .toRealPath()
-                      .equals(Path.of(project.getBasePath()).toRealPath()))
-                    settings = Path.of(explicit);
-                }
-                var launch = HostLaunch.load(settings);
+                var launch =
+                    ProjectLaunch.load(
+                        Path.of(project.getBasePath()),
+                        Path.of(file.getPath()),
+                        System.getProperty("neitzel.designer.launch"));
                 SwingUtilities.invokeLater(
                     () -> {
                       if (disposed) return;

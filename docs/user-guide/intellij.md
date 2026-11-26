@@ -21,6 +21,8 @@ Before opening the designer, use IntelliJ's Registry action to disable **`embed.
 
 Use the same checked-in context and ignored `.neitzel-fx-designer/host.properties` / runtime settings as the standalone development host. The [reference helper](quick-start.md#4-create-local-runtime-and-launch-settings) configures the actual NeitzelLib checkout. Paths identify the built worker JARs; they do not select the IDE's toolkit. Build/target JDK roles remain independent of the IDE's own JVM.
 
+When the IDE opens a workspace containing several projects, the Designer looks up from the FXML file and uses the nearest application configuration or local launch file inside the workspace. Keep `host.properties` and `runtimes.json` together under `.neitzel-fx-designer/` in each configured application. A nested application with `neitzel-fx-designer.json` needs its own local launch settings.
+
 Open an FXML resource and choose the **Neitzel Designer** editor. The ordinary IntelliJ XML editor stays available. Inside the shared designer, Source/Design/Split refer to its own presentation modes of that same native Document. Select **Build and Refresh** to activate a successful application snapshot; an ordinary IDE build does not perform that operation.
 
 Use normal IntelliJ Save and Undo/Redo, the shared actions, or the Edit menu. Supported designer changes are one native command. Problems and source annotations refer to the current FXML; Alt+Enter offers the same bounded fixes as the shared panel. Opening a Component selects its existing tab or creates one, leaving the parent open. Multiple project/editor lifetimes remain separately owned, and closing one editor disposes its workers without closing other previews.
