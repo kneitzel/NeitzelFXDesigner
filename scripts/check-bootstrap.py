@@ -47,7 +47,10 @@ with zipfile.ZipFile(next((ROOT / "designer-intellij/build/distributions").glob(
     names = plugin.namelist()
     assert not any("lombok" in n.lower() for n in names), "Compile-time Lombok bundled in IDE plugin"
     assert any("javafx-graphics-26-mac" in n for n in names), "Missing host JavaFX implementation"
-    assert not any("designer-target-tools" in n or "designer-preview-api" in n or "designer-model-processor" in n or "designer-maven-plugin" in n or "/fx-1.0" in n for n in names), "Target dependency in IDE host"
+    assert not any(("designer-target-tools" in n or "designer-preview-api" in n or "designer-model-processor" in n or "designer-maven-plugin" in n or "/fx-1.0" in n) and "/lib/" in n for n in names), "Target dependency in IDE host"
+    assert {Path(n).name for n in names if Path(n).parent.as_posix() == "designer-intellij/tools" and n.endswith(".jar")} == {
+        f"designer-{module}-0.1.2-SNAPSHOT.jar" for module in ("target-tools", "contracts", "preview-api")
+    }, "Missing bundled preview worker tools"
 for document in [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "THIRD-PARTY-NOTICES.md", *sorted((ROOT / "docs").rglob("*.md"))]:
     content = document.read_text(encoding="utf-8")
     for example in re.findall(r"```json\n(.*?)\n```", content, re.S):

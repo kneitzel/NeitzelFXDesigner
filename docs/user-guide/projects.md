@@ -63,7 +63,9 @@ Keep machine paths out of the committed context. An ignored `.neitzel-fx-designe
 }
 ```
 
-The [local settings schema](../../designer-contracts/src/main/resources/schema/local-settings-1.0.json) is authoritative. Both entries refer to full JDK installations. The host's bundled Java runtime is a separate role. Configure local `host.properties` with `configuration`, `context`, `settings`, `maven` and `tools`; paths resolve relative to that properties file. `tools` contains the target-tools, contracts and preview-api JARs separated by the platform path separator. The [quick-start helper](quick-start.md#4-create-local-runtime-and-launch-settings) writes these files for the reference example. There is no graphical project-setup wizard.
+IntelliJ and the bundled standalone application can create missing local files from the project's `neitzel-fx-designer.json`. The Designer uses the matching application or preview module to select a context where possible. It prefers the project Maven wrapper and validates JDKs separately for the build and preview roles. The current Designer tools require at least JDK 25 in both roles. A compatible IDE SDK or `JAVA_HOME` can resolve a choice between installed JDKs. If a choice is still unclear, the Designer asks for that setting. Cancelling a choice leaves missing files uncreated.
+
+The [local settings schema](../../designer-contracts/src/main/resources/schema/local-settings-1.0.json) is authoritative. Both entries refer to full JDK installations. The host's bundled runtime serves the editor. In a manual `host.properties`, the `configuration`, `settings`, optional `maven` and `tools` paths resolve relative to that file. `tools` contains the target-tools, contracts and preview-api JARs separated by the platform path separator. The [quick-start helper](quick-start.md#4-create-local-runtime-and-launch-settings) remains available for manual setup.
 
 ## Typed sample providers
 

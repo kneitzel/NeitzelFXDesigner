@@ -2,9 +2,11 @@ package de.neitzel.fxdesigner.intellij;
 
 import static org.junit.Assert.*;
 
+import de.neitzel.fxdesigner.workflow.ProjectSetup;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -18,20 +20,31 @@ public class ProjectLaunchTest {
     Path first = configure(workspace.resolve("first"));
     Path second = configure(workspace.resolve("second"));
 
-    assertEquals(first, ProjectLaunch.load(workspace, view(first), null).configuration().getParent());
-    assertEquals(second, ProjectLaunch.load(workspace, view(second), null).configuration().getParent());
+    assertEquals(first, load(workspace, view(first), null).configuration().getParent());
+    assertEquals(second, load(workspace, view(second), null).configuration().getParent());
   }
 
   @Test
-  public void missingSettingsReportApplicationPathEvenWithWorkspaceSettings() throws Exception {
+  public void createsSetupInTheNestedApplicationEvenWithWorkspaceSettings() throws Exception {
     Path workspace = configure(temporary.getRoot().toPath());
     Path app = configure(workspace.resolve("app"));
     Path settings = app.resolve(".neitzel-fx-designer/host.properties");
     Files.delete(settings);
+    Path tools = Files.createDirectory(app.resolve("tools"));
+    for (String module : List.of("target-tools", "contracts", "preview-api"))
+      Files.createFile(tools.resolve("designer-" + module + "-0.1.2-SNAPSHOT.jar"));
+    Path wrapper = Files.createFile(app.resolve("mvnw"));
+    assertTrue(wrapper.toFile().setExecutable(true));
     Path document = view(app);
 
-    var error = assertThrows(IOException.class, () -> ProjectLaunch.load(workspace, document, null));
-    assertTrue(error.getMessage(), error.getMessage().contains(settings.toString()));
+    assertEquals(app, load(workspace, document, tools).configuration().getParent());
+    assertTrue(Files.readString(settings).contains("0.1.2-SNAPSHOT.jar"));
+  }
+
+  private static de.neitzel.fxdesigner.workflow.HostLaunch load(Path workspace, Path document, Path tools)
+      throws Exception {
+    return ProjectLaunch.load(workspace, document, null, new ProjectSetup.Defaults(tools, null, List.of()),
+        (question, candidates) -> { throw new AssertionError(question); });
   }
 
   private static Path configure(Path root) throws IOException {
