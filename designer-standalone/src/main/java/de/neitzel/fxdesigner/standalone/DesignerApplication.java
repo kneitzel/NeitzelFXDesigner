@@ -3,6 +3,7 @@ package de.neitzel.fxdesigner.standalone;
 import de.neitzel.fxdesigner.kit.DesignerPane;
 import de.neitzel.fxdesigner.workflow.HostLaunch;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -33,7 +34,7 @@ public final class DesignerApplication extends Application {
       file = selected.toPath();
     }
     try {
-      launch = options.load();
+      launch = options.load(file, (question, candidates) -> setupChoice(question, candidates));
       open(stage, file);
     } catch (Exception setup) {
       if (host != null) host.close();
@@ -85,6 +86,21 @@ public final class DesignerApplication extends Application {
           });
       stage.show();
     }
+  }
+
+  private static String setupChoice(String question, List<String> candidates) {
+    var dialog = new javafx.scene.control.Dialog<String>();
+    dialog.setTitle("Neitzel FX Designer setup");
+    dialog.setHeaderText(question);
+    var input = new javafx.scene.control.ComboBox<String>();
+    input.getItems().setAll(candidates);
+    input.setEditable(true);
+    input.setPrefWidth(500);
+    dialog.getDialogPane().setContent(input);
+    var ok = javafx.scene.control.ButtonType.OK;
+    dialog.getDialogPane().getButtonTypes().setAll(ok, javafx.scene.control.ButtonType.CANCEL);
+    dialog.setResultConverter(button -> button == ok ? input.getEditor().getText() : null);
+    return dialog.showAndWait().orElse(null);
   }
 
   private CompletableFuture<Void> navigate(

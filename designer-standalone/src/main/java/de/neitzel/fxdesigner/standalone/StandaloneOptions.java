@@ -2,6 +2,7 @@ package de.neitzel.fxdesigner.standalone;
 
 import de.neitzel.fxdesigner.config.*;
 import de.neitzel.fxdesigner.workflow.HostLaunch;
+import de.neitzel.fxdesigner.workflow.ProjectSetup;
 import java.nio.file.*;
 import java.util.*;
 
@@ -10,12 +11,12 @@ public record StandaloneOptions(
     Path legacy, Path configuration, Path settings, String context, Path maven, Path document) {
   public static final String USAGE =
       "Neitzel FX Designer\n"
-          + "  --configuration project/neitzel-fx-designer.json --settings runtimes.json\n"
+          + "  [View.fxml]\n"
+          + "  --configuration project/neitzel-fx-designer.json [--settings runtimes.json]\n"
           + "  [--context name] [--maven /path/to/mvnw] [View.fxml]\n"
           + "  --launch host.properties [View.fxml]\n"
           + "  --help | --version\n"
-          + "Without View.fxml, select a document in the file chooser. Multiple contexts require"
-          + " --context.";
+          + "Without View.fxml, select a document in the file chooser.";
 
   public static StandaloneOptions parse(List<String> args) {
     if (args.size() == 2 && !args.get(0).startsWith("--"))
@@ -42,8 +43,12 @@ public record StandaloneOptions(
     if (values.containsKey("--launch")) {
       if (values.size() != 1)
         throw new IllegalArgumentException("--launch cannot be combined with project options");
-    } else if (!values.containsKey("--configuration") || !values.containsKey("--settings"))
-      throw new IllegalArgumentException("Supply --configuration and --settings, or --launch");
+    } else if (values.containsKey("--settings") && !values.containsKey("--configuration")) {
+      throw new IllegalArgumentException("--settings requires --configuration");
+    } else if (!values.containsKey("--settings")
+        && (values.containsKey("--context") || values.containsKey("--maven"))) {
+      throw new IllegalArgumentException("--context and --maven require --configuration and --settings");
+    }
     return new StandaloneOptions(
         path(values, "--launch"),
         path(values, "--configuration"),
@@ -65,10 +70,7 @@ public record StandaloneOptions(
     if (selected == null || !contexts.containsKey(selected))
       throw new IllegalArgumentException(
           "Select --context from: " + String.join(", ", contexts.keySet()));
-    Path app =
-        Path.of(StandaloneOptions.class.getProtectionDomain().getCodeSource().getLocation().toURI())
-            .getParent();
-    Path directory = app.resolve("tools");
+    Path directory = toolsDirectory();
     List<Path> tools;
     try (var entries = Files.list(directory)) {
       tools = entries.filter(p -> p.toString().endsWith(".jar")).sorted().toList();
@@ -76,5 +78,25 @@ public record StandaloneOptions(
     if (tools.size() != 3)
       throw new IllegalArgumentException("Bundled target tools missing: " + directory);
     return new HostLaunch(configuration, selected, maven, tools, LocalSettings.load(settings));
+  }
+
+  HostLaunch load(Path file, ProjectSetup.Choice choice) throws Exception {
+    if (settings != null) return load();
+    Path config = configuration;
+    if (legacy != null && Files.isRegularFile(legacy)) config = HostLaunch.configurationPath(legacy);
+    for (Path directory = file.toRealPath().getParent(); config == null && directory != null;
+        directory = directory.getParent()) {
+      Path candidate = directory.resolve(ProjectSetup.CONFIGURATION);
+      if (Files.isRegularFile(candidate)) config = candidate;
+    }
+    if (config == null) throw new IllegalArgumentException("No Designer project configuration found for " + file);
+    Path hostFile = legacy == null ? config.toRealPath().getParent().resolve(ProjectSetup.HOST_FILE) : legacy;
+    return ProjectSetup.open(file, hostFile, config,
+        new ProjectSetup.Defaults(toolsDirectory(), null, List.of()), choice);
+  }
+
+  private static Path toolsDirectory() throws java.net.URISyntaxException {
+    return Path.of(StandaloneOptions.class.getProtectionDomain().getCodeSource().getLocation().toURI())
+        .getParent().resolve("tools");
   }
 }

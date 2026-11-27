@@ -9,6 +9,7 @@ import de.neitzel.fxdesigner.kit.DesignerPane;
 import java.awt.BorderLayout;
 import java.beans.*;
 import java.nio.file.*;
+import java.util.List;
 import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
@@ -16,29 +17,34 @@ import javax.swing.*;
 
 /** IDE-owned FXML remains available in its normal text editor when designer setup fails. */
 public final class DesignerFileEditor extends UserDataHolderBase implements FileEditor {
+  private final Project project;
   private final VirtualFile file;
   private final JPanel panel = new JPanel(new BorderLayout());
   private final JLabel status = new JLabel("Checking exclusive JavaFX setup…");
   private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
   private volatile boolean disposed;
+  private boolean started;
   private IntellijHost host;
   private DesignerPane pane;
   private JFXPanel bridge;
   private Timer gate;
 
   DesignerFileEditor(Project project, VirtualFile file) {
+    this.project = project;
     this.file = file;
     panel.add(status, BorderLayout.NORTH);
+  }
+
+  @Override
+  public void selectNotify() {
+    if (started || disposed) return;
+    started = true;
     ApplicationManager.getApplication()
         .executeOnPooledThread(
             () -> {
               try {
                 ToolkitGate.check(project, file);
-                var launch =
-                    ProjectLaunch.load(
-                        Path.of(project.getBasePath()),
-                        Path.of(file.getPath()),
-                        System.getProperty("neitzel.designer.launch"));
+                var launch = ProjectLaunch.load(project, file, this::setupChoice);
                 SwingUtilities.invokeLater(
                     () -> {
                       if (disposed) return;
@@ -102,6 +108,21 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
                 failed(e);
               }
             });
+  }
+
+  private String setupChoice(String question, List<String> candidates) throws Exception {
+    var choice = new java.util.concurrent.atomic.AtomicReference<String>();
+    SwingUtilities.invokeAndWait(
+        () -> {
+          if (disposed) return;
+          var input = new JComboBox<>(candidates.toArray(String[]::new));
+          input.setEditable(true);
+          input.setSelectedIndex(-1);
+          int result = JOptionPane.showConfirmDialog(panel, new Object[] {question, input},
+              "Neitzel FX Designer setup", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+          if (result == JOptionPane.OK_OPTION) choice.set((String) input.getEditor().getItem());
+        });
+    return choice.get();
   }
 
   private void failed(Throwable error) {

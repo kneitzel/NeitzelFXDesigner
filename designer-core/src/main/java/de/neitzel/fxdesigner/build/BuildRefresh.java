@@ -318,7 +318,7 @@ public final class BuildRefresh implements AutoCloseable {
       modules.add(selector(workspace, context.preview().module()));
     boolean windows = System.getProperty("os.name").startsWith("Windows");
     Path wrapper = workspace.resolve(windows ? "mvnw.cmd" : "mvnw");
-    Path executable = Files.isRegularFile(wrapper) ? wrapper : fallback;
+    Path executable = Files.isRegularFile(wrapper) && Files.isExecutable(wrapper) ? wrapper : fallback;
     if (executable == null
         || !executable.isAbsolute()
         || !Files.isRegularFile(executable)

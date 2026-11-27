@@ -59,6 +59,8 @@ The profile generates Model metadata for Person, Address and Note. It does **not
 
 ## 4. Create local runtime and launch settings
 
+The IntelliJ editor and bundled app create missing local files when you open FXML in this example. Use the helper below for the development launcher or to set an explicit JDK and Maven path.
+
 From the Designer checkout:
 
 ```sh

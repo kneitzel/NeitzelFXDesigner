@@ -22,11 +22,11 @@ Launch the bundled executable directly, including from an IDE external-tool comm
   /project/app/src/main/resources/example/Person.fxml
 ```
 
-`--context` can be omitted when exactly one context exists. The active context appears in each editor window title and Component navigation inherits it. For multiple contexts this slice requires an explicit selection; it does not yet provide the graphical selection/remembering flow. `--maven /path/to/mvnw` provides a fallback when the project has no Maven wrapper. See [configuration and runtimes](configuration-and-protocol.md) for the shared configuration and machine-local JDK mappings. No target JDK is silently substituted with the bundled host JVM.
+For automatic setup, pass only the FXML path or select it in the file chooser. The Designer finds the application's `neitzel-fx-designer.json` and creates missing files under `.neitzel-fx-designer/`. You can also pass `--configuration` alone to select the application configuration explicitly. The Designer asks for settings it cannot infer. The active context appears in the window title and Component navigation inherits it.
 
-Omit the FXML argument to select a View in a file chooser. `--help` and `--version` run without opening JavaFX; unknown, duplicate or incomplete options fail with usage and exit status 2. The prior `host.properties View.fxml` invocation and the explicit `--launch host.properties [View.fxml]` form remain supported. The project-options form obtains worker tooling from the bundle; legacy launch settings retain their explicit tool paths.
+With explicit `--configuration` and `--settings`, use `--context` to select among several contexts and `--maven` to supply a fallback. That launch form obtains worker tooling from the bundle. `--launch host.properties [View.fxml]` and `host.properties View.fxml` retain the tool paths recorded in the properties. `--help` and `--version` run without opening JavaFX. Unknown or inconsistent options fail with usage and exit status 2.
 
-This slice is command-line launched. Finder project selection, file associations, install/update flows and remembered context selection remain follow-ups. There is no claim that double-clicking an unconfigured app opens a project.
+File associations and install/update flows remain follow-ups.
 
 ## Package boundaries and provenance
 

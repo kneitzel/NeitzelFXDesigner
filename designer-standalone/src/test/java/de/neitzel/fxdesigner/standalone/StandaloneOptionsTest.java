@@ -19,18 +19,20 @@ class StandaloneOptionsTest {
             .document()
             .toString());
     assertNotNull(StandaloneOptions.parse(List.of("host.properties", "View.fxml")).legacy());
+    assertNull(StandaloneOptions.parse(List.of()).document());
+    assertEquals("View.fxml", StandaloneOptions.parse(List.of("View.fxml")).document().toString());
+    assertNull(StandaloneOptions.parse(List.of("--configuration", "project/config.json")).settings());
   }
 
   @Test
   void rejectsAmbiguousAndIncompleteArguments() {
     for (var args :
         List.of(
-            List.<String>of(),
             List.of("--bad"),
             List.of("--launch"),
             List.of("--launch", "a", "--context", "b"),
             List.of("--launch", "a", "--launch", "b"),
-            List.of("--configuration", "a"),
+            List.of("--settings", "a"),
             List.of("--launch", "a", "one", "two")))
       assertThrows(IllegalArgumentException.class, () -> StandaloneOptions.parse(args));
   }

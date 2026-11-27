@@ -83,21 +83,24 @@ public final class LocalSettings implements HostServices.Runtimes {
             throw new ConfigurationException(
                 "RUNTIME_MISSING", "Configure " + role + " runtime: " + name);
           try {
-            home = home.toRealPath();
-            String suffix = System.getProperty("os.name").startsWith("Windows") ? ".exe" : "";
-            if (!Files.isExecutable(home.resolve("bin/java" + suffix))
-                || !Files.isExecutable(home.resolve("bin/javac" + suffix))) throw new IOException();
-            Properties release = new Properties();
-            try (var reader = Files.newBufferedReader(home.resolve("release"))) {
-              release.load(reader);
-            }
-            String version = release.getProperty("JAVA_VERSION", "").replace("\"", "");
-            int feature = Runtime.Version.parse(version).feature();
-            return new HostServices.RuntimeInstallation(home, feature);
+            return inspectJdk(home);
           } catch (IOException | IllegalArgumentException e) {
             throw new ConfigurationException(
                 "RUNTIME_INVALID", "Invalid JDK installation for " + role + ": " + name);
           }
         });
+  }
+
+  public static HostServices.RuntimeInstallation inspectJdk(Path home) throws IOException {
+    home = home.toRealPath();
+    String suffix = System.getProperty("os.name").startsWith("Windows") ? ".exe" : "";
+    if (!Files.isExecutable(home.resolve("bin/java" + suffix))
+        || !Files.isExecutable(home.resolve("bin/javac" + suffix))) throw new IOException("Full JDK required");
+    Properties release = new Properties();
+    try (var reader = Files.newBufferedReader(home.resolve("release"))) {
+      release.load(reader);
+    }
+    String version = release.getProperty("JAVA_VERSION", "").replace("\"", "");
+    return new HostServices.RuntimeInstallation(home, Runtime.Version.parse(version).feature());
   }
 }

@@ -79,7 +79,7 @@ export IDEA_HOME=/Applications/YourQualifiedIDE.app/Contents
 
 Das Plugin-ZIP liegt in `designer-intellij/build/distributions/`. Installiere es in IntelliJ über **Plugins → Install Plugin from Disk** und starte IntelliJ neu. Öffne anschließend **Find Action → Registry**, setze `embed.scene.builder` auf `false` und starte IntelliJ bei Bedarf erneut. Das eingebettete Scene Builder Plugin darf nicht gleichzeitig aktiv sein: beide laden konkurrierende JavaFX-Glass-/Kit-Toolkits in denselben IDE-Prozess. Lass die JavaFX-/FXML-Sprachunterstützung aktiviert. Die [IntelliJ-Anleitung](intellij.md) beschreibt den Host und seine Grenzen ausführlicher.
 
-Die Pfade zu lokalen JDKs und Worker-JARs gehören nur in ignorierte Laufzeitdateien. Vom Designer-Checkout aus kannst du den projektspezifischen Helfer verwenden:
+Wenn du eine FXML-Datei im **Neitzel Designer** öffnest, legt das Plugin die fehlenden lokalen Dateien im Kontaktbuch-Projekt an. Sind Kontext, JDK und Maven eindeutig, öffnet sich der Editor direkt. Bei mehreren passenden Optionen fragt der Designer nach der Auswahl. Die Pfade bleiben unter `.neitzel-fx-designer/`. Für eine manuelle Einrichtung kannst du vom Designer-Checkout aus den Helfer verwenden:
 
 ```sh
 python3 scripts/configure-library-example.py \

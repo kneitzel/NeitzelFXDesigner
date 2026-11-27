@@ -13,6 +13,7 @@ repositories {
 java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
 tasks.withType<JavaCompile>().configureEach { options.release.set(25) }
 val fxPlatform = if (System.getProperty("os.arch") == "aarch64") "mac-aarch64" else "mac"
+val workerTools by configurations.creating { isTransitive = false }
 dependencies {
     // Keep aligned with the Maven parent's compile-time-only processor.
     val lombok = "org.projectlombok:lombok:1.18.48"
@@ -32,6 +33,9 @@ dependencies {
     }
     testImplementation("junit:junit:4.13.2")
     testImplementation("de.neitzel.fxdesigner:designer-core:0.1.2-SNAPSHOT:tests")
+    listOf("target-tools", "contracts", "preview-api").forEach {
+        workerTools("de.neitzel.fxdesigner:designer-$it:$version")
+    }
 }
 intellijPlatform {
     pluginConfiguration {
@@ -41,6 +45,9 @@ intellijPlatform {
     instrumentCode = false
 }
 tasks.test { useJUnit(); jvmArgs("-Djava.awt.headless=true") }
+tasks.buildPlugin {
+    from(workerTools) { into("tools") }
+}
 
 tasks.test {
     listOf("designer.workflow.fixtures", "designer.repository", "designer.target.java").forEach { key ->
