@@ -34,7 +34,7 @@ python3 scripts/check-bootstrap.py --idea-home "$IDEA_HOME" --target-java-home "
 
 On macOS `IDEA_HOME` points to the IDE application's `Contents` directory. The current SDK check uses its macOS product-info layout; other platforms are not qualified. The command checks runtime artifact hashes, clean-builds/installs the Maven modules, tests the adapters, checks bytecode baselines, runs target linkage under the supplied target JDK, builds the plugin ZIP, runs the real Maven snapshot and target-preview fixtures, checks the connected workflow in both document adapters and native standalone Kit windows, and validates documentation. Real registered IntelliJ UI qualification is a separate command below. It resolves NeitzelLib from the Gitea Maven registry.
 
-Maven is pinned to **3.9.11** (Wrapper **3.3.4**); the separate IntelliJ build uses **Gradle 9.1.0** and IntelliJ Platform Gradle Plugin **2.20.1**. Wrapper distributions have pinned checksums. Shared-module-only validation is `./mvnw -B -ntp clean verify`; it does not qualify IntelliJ packaging. Plugin output is under `designer-intellij/build/distributions/`.
+The shared Maven build accepts **Maven 3.9.11 and newer Maven 3 versions**, including 3.10.x. The Maven Wrapper (**3.3.4**) uses Maven **3.9.11**. The separate IntelliJ build uses **Gradle 9.1.0** and IntelliJ Platform Gradle Plugin **2.20.1**. Wrapper distributions have pinned checksums. Run `./mvnw -B -ntp clean verify` to validate the shared modules. Plugin output is under `designer-intellij/build/distributions/`.
 
 The [Spring DI fixture](integration-fixtures/spring-di/README.md) qualifies
 application-owned dependency injection with FX 1.0.7. It has
