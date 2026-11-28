@@ -4,6 +4,12 @@ Start with an application that builds and runs without the editor. The [Person d
 
 ## Shared project configuration
 
+When you open FXML in a Maven project without `neitzel-fx-designer.json`, the Designer proposes a configuration for the owning reactor. It uses the declared Maven resource roots and profiles, the selected View, matching `examples.properties` entries and named Java modules. If several application modules, provider/profile combinations or launch modes fit, choose one in the setup dialog. Maven settings or inherited build conventions that the draft cannot infer can be reflected in the reviewed configuration.
+
+Review the JSON and select **Create configuration**. The same setup then creates missing local JDK and worker settings. Cancelling either step leaves the proposed files unwritten. Existing project and local files are preserved.
+
+If the View has no matching provider, **Create configuration and provider scaffold** adds editable templates and a README under `designer-preview-scaffold/` in the application module. Complete the sample Model and DI session before enabling the provider in Maven and running **Build and Refresh**.
+
 Commit `neitzel-fx-designer.json` at the Maven reactor root. This example selects a test-source preview provider:
 
 ```json

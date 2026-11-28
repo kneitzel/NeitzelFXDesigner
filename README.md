@@ -16,6 +16,8 @@ Configuration 1.0 schemas, context selection, local JDK mappings and draft proto
 
 Opening FXML in a configured application can create missing [local launch and runtime settings](docs/user-guide/projects.md#local-runtime-settings) in IntelliJ and the bundled standalone application. Setup tests cover automatic selection, ambiguity, cancellation and preservation of existing files.
 
+For Maven projects without a shared configuration, both hosts offer a [reviewable configuration draft](docs/user-guide/projects.md#shared-project-configuration) and optional preview-provider templates. Setup tests cover a profiled contact-book View, the modular Spring reactor and the scaffold flow.
+
 The shared [Build and Refresh workflow](docs/build-and-refresh.md) now builds isolated reactor copies and publishes immutable, leased snapshots, with explicit save approval and last-successful-build selection.
 
 The [preview API and target adapter](docs/preview-target-fixtures.md) are validated with real classpath and named-module NeitzelLib applications, including bindings, rendering, readiness and cleanup. Each preview session requires a fresh target JVM.

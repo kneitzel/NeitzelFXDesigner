@@ -37,12 +37,36 @@ public final class ProjectSetup {
   public static HostLaunch open(
       Path document, Path hostFile, Path configuration, Defaults defaults, Choice choice)
       throws Exception {
+    return open(document, hostFile, configuration, defaults, choice, null);
+  }
+
+  public static HostLaunch openDraft(
+      Path document, Path workspace, Path expected, Path existingHost, Defaults defaults,
+      Choice choice, ConfigurationDraft.Review review) throws Exception {
+    var draft = ConfigurationDraft.discover(document, workspace, choice);
+    Path configuration = draft.configuration();
+    if (expected != null) {
+      Path selected = expected.toAbsolutePath().normalize();
+      if (!Files.isSameFile(selected.getParent(), configuration.getParent())
+          || !selected.getFileName().equals(configuration.getFileName()))
+        throw new IOException("Designer project configuration belongs at " + configuration);
+    }
+    Path host = existingHost == null ? configuration.getParent().resolve(HOST_FILE) : existingHost;
+    if (Files.exists(configuration)) return open(document, host, configuration, defaults, choice);
+    if (!review.confirm(draft)) throw new CancellationException("Designer setup cancelled");
+    return open(document, host, configuration, defaults, choice, draft);
+  }
+
+  private static HostLaunch open(
+      Path document, Path hostFile, Path configuration, Defaults defaults, Choice choice,
+      ConfigurationDraft draft) throws Exception {
     var explicit = Files.exists(hostFile) ? HostLaunch.launchFiles(hostFile) : null;
-    if (explicit != null && Files.exists(explicit.settings())) return HostLaunch.load(hostFile);
+    if (draft == null && explicit != null && Files.exists(explicit.settings())) return HostLaunch.load(hostFile);
     if (explicit != null) configuration = explicit.configuration();
-    configuration = configuration.toRealPath();
+    configuration = draft == null ? configuration.toRealPath() : configuration.toAbsolutePath().normalize();
     Path reactor = configuration.getParent();
-    var contexts = ConfigurationFiles.load(configuration).contexts();
+    var contexts = (draft == null ? ConfigurationFiles.load(configuration)
+        : ConfigurationFiles.loadDraft(draft.json().getBytes(StandardCharsets.UTF_8))).contexts();
     Path runtimeFile = explicit == null ? hostFile.resolveSibling("runtimes.json") : explicit.settings();
     LocalSettings existing = Files.exists(runtimeFile) ? LocalSettings.load(runtimeFile) : null;
     String context = explicit == null ? null : explicit.context();
@@ -69,6 +93,7 @@ public final class ProjectSetup {
       launch.setProperty("tools", String.join(File.pathSeparator, tools.stream().map(Path::toString).toList()));
     }
 
+    byte[] runtimeData = null;
     if (existing == null) {
       var jdks = availableJdks(defaults);
       int buildJava = Math.max(TOOLS_JAVA, selected.buildJava());
@@ -84,10 +109,15 @@ public final class ProjectSetup {
       runtimes.withObject("/" + selected.targetRuntime()).put("target", target.toString());
       if (contexts.size() > 1)
         json.putObject("rememberedContexts").put(configuration.toRealPath().toUri().toString(), context);
-      byte[] bytes = json.toPrettyString().getBytes(StandardCharsets.UTF_8);
-      ConfigurationFiles.validate(bytes, "local-settings");
-      writeMissing(reactor, runtimeFile, bytes);
+      runtimeData = json.toPrettyString().getBytes(StandardCharsets.UTF_8);
+      ConfigurationFiles.validate(runtimeData, "local-settings");
     }
+    if (draft != null) {
+      draft.publish();
+      if (!draft.json().equals(Files.readString(configuration)))
+        return open(document, hostFile, configuration, defaults, choice);
+    }
+    if (runtimeData != null) writeMissing(reactor, runtimeFile, runtimeData);
     if (launch != null) {
       var writer = new StringWriter();
       launch.store(writer, "Local Neitzel FX Designer settings");
@@ -209,7 +239,7 @@ public final class ProjectSetup {
     return value.strip();
   }
 
-  private static void writeMissing(Path reactor, Path file, byte[] content) throws IOException {
+  static void writeMissing(Path reactor, Path file, byte[] content) throws IOException {
     Path normalized = file.toAbsolutePath().normalize();
     Path existing = normalized.getParent();
     while (!Files.exists(existing)) existing = existing.getParent();

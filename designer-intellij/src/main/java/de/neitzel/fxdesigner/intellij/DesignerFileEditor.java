@@ -6,6 +6,7 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.UserDataHolderBase;
 import com.intellij.openapi.vfs.VirtualFile;
 import de.neitzel.fxdesigner.kit.DesignerPane;
+import de.neitzel.fxdesigner.workflow.ConfigurationDraft;
 import java.awt.BorderLayout;
 import java.beans.*;
 import java.nio.file.*;
@@ -44,7 +45,7 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
             () -> {
               try {
                 ToolkitGate.check(project, file);
-                var launch = ProjectLaunch.load(project, file, this::setupChoice);
+                var launch = ProjectLaunch.load(project, file, this::setupChoice, this::reviewDraft);
                 SwingUtilities.invokeLater(
                     () -> {
                       if (disposed) return;
@@ -123,6 +124,22 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
           if (result == JOptionPane.OK_OPTION) choice.set((String) input.getEditor().getItem());
         });
     return choice.get();
+  }
+
+  private boolean reviewDraft(ConfigurationDraft draft) throws Exception {
+    var accepted = new java.util.concurrent.atomic.AtomicBoolean();
+    SwingUtilities.invokeAndWait(() -> {
+      if (disposed) return;
+      var text = new JTextArea(draft.reviewText(), 22, 76);
+      text.setEditable(false);
+      text.setCaretPosition(0);
+      String create = draft.scaffold().isEmpty() ? "Create configuration" : "Create configuration and provider scaffold";
+      Object[] buttons = {create, "Cancel"};
+      accepted.set(JOptionPane.showOptionDialog(panel, new JScrollPane(text),
+          "Set up Neitzel FX Designer", JOptionPane.OK_CANCEL_OPTION,
+          JOptionPane.PLAIN_MESSAGE, null, buttons, buttons[0]) == 0);
+    });
+    return accepted.get();
   }
 
   private void failed(Throwable error) {
