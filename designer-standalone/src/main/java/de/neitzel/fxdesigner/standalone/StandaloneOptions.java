@@ -98,7 +98,12 @@ public record StandaloneOptions(
   }
 
   private static Path toolsDirectory() throws java.net.URISyntaxException {
-    return Path.of(StandaloneOptions.class.getProtectionDomain().getCodeSource().getLocation().toURI())
-        .getParent().resolve("tools");
+    Path launcherDirectory = Path.of(StandaloneOptions.class.getProtectionDomain().getCodeSource().getLocation().toURI())
+        .getParent();
+    if (launcherDirectory.endsWith(Path.of("Contents", "app"))) {
+      Path bundleTools = launcherDirectory.resolveSibling("tools");
+      if (Files.isDirectory(bundleTools)) return bundleTools;
+    }
+    return launcherDirectory.resolve("tools");
   }
 }

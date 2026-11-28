@@ -4,13 +4,22 @@ The first packaging slice produces a relocatable macOS `NeitzelFXDesigner.app`, 
 
 ## Build and launch
 
-On the qualified macOS workstation, with JDK 25 and the recorded local NeitzelLib artifacts installed:
+On macOS with JDK 25, run from the repository root:
+
+```sh
+./mvnw -pl designer-standalone -am package
+open designer-standalone/target/app/NeitzelFXDesigner.app
+```
+
+The Maven `package` phase builds a runnable app image with `jpackage --type app-image`. It also runs during `verify` and `install`. Use `-Djpackage.skip=true` for a JAR-only build. Repeating the package step replaces the generated app in `designer-standalone/target/app/`. The app can be copied to another folder on the same platform and architecture.
+
+For a maintainer ZIP and file inventory, use the recorded NeitzelLib runtime artifacts:
 
 ```sh
 python3 scripts/package-standalone.py --java-home "$JAVA_HOME"
 ```
 
-The script verifies the runtime artifact baseline, builds/tests the standalone dependency reactor and target tooling, resolves production dependencies, creates a runtime with `jlink`, and builds the native app image with `jpackage`. It refuses to replace existing package outputs; use `--destination` for another output directory. Default output is `target/distribution/`.
+The script verifies the runtime artifact baseline, then builds the app image through Maven. It copies the app, writes the file inventory and creates a ZIP in `target/distribution/`. It refuses to replace existing distribution outputs. Use `--destination` to select another directory.
 
 Launch the bundled executable directly, including from an IDE external-tool command:
 
@@ -32,7 +41,7 @@ File associations and install/update flows remain follow-ups.
 
 The launcher manifest orders the patched shared Kit classes before upstream Kit. Production JARs retain their embedded license/notice resources, the app includes `THIRD-PARTY-NOTICES.md`, and the linked JDK retains its legal files. The package inventory records the source commit and dirty-tree flag, JDK release metadata, architecture and every bundled file hash. It identifies the source and contents of the packaged build.
 
-`jpackage` adds nested input JARs to its generated host classpath. Worker tools are therefore copied to `Contents/app/tools` after launcher creation; an assembly assertion rejects leaked tool paths. The host package includes no IntelliJ SDK, target application library or test JARs. Target tools, contracts and preview API are supplied separately to the target JVM, which resolves application dependencies from the immutable build snapshot.
+Maven passes the worker JARs to `jpackage` as additional bundle content under `Contents/tools`, outside the host launcher classpath. Target tools, contracts and preview API are supplied separately to the target JVM, which resolves application dependencies from the immutable build snapshot.
 
 The application reports version `0.1.2-SNAPSHOT`. The macOS bundle uses numeric version `1.0` because this JDK's `jpackage` rejects a zero leading version component. The archive has no Developer ID signature or notarization. Application building still requires its configured JDK, Maven and dependency access; bundling the designer does not make builds offline.
 

@@ -58,7 +58,7 @@ Lombok on its runtime classpath.
 
 ## Run the minimal hosts
 
-For a bundled runtime and native standalone launcher, see [packaging and automated qualification](docs/standalone-distribution.md). The commands below remain development launchers.
+On macOS, build the standalone app image with `./mvnw -pl designer-standalone -am package`. Open `designer-standalone/target/app/NeitzelFXDesigner.app` to run it with its bundled Java runtime. See [packaging and automated qualification](docs/standalone-distribution.md) for launcher options and the maintainer ZIP workflow. The commands below launch the development fixtures.
 
 After the full build, launch a disposable fixture with either command; add `--mode modulepath` for named modules:
 
