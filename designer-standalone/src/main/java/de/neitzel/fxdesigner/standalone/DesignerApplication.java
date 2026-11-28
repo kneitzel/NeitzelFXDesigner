@@ -1,6 +1,7 @@
 package de.neitzel.fxdesigner.standalone;
 
 import de.neitzel.fxdesigner.kit.DesignerPane;
+import de.neitzel.fxdesigner.workflow.ConfigurationDraft;
 import de.neitzel.fxdesigner.workflow.HostLaunch;
 import java.nio.file.Path;
 import java.util.List;
@@ -34,7 +35,7 @@ public final class DesignerApplication extends Application {
       file = selected.toPath();
     }
     try {
-      launch = options.load(file, (question, candidates) -> setupChoice(question, candidates));
+      launch = options.load(file, DesignerApplication::setupChoice, DesignerApplication::reviewDraft);
       open(stage, file);
     } catch (Exception setup) {
       if (host != null) host.close();
@@ -101,6 +102,20 @@ public final class DesignerApplication extends Application {
     dialog.getDialogPane().getButtonTypes().setAll(ok, javafx.scene.control.ButtonType.CANCEL);
     dialog.setResultConverter(button -> button == ok ? input.getEditor().getText() : null);
     return dialog.showAndWait().orElse(null);
+  }
+
+  private static boolean reviewDraft(ConfigurationDraft draft) {
+    var dialog = new javafx.scene.control.Dialog<javafx.scene.control.ButtonType>();
+    dialog.setTitle("Set up Neitzel FX Designer");
+    var text = new javafx.scene.control.TextArea(draft.reviewText());
+    text.setEditable(false);
+    text.setPrefSize(720, 480);
+    dialog.getDialogPane().setContent(text);
+    var create = new javafx.scene.control.ButtonType(draft.scaffold().isEmpty()
+        ? "Create configuration" : "Create configuration and provider scaffold",
+        javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+    dialog.getDialogPane().getButtonTypes().setAll(create, javafx.scene.control.ButtonType.CANCEL);
+    return dialog.showAndWait().filter(create::equals).isPresent();
   }
 
   private CompletableFuture<Void> navigate(

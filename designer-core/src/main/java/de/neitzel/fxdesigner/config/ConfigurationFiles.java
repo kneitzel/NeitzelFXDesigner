@@ -71,7 +71,14 @@ public final class ConfigurationFiles {
   }
 
   public static DesignerConfiguration load(Path file) {
-    JsonNode root = read(file, "configuration");
+    return model(read(file, "configuration"));
+  }
+
+  public static DesignerConfiguration loadDraft(byte[] draft) {
+    return model(validate(draft, "configuration"));
+  }
+
+  private static DesignerConfiguration model(JsonNode root) {
     var contexts = new TreeMap<String, Context>();
     root.get("contexts")
         .fields()

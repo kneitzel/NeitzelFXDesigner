@@ -1,6 +1,7 @@
 package de.neitzel.fxdesigner.standalone;
 
 import de.neitzel.fxdesigner.config.*;
+import de.neitzel.fxdesigner.workflow.ConfigurationDraft;
 import de.neitzel.fxdesigner.workflow.HostLaunch;
 import de.neitzel.fxdesigner.workflow.ProjectSetup;
 import java.nio.file.*;
@@ -80,7 +81,7 @@ public record StandaloneOptions(
     return new HostLaunch(configuration, selected, maven, tools, LocalSettings.load(settings));
   }
 
-  HostLaunch load(Path file, ProjectSetup.Choice choice) throws Exception {
+  HostLaunch load(Path file, ProjectSetup.Choice choice, ConfigurationDraft.Review review) throws Exception {
     if (settings != null) return load();
     Path config = configuration;
     if (legacy != null && Files.isRegularFile(legacy)) config = HostLaunch.configurationPath(legacy);
@@ -89,10 +90,11 @@ public record StandaloneOptions(
       Path candidate = directory.resolve(ProjectSetup.CONFIGURATION);
       if (Files.isRegularFile(candidate)) config = candidate;
     }
-    if (config == null) throw new IllegalArgumentException("No Designer project configuration found for " + file);
+    var defaults = new ProjectSetup.Defaults(toolsDirectory(), null, List.of());
+    if (config == null || !Files.exists(config))
+      return ProjectSetup.openDraft(file, null, config, legacy, defaults, choice, review);
     Path hostFile = legacy == null ? config.toRealPath().getParent().resolve(ProjectSetup.HOST_FILE) : legacy;
-    return ProjectSetup.open(file, hostFile, config,
-        new ProjectSetup.Defaults(toolsDirectory(), null, List.of()), choice);
+    return ProjectSetup.open(file, hostFile, config, defaults, choice);
   }
 
   private static Path toolsDirectory() throws java.net.URISyntaxException {

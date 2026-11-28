@@ -23,6 +23,8 @@ Open an FXML resource and choose **Neitzel Designer**. If the application has a 
 
 In a workspace containing several projects, the Designer starts its search at the opened FXML file and writes the local files in the owning application. If you cancel a choice, you can reopen the FXML editor to retry. See [project configuration](projects.md#local-runtime-settings) for manual overrides.
 
+When the shared configuration is missing, the editor offers a [Maven-based configuration draft and optional provider scaffold](projects.md#shared-project-configuration) before it writes anything.
+
 The ordinary IntelliJ XML editor stays available. Inside the shared designer, Source/Design/Split refer to its own presentation modes of that same native Document. Select **Build and Refresh** to activate an application snapshot.
 
 Use normal IntelliJ Save and Undo/Redo, the shared actions, or the Edit menu. Supported designer changes are one native command. Problems and source annotations refer to the current FXML; Alt+Enter offers the same bounded fixes as the shared panel. Opening a Component selects its existing tab or creates one, leaving the parent open. Multiple project/editor lifetimes remain separately owned, and closing one editor disposes its workers without closing other previews.

@@ -22,7 +22,7 @@ Launch the bundled executable directly, including from an IDE external-tool comm
   /project/app/src/main/resources/example/Person.fxml
 ```
 
-For automatic setup, pass only the FXML path or select it in the file chooser. The Designer finds the application's `neitzel-fx-designer.json` and creates missing files under `.neitzel-fx-designer/`. You can also pass `--configuration` alone to select the application configuration explicitly. The Designer asks for settings it cannot infer. The active context appears in the window title and Component navigation inherits it.
+For automatic setup, pass only the FXML path or select it in the file chooser. The Designer finds the application's configuration or offers a [Maven-based draft](user-guide/projects.md#shared-project-configuration). After confirmation it creates the shared configuration and any missing local settings. You can pass `--configuration` alone to select the application configuration explicitly. The active context appears in the window title and Component navigation inherits it.
 
 With explicit `--configuration` and `--settings`, use `--context` to select among several contexts and `--maven` to supply a fallback. That launch form obtains worker tooling from the bundle. `--launch host.properties [View.fxml]` and `host.properties View.fxml` retain the tool paths recorded in the properties. `--help` and `--version` run without opening JavaFX. Unknown or inconsistent options fail with usage and exit status 2.
 
