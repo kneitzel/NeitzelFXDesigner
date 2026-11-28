@@ -80,7 +80,8 @@
             <goals><goal>enforce</goal></goals>
             <configuration>
               <rules>
-                <requireMavenVersion><version>[3.9.11,3.9.12)</version></requireMavenVersion>
+                <!-- Keep Maven 4 prereleases outside the supported Maven 3 range. -->
+                <requireMavenVersion><version>[3.9.11,4.0.0-alpha)</version></requireMavenVersion>
                 <requireJavaVersion><version>[25,)</version></requireJavaVersion>
               </rules>
             </configuration>
