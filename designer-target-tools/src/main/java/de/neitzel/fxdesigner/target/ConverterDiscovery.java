@@ -182,10 +182,10 @@ final class ConverterDiscovery {
   /**
    * Builds the compatibility result for the candidate converter.
    *
-   * @param n instance of {@code String} used for result
-   * @param s instance of {@code String} used for result
-   * @param r instance of {@code String} used for result
-   * @return the completed BindingMetadata.Converter associated with this request
+   * @param n binary name identifying the converter
+   * @param s compatibility status for the requested binding direction
+   * @param r explanation for the reported compatibility status
+   * @return converter metadata containing its binary name, compatibility status and explanation
    */
   private static BindingMetadata.Converter result(String n, String s, String r) {
     return new BindingMetadata.Converter(n, s, r);

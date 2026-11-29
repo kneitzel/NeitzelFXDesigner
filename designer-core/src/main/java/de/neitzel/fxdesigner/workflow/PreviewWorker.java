@@ -89,7 +89,7 @@ public final class PreviewWorker implements AutoCloseable {
    *
    * @param tools worker tool artifacts supplied to the target JVM
    * @param log consumer
-   * @throws Exception if the requested preview worker operation fails
+   * @throws Exception if the target cannot be started or has exited since the previous operation
    */
   public void ensureStarted(List<Path> tools, Consumer<String> log) throws Exception {
     if (!started) {

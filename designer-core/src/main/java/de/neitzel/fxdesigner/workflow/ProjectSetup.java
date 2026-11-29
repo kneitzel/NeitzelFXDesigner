@@ -55,8 +55,8 @@ public final class ProjectSetup {
      *
      * @param question setup decision presented to the user before opening the project
      * @param candidates eligible alternatives in the current selection
-     * @return text produced for choice
-     * @throws Exception if the requested choice operation fails
+     * @return candidate selected by the user, or null when the host cancels
+     * @throws Exception if the host cannot present the question or obtain a selection
      */
     String ask(String question, List<String> candidates) throws Exception;
   }

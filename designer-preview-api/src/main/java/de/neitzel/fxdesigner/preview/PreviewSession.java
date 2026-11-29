@@ -33,7 +33,7 @@ public interface PreviewSession<M, C> extends AutoCloseable {
 
   /**
    * Release owned services/timers/listeners. Called once on FX, including load/readiness failure.
-   * @throws Exception if the requested preview session operation fails
+   * @throws Exception if the provider cannot release resources owned by the preview session
    */
   @Override
   void close() throws Exception;
