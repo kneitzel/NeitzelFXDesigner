@@ -205,6 +205,13 @@ public class I18nStringEditor extends PropertyEditor {
         updateMenuItems();
     }
 
+    /**
+     * Reuses the editor for a newly selected property and restores its initial editing modes.
+     *
+     * @param propMeta metadata of the newly selected string property
+     * @param selectedClasses component classes participating in the inspector selection
+     * @param multiLineSupported whether the property can be edited in a text area
+     */
     public void reset(ValuePropertyMetadata propMeta, Set<Class<?>> selectedClasses, boolean multiLineSupported) {
         super.reset(propMeta, selectedClasses);
         this.multiLineSupported = multiLineSupported;
