@@ -8,9 +8,9 @@ import javafx.scene.layout.Region;
 /** Host-owned pixels only; never loads an application control into the host runtime. */
 public final class SnapshotRegion extends Region {
   /** Observable caption exposed to JavaFX bindings. */
-  private final StringProperty caption = new SimpleStringProperty(this, "caption", "");
+  private final StringProperty componentCaption = new SimpleStringProperty(this, "caption", "");
   /** Observable positioning of target pixels within the host region. */
-  private final ObjectProperty<javafx.geometry.Pos> alignment =
+  private final ObjectProperty<javafx.geometry.Pos> contentAlignment =
       new SimpleObjectProperty<>(this, "alignment", javafx.geometry.Pos.TOP_LEFT);
 
   /**
@@ -19,7 +19,7 @@ public final class SnapshotRegion extends Region {
    * @return current value of the alignment property
    */
   public javafx.geometry.Pos getAlignment() {
-    return alignment.get();
+    return contentAlignment.get();
   }
 
   /**
@@ -28,7 +28,7 @@ public final class SnapshotRegion extends Region {
    * @param value new alignment value
    */
   public void setAlignment(javafx.geometry.Pos value) {
-    alignment.set(value);
+    contentAlignment.set(value);
   }
 
   /**
@@ -37,7 +37,7 @@ public final class SnapshotRegion extends Region {
    * @return alignment
    */
   public ObjectProperty<javafx.geometry.Pos> alignmentProperty() {
-    return alignment;
+    return contentAlignment;
   }
 
   /** Layout measurements captured for the rendered target. */
@@ -143,7 +143,7 @@ public final class SnapshotRegion extends Region {
    * @return current value of the caption property
    */
   public String getCaption() {
-    return caption.get();
+    return componentCaption.get();
   }
 
   /**
@@ -152,7 +152,7 @@ public final class SnapshotRegion extends Region {
    * @param value new caption value
    */
   public void setCaption(String value) {
-    caption.set(value);
+    componentCaption.set(value);
   }
 
   /**
@@ -161,7 +161,7 @@ public final class SnapshotRegion extends Region {
    * @return caption
    */
   public StringProperty captionProperty() {
-    return caption;
+    return componentCaption;
   }
 
   /**

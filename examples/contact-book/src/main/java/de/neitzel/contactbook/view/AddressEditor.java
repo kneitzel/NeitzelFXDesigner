@@ -14,7 +14,7 @@ import javafx.scene.layout.VBox;
 public class AddressEditor extends VBox {
 
     /** Application model exposed to the view. */
-    private final ObjectProperty<Object> model = new SimpleObjectProperty<>(this, "model");
+    private final ObjectProperty<Object> boundModel = new SimpleObjectProperty<>(this, "model");
 
     /** Button used to control remove address button. */
     @FXML
@@ -32,7 +32,7 @@ public class AddressEditor extends VBox {
     public void initialize() {
         removeAddressButton.setVisible(false);
         removeAddressButton.setManaged(false);
-        model.addListener((observable, oldModel, newModel) -> {
+        boundModel.addListener((observable, oldModel, newModel) -> {
             address = (Address) newModel;
             updateRemoveButton();
         });
@@ -44,7 +44,7 @@ public class AddressEditor extends VBox {
      * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Object> modelProperty() {
-        return model;
+        return boundModel;
     }
 
     /**
@@ -53,7 +53,7 @@ public class AddressEditor extends VBox {
      * @return model attached to this component
      */
     public Object getModel() {
-        return model.get();
+        return boundModel.get();
     }
 
     /**
@@ -62,7 +62,7 @@ public class AddressEditor extends VBox {
      * @param model application model exposed to the view
      */
     public void setModel(Object model) {
-        this.model.set(model);
+        boundModel.set(model);
     }
 
     /** Removes the address from its owning contact. */

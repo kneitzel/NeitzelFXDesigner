@@ -32,7 +32,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
     private static final Pattern NATIONAL_NUMBER = Pattern.compile("[0-9\\s/().-]+");
 
     /** Application model exposed to the view. */
-    private final ObjectProperty<Object> model = new SimpleObjectProperty<>(this, "model");
+    private final ObjectProperty<Object> boundModel = new SimpleObjectProperty<>(this, "model");
 
     /** Combo box used to edit country choice. */
     @FXML
@@ -133,7 +133,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
      * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Object> modelProperty() {
-        return model;
+        return boundModel;
     }
 
     /**
@@ -142,7 +142,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
      * @return model attached to this component
      */
     public Object getModel() {
-        return model.get();
+        return boundModel.get();
     }
 
     /**
@@ -151,7 +151,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
      * @param model application model exposed to the view
      */
     public void setModel(Object model) {
-        this.model.set(model);
+        boundModel.set(model);
     }
 
     /** Removes the current phone entry from its owning contact. */
