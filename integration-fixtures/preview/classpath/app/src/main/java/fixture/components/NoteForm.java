@@ -10,16 +10,16 @@ public class NoteForm extends javafx.scene.layout.VBox {
   /**
    * Exposes the observable model property for JavaFX bindings.
    *
-   * @return application model exposed to the view
+   * @return observable model reference used by JavaFX bindings
    */
   public javafx.beans.property.ObjectProperty<Object> modelProperty() {
     return model;
   }
 
   /**
-   * Returns current value of the model property.
+   * Returns model attached to this component.
    *
-   * @return current value of the model property
+   * @return model attached to this component
    */
   public Object getModel() {
     return model.get();

@@ -25,10 +25,10 @@ public record DesignerConfiguration(String schemaVersion, Map<String, Context> c
    * @param sourceSet production or test sources containing the preview provider
    * @param module Maven or Java module selected for the operation
    * @param provider preview provider selected for the application
-   * @param defaultExample default example
-   * @param examples examples in declaration order
-   * @param requestTimeoutSeconds request timeout seconds
-   * @param readinessTimeoutSeconds readiness timeout seconds
+   * @param defaultExample preview example selected when the user has made no explicit choice
+   * @param examples available application preview examples
+   * @param requestTimeoutSeconds maximum seconds to wait for a worker response
+   * @param readinessTimeoutSeconds maximum seconds to wait for the target preview to become ready
    */
   public record Preview(
       String sourceSet,
@@ -44,8 +44,8 @@ public record DesignerConfiguration(String schemaVersion, Map<String, Context> c
      * @param sourceSet production or test sources containing the preview provider
      * @param module Maven or Java module selected for the operation
      * @param provider preview provider selected for the application
-     * @param defaultExample default example
-     * @param examples examples in declaration order
+     * @param defaultExample preview example selected when the user has made no explicit choice
+     * @param examples available application preview examples
      */
     public Preview(
         String sourceSet,
@@ -62,10 +62,10 @@ public record DesignerConfiguration(String schemaVersion, Map<String, Context> c
      * @param sourceSet production or test sources containing the preview provider
      * @param module Maven or Java module selected for the operation
      * @param provider preview provider selected for the application
-     * @param defaultExample default example
-     * @param examples examples in declaration order
-     * @param requestTimeoutSeconds request timeout seconds
-     * @param readinessTimeoutSeconds readiness timeout seconds
+     * @param defaultExample preview example selected when the user has made no explicit choice
+     * @param examples available application preview examples
+     * @param requestTimeoutSeconds maximum seconds to wait for a worker response
+     * @param readinessTimeoutSeconds maximum seconds to wait for the target preview to become ready
      */
     public Preview {
       if (requestTimeoutSeconds == 0) requestTimeoutSeconds = 30;
@@ -106,12 +106,12 @@ public record DesignerConfiguration(String schemaVersion, Map<String, Context> c
    * @param applicationModule Maven module containing the application
    * @param mavenProfiles Maven profiles enabled for this context
    * @param launchMode classpath or module-path launch arrangement
-   * @param buildRuntime build runtime
-   * @param targetRuntime target runtime
-   * @param buildJava build Java
-   * @param targetJava target Java
+   * @param buildRuntime logical name of the runtime used for the Maven build
+   * @param targetRuntime logical name of the runtime executing application code
+   * @param buildJava Java feature required for the build role
+   * @param targetJava Java feature required for the preview role
    * @param requiredCapabilities required capabilities in the selected set
-   * @param preview preview
+   * @param preview application preview configuration or session associated with the request
    * @param modulePath entries used to resolve named modules
    */
   public record Context(
@@ -131,12 +131,12 @@ public record DesignerConfiguration(String schemaVersion, Map<String, Context> c
      * @param applicationModule Maven module containing the application
      * @param mavenProfiles Maven profiles enabled for this context
      * @param launchMode classpath or module-path launch arrangement
-     * @param buildRuntime build runtime
-     * @param targetRuntime target runtime
-     * @param buildJava build Java
-     * @param targetJava target Java
+     * @param buildRuntime logical name of the runtime used for the Maven build
+     * @param targetRuntime logical name of the runtime executing application code
+     * @param buildJava Java feature required for the build role
+     * @param targetJava Java feature required for the preview role
      * @param requiredCapabilities required capabilities in the selected set
-     * @param preview preview
+     * @param preview application preview configuration or session associated with the request
      * @param modulePath entries used to resolve named modules
      */
     public Context {

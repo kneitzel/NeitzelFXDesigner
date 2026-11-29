@@ -33,7 +33,7 @@ public record StandaloneOptions(
    * Parses launcher options and rejects incompatible or incomplete arguments.
    *
    * @param args command-line arguments
-   * @return parsed standalone options
+   * @return parsed representation of the supplied input
    */
   public static StandaloneOptions parse(List<String> args) {
     if (args.size() == 2 && !args.get(0).startsWith("--"))
@@ -80,7 +80,7 @@ public record StandaloneOptions(
    *
    * @param values values forming the operation's input
    * @param key lookup key
-   * @return location or property path to resolve
+   * @return path resolved for the selected declaration
    */
   private static Path path(Map<String, String> values, String key) {
     return values.containsKey(key) ? Path.of(values.get(key)).toAbsolutePath().normalize() : null;
@@ -90,7 +90,7 @@ public record StandaloneOptions(
    * Loads the selected context and resolves the worker tools for standalone use.
    *
    * @return loaded host launch
-   * @throws Exception if load cannot complete
+   * @throws Exception if the requested standalone options operation fails
    */
   public HostLaunch load() throws Exception {
     if (legacy != null) return HostLaunch.load(legacy);
@@ -114,10 +114,10 @@ public record StandaloneOptions(
    * Loads the selected context and resolves the worker tools for standalone use.
    *
    * @param file file read or updated by the operation
-   * @param choice choice
-   * @param review review
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @param review host callback that obtains consent before writing proposed project files
    * @return loaded host launch
-   * @throws Exception if load cannot complete
+   * @throws Exception if the requested standalone options operation fails
    */
   HostLaunch load(Path file, ProjectSetup.Choice choice, ConfigurationDraft.Review review) throws Exception {
     if (settings != null) return load();
@@ -138,8 +138,8 @@ public record StandaloneOptions(
   /**
    * Locates the worker tools next to packaged app content or development classes.
    *
-   * @return directory containing the three preview worker JARs
-   * @throws java.net.URISyntaxException if the tools directory operation fails
+   * @return directory containing the worker tools for this host
+   * @throws java.net.URISyntaxException if the standalone options operation fails
    */
   private static Path toolsDirectory() throws java.net.URISyntaxException {
     Path launcherDirectory = Path.of(StandaloneOptions.class.getProtectionDomain().getCodeSource().getLocation().toURI())

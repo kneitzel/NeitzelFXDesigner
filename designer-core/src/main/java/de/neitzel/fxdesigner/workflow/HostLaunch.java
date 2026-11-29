@@ -32,7 +32,7 @@ public record HostLaunch(
    *
    * @param file file read or updated by the operation
    * @return loaded host launch
-   * @throws Exception if load cannot complete
+   * @throws Exception if the requested host launch operation fails
    */
   public static HostLaunch load(Path file) throws Exception {
     var launch = launchFiles(file);
@@ -52,7 +52,7 @@ public record HostLaunch(
    * Resolves the shared configuration named by a host launch file.
    *
    * @param file file read or updated by the operation
-   * @return configuration path (filesystem path)
+   * @return location of the shared designer configuration
    * @throws IOException if reading or writing the required data fails
    */
   public static Path configurationPath(Path file) throws IOException {
@@ -78,7 +78,7 @@ public record HostLaunch(
    * Collects the launch inputs and resolves relative paths.
    *
    * @param file file read or updated by the operation
-   * @return launch files result
+   * @return the launch inputs and resolves relative paths
    * @throws IOException if reading or writing the required data fails
    */
   static LaunchFiles launchFiles(Path file) throws IOException {

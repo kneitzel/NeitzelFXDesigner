@@ -11,12 +11,12 @@ final class ReferenceEditor extends VBox {
    *
    * @param source FXML source containing the declaration
    * @param label label shown to the user
-   * @param change change
+   * @param change proposed edit and its associated revision
    * @param validate whether validate applies
    */
   record Intent(String source, String label, ReferenceDocument.Change change, boolean validate) {}
 
-  /** Clipboard used by reference editor. */
+  /** Immutable source fragment retained for a structural paste. */
   private static ReferenceDocument.Clip clipboard;
   /** List view used to display nodes. */
   private final ListView<ReferenceDocument.Entry> nodes = new ListView<>();
@@ -26,13 +26,13 @@ final class ReferenceEditor extends VBox {
   private final Label status = new Label();
   /** Location or declaration from which the value was obtained. */
   private final String origin;
-  /** Edit used by reference editor. */
+  /** Change to submit to the source owner. */
   private final Consumer<Intent> edit;
   /** Source document involved in the operation. */
   private ReferenceDocument document;
   /** Input source for the operation. */
   private String source = "";
-  /** Action status used by reference editor. */
+  /** Status text associated with the last structural action. */
   private String actionStatus = "";
   /** Whether loading applies. */
   private boolean loading;
@@ -41,7 +41,7 @@ final class ReferenceEditor extends VBox {
    * Initializes reference editor with origin and edit.
    *
    * @param origin location or declaration from which the value was obtained
-   * @param edit edit
+   * @param edit change to submit to the source owner
    */
   ReferenceEditor(String origin, Consumer<Intent> edit) {
     super(5);
@@ -111,7 +111,7 @@ final class ReferenceEditor extends VBox {
    *
    * @param text text to read or replace
    * @param action operation to execute on the required thread
-   * @return button result
+   * @return action control or its lookup identifier
    */
   private Button button(String text, Runnable action) {
     var b = new Button(text);

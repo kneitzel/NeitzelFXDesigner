@@ -24,7 +24,7 @@ public class ContactBookApp extends Application {
     /**
      * Supplies the example contacts for the application.
      *
-     * @return sample (contact book)
+     * @return the example contacts for the application
      */
     public static ContactBook sample() {
         ContactBook book = new ContactBook();

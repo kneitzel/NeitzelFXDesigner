@@ -2,13 +2,13 @@ package de.neitzel.fxdesigner.config;
 
 /** A tooling setup failure; never a reason to close or disable a source document. */
 public final class ConfigurationException extends RuntimeException {
-  /** Code used by configuration exception. */
+  /** Machine-readable diagnostic category. */
   private final String code;
 
   /**
    * Describes the failure and retains the diagnostic information supplied by the caller.
    *
-   * @param code code
+   * @param code machine-readable diagnostic category
    * @param message message delivered to the caller
    */
   public ConfigurationException(String code, String message) {
@@ -17,9 +17,9 @@ public final class ConfigurationException extends RuntimeException {
   }
 
   /**
-   * Returns code.
+   * Returns machine-readable diagnostic category.
    *
-   * @return code
+   * @return machine-readable diagnostic category
    */
   public String code() {
     return code;

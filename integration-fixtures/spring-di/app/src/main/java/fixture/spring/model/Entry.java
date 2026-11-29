@@ -4,7 +4,7 @@ package fixture.spring.model;
 public final class Entry {
   /** Name used for lookup or display. */
   private String name;
-  /** Detail used by entry. */
+  /** Detail element of the selected fixture entry. */
   private Entry detail;
 
   /**
@@ -31,16 +31,16 @@ public final class Entry {
   public void setName(String name) { this.name = name; }
 
   /**
-   * Returns detail.
+   * Returns detail element of the selected fixture entry.
    *
-   * @return detail
+   * @return detail element of the selected fixture entry
    */
   public Entry getDetail() { return detail; }
 
   /**
    * Updates the detail.
    *
-   * @param detail detail
+   * @param detail detail element of the selected fixture entry
    */
   public void setDetail(Entry detail) { this.detail = detail; }
 }

@@ -78,7 +78,7 @@ public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
    *
    * @param type declared type or category
    * @param id identifier used to locate the requested entry
-   * @param position position
+   * @param position insertion position within the destination
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void insert(String type, String id, int position) throws Exception {
@@ -97,8 +97,8 @@ public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
   /**
    * Selects the viewer or other target addressed by the editor action.
    *
-   * @param button button
-   * @param current current
+   * @param button action control or its lookup identifier
+   * @param current state observed at the time of the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void target(String button, String current) throws Exception {
@@ -118,7 +118,7 @@ public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
   /**
    * Checks that the invalid viewer-reference edit is rejected.
    *
-   * @param invalid invalid
+   * @param invalid input expected to fail validation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void assertRejected(String invalid) throws Exception {

@@ -16,8 +16,8 @@ public final class ProjectionHostChecks {
    * Runs the supplied operation on the JavaFX application thread.
    *
    * @param <T> type of value produced or consumed
-   * @param task task
-   * @return FX result
+   * @param task work to execute on the selected thread
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static <T> T fx(Callable<T> task) throws Exception {
@@ -36,7 +36,7 @@ public final class ProjectionHostChecks {
   /**
    * Waits for the observed condition within the test's deadline.
    *
-   * @param test test
+   * @param test condition to await or fixture used for this check
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void await(Callable<Boolean> test) throws Exception {
@@ -60,7 +60,7 @@ public final class ProjectionHostChecks {
   /**
    * Obtains the source text used for the current verification.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @return input source for the operation
    */
   private static TextArea source(DesignerPane pane) {
@@ -70,9 +70,9 @@ public final class ProjectionHostChecks {
   /**
    * Finds the object declaration selected by the check.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param id identifier used to locate the requested entry
-   * @return object (fxom instance)
+   * @return instance whose state or signature is inspected
    */
   private static FXOMInstance object(DesignerPane pane, String id) {
     return (FXOMInstance) new FXOMFxIdIndex(pane.kit().editor().getFxomDocument()).lookup(id);
@@ -81,7 +81,7 @@ public final class ProjectionHostChecks {
   /**
    * Activates the requested control.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param text text to read or replace
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -122,8 +122,8 @@ public final class ProjectionHostChecks {
    *
    * @param node node being inspected or manipulated
    * @param type declared type or category
-   * @param dx dx
-   * @param dy dy
+   * @param dx horizontal movement in screen coordinates
+   * @param dy vertical movement in screen coordinates
    * @param down whether down applies
    */
   private static void mouse(
@@ -140,10 +140,10 @@ public final class ProjectionHostChecks {
    *
    * @param node node being inspected or manipulated
    * @param type declared type or category
-   * @param dx dx
-   * @param dy dy
+   * @param dx horizontal movement in screen coordinates
+   * @param dy vertical movement in screen coordinates
    * @param down whether down applies
-   * @param receiver receiver
+   * @param receiver instance receiving the reflected method invocation
    */
   private static void mouse(
       javafx.scene.Node node,
@@ -183,7 +183,7 @@ public final class ProjectionHostChecks {
   /**
    * Resizes the host workspace before checking its layout.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static void resizeWorkspace(DesignerPane pane) throws Exception {
@@ -208,10 +208,10 @@ public final class ProjectionHostChecks {
   /**
    * Moves a workspace divider using a mouse drag.
    *
-   * @param pane designer surface used by the operation
-   * @param split split
+   * @param pane running designer pane containing the controls to exercise
+   * @param split divider or branch selected for adjustment
    * @param index zero-based position in the selection
-   * @param distance distance
+   * @param distance distance to move the selected fixture control
    */
   private static void dragDivider(DesignerPane pane, SplitPane split, int index, double distance) {
     boolean vertical = split.getOrientation() == javafx.geometry.Orientation.VERTICAL;
@@ -244,7 +244,7 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Component properties shown for a standard control} and {@code Component properties missing}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param id identifier used to locate the requested entry
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -277,7 +277,7 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Native resize handles missing} and {@code Resize must preserve real Component declaration}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -373,7 +373,7 @@ public final class ProjectionHostChecks {
   /**
    * Selects the binding tab used by this verification.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param name name used for lookup or display
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -396,7 +396,7 @@ public final class ProjectionHostChecks {
   /**
    * Finds the input used to configure a direct binding.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param field field addressed by the declaration
    * @param value value supplied to the operation
    * @throws Exception if the fixture cannot be prepared or executed
@@ -412,7 +412,7 @@ public final class ProjectionHostChecks {
   /**
    * Selects the direct declaration in the binding inspector.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param control control referenced by the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -435,7 +435,7 @@ public final class ProjectionHostChecks {
    * Reads the direct binding declarations from the fixture source.
    *
    * @param text text to read or replace
-   * @return direct declarations (ordered entries)
+   * @return the direct binding declarations from the fixture source
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static List<org.w3c.dom.Element> directDeclarations(String text) throws Exception {
@@ -459,7 +459,7 @@ public final class ProjectionHostChecks {
    * Reads the authoritative host document after an editor action.
    *
    * @param doc document session
-   * @return document text result
+   * @return the authoritative host document after an editor action
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static String documentText(DocumentSession doc) throws Exception {
@@ -469,7 +469,7 @@ public final class ProjectionHostChecks {
   /**
    * Reads the validation status shown by the binding inspector.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param text text to read or replace
    * @return whether the binding status condition holds
    * @throws Exception if the fixture cannot be prepared or executed
@@ -481,9 +481,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Existing Converter changed} and {@code Validation altered source}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void converterEdits(DesignerPane pane, DocumentSession document, String full)
@@ -567,9 +567,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Create binding failed} and {@code Binding save changed source}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void directBindingEdits(DesignerPane pane, DocumentSession document, String full)
@@ -708,7 +708,7 @@ public final class ProjectionHostChecks {
   /**
    * Finds the field used to configure a computed binding.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param field field addressed by the declaration
    * @param value value supplied to the operation
    * @throws Exception if the fixture cannot be prepared or executed
@@ -725,7 +725,7 @@ public final class ProjectionHostChecks {
   /**
    * Selects the computed declaration in the binding inspector.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param control control referenced by the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -746,9 +746,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Computed method type comparison failed} and {@code Method choice changed source before Apply}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void computedBindingEdits(DesignerPane pane, DocumentSession document, String full)
@@ -893,7 +893,7 @@ public final class ProjectionHostChecks {
   /**
    * Finds the repeat-binding input used by the test.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param name name used for lookup or display
    * @param value value supplied to the operation
    * @throws Exception if the fixture cannot be prepared or executed
@@ -909,7 +909,7 @@ public final class ProjectionHostChecks {
   /**
    * Selects the repeat declaration in the binding inspector.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param name name used for lookup or display
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -930,10 +930,10 @@ public final class ProjectionHostChecks {
   /**
    * Verifies repeat changes through document undo and redo.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param before before
-   * @param after after
+   * @param before state before the source edit
+   * @param after state expected after the source edit
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void repeatHistory(
@@ -948,7 +948,7 @@ public final class ProjectionHostChecks {
   /**
    * Selects the requested source item in the structure inspector.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param id identifier used to locate the requested entry
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -971,7 +971,7 @@ public final class ProjectionHostChecks {
   /**
    * Collects the problems associated with the current source.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @return problems available for display or navigation
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -989,9 +989,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Diagnostic did not locate authoritative binding declaration} and {@code Diagnostic navigation mutated source}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void diagnosticsEdits(DesignerPane pane, DocumentSession document, String full)
@@ -1055,9 +1055,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Highlighting changed caret}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   @SuppressWarnings("unchecked")
@@ -1194,9 +1194,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Copy mutated source} and {@code Subtree/binding IDs not copied together}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void structureEdits(DesignerPane pane, DocumentSession document, String full)
@@ -1366,7 +1366,7 @@ public final class ProjectionHostChecks {
   /**
    * Finds the field used to configure a table declaration.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param field field addressed by the declaration
    * @param value value supplied to the operation
    * @throws Exception if the fixture cannot be prepared or executed
@@ -1382,8 +1382,8 @@ public final class ProjectionHostChecks {
   /**
    * Selects the table or column declaration for editing.
    *
-   * @param pane designer surface used by the operation
-   * @param list list
+   * @param pane running designer pane containing the controls to exercise
+   * @param list list property or source container selected by the fixture
    * @param index zero-based position in the selection
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -1398,9 +1398,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Declared Row alignment missing} and {@code Compatible Row absent}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void tableDiscovery(DesignerPane pane, DocumentSession document, String full)
@@ -1518,9 +1518,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Table form changed source before Apply} and {@code Table invalid draft not saved}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void tableEdits(DesignerPane pane, DocumentSession document, String full)
@@ -1650,9 +1650,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Repeat fixture pane missing} and {@code Repeat form changed source before Apply}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param full full
+   * @param full qualified type name used to resolve the declaration
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void repeatBindingEdits(DesignerPane pane, DocumentSession document, String full)
@@ -1877,9 +1877,9 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Computed inventory missing} and {@code ViewModel discovery altered FXML}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
-   * @param original original
+   * @param original original file or source before the proposed edit
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void viewModelBindings(
@@ -1963,9 +1963,9 @@ public final class ProjectionHostChecks {
   /**
    * Finds the named input or member used by the fixture.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param name name used for lookup or display
-   * @return field addressed by the declaration
+   * @return field selected for the current inspection
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static Object field(DesignerPane pane, String name) throws Exception {
@@ -1977,7 +1977,7 @@ public final class ProjectionHostChecks {
   /**
    * Force a host revision to arrive after validation starts, with identical final text.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -2006,23 +2006,13 @@ public final class ProjectionHostChecks {
             return null;
           });
       await(() -> fx(() -> ((DocumentSnapshot) field(pane, "draft")).revision() == revision));
-      long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-      boolean rendered = false;
-      while (System.nanoTime() < deadline) {
-        rendered =
-            fx(
-                () ->
-                    List.of("card", "second").stream()
-                        .allMatch(
-                            id -> {
-                              var region = (SnapshotRegion) object(pane, id).getSceneGraphObject();
-                              return region.image() != null
-                                  && region.statusText().equals("Target runtime");
-                            }));
-        if (rendered) break;
-        Thread.sleep(25);
-      }
-      check(rendered, "Host revision stranded target validation/rendering");
+      // Validation and rendering can each open a cold target JVM. Use the same deadline as
+      // the other end-to-end projection checks and finish as soon as fresh pixels arrive.
+      await(
+          () -> fx(() -> List.of("card", "second").stream().allMatch(id -> {
+            var region = (SnapshotRegion) object(pane, id).getSceneGraphObject();
+            return region.image() != null && region.statusText().equals("Target runtime");
+          })));
       check(
           document.snapshot().toCompletableFuture().get().text().equals(original),
           "Render edited source");
@@ -2041,7 +2031,7 @@ public final class ProjectionHostChecks {
   /**
    * Selects an option in the view-generation pane.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param path location or property path to resolve
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -2065,7 +2055,7 @@ public final class ProjectionHostChecks {
   /**
    * Reads or enters text in the view-generation pane.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param id identifier used to locate the requested entry
    * @param text text to read or replace
    * @throws Exception if the fixture cannot be prepared or executed
@@ -2083,7 +2073,7 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Reviewed creation unavailable}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void generationReady(DesignerPane pane) throws Exception {
@@ -2101,7 +2091,7 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Generator did not use shared generated metadata} and {@code Unconfigured nested field allowed creation}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -2386,7 +2376,7 @@ public final class ProjectionHostChecks {
   /**
    * Checks {@code Fixture must add nested Component} and {@code Unaffected source selection lost}.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */

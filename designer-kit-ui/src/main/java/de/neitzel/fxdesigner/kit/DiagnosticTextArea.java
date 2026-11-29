@@ -10,7 +10,7 @@ import javafx.scene.shape.Path;
 
 /** Diagnostic underlines in the existing TextArea; input, selection and undo stay unchanged. */
 final class DiagnosticTextArea extends TextArea {
-  /** Evidence used by diagnostic text area. */
+  /** Observations written by the verification probe. */
   private String evidence = "";
   /** Problems available for display or navigation. */
   private List<Diagnostic> diagnostics = List.of();
@@ -40,7 +40,7 @@ final class DiagnosticTextArea extends TextArea {
 
   /** Highlight skin for diagnostic text area. */
   private static final class HighlightSkin extends TextAreaSkin {
-    /** Area used by highlight skin. */
+    /** Selected docking or editing region. */
     private final DiagnosticTextArea area;
     /** Marks retained for highlight skin. */
     private final List<Node> marks = new ArrayList<>();
@@ -50,7 +50,7 @@ final class DiagnosticTextArea extends TextArea {
     /**
      * Initializes highlight skin with area.
      *
-     * @param area area
+     * @param area selected docking or editing region
      */
     HighlightSkin(DiagnosticTextArea area) {
       super(area);

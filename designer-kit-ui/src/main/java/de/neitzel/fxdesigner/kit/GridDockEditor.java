@@ -37,9 +37,9 @@ final class GridDockEditor extends VBox {
                   + " selectedElements");
   /** Doc used by grid dock editor. */
   private GridDockDocument doc;
-  /** Submit used by grid dock editor. */
+  /** Callback that commits an edit to the host. */
   private final Consumer<FormDocument.Edit> submit;
-  /** Binding used by grid dock editor. */
+  /** Binding declaration associated with this edit. */
   private final Consumer<BindingDocument.Values> binding;
   /** Button used to control apply. */
   /** Button used to control bind. */
@@ -55,8 +55,8 @@ final class GridDockEditor extends VBox {
   /**
    * Initializes grid dock editor with submit and binding.
    *
-   * @param submit submit
-   * @param binding binding
+   * @param submit callback that commits an edit to the host
+   * @param binding binding declaration associated with this edit
    */
   GridDockEditor(Consumer<FormDocument.Edit> submit, Consumer<BindingDocument.Values> binding) {
     super(4);
@@ -162,7 +162,7 @@ final class GridDockEditor extends VBox {
    *
    * @param text text to read or replace
    * @param action operation to execute on the required thread
-   * @return button result
+   * @return action control or its lookup identifier
    */
   private static Button button(String text, Runnable action) {
     var button = new Button(text);
@@ -198,7 +198,7 @@ final class GridDockEditor extends VBox {
   /**
    * Builds an inspector tree item from the source declaration.
    *
-   * @param e XML element used by item
+   * @param e XML element whose declaration is being inspected
    * @return item selected in the current hierarchy
    */
   private TreeItem<Element> item(Element e) {
@@ -258,7 +258,7 @@ final class GridDockEditor extends VBox {
    * Updates whether the relevant inspector controls are displayed.
    *
    * @param node node being inspected or manipulated
-   * @param flag whether flag applies
+   * @param flag flag displayed beside the country name
    */
   private static void visible(javafx.scene.Node node, boolean flag) {
     node.setVisible(flag);

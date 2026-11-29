@@ -31,7 +31,7 @@ class AddressEditorTest {
     /**
      * Verifies that real component displays and writes every address field as text.
      *
-     * @param fx FX fixture used by real component displays and writes every address field as text
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -71,7 +71,7 @@ class AddressEditorTest {
     /**
      * Verifies that address rows can be added removed individually and detach after removal.
      *
-     * @param fx FX fixture used by address rows can be added removed individually and detach after removal
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -113,7 +113,7 @@ class AddressEditorTest {
     /**
      * Verifies that selecting another contact loads its addresses and detaches the previous view.
      *
-     * @param fx FX fixture used by selecting another contact loads its addresses and detaches the previous view
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -139,7 +139,7 @@ class AddressEditorTest {
     /**
      * Loads the view or test fixture for the current scenario.
      *
-     * @param fx FX fixture used by load
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param book contact book displayed or persisted
      * @return loaded loaded view
      * @throws Exception if the fixture cannot be prepared or executed
@@ -159,9 +159,9 @@ class AddressEditorTest {
     /**
      * Collects the address editors attached to the current view.
      *
-     * @param fx FX fixture used by address editors
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param view view being displayed or edited
-     * @return address editors (ordered entries)
+     * @return the address editors attached to the current view
      */
     private static List<AddressEditor> addressEditors(FxFixture fx, LoadedView view) {
         try {
@@ -175,7 +175,7 @@ class AddressEditorTest {
      * Collects the address editors attached to the current view.
      *
      * @param view view being displayed or edited
-     * @return address editors (ordered entries)
+     * @return the address editors attached to the current view
      */
     private static List<AddressEditor> addressEditors(LoadedView view) {
         VBox pane = (VBox) view.getRoot().lookup("#addressPane");
@@ -187,7 +187,7 @@ class AddressEditorTest {
      *
      * @param editor editor receiving the operation
      * @param id identifier used to locate the requested entry
-     * @return field addressed by the declaration
+     * @return field selected for the current inspection
      */
     private static TextField field(AddressEditor editor, String id) {
         return (TextField) editor.lookup("#" + id);
@@ -197,7 +197,7 @@ class AddressEditorTest {
      * Finds the action for adding an address to the selected contact.
      *
      * @param view view being displayed or edited
-     * @return add address button (button)
+     * @return the action for adding an address to the selected contact
      */
     private static Button addAddressButton(LoadedView view) {
         return (Button) view.getRoot().lookup("#addAddressButton");

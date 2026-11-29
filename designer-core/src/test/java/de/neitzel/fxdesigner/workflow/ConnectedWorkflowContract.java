@@ -9,7 +9,7 @@ import java.util.concurrent.*;
 
 /** Shared assertions for the interaction between a host document and the target worker. */
 public final class ConnectedWorkflowContract {
-  /** Checks used by connected workflow contract. */
+  /** Count or collection of completed verification steps. */
   private int checks;
 
   /**
@@ -28,7 +28,7 @@ public final class ConnectedWorkflowContract {
    *
    * @param <T> type of value produced or consumed
    * @param stage JavaFX top-level window
-   * @return await result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static <T> T await(CompletionStage<T> stage) throws Exception {
@@ -41,7 +41,7 @@ public final class ConnectedWorkflowContract {
    * @param host adapter providing document, navigation and diagnostic services
    * @param root root from which the search begins
    * @param fixture path to fixture
-   * @return resulting integer
+   * @return active execution whose cancellation and completion are tracked
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public int run(HostServices host, Path root, Path fixture) throws Exception {

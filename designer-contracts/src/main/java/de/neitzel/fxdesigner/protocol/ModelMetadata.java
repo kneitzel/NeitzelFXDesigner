@@ -22,8 +22,8 @@ public record ModelMetadata(String model, List<Property> properties) {
    * @param name name used for lookup or display
    * @param type declared type or category
    * @param elementType declared type of collection elements
-   * @param reader reader
-   * @param writer writer
+   * @param reader source from which encoded characters are read
+   * @param writer destination receiving the encoded characters
    */
   public record Property(
       String name, String type, String elementType, String reader, String writer) {
@@ -33,8 +33,8 @@ public record ModelMetadata(String model, List<Property> properties) {
      * @param name name used for lookup or display
      * @param type declared type or category
      * @param elementType declared type of collection elements
-     * @param reader reader
-     * @param writer writer
+     * @param reader source from which encoded characters are read
+     * @param writer destination receiving the encoded characters
      */
     public Property {
       for (String value : List.of(name, type, reader, writer))
@@ -75,7 +75,7 @@ public record ModelMetadata(String model, List<Property> properties) {
   /**
    * Serializes the schema version and model properties in deterministic order.
    *
-   * @return encode (byte)
+   * @return encoded bytes for model metadata
    */
   public byte[] encode() {
     var p = new TreeMap<String, String>();
@@ -99,7 +99,7 @@ public record ModelMetadata(String model, List<Property> properties) {
   /**
    * Reads compiled model signatures and validates the metadata schema.
    *
-   * @param input input
+   * @param input data presented for parsing or validation
    * @return decoded model metadata
    * @throws IOException if reading or writing the required data fails
    */

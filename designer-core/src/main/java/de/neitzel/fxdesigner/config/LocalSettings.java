@@ -8,16 +8,16 @@ import java.util.concurrent.*;
 
 /** Machine-local mappings. Probes JDK release metadata without executing application code. */
 public final class LocalSettings implements HostServices.Runtimes {
-  /** Homes retained for local settings. */
+  /** Local installations indexed by logical runtime name. */
   private final Map<ConfiguredRuntimes.Key, Path> homes;
-  /** Remembered retained for local settings. */
+  /** User choice retained from an earlier selection. */
   private final Map<String, String> remembered;
 
   /**
    * Initializes local settings with homes and remembered.
    *
-   * @param homes homes
-   * @param remembered remembered
+   * @param homes local installations indexed by logical runtime name
+   * @param remembered user choice retained from an earlier selection
    */
   private LocalSettings(Map<ConfiguredRuntimes.Key, Path> homes, Map<String, String> remembered) {
     this.homes = Map.copyOf(homes);
@@ -59,7 +59,7 @@ public final class LocalSettings implements HostServices.Runtimes {
    * Looks up the machine-local context choice for the opened source.
    *
    * @param configuration shared project configuration
-   * @return matching text, when available
+   * @return user choice retained from an earlier selection
    */
   public Optional<String> remembered(Path configuration) {
     try {
@@ -106,7 +106,7 @@ public final class LocalSettings implements HostServices.Runtimes {
    *
    * @param name name used for lookup or display
    * @param role purpose for which the runtime is selected
-   * @return resolved completion stage
+   * @return stage completed with the resulting runtime installation
    */
   public CompletionStage<HostServices.RuntimeInstallation> resolve(
       String name, HostServices.RuntimeRole role) {
@@ -128,8 +128,8 @@ public final class LocalSettings implements HostServices.Runtimes {
   /**
    * Reads the installation's release metadata to determine its Java feature version.
    *
-   * @param home path to home
-   * @return inspect JDK (runtime installation)
+   * @param home local installation or fixture-model home address
+   * @return installation details read from the JDK release metadata
    * @throws IOException if reading or writing the required data fails
    */
   public static HostServices.RuntimeInstallation inspectJdk(Path home) throws IOException {

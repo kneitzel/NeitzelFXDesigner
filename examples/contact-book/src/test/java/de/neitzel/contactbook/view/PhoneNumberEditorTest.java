@@ -40,7 +40,7 @@ class PhoneNumberEditorTest {
     /**
      * Verifies that real details FXML repeats independent editors and normalizes national input.
      *
-     * @param fx FX fixture used by real details FXML repeats independent editors and normalizes national input
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -84,7 +84,7 @@ class PhoneNumberEditorTest {
     /**
      * Verifies that invalid draft survives contact switch and can be corrected.
      *
-     * @param fx FX fixture used by invalid draft survives contact switch and can be corrected
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -128,7 +128,7 @@ class PhoneNumberEditorTest {
     /**
      * Verifies that an observed canonical value updates both controls without publishing an intermediate value.
      *
-     * @param fx FX fixture used by an observed canonical value updates both controls without publishing an intermediate value
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -164,7 +164,7 @@ class PhoneNumberEditorTest {
     /**
      * Verifies that adding and removing a repeated phone keeps other rows independent.
      *
-     * @param fx FX fixture used by adding and removing a repeated phone keeps other rows independent
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -203,7 +203,7 @@ class PhoneNumberEditorTest {
     /**
      * Verifies that standalone editor shows the supported flagged country choices.
      *
-     * @param fx FX fixture used by standalone editor shows the supported flagged country choices
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -233,7 +233,7 @@ class PhoneNumberEditorTest {
     /**
      * Verifies that canonical value is not reformatted by removing its national prefix again.
      *
-     * @param fx FX fixture used by canonical value is not reformatted by removing its national prefix again
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -256,7 +256,7 @@ class PhoneNumberEditorTest {
     /**
      * Loads the view or test fixture for the current scenario.
      *
-     * @param fx FX fixture used by load
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param book contact book displayed or persisted
      * @return loaded loaded view
      * @throws Exception if the fixture cannot be prepared or executed
@@ -276,7 +276,7 @@ class PhoneNumberEditorTest {
     /**
      * Checks whether the requested phone editor is present.
      *
-     * @param fx FX fixture used by has phone pane
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param view view being displayed or edited
      * @return whether phone pane is present
      */
@@ -292,7 +292,7 @@ class PhoneNumberEditorTest {
      * Locates the phone editor associated with the entry.
      *
      * @param view view being displayed or edited
-     * @return phone pane (v box)
+     * @return the phone editor associated with the entry
      */
     private static VBox phonePane(LoadedView view) {
         return (VBox) view.getRoot().lookup("#phonePane");
@@ -312,7 +312,7 @@ class PhoneNumberEditorTest {
      * Finds the input for the national phone number.
      *
      * @param editor editor receiving the operation
-     * @return number field (text field)
+     * @return the input for the national phone number
      */
     private static TextField numberField(PhoneNumberEditor editor) {
         return (TextField) editor.lookup("#nationalNumberField");
@@ -322,7 +322,7 @@ class PhoneNumberEditorTest {
      * Finds the country selector in the phone editor.
      *
      * @param editor editor receiving the operation
-     * @return country choice (combo box)
+     * @return the country selector in the phone editor
      */
     @SuppressWarnings("unchecked")
     private static ComboBox<PhoneCountry> countryChoice(PhoneNumberEditor editor) {
@@ -333,7 +333,7 @@ class PhoneNumberEditorTest {
      * Reads the country currently selected in the phone editor.
      *
      * @param editor editor receiving the operation
-     * @return selected country (phone country)
+     * @return the country currently selected in the phone editor
      */
     private static PhoneCountry selectedCountry(PhoneNumberEditor editor) {
         return (PhoneCountry) countryChoice(editor).getValue();
@@ -343,7 +343,7 @@ class PhoneNumberEditorTest {
      * Finds the label displaying phone validation feedback.
      *
      * @param editor editor receiving the operation
-     * @return error label (label)
+     * @return the label displaying phone validation feedback
      */
     private static Label errorLabel(PhoneNumberEditor editor) {
         return (Label) editor.lookup("#validationLabel");
@@ -353,7 +353,7 @@ class PhoneNumberEditorTest {
      * Reads the validation summary displayed for the edited contact.
      *
      * @param view view being displayed or edited
-     * @return summary (label)
+     * @return the validation summary displayed for the edited contact
      */
     private static Label summary(LoadedView view) {
         return (Label) view.getRoot().lookup("#phoneValidationSummary");
@@ -363,7 +363,7 @@ class PhoneNumberEditorTest {
      * Finds the action for adding a phone entry.
      *
      * @param view view being displayed or edited
-     * @return add phone button (button)
+     * @return the action for adding a phone entry
      */
     private static Button addPhoneButton(LoadedView view) {
         return (Button) view.getRoot().lookup("#addPhoneNumberButton");
@@ -373,7 +373,7 @@ class PhoneNumberEditorTest {
      * Finds the removal action associated with the current item.
      *
      * @param editor editor receiving the operation
-     * @return remove button (button)
+     * @return the removal action associated with the current item
      */
     private static Button removeButton(PhoneNumberEditor editor) {
         return (Button) editor.lookup("#removePhoneNumberButton");

@@ -14,7 +14,7 @@ public final class ContextCatalog {
    *
    * @param directory filesystem directory used by this operation
    * @param sourceRoots directories included in this module's sources
-   * @param dependencies dependencies in the selected set
+   * @param dependencies application dependencies available through the preview context
    */
   public record MavenModule(Path directory, List<Path> sourceRoots, Set<Path> dependencies) {
     /**
@@ -22,7 +22,7 @@ public final class ContextCatalog {
      *
      * @param directory filesystem directory used by this operation
      * @param sourceRoots directories included in this module's sources
-     * @param dependencies dependencies in the selected set
+     * @param dependencies application dependencies available through the preview context
      */
     public MavenModule {
       if (!directory.isAbsolute()
@@ -57,14 +57,14 @@ public final class ContextCatalog {
    * Selection for context catalog carrying selected and candidates.
    *
    * @param selected entry or state selected by the caller
-   * @param candidates candidates in declaration order
+   * @param candidates eligible alternatives in the current selection
    */
   public record Selection(Optional<String> selected, List<String> candidates) {
     /**
      * Creates selection from selected and candidates.
      *
      * @param selected entry or state selected by the caller
-     * @param candidates candidates in declaration order
+     * @param candidates eligible alternatives in the current selection
      */
     public Selection {
       candidates = List.copyOf(candidates);
@@ -95,7 +95,7 @@ public final class ContextCatalog {
    *
    * @param settings machine-local runtime and tool settings
    * @param reactor effective Maven reactor for this selection
-   * @return unprofiled (lookup table)
+   * @return a reactor view for a project without selected Maven profiles
    */
   private static Map<String, ReactorView> unprofiled(
       DesignerConfiguration settings, Collection<MavenModule> reactor) {
@@ -117,7 +117,7 @@ public final class ContextCatalog {
    *
    * @param configuration shared project configuration
    * @param settings machine-local runtime and tool settings
-   * @param views views
+   * @param views views available for this configuration
    */
   public ContextCatalog(
       Path configuration, DesignerConfiguration settings, Map<String, ReactorView> views) {
@@ -154,7 +154,7 @@ public final class ContextCatalog {
   /**
    * Checks module access against the effective reactor and the selected launch mode.
    *
-   * @param m module path used by validate access
+   * @param m instance of {@code ModulePath} used for validate access
    */
   private static void validateAccess(ModulePath m) {
     if (m == null) return;
@@ -211,7 +211,7 @@ public final class ContextCatalog {
    * Resolves a path against its actual filesystem location.
    *
    * @param path filesystem path used for context catalog
-   * @return real (filesystem path)
+   * @return a path against its actual filesystem location
    */
   private static Path real(Path path) {
     try {
@@ -224,8 +224,8 @@ public final class ContextCatalog {
   /**
    * Describes a configuration selection failure for the host.
    *
-   * @param c text used by failure
-   * @param m text used by failure
+   * @param c instance of {@code String} used for failure
+   * @param m instance of {@code String} used for failure
    * @return failure reported by the operation
    */
   private static ConfigurationException failure(String c, String m) {
@@ -257,8 +257,8 @@ public final class ContextCatalog {
    * Inherited context is explicit parent ownership, even for a Component outside the parent's
    * roots.
    * @param document source document involved in the operation
-   * @param inherited inherited
-   * @param remembered remembered
+   * @param inherited configuration inherited from the enclosing project
+   * @param remembered user choice retained from an earlier selection
    * @return selected selection
    */
   public Selection select(Path document, Optional<String> inherited, Optional<String> remembered) {

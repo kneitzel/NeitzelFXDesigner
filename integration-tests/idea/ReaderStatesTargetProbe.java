@@ -68,7 +68,7 @@ public final class ReaderStatesTargetProbe {
      *
      * @param root root from which the search begins
      * @param id identifier used to locate the requested entry
-     * @return button result
+     * @return action control or its lookup identifier
      */
     private static Button button(Node root, String id) {
       return (Button) Objects.requireNonNull(root.lookup("#" + id), id);
@@ -90,7 +90,7 @@ public final class ReaderStatesTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return tag result
+     * @return XML element name used to identify the declaration
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String tag(Parent root, Path dir) throws Exception {
@@ -132,7 +132,7 @@ public final class ReaderStatesTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return attachment result
+     * @return text produced for check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String attachment(Parent root, Path dir) throws Exception {
@@ -190,8 +190,8 @@ public final class ReaderStatesTargetProbe {
     /**
      * Locates the visible explanation for a failed reader operation.
      *
-     * @param viewer viewer
-     * @param cause cause
+     * @param viewer viewer control whose rendered state is inspected
+     * @param cause original exception retained for diagnosis
      * @return whether the failure label condition holds
      */
     private static boolean failureLabel(Node viewer, Throwable cause) {
@@ -206,8 +206,8 @@ public final class ReaderStatesTargetProbe {
     /**
      * Records a failed assertion for the running fixture.
      *
-     * @param invoice invoice
-     * @param viewer viewer
+     * @param invoice fixture document used by the viewer scenario
+     * @param viewer viewer control whose rendered state is inspected
      * @param dir working directory
      * @param first whether first applies
      * @throws Exception if the fixture cannot be prepared or executed
@@ -250,7 +250,7 @@ public final class ReaderStatesTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return archive result
+     * @return text produced for check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String archive(Parent root, Path dir) throws Exception {

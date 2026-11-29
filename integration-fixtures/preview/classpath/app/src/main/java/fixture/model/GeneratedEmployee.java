@@ -17,7 +17,7 @@ public class GeneratedEmployee extends GeneratedPerson {
   /**
    * Updates the salary.
    *
-   * @param v integer used by set salary
+   * @param v numeric value used by the requested operation
    */
   public void setSalary(int v) {
     salary = v;

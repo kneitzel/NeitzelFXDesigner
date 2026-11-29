@@ -10,10 +10,10 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 /**
- * Spring book context representation carrying spring and dependencies.
+ * Creates and releases view objects through the Spring fixture.
  *
- * @param spring spring
- * @param dependencies dependencies
+ * @param spring Spring context providing target-side dependencies
+ * @param dependencies application dependencies available through the preview context
  */
 public record SpringBookContext(AnnotationConfigApplicationContext spring, SpringViews dependencies)
     implements AutoCloseable {
@@ -24,7 +24,7 @@ public record SpringBookContext(AnnotationConfigApplicationContext spring, Sprin
   /**
    * Opens the requested fixture view or preview session.
    *
-   * @param serviceLabel service label
+   * @param serviceLabel label supplied by the injected fixture service
    * @return opened spring book context
    */
   public static SpringBookContext open(String serviceLabel) {
@@ -47,7 +47,7 @@ public record SpringBookContext(AnnotationConfigApplicationContext spring, Sprin
   /**
    * Provides the service used by the Spring-backed view objects.
    *
-   * @return service (fixture service)
+   * @return fixture or application service used by this view
    */
   public FixtureService service() { return spring.getBean(FixtureService.class); }
 

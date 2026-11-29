@@ -9,13 +9,13 @@ import java.util.zip.*;
 
 /** Private runtime copies, retaining their immutable snapshot lease until the worker exits. */
 public final class DraftOverlay implements AutoCloseable {
-  /** Lease used by draft overlay. */
+  /** Ownership claim held until the captured runtime is released. */
   private final SnapshotStore.Lease lease;
   /** Filesystem directory used by this operation. */
   private final Path directory;
   /** Runtime used by the target application. */
   private final List<Path> runtime = new ArrayList<>();
-  /** Resource names retained for draft overlay. */
+  /** Maps edited source documents to resource names in the target runtime. */
   private final Map<java.net.URI, String> resourceNames = new HashMap<>();
   /** Document revisions represented by the inputs. */
   private final Map<String, Long> revisions = new TreeMap<>();
@@ -23,9 +23,9 @@ public final class DraftOverlay implements AutoCloseable {
   /**
    * Initializes draft overlay with lease.
    *
-   * @param lease lease
+   * @param lease ownership claim held until the captured runtime is released
    * @param drafts in-memory revisions to use in place of files on disk
-   * @throws Exception if <init> cannot complete
+   * @throws Exception if the supplied state cannot be initialized
    */
   public DraftOverlay(SnapshotStore.Lease lease, List<DocumentSnapshot> drafts) throws Exception {
     this.lease = lease;
@@ -126,8 +126,8 @@ public final class DraftOverlay implements AutoCloseable {
    * Copies the worker tool artifacts into the overlay's private runtime.
    *
    * @param tools worker tool artifacts supplied to the target JVM
-   * @return copy tools (ordered entries)
-   * @throws Exception if copy tools cannot complete
+   * @return matching filesystem path entries for draft overlay
+   * @throws Exception if the requested draft overlay operation fails
    */
   public List<Path> copyTools(List<Path> tools) throws Exception {
     var result = new ArrayList<Path>();

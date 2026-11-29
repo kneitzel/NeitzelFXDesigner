@@ -24,8 +24,8 @@ class ContactBookPreviewProviderTest {
     /**
      * Verifies that every preview starts with fresh contact models.
      *
-     * @param fx FX fixture used by every preview starts with fresh contact models
-     * @throws Exception if every preview starts with fresh contact models cannot complete
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
+     * @throws Exception if the requested contact book preview provider test operation fails
      */
     @Test
     void everyPreviewStartsWithFreshContactModels(FxFixture fx) throws Exception {
@@ -66,10 +66,10 @@ class ContactBookPreviewProviderTest {
     /**
      * Loads the contact-book preview with the selected example context.
      *
-     * @param fx FX fixture used by load
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param session session associated with this operation
      * @return loaded loaded view
-     * @throws Exception if load cannot complete
+     * @throws Exception if the requested contact book preview provider test operation fails
      */
     private static LoadedView load(FxFixture fx,
                                    PreviewSession<ContactBook, ApplicationContext> session) throws Exception {
@@ -85,7 +85,7 @@ class ContactBookPreviewProviderTest {
     /**
      * Checks whether the loaded contact view exposes its name editor.
      *
-     * @param fx FX fixture used by has name field
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param view view being displayed or edited
      * @return whether name field is present
      */

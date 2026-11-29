@@ -14,7 +14,7 @@ import javafx.scene.control.*;
 
 /** Exercises preview in the running integration scenario. */
 public final class PreviewChecks {
-  /** Checks used by preview checks. */
+  /** Count or collection of completed verification steps. */
   static int checks;
 
   /**
@@ -33,7 +33,7 @@ public final class PreviewChecks {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return FX result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   static <T> T fx(Callable<T> action) throws Exception {

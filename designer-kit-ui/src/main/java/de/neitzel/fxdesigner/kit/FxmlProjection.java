@@ -67,7 +67,7 @@ public final class FxmlProjection {
   private final Map<String, Element> sourceElements = new LinkedHashMap<>();
   /** Synthetic retained for FXML projection. */
   private final Set<String> synthetic = new HashSet<>();
-  /** Baseline used by FXML projection. */
+  /** State captured before applying the change. */
   private Document baseline;
   /** Repeated retained for FXML projection. */
   private final Map<String, String> repeated = new LinkedHashMap<>();
@@ -75,7 +75,7 @@ public final class FxmlProjection {
   /**
    * Lists application types available for navigation from the form.
    *
-   * @return navigation types (lookup table)
+   * @return application types available for navigation from the form
    */
   public Map<String, String> navigationTypes() {
     var result = new LinkedHashMap<>(components);
@@ -90,7 +90,7 @@ public final class FxmlProjection {
    * Creates FXML projection from text.
    *
    * @param text text to read or replace
-   * @throws Exception if <init> cannot complete
+   * @throws Exception if the supplied state cannot be initialized
    */
   public FxmlProjection(String text) throws Exception {
     original = parse(text);
@@ -101,8 +101,8 @@ public final class FxmlProjection {
    * Reads FXML into a bounded projection suitable for the host designer.
    *
    * @param text text to read or replace
-   * @return parsed document
-   * @throws Exception if parse cannot complete
+   * @return parsed representation of the supplied input
+   * @throws Exception if the requested FXML projection operation fails
    */
   static Document parse(String text) throws Exception {
     var f = DocumentBuilderFactory.newInstance();
@@ -116,9 +116,9 @@ public final class FxmlProjection {
   /**
    * Produces the XML text for the current projection.
    *
-   * @param d document used by XML
+   * @param d parsed XML document containing the declaration
    * @return FXML source to inspect or edit
-   * @throws Exception if XML cannot complete
+   * @throws Exception if the requested FXML projection operation fails
    */
   static String xml(Document d) throws Exception {
     var t = TransformerFactory.newInstance().newTransformer();
@@ -131,7 +131,7 @@ public final class FxmlProjection {
    * Locates the corresponding element in the original document.
    *
    * @param id identifier used to locate the requested entry
-   * @return source index result
+   * @return zero-based index in the authoritative document
    */
   Integer sourceIndex(String id) {
     return sourceNodes.get(id);
@@ -141,7 +141,7 @@ public final class FxmlProjection {
    * Maps a source element to its projection identifier.
    *
    * @param index zero-based position in the selection
-   * @return canvas ID result
+   * @return identifier used by the Kit projection for this source element
    */
   String canvasId(int index) {
     return sourceNodes.entrySet().stream()
@@ -163,7 +163,7 @@ public final class FxmlProjection {
   /**
    * Identifies components used within repeated rows.
    *
-   * @return row components (distinct entries)
+   * @return components used within repeated rows
    */
   public Set<String> rowComponents() {
     var result = new LinkedHashSet<String>();
@@ -179,7 +179,7 @@ public final class FxmlProjection {
    * Produces the bounded FXML representation that Scene Builder Kit can edit.
    *
    * @return project owning the resources
-   * @throws Exception if project cannot complete
+   * @throws Exception if the requested FXML projection operation fails
    */
   public String project() throws Exception {
     components.clear();
@@ -329,9 +329,9 @@ public final class FxmlProjection {
    * Explains a type import that prevents projecting a node.
    *
    * @param index zero-based position in the selection
-   * @param tag tag
+   * @param tag XML element name used to identify the declaration
    * @param message message delivered to the caller
-   * @return import error (io exception)
+   * @return io exception produced by the FXML projection operation
    */
   private IOException importError(int index, String tag, String message) {
     int offset = source.tags.get(index).start();
@@ -351,8 +351,8 @@ public final class FxmlProjection {
   /**
    * Locates the original source element by its projection index.
    *
-   * @param d document used by indexed
-   * @return indexed (lookup table)
+   * @param d parsed XML document containing the declaration
+   * @return the original source element by its projection index
    * @throws IOException if reading or writing the required data fails
    */
   private static Map<String, Element> indexed(Document d) throws IOException {
@@ -372,7 +372,7 @@ public final class FxmlProjection {
    * Records the source structure used to validate projection edits.
    *
    * @param document IDE document or parsed source used by this operation
-   * @return structure (ordered entries)
+   * @return ordered entries produced by the FXML projection operation
    */
   private static java.util.List<String> structure(Document document) {
     var result = new java.util.ArrayList<String>();
@@ -418,7 +418,7 @@ public final class FxmlProjection {
    * Collects object declarations in document order.
    *
    * @param document IDE document or parsed source used by this operation
-   * @return object elements (ordered entries)
+   * @return object declarations in document order
    */
   private static List<Element> objectElements(Document document) {
     var result = new ArrayList<Element>();
@@ -431,8 +431,8 @@ public final class FxmlProjection {
   /**
    * Distinguishes object declarations from property containers in FXML.
    *
-   * @param e XML element used by is object
-   * @return whether object applies
+   * @param e XML element whose declaration is being inspected
+   * @return whether the source element declares an FXML object
    */
   private static boolean isObject(Element e) {
     String tag = e.getTagName();
@@ -443,9 +443,9 @@ public final class FxmlProjection {
   /**
    * Translates supported projection edits back to original source ranges.
    *
-   * @param projected projected
-   * @return restore result
-   * @throws Exception if restore cannot complete
+   * @param projected state represented in the editable Kit projection
+   * @return text produced for FXML projection
+   * @throws Exception if the requested FXML projection operation fails
    */
   public String restore(String projected) throws Exception {
     return source.apply(edits(projected));
@@ -454,9 +454,9 @@ public final class FxmlProjection {
   /**
    * Computes source replacements for supported changes in the projected form.
    *
-   * @param projected projected
+   * @param projected state represented in the editable Kit projection
    * @return ordered source replacements for one host undo command
-   * @throws Exception if edits cannot complete
+   * @throws Exception if the requested FXML projection operation fails
    */
   public java.util.List<de.neitzel.fxdesigner.contracts.EditBatch.Replacement> edits(
       String projected) throws Exception {
@@ -550,7 +550,7 @@ public final class FxmlProjection {
    * Retains the source attributes of a projected component.
    *
    * @param id identifier used to locate the requested entry
-   * @return component attributes (lookup table)
+   * @return entries indexed for FXML projection lookup
    */
   public Map<String, String> componentAttributes(String id) {
     var values = new TreeMap<String, String>();
@@ -570,7 +570,7 @@ public final class FxmlProjection {
    * @param id identifier used to locate the requested entry
    * @param name name used for lookup or display
    * @param value value supplied to the operation
-   * @return component attribute (ordered entries)
+   * @return matching replacement entries for FXML projection
    * @throws IOException if reading or writing the required data fails
    */
   public List<de.neitzel.fxdesigner.contracts.EditBatch.Replacement> componentAttribute(
@@ -584,7 +584,7 @@ public final class FxmlProjection {
   /**
    * Produces target-preview FXML from the source representation.
    *
-   * @return preview text result
+   * @return target-preview FXML from the source representation
    */
   public String previewText() {
     var edits = new ArrayList<de.neitzel.fxdesigner.contracts.EditBatch.Replacement>();

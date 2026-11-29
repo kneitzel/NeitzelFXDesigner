@@ -37,7 +37,7 @@ class GeneratedModelMetadataTest {
     /**
      * Updates the name.
      *
-     * @param v text used for set name
+     * @param v instance of {@code String} used for set name
      */
     public void setName(String v) {
       throw new AssertionError();
@@ -59,7 +59,7 @@ class GeneratedModelMetadataTest {
   /**
    * Supplies the build-produced model metadata for this check.
    *
-   * @return metadata obtained without constructing application objects
+   * @return metadata associated with the selected target or example
    */
   ModelMetadata metadata() {
     return new ModelMetadata(
@@ -71,7 +71,7 @@ class GeneratedModelMetadataTest {
    * Writes the supplied temporary fixture data.
    *
    * @param base base location or type for the resolution
-   * @param bytes bytes
+   * @param bytes encoded bytes to inspect or transfer
    * @throws Exception if the fixture cannot be prepared or executed
    */
   void write(Path base, byte[] bytes) throws Exception {

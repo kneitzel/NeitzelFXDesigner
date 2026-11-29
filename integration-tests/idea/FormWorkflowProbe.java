@@ -104,7 +104,7 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
   /**
    * Selects the requested inspector option.
    *
-   * @param selector selector
+   * @param selector CSS selector used to locate a live control
    * @param text text to read or replace
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -132,7 +132,7 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
   /**
    * Checks the resulting state after a source edit.
    *
-   * @param before before
+   * @param before state before the source edit
    * @param expected expected value for the check
    * @throws Exception if the fixture cannot be prepared or executed
    */

@@ -22,7 +22,7 @@ public final class DesignerEditorProvider implements FileEditorProvider, DumbAwa
    *
    * @param project project owning the resources
    * @param file IntelliJ virtual file backing the editor
-   * @return create editor (file editor)
+   * @return the designer editor for the selected IDE file
    */
   public FileEditor createEditor(Project project, VirtualFile file) {
     return new DesignerFileEditor(project, file);

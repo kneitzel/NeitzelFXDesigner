@@ -120,7 +120,7 @@ public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
   /**
    * Opens the live target preview for the selected example.
    *
-   * @param run run
+   * @param run active execution whose cancellation and completion are tracked
    * @param expected expected value for the check
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -143,8 +143,8 @@ public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
    * Copies a source subtree across views and checks identifier and binding preservation.
    *
    * @param project project owning the resources
-   * @param original original
-   * @param other path to other
+   * @param original original file or source before the proposed edit
+   * @param other second candidate involved in the comparison
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void verifyCrossViewPaste(Project project, VirtualFile original, Path other)

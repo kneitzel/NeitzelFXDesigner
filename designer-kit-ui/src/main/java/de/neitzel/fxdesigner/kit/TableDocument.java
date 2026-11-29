@@ -55,7 +55,7 @@ final class TableDocument {
    * Creates table document from text.
    *
    * @param text text to read or replace
-   * @throws Exception if <init> cannot complete
+   * @throws Exception if the supplied state cannot be initialized
    */
   TableDocument(String text) throws Exception {
     xml = new BindingDocument(text);
@@ -75,7 +75,7 @@ final class TableDocument {
   /**
    * Finds the named table property element.
    *
-   * @param e XML element used by property
+   * @param e XML element whose declaration is being inspected
    * @param name name used for lookup or display
    * @return whether the property condition holds
    */
@@ -86,8 +86,8 @@ final class TableDocument {
   /**
    * Collects direct child elements without rewriting their XML.
    *
-   * @param e XML element used by children
-   * @return children (ordered entries)
+   * @param e XML element whose declaration is being inspected
+   * @return direct child elements without rewriting their XML
    */
   private static List<Element> children(Element e) {
     var result = new ArrayList<Element>();
@@ -100,7 +100,7 @@ final class TableDocument {
    * Resolves the table at the selected source index.
    *
    * @param index zero-based position in the selection
-   * @return table (XML element)
+   * @return table declaration currently selected
    */
   private Element table(int index) {
     if (tables.stream().noneMatch(t -> t.index() == index))
@@ -112,7 +112,7 @@ final class TableDocument {
    * Locates the XML property containing the table columns.
    *
    * @param index zero-based position in the selection
-   * @return columns container (XML element)
+   * @return the XML property containing the table columns
    */
   private Element columnsContainer(int index) {
     var e = table(index);
@@ -149,7 +149,7 @@ final class TableDocument {
    * @param index zero-based position in the selection
    * @param collection collection bound to the repeated content
    * @param row row to inspect or edit
-   * @return configure (ordered entries)
+   * @return source edits for the selected table settings
    */
   List<Replacement> configure(int index, String collection, String row) {
     if (!tables.stream().filter(t -> t.index() == index).findFirst().orElseThrow().editable())
@@ -162,7 +162,7 @@ final class TableDocument {
    *
    * @param collection collection bound to the repeated content
    * @param row row to inspect or edit
-   * @return new ordered entries
+   * @return callback used to create the selected resource
    */
   List<Replacement> create(String collection, String row) {
     var root = xml.document.getDocumentElement();
@@ -207,8 +207,8 @@ final class TableDocument {
    * Removes a table and bindings owned by that table.
    *
    * @param index zero-based position in the selection
-   * @return remove table (ordered entries)
-   * @throws Exception if remove table cannot complete
+   * @return matching replacement entries for table document
+   * @throws Exception if the requested table document operation fails
    */
   List<Replacement> removeTable(int index) throws Exception {
     if (table(index) == xml.document.getDocumentElement())
@@ -219,12 +219,12 @@ final class TableDocument {
   /**
    * Writes only the edited portions of a column declaration.
    *
-   * @param table table
+   * @param table table declaration currently selected
    * @param index zero-based position in the selection
    * @param attribute model attribute or XML attribute addressed by the operation
    * @param header text shown above the column
    * @param width declared width value as written in FXML
-   * @return write column (ordered entries)
+   * @return matching replacement entries for table document
    */
   List<Replacement> writeColumn(
       int table, Integer index, String attribute, String header, String width) {
@@ -254,9 +254,9 @@ final class TableDocument {
   /**
    * Computes the source replacement that removes a column.
    *
-   * @param table table
+   * @param table table declaration currently selected
    * @param index zero-based position in the selection
-   * @return remove column (ordered entries)
+   * @return the source replacement that removes a column
    */
   List<Replacement> removeColumn(int table, int index) {
     if (columns(table).stream().noneMatch(c -> c.index() == index))
@@ -267,10 +267,10 @@ final class TableDocument {
   /**
    * Reorders one column by moving its lexical XML range.
    *
-   * @param table table
+   * @param table table declaration currently selected
    * @param index zero-based position in the selection
-   * @param delta delta
-   * @return move column (ordered entries)
+   * @param delta relative change from the current position
+   * @return matching replacement entries for table document
    */
   List<Replacement> moveColumn(int table, int index, int delta) {
     var columns = columns(table);
@@ -290,7 +290,7 @@ final class TableDocument {
    * Computes the range for removing the selected declaration.
    *
    * @param index zero-based position in the selection
-   * @return remove (ordered entries)
+   * @return the range for removing the selected declaration
    */
   private List<Replacement> remove(int index) {
     var t = xml.source.tags.get(index);
@@ -317,7 +317,7 @@ final class TableDocument {
   /**
    * Escapes text for insertion into XML.
    *
-   * @param v text to escape
+   * @param v instance of {@code String} used for escape
    * @return formatted text
    */
   private static String escape(String v) {
@@ -327,8 +327,8 @@ final class TableDocument {
   /**
    * Checks that a dotted attribute path contains valid Java identifiers.
    *
-   * @param v text used for path
-   * @return whether the path condition holds
+   * @param v instance of {@code String} used for path
+   * @return path resolved for the selected declaration
    */
   private static boolean path(String v) {
     return v.matches(
@@ -338,7 +338,7 @@ final class TableDocument {
   /**
    * Collects structural problems that prevent a table edit.
    *
-   * @return errors (ordered entries)
+   * @return structural problems that prevent a table edit
    */
   List<String> errors() {
     var errors = new ArrayList<String>();

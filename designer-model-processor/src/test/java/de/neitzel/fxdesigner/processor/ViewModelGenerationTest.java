@@ -20,10 +20,10 @@ class ViewModelGenerationTest {
    * Compiles the supplied fixture sources with the processor under test.
    *
    * @param source input source for the operation
-   * @param custom custom
+   * @param custom selected handwritten implementation type
    * @param lombok whether lombok applies
    * @param reverse whether reverse applies
-   * @param extraOptions extra options
+   * @param extraOptions additional options passed to the fixture compiler
    * @return whether the compile condition holds
    * @throws Exception if the fixture cannot be prepared or executed
    */

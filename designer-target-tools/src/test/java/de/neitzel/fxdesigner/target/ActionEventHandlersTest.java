@@ -17,7 +17,7 @@ class ActionEventHandlersTest {
     /**
      * Provides the inherited method used by discovery checks.
      *
-     * @param event event
+     * @param event event dispatched to the control or handler
      */
     @FXML
     private void inherited(Event event) {}
@@ -25,7 +25,7 @@ class ActionEventHandlersTest {
     /**
      * Provides the fixture's replacement handler signature.
      *
-     * @param event event
+     * @param event event dispatched to the control or handler
      */
     public void replaced(KeyEvent event) {}
 
@@ -38,7 +38,7 @@ class ActionEventHandlersTest {
     /**
      * Provides the action-handler candidate exposed by the fixture.
      *
-     * @param event event
+     * @param event event dispatched to the control or handler
      */
     @FXML
     private void submit(ActionEvent event) {}
@@ -46,7 +46,7 @@ class ActionEventHandlersTest {
     /**
      * Provides the fixture's replacement handler signature.
      *
-     * @param event event
+     * @param event event dispatched to the control or handler
      */
     public void replaced(ActionEvent event) {}
 
@@ -59,14 +59,14 @@ class ActionEventHandlersTest {
     /**
      * Provides an overload set for handler compatibility checks.
      *
-     * @param event event
+     * @param event event dispatched to the control or handler
      */
     public void mixed(KeyEvent event) {}
 
     /**
      * Checks or supplies the expected names of discovered handlers.
      *
-     * @param event event
+     * @param event event dispatched to the control or handler
      */
     public void keys(KeyEvent event) {}
 

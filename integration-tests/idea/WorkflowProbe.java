@@ -17,7 +17,7 @@ import javafx.scene.control.Button;
 public final class WorkflowProbe implements StartupActivity.DumbAware {
   /** Destination for the operation's output. */
   static final Path output = Path.of(System.getProperty("designer.check.output"));
-  /** Active used by workflow probe. */
+  /** Currently active operation owned by the coordinator. */
   static DesignerPane active;
   /** Started used by workflow probe. */
   static final java.util.concurrent.atomic.AtomicBoolean started =
@@ -28,7 +28,7 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return edt result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   static <T> T edt(Callable<T> action) throws Exception {
@@ -53,7 +53,7 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return FX result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   static <T> T fx(Callable<T> action) throws Exception {
@@ -72,8 +72,8 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
   /**
    * Locates the bridge connecting the IDE editor to the designer.
    *
-   * @param c component used by bridge
-   * @return bridge (jfx panel)
+   * @param c instance of {@code java.awt.Component} used for bridge
+   * @return the bridge connecting the IDE editor to the designer
    */
   static JFXPanel bridge(java.awt.Component c) {
     if (c instanceof JFXPanel p) return p;
@@ -90,7 +90,7 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
    *
    * @param project project owning the resources
    * @param file IntelliJ virtual file backing the editor
-   * @return open designer (designer pane)
+   * @return designer pane produced by the workflow probe operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   static DesignerPane openDesigner(Project project, VirtualFile file) throws Exception {
@@ -131,7 +131,7 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
   /**
    * Activates the requested control.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param text text to read or replace
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -153,7 +153,7 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
    *
    * @param project project owning the resources
    * @param file IntelliJ virtual file backing the editor
-   * @return direction highlight (highlight info)
+   * @return the source highlight for a binding-direction problem
    */
   private static com.intellij.codeInsight.daemon.impl.HighlightInfo directionHighlight(
       Project project, VirtualFile file) {
@@ -179,7 +179,7 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
    *
    * @param project project owning the resources
    * @param file IntelliJ virtual file backing the editor
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -338,7 +338,7 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
    *
    * @param project project owning the resources
    * @param file IntelliJ virtual file backing the editor
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param document source document involved in the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */

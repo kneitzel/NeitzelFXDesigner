@@ -73,7 +73,7 @@ public class Contact {
     /**
      * Associates the phone entry with this contact and appends it to the observable list.
      *
-     * @param number number
+     * @param number phone entry or numeric value to validate
      */
     public void addPhoneNumber(PhoneNumber number) {
         Objects.requireNonNull(number, "number");
@@ -84,7 +84,7 @@ public class Contact {
     /**
      * Removes the phone entry and clears its owner when present.
      *
-     * @param number number
+     * @param number phone entry or numeric value to validate
      */
     public void removePhoneNumber(PhoneNumber number) {
         if (phoneNumbers.remove(number)) {
@@ -123,7 +123,7 @@ public class Contact {
     /**
      * Associates the address with this contact and appends it to the observable list.
      *
-     * @param address address
+     * @param address postal address selected for editing
      */
     public void addAddress(Address address) {
         Objects.requireNonNull(address, "address");
@@ -134,7 +134,7 @@ public class Contact {
     /**
      * Removes the address and clears its owner when present.
      *
-     * @param address address
+     * @param address postal address selected for editing
      */
     public void removeAddress(Address address) {
         if (addresses.remove(address)) {

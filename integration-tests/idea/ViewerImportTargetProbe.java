@@ -66,8 +66,8 @@ public final class ViewerImportTargetProbe {
     /**
      * Invokes the requested property accessor on the live target object.
      *
-     * @param viewer viewer
-     * @param getter getter
+     * @param viewer viewer control whose rendered state is inspected
+     * @param getter name of the accessor invoked on the target object
      * @return decoded object
      * @throws Exception if the fixture cannot be prepared or executed
      */
@@ -80,8 +80,8 @@ public final class ViewerImportTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @param scenario scenario
-     * @return media result
+     * @param scenario fixture case selected for this execution
+     * @return text produced for check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String media(Parent root, Path dir, String scenario) throws Exception {
@@ -178,7 +178,7 @@ public final class ViewerImportTargetProbe {
     /**
      * Locates the dialog displayed by the viewer import action.
      *
-     * @return import dialog (dialog pane)
+     * @return the dialog displayed by the viewer import action
      */
     private static DialogPane importDialog() {
       return Window.getWindows().stream()
@@ -198,7 +198,7 @@ public final class ViewerImportTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return retry result
+     * @return text produced for check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String retry(Parent root, Path dir) throws Exception {
@@ -288,7 +288,7 @@ public final class ViewerImportTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return collision result
+     * @return text produced for check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String collision(Parent root, Path dir) throws Exception {

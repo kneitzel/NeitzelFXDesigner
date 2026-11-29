@@ -10,8 +10,8 @@ final class DependencyProof {
    * Computes a signature for verifying the captured dependency.
    *
    * @param path filesystem path used for dependency proof
-   * @return signature result
-   * @throws Exception if signature cannot complete
+   * @return signature used to compare the captured and current inputs
+   * @throws Exception if the requested dependency proof operation fails
    */
   static String signature(Path path) throws Exception {
     var a = Files.readAttributes(path, java.nio.file.attribute.BasicFileAttributes.class);
@@ -33,8 +33,8 @@ final class DependencyProof {
    * Records the resolved dependency artifacts for this build.
    *
    * @param project project owning the resources
-   * @return capture (properties)
-   * @throws Exception if capture cannot complete
+   * @return captured metadata describing the inputs of the build
+   * @throws Exception if the requested dependency proof operation fails
    */
   static Properties capture(MavenProject project) throws Exception {
     var p = new Properties();
@@ -57,7 +57,7 @@ final class DependencyProof {
    *
    * @param project project owning the resources
    * @return identifier used to locate the requested entry
-   * @throws Exception if ID cannot complete
+   * @throws Exception if the requested dependency proof operation fails
    */
   static String id(MavenProject project) throws Exception {
     return HexFormat.of()
@@ -73,8 +73,8 @@ final class DependencyProof {
   /**
    * Checks the resolved artifacts against the dependency capture.
    *
-   * @param p properties used by verify
-   * @throws Exception if verify cannot complete
+   * @param p named settings or metadata read by the caller
+   * @throws Exception if the requested dependency proof operation fails
    */
   static void verify(Properties p) throws Exception {
     int n = Integer.parseInt(p.getProperty("artifact.count"));

@@ -49,7 +49,7 @@ public final class WireProtocol {
    * @param token secret shared with the launched worker for session authentication
    * @param wire negotiated wire protocol version
    * @param metadata metadata obtained without constructing application objects
-   * @param preview preview
+   * @param preview application preview configuration or session associated with the request
    * @param capabilities features advertised for negotiation
    * @param required features the peer must provide
    */
@@ -71,7 +71,7 @@ public final class WireProtocol {
      * @param token secret shared with the launched worker for session authentication
      * @param wire negotiated wire protocol version
      * @param metadata metadata obtained without constructing application objects
-     * @param preview preview
+     * @param preview application preview configuration or session associated with the request
      * @param capabilities features advertised for negotiation
      * @param required features the peer must provide
      */
@@ -209,7 +209,7 @@ public final class WireProtocol {
    * @param kind category used to interpret the remaining data
    * @param operation requested protocol operation
    * @param identity identity used to correlate the requested operation
-   * @param payload payload
+   * @param payload encoded application data carried in the packet
    */
   public record Packet(Kind kind, Operation operation, Identity identity, byte[] payload)
       implements Message {
@@ -219,7 +219,7 @@ public final class WireProtocol {
      * @param kind category used to interpret the remaining data
      * @param operation requested protocol operation
      * @param identity identity used to correlate the requested operation
-     * @param payload payload
+     * @param payload encoded application data carried in the packet
      */
     public Packet {
       Objects.requireNonNull(kind);
@@ -264,7 +264,11 @@ public final class WireProtocol {
       payload = payload.clone();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Returns a defensive copy of the encoded packet payload.
+     *
+     * @return copy of the payload bytes
+     */
     @Override
     public byte[] payload() {
       return payload.clone();

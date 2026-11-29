@@ -10,7 +10,7 @@ public final class TextSelectionChecks {
   /**
    * Dispatches the mouse gesture used by the UI check.
    *
-   * @param t text input control used by mouse
+   * @param t text input whose selection is being exercised
    * @param type declared type or category
    * @param count number of entries to process
    * @param index zero-based position in the selection
@@ -55,7 +55,7 @@ public final class TextSelectionChecks {
   /**
    * Activates the requested control.
    *
-   * @param t text input control used by click
+   * @param t text input whose selection is being exercised
    * @param count number of entries to process
    * @param index zero-based position in the selection
    */
@@ -67,7 +67,7 @@ public final class TextSelectionChecks {
   /**
    * Executes the text selection scenario against the prepared fixture.
    *
-   * @param t text input control used by run
+   * @param t text input whose selection is being exercised
    * @param result result of the preceding operation
    */
   public static void run(TextInputControl t, StringBuilder result) {

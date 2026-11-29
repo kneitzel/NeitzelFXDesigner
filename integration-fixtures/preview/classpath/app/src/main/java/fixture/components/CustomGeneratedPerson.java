@@ -14,7 +14,7 @@ public final class CustomGeneratedPerson extends fixture.generated.GeneratedPers
   /**
    * Provides the greeting exposed by the fixture's model or controller.
    *
-   * @return greeting result
+   * @return fixture bean supplying the greeting shown in the view
    */
   public String greeting() {
     return "Hello " + getName();

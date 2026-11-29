@@ -83,7 +83,7 @@ public final class RowMenusWorkflowProbe extends DeclarationWorkflowProbe {
    *
    * @param name name used for lookup or display
    * @param control control referenced by the declaration
-   * @param oldPath old path
+   * @param oldPath path used before the document move or rename
    * @param path location or property path to resolve
    * @param label label shown to the user
    * @param count number of entries to process

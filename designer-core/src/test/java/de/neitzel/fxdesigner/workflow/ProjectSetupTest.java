@@ -97,7 +97,7 @@ class ProjectSetupTest {
    * Creates the files required for the setup scenario.
    *
    * @param contexts configured designer contexts
-   * @return prepare (filesystem path)
+   * @return the files required for the setup scenario
    * @throws IOException if reading or writing the required data fails
    */
   private Path prepare(String contexts) throws IOException {
@@ -114,8 +114,8 @@ class ProjectSetupTest {
    * Creates a fixture JDK layout with release metadata.
    *
    * @param name name used for lookup or display
-   * @param version version
-   * @return JDK (filesystem path)
+   * @param version version of the metadata or protocol being read
+   * @return a fixture JDK layout with release metadata
    * @throws IOException if reading or writing the required data fails
    */
   private Path jdk(String name, int version) throws IOException {
@@ -144,7 +144,7 @@ class ProjectSetupTest {
    * @param name name used for lookup or display
    * @param module Maven or Java module selected for the operation
    * @param build build or captured build identity used by the operation
-   * @param preview preview
+   * @param preview application preview configuration or session associated with the request
    * @return designer configuration context
    */
   private static String context(String name, String module, int build, int preview) {
@@ -158,9 +158,9 @@ class ProjectSetupTest {
   /**
    * Fails if setup asks for an unanticipated choice.
    *
-   * @param question question
-   * @param candidates candidates in declaration order
-   * @return unexpected question result
+   * @param question prompt explaining the setup choice to present to the user
+   * @param candidates eligible alternatives in the current selection
+   * @return text produced for project setup test
    */
   private String unexpectedQuestion(String question, List<String> candidates) {
     throw new AssertionError(question + ": " + candidates);

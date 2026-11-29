@@ -19,8 +19,8 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
     /**
      * Opens a resource for a new session key.
      *
-     * @return opened result
-     * @throws Exception if open cannot complete
+     * @return resource retained until it is replaced or the session closes
+     * @throws Exception if the requested factory operation fails
      */
     R open() throws Exception;
   }
@@ -35,23 +35,23 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
     /**
      * Executes the queued work with the retained resource.
      *
-     * @param resource resource name or location to resolve
-     * @return resulting value
-     * @throws Exception if run cannot complete
+     * @param resource retained session resource on which the work runs
+     * @return result of applying the work to the retained resource
+     * @throws Exception if the requested work operation fails
      */
     T run(R resource) throws Exception;
   }
 
   /**
-   * Job for latest session carrying key, factory and work.
+   * Pending work, its completion promise and the revision that owns the result.
    *
    * @param <R> type of retained resource or result
    * @param <T> type of value produced or consumed
    * @param key lookup key
    * @param factory factory used to create the owned resource
-   * @param work work
-   * @param result result of the preceding operation
-   * @param revision document revision against which the operation is applied
+   * @param work operation to perform while the resource is retained
+   * @param result completion signalled when this request succeeds or fails
+   * @param revision session generation used to reject obsolete results
    */
   private record Job<R, T>(
       Object key,
@@ -60,7 +60,7 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
       CompletableFuture<T> result,
       long revision) {}
 
-  /** Healthy used by latest session. */
+  /** Predicate deciding whether the retained resource can serve another request. */
   private final java.util.function.Predicate<R> healthy;
 
   /** Creates latest session with the default configuration. */
@@ -68,15 +68,15 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
     this(value -> true);
   }
 
-  /** Pending used by latest session. */
+  /** Work admitted for the next dispatch while another request is in progress. */
   private Job<R, ?> pending;
-  /** Resource name or location to resolve. */
+  /** Current retained session resource, closed when a different key is selected. */
   private R resource;
-  /** Resource key used by latest session. */
+  /** Identity of the context that owns the retained resource. */
   private Object resourceKey;
-  /** Document revision against which the operation is applied. */
+  /** Generation of the most recent submission, used to discard an obsolete completion. */
   private long revision;
-  /** Whether draining applies. */
+  /** Whether a worker is already draining the pending operation. */
   /** Whether closed applies. */
   private boolean draining, closed;
 
@@ -86,8 +86,8 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
    * @param <T> type of value produced or consumed
    * @param key lookup key
    * @param factory factory used to create the owned resource
-   * @param work work
-   * @return resulting completion stage
+   * @param work operation to perform while the resource is retained
+   * @return stage completed with the work result, or exceptionally if cancelled or superseded
    */
   public <T> CompletionStage<T> submit(Object key, Factory<R> factory, Work<R, T> work) {
     Job<R, ?> obsolete;
@@ -134,7 +134,7 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
    * Executes the queued work with the retained resource.
    *
    * @param <T> type of value produced or consumed
-   * @param job job
+   * @param job queued operation and its completion state
    */
   private <T> void run(Job<R, T> job) {
     R current = null;

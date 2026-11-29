@@ -15,7 +15,7 @@ import java.util.concurrent.*;
  * callbacks.
  */
 public final class IntellijHost implements AutoCloseable {
-  /** Scope used by IntelliJ host. */
+  /** Scope in which declarations or resources are resolved. */
   private final SessionScope scope = new SessionScope();
   /** Services used by IntelliJ host. */
   private final HostServices services;

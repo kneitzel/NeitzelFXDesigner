@@ -13,7 +13,7 @@ final class DiagnosticActions {
    *
    * @param source input source for the operation
    * @param xml FXML source to inspect or edit
-   * @return local bindings (ordered entries)
+   * @return matching diagnostic entries for diagnostic actions
    */
   static List<Diagnostic> localBindings(DocumentSnapshot source, BindingDocument xml) {
     var out = new ArrayList<Diagnostic>();
@@ -77,7 +77,7 @@ final class DiagnosticActions {
    * @param severity diagnostic importance shown by the host
    * @param message message delivered to the caller
    * @param allowRemoval whether allow removal applies
-   * @return at (diagnostic)
+   * @return position at which the source change begins
    */
   static Diagnostic at(
       DocumentSnapshot source,
@@ -114,7 +114,7 @@ final class DiagnosticActions {
    * Finds the binding declaration referenced by the diagnostic.
    *
    * @param xml FXML source to inspect or edit
-   * @param e XML element used by binding
+   * @param e XML element whose declaration is being inspected
    * @return whether the binding condition holds
    */
   private static boolean binding(BindingDocument xml, Element e) {
@@ -136,7 +136,7 @@ final class DiagnosticActions {
   /**
    * Selects direct child elements in the parsed declaration.
    *
-   * @param e XML element used by children
+   * @param e XML element whose declaration is being inspected
    * @return whether the children condition holds
    */
   private static boolean children(Element e) {

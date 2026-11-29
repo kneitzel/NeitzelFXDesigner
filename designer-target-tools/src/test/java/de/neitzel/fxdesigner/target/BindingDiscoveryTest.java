@@ -21,7 +21,7 @@ class BindingDiscoveryTest {
     /**
      * Updates the street.
      *
-     * @param s text used for set street
+     * @param s instance of {@code String} used for set street
      */
     public void setStreet(String s) {
       throw new AssertionError("Setter executed");
@@ -51,7 +51,7 @@ class BindingDiscoveryTest {
     /**
      * Updates the name.
      *
-     * @param s text used for set name
+     * @param s instance of {@code String} used for set name
      */
     public void setName(String s) {}
 
@@ -67,7 +67,7 @@ class BindingDiscoveryTest {
     /**
      * Updates the rank.
      *
-     * @param n integer used by set rank
+     * @param n numeric value used by the requested operation
      */
     public void setRank(int n) {}
 
@@ -83,7 +83,7 @@ class BindingDiscoveryTest {
     /**
      * Updates the home.
      *
-     * @param a address used by set home
+     * @param a instance of {@code Address} used for set home
      */
     public void setHome(Address a) {}
 
@@ -99,7 +99,7 @@ class BindingDiscoveryTest {
     /**
      * Updates the visits.
      *
-     * @param a ordered entries used by set visits
+     * @param a instance of {@code List<Address>} used for set visits
      */
     public void setVisits(List<Address> a) {}
 
@@ -278,7 +278,7 @@ class BindingDiscoveryTest {
     /**
      * Updates the amount.
      *
-     * @param n number used by set amount
+     * @param n instance of {@code Number} used for set amount
      */
     public void setAmount(Number n) {}
   }

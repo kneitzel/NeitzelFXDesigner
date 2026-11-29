@@ -31,7 +31,7 @@ public final class ManagementReadersTargetProbe {
      *
      * @param <T> type of value produced or consumed
      * @param action operation to execute on the required thread
-     * @return FX result
+     * @return value produced by the supplied operation
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static <T> T fx(Callable<T> action) throws Exception {
@@ -168,7 +168,7 @@ public final class ManagementReadersTargetProbe {
      *
      * @param root root from which the search begins
      * @param id identifier used to locate the requested entry
-     * @return button result
+     * @return action control or its lookup identifier
      */
     private static Button button(Node root, String id) {
       return (Button) Objects.requireNonNull(root.lookup("#" + id), id);
@@ -200,9 +200,9 @@ public final class ManagementReadersTargetProbe {
      * Inspects account controls in the live management view.
      *
      * @param root root from which the search begins
-     * @param attempt attempt
+     * @param attempt scenario attempt whose output is being checked
      * @param dir working directory
-     * @return accounts result
+     * @return text produced for worker
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String accounts(Node root, String attempt, Path dir) throws Exception {
@@ -264,9 +264,9 @@ public final class ManagementReadersTargetProbe {
      * Checks {@code Files without selection} and {@code Folder file list}.
      *
      * @param root root from which the search begins
-     * @param attempt attempt
+     * @param attempt scenario attempt whose output is being checked
      * @param dir working directory
-     * @return trash result
+     * @return control opening the archive's trash view
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String trash(Node root, String attempt, Path dir) throws Exception {
@@ -333,9 +333,9 @@ public final class ManagementReadersTargetProbe {
      * Checks {@code Saved accessible text / VIEW graphic} and {@code Page entry}.
      *
      * @param root root from which the search begins
-     * @param attempt attempt
+     * @param attempt scenario attempt whose output is being checked
      * @param dir working directory
-     * @return reader result
+     * @return source from which encoded characters are read
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String reader(Node root, String attempt, Path dir) throws Exception {

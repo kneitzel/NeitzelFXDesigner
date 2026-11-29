@@ -7,7 +7,7 @@ import java.util.List;
 public final class Book {
   /** Name used for lookup or display. */
   private String name;
-  /** Featured used by book. */
+  /** Entry selected for prominent display in the fixture. */
   private Entry featured;
   /** Entries retained for book. */
   private List<Entry> entries = new ArrayList<>();
@@ -16,7 +16,7 @@ public final class Book {
    * Creates the sample book used in the preview fixture.
    *
    * @param name name used for lookup or display
-   * @return sample (book)
+   * @return the sample book used in the preview fixture
    */
   public static Book sample(String name) {
     var book = new Book();
@@ -44,16 +44,16 @@ public final class Book {
   public void setName(String name) { this.name = name; }
 
   /**
-   * Returns featured.
+   * Returns entry selected for prominent display in the fixture.
    *
-   * @return featured
+   * @return entry selected for prominent display in the fixture
    */
   public Entry getFeatured() { return featured; }
 
   /**
    * Updates the featured.
    *
-   * @param featured featured
+   * @param featured entry selected for prominent display in the fixture
    */
   public void setFeatured(Entry featured) { this.featured = featured; }
 

@@ -12,8 +12,8 @@ final class MavenCapture {
    *
    * @param runtime runtime used by the target application
    * @param reactor effective Maven reactor for this selection
-   * @param coordinates coordinates
-   * @param dependencyProof dependency proof
+   * @param coordinates Maven coordinates recorded for the resolved reactor
+   * @param dependencyProof evidence that resolved dependencies match the captured artifacts
    */
   record Result(
       List<Path> runtime,
@@ -24,9 +24,9 @@ final class MavenCapture {
   /**
    * Decodes the indexed entries in a Maven capture.
    *
-   * @param p properties used by list
+   * @param p named settings or metadata read by the caller
    * @param key lookup key
-   * @return list (ordered entries)
+   * @return the indexed entries in a Maven capture
    * @throws IOException if reading or writing the required data fails
    */
   static List<String> list(Properties p, String key) throws IOException {
@@ -43,7 +43,7 @@ final class MavenCapture {
    *
    * @param directory filesystem directory used by this operation
    * @param workspace path to workspace
-   * @param original path to original
+   * @param original original file or source before the proposed edit
    * @param context designer configuration context
    * @return decoded result
    * @throws IOException if reading or writing the required data fails

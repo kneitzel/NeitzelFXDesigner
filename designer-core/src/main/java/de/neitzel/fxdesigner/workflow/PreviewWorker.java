@@ -17,15 +17,15 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 public final class PreviewWorker implements AutoCloseable {
-  /** Overlay used by preview worker. */
+  /** Private copy of the application runtime containing the current FXML draft. */
   private final DraftOverlay overlay;
-  /** Process used by preview worker. */
+  /** Child execution handle used to request cancellation. */
   private Process process;
-  /** Socket used by preview worker. */
+  /** Connection carrying worker protocol frames. */
   private Socket socket;
-  /** Server used by preview worker. */
+  /** Listening endpoint used during worker authentication. */
   private ServerSocket server;
-  /** Protocol used by preview worker. */
+  /** Negotiation and request correlation state for the worker connection. */
   private ProtocolSession protocol;
   /** Whether closed applies. */
   private volatile boolean closed;
@@ -51,7 +51,7 @@ public final class PreviewWorker implements AutoCloseable {
   /**
    * Exposes the worker's process termination to the host.
    *
-   * @return exited (completion stage)
+   * @return stage completed with the resulting process
    */
   public synchronized CompletionStage<Process> exited() {
     if (process == null)
@@ -73,7 +73,7 @@ public final class PreviewWorker implements AutoCloseable {
    * Identifies the configured application context served by this worker.
    *
    * @return designer configuration context
-   * @throws Exception if context cannot complete
+   * @throws Exception if the requested preview worker operation fails
    */
   public DesignerConfiguration.Context context() throws Exception {
     return new com.fasterxml.jackson.databind.ObjectMapper()
@@ -89,7 +89,7 @@ public final class PreviewWorker implements AutoCloseable {
    *
    * @param tools worker tool artifacts supplied to the target JVM
    * @param log consumer
-   * @throws Exception if ensure started cannot complete
+   * @throws Exception if the requested preview worker operation fails
    */
   public void ensureStarted(List<Path> tools, Consumer<String> log) throws Exception {
     if (!started) {
@@ -105,7 +105,7 @@ public final class PreviewWorker implements AutoCloseable {
    *
    * @param tools worker tool artifacts supplied to the target JVM
    * @param log consumer
-   * @throws Exception if start cannot complete
+   * @throws Exception if the requested preview worker operation fails
    */
   public void start(List<Path> tools, Consumer<String> log) throws Exception {
     var snapshot = overlay.snapshot();
@@ -181,7 +181,7 @@ public final class PreviewWorker implements AutoCloseable {
    * Waits for the worker's completion.
    *
    * @param paths candidate paths to resolve
-   * @return join result
+   * @return text produced for preview worker
    */
   private static String join(Collection<Path> paths) {
     return String.join(File.pathSeparator, paths.stream().map(Path::toString).toList());
@@ -190,7 +190,7 @@ public final class PreviewWorker implements AutoCloseable {
   /**
    * Consumes child-process output so that the target can continue writing.
    *
-   * @param input input
+   * @param input data presented for parsing or validation
    * @param log consumer
    */
   private static void drain(InputStream input, Consumer<String> log) {
@@ -213,10 +213,10 @@ public final class PreviewWorker implements AutoCloseable {
    * @param revisions document revisions represented by the inputs
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
-   * @param payload payload
-   * @param timeout timeout
+   * @param payload encoded application data carried in the packet
+   * @param timeout maximum duration allowed for completion
    * @return request being handled
-   * @throws Exception if request cannot complete
+   * @throws Exception if the requested preview worker operation fails
    */
   public Packet request(
       Operation operation,

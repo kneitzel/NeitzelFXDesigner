@@ -49,7 +49,7 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
    * Opens the requested fixture view or preview session.
    *
    * @param project project owning the resources
-   * @param form form
+   * @param form identifier or source of the form under test
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void open(Project project, String form) throws Exception {
@@ -203,9 +203,9 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
    * Applies the import and reopens the saved source.
    *
    * @param project project owning the resources
-   * @param form form
+   * @param form identifier or source of the form under test
    * @param id identifier used to locate the requested entry
-   * @param prop prop
+   * @param prop name of the property under inspection
    * @param path location or property path to resolve
    * @param dir working directory
    * @throws Exception if the fixture cannot be prepared or executed
@@ -246,8 +246,8 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
   /**
    * Opens or inspects the target preview for the selected fixture.
    *
-   * @param example example
-   * @param attempt attempt
+   * @param example preview example selected for this session
+   * @param attempt scenario attempt whose output is being checked
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void preview(String example, String attempt) throws Exception {

@@ -28,7 +28,7 @@ class ContactBookLoadsTest {
     /**
      * Verifies that real views bind names and detach the previous selection.
      *
-     * @param fx FX fixture used by real views bind names and detach the previous selection
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -67,7 +67,7 @@ class ContactBookLoadsTest {
     /**
      * Verifies that users can add select rename and delete contacts.
      *
-     * @param fx FX fixture used by users can add select rename and delete contacts
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -99,7 +99,7 @@ class ContactBookLoadsTest {
     /**
      * Loads the view or test fixture for the current scenario.
      *
-     * @param fx FX fixture used by load
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param book contact book displayed or persisted
      * @return loaded loaded view
      * @throws Exception if the fixture cannot be prepared or executed
@@ -119,7 +119,7 @@ class ContactBookLoadsTest {
     /**
      * Checks whether the loaded contact view exposes its name editor.
      *
-     * @param fx FX fixture used by has name field
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param view view being displayed or edited
      * @return whether name field is present
      */
@@ -135,7 +135,7 @@ class ContactBookLoadsTest {
      * Finds the contact list in the loaded scene.
      *
      * @param view view being displayed or edited
-     * @return list (list view)
+     * @return the contact list in the loaded scene
      */
     private static ListView<?> list(LoadedView view) {
         return (ListView<?>) view.getRoot().lookup("#contactList");
@@ -145,7 +145,7 @@ class ContactBookLoadsTest {
      * Finds the text field bound to the contact name.
      *
      * @param view view being displayed or edited
-     * @return name field (text field)
+     * @return the text field bound to the contact name
      */
     private static TextField nameField(LoadedView view) {
         return (TextField) view.getRoot().lookup("#nameField");
@@ -155,7 +155,7 @@ class ContactBookLoadsTest {
      * Finds the action for adding a contact.
      *
      * @param view view being displayed or edited
-     * @return add button (button)
+     * @return the action for adding a contact
      */
     private static Button addButton(LoadedView view) {
         return (Button) view.getRoot().lookup("#addContactButton");
@@ -165,7 +165,7 @@ class ContactBookLoadsTest {
      * Finds the action for deleting the selected contact.
      *
      * @param view view being displayed or edited
-     * @return delete button (button)
+     * @return the action for deleting the selected contact
      */
     private static Button deleteButton(LoadedView view) {
         return (Button) view.getRoot().lookup("#deleteContactButton");

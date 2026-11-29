@@ -13,7 +13,7 @@ final class FxmlDiagnostics {
    * Collects errors discoverable directly from the document source.
    *
    * @param source input source for the operation
-   * @return local (ordered entries)
+   * @return errors discoverable directly from the document source
    */
   static List<Diagnostic> local(DocumentSnapshot source) {
     var messages = new LinkedHashSet<String>();
@@ -89,7 +89,7 @@ final class FxmlDiagnostics {
   /**
    * Locates the property declaration associated with a diagnostic.
    *
-   * @param e XML element used by property
+   * @param e XML element whose declaration is being inspected
    * @param name name used for lookup or display
    * @return property addressed on the selected object
    */
@@ -109,7 +109,7 @@ final class FxmlDiagnostics {
    * @param severity diagnostic importance shown by the host
    * @param message message delivered to the caller
    * @param offset position within the source text
-   * @return diagnostic result
+   * @return problem and source location reported to the user
    */
   private static Diagnostic diagnostic(
       DocumentSnapshot source, String operation, String severity, String message, int offset) {
@@ -126,7 +126,7 @@ final class FxmlDiagnostics {
    * Maps the diagnostic location to a source offset.
    *
    * @param text text to read or replace
-   * @param line line
+   * @param line output line emitted by the running process
    * @param column column to inspect or edit
    * @return position within the source text
    */

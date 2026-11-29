@@ -108,7 +108,7 @@ public final class NeitzelAdapterPreviewCheck {
     /**
      * Opens the requested fixture view or preview session.
      *
-     * @param example example
+     * @param example preview example selected for this session
      * @return opened preview session
      */
     public PreviewSession<Person, ApplicationContext> open(String example) {

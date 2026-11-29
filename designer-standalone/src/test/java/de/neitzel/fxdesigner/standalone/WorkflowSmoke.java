@@ -10,7 +10,7 @@ import java.util.concurrent.*;
 
 /** Exercises workflow in the running integration scenario. */
 public final class WorkflowSmoke {
-  /** Checks used by workflow smoke. */
+  /** Count or collection of completed verification steps. */
   static int checks;
 
   /**
@@ -29,7 +29,7 @@ public final class WorkflowSmoke {
    *
    * @param <T> type of value produced or consumed
    * @param stage JavaFX top-level window
-   * @return await result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   static <T> T await(CompletionStage<T> stage) throws Exception {

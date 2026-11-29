@@ -22,11 +22,11 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
   private final Project project;
   /** File read or updated by the operation. */
   private final VirtualFile file;
-  /** Panel used by designer file editor. */
+  /** Editor surface associated with the operation. */
   private final JPanel panel = new JPanel(new BorderLayout());
   /** Current outcome or availability classification. */
   private final JLabel status = new JLabel("Checking exclusive JavaFX setup…");
-  /** Changes used by designer file editor. */
+  /** Observed document or model changes used by the check. */
   private final PropertyChangeSupport changes = new PropertyChangeSupport(this);
   /** Whether disposed applies. */
   private volatile boolean disposed;
@@ -36,9 +36,9 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
   private IntellijHost host;
   /** Designer surface used by the operation. */
   private DesignerPane pane;
-  /** Bridge used by designer file editor. */
+  /** Connects the registered IDE editor to the shared designer surface. */
   private JFXPanel bridge;
-  /** Gate used by designer file editor. */
+  /** Synchronization or validation point before execution is allowed to proceed. */
   private Timer gate;
 
   /**
@@ -132,10 +132,10 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
   /**
    * Requests the user's selection among the available project setup options.
    *
-   * @param question question
-   * @param candidates candidates in declaration order
-   * @return setup choice result
-   * @throws Exception if setup choice cannot complete
+   * @param question prompt explaining the setup choice to present to the user
+   * @param candidates eligible alternatives in the current selection
+   * @return text produced for designer file editor
+   * @throws Exception if the requested designer file editor operation fails
    */
   private String setupChoice(String question, List<String> candidates) throws Exception {
     var choice = new java.util.concurrent.atomic.AtomicReference<String>();
@@ -157,7 +157,7 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
    *
    * @param draft in-memory source before saving
    * @return whether the review draft condition holds
-   * @throws Exception if review draft cannot complete
+   * @throws Exception if the requested designer file editor operation fails
    */
   private boolean reviewDraft(ConfigurationDraft draft) throws Exception {
     var accepted = new java.util.concurrent.atomic.AtomicBoolean();
@@ -192,7 +192,7 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
   /**
    * Returns the component presented by the IntelliJ editor.
    *
-   * @return panel
+   * @return editor surface associated with the operation
    */
   public JComponent getComponent() {
     return panel;
@@ -246,7 +246,7 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
   /**
    * Receives an editor state restored by IntelliJ.
    *
-   * @param state state
+   * @param state state associated with the current operation
    */
   public void setState(FileEditorState state) {}
 

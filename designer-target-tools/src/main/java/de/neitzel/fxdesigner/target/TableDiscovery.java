@@ -15,7 +15,7 @@ final class TableDiscovery {
   private static final String FX = "http://javafx.com/fxml/1", P = "de.neitzel.fx.view.";
   /** Class loader for the relevant runtime. */
   private final ClassLoader loader;
-  /** Repeats used by table discovery. */
+  /** Repeat declarations collected from the view. */
   private final RepeatDiscovery repeats;
   /** Application model exposed to the view. */
   private final Class<?> model;
@@ -26,7 +26,7 @@ final class TableDiscovery {
    * Initializes table discovery with loader, repeats and model.
    *
    * @param loader class loader for the relevant runtime
-   * @param repeats repeats
+   * @param repeats repeat declarations collected from the view
    * @param model application model exposed to the view
    * @param owner object responsible for the associated state
    */
@@ -58,8 +58,8 @@ final class TableDiscovery {
    * Collects bean descriptors for the table model.
    *
    * @param type Java class whose declared signatures are inspected
-   * @return beans (ordered entries)
-   * @throws Exception if beans cannot complete
+   * @return bean declarations available for type or dependency discovery
+   * @throws Exception if the requested table discovery operation fails
    */
   private List<PropertyDescriptor> beans(Class<?> type) throws Exception {
     if (type == null || type == Object.class || type.isInterface())
@@ -80,7 +80,7 @@ final class TableDiscovery {
   /**
    * Determines whether the property supports write-back.
    *
-   * @param p property descriptor used by writable
+   * @param p instance of {@code PropertyDescriptor} used for writable
    * @return whether the writable condition holds
    */
   private static boolean writable(PropertyDescriptor p) {
@@ -90,8 +90,8 @@ final class TableDiscovery {
   /**
    * Resolves the generic argument of the declared collection type.
    *
-   * @param t type used by argument
-   * @return argument (declared Java type)
+   * @param t declared Java type to resolve
+   * @return the generic argument of the declared collection type
    */
   private static Class<?> argument(Type t) {
     if (!(t instanceof ParameterizedType p) || p.getActualTypeArguments().length != 1) return null;
@@ -140,7 +140,7 @@ final class TableDiscovery {
   /**
    * Lists candidate row collections on the selected model.
    *
-   * @return collections (ordered entries)
+   * @return candidate row collections on the selected model
    */
   List<RepeatOption> collections() {
     var names = new TreeSet<String>();
@@ -249,7 +249,7 @@ final class TableDiscovery {
    * Checks the table, row and column declarations against target metadata.
    *
    * @param document IDE document or parsed source used by this operation
-   * @return validate (ordered entries)
+   * @return matching problem entries for table discovery
    */
   List<Problem> validate(Document document) {
     var result = new ArrayList<Problem>();
@@ -299,7 +299,7 @@ final class TableDiscovery {
    * @param id identifier used to locate the requested entry
    * @param row row to inspect or edit
    * @param columns ordered column declarations
-   * @return alignment (problem)
+   * @return problem produced by the table discovery operation
    */
   private Problem alignment(String id, String row, List<Element> columns) {
     String prefix = "Declared Column/Row alignment: ";
@@ -411,7 +411,7 @@ final class TableDiscovery {
    * @param out destination for encoded data
    * @param id identifier used to locate the requested entry
    * @param property property addressed on the selected object
-   * @param v repeat option used by add
+   * @param v instance of {@code RepeatOption} used for add
    */
   private static void add(List<Problem> out, String id, String property, RepeatOption v) {
     if (!v.status().equals("COMPATIBLE"))
@@ -427,7 +427,7 @@ final class TableDiscovery {
    * @param type declared type or category
    * @param status current outcome or availability classification
    * @param reason human-readable explanation of the outcome
-   * @return option (repeat option)
+   * @return a metadata choice for a table declaration
    */
   private static RepeatOption option(String name, String type, String status, String reason) {
     return new RepeatOption(name, type, status, reason == null ? "Unavailable metadata" : reason);
@@ -436,8 +436,8 @@ final class TableDiscovery {
   /**
    * Selects child declarations from the table's FXML.
    *
-   * @param e XML element used by children
-   * @return children (ordered entries)
+   * @param e XML element whose declaration is being inspected
+   * @return child declarations from the table's FXML
    */
   private static List<Element> children(Element e) {
     var out = new ArrayList<Element>();
@@ -449,8 +449,8 @@ final class TableDiscovery {
   /**
    * Resolves type imports used by the table declaration.
    *
-   * @param d document used by imports
-   * @return imports (ordered entries)
+   * @param d parsed XML document containing the declaration
+   * @return type imports used by the table declaration
    */
   private static List<String> imports(Document d) {
     var out = new ArrayList<String>();
@@ -463,7 +463,7 @@ final class TableDiscovery {
   /**
    * Tests the FXML element's declaration name.
    *
-   * @param e XML element used by named
+   * @param e XML element whose declaration is being inspected
    * @param name name used for lookup or display
    * @return whether the named condition holds
    */

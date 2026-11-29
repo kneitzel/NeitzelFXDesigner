@@ -7,7 +7,7 @@ public class Greeting implements AutoCloseable {
   public final String identity = java.util.UUID.randomUUID().toString();
   /** Prefix used when constructing or resolving names. */
   public String prefix = "sample";
-  /** Closes used by greeting. */
+  /** Counter used to verify cleanup of owned resources. */
   public int closes;
 
   /** Releases resources owned by this instance. */

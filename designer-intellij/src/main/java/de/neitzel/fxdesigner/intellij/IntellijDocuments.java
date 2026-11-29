@@ -25,11 +25,11 @@ import lombok.RequiredArgsConstructor;
  * store.
  */
 public final class IntellijDocuments implements HostServices.Documents, AutoCloseable {
-  /** Changes retained for IntelliJ documents. */
+  /** Observed document or model changes used by the check. */
   private final java.util.concurrent.CopyOnWriteArrayList<java.util.function.Consumer<URI>>
       changes = new java.util.concurrent.CopyOnWriteArrayList<>();
 
-  /** Saves retained for IntelliJ documents. */
+  /** Observed save operations on the managed document. */
   private final java.util.List<java.util.function.Consumer<URI>> saves =
       new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -37,7 +37,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
    * Registers a callback for host document saves.
    *
    * @param listener callback notified when the observed state changes
-   * @return on save (auto closeable)
+   * @return registration that removes this save listener when closed
    */
   public AutoCloseable onSave(java.util.function.Consumer<URI> listener) {
     saves.add(listener);
@@ -48,7 +48,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
    * Registers a callback for source changes.
    *
    * @param listener callback notified when the observed state changes
-   * @return on change (auto closeable)
+   * @return registration that removes this change listener when closed
    */
   public AutoCloseable onChange(java.util.function.Consumer<URI> listener) {
     changes.add(listener);
@@ -57,7 +57,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
 
   /** Project owning the resources. */
   private final Project project;
-  /** Lifetime used by IntelliJ documents. */
+  /** Scope that releases resources when the host editor closes. */
   private final com.intellij.openapi.Disposable lifetime;
   /** States retained for IntelliJ documents. */
   private final Map<Path, State> states = new HashMap<>();
@@ -72,7 +72,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
     VirtualFile file;
     /** Source document involved in the operation. */
     Document document;
-    /** Disk used by state. */
+    /** Last observed on-disk source used to detect external changes. */
     String disk;
     /** Document revision against which the operation is applied. */
     AtomicLong revision = new AtomicLong();
@@ -121,7 +121,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return edt (completion stage)
+   * @return stage completed with the work result, or exceptionally if cancelled or superseded
    */
   private <T> CompletionStage<T> edt(Callable<T> action) {
     var future = new CompletableFuture<T>();
@@ -147,7 +147,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
    *
    * @param uri document resource identifier
    * @param text text to read or replace
-   * @return new completion stage
+   * @return stage completed with the opened document session
    */
   public CompletionStage<DocumentSession> create(URI uri, String text) {
     return edt(() -> {
@@ -162,7 +162,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
    * Acquires a handle to a shared IntelliJ document.
    *
    * @param uri document resource identifier
-   * @return opened completion stage
+   * @return stage completed with the opened document session
    */
   public CompletionStage<DocumentSession> open(URI uri) {
     return edt(
@@ -199,7 +199,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
   /**
    * Collects the revisions currently owned by the host.
    *
-   * @return snapshots (completion stage)
+   * @return stage completed with the snapshots observed by the host
    */
   public CompletionStage<List<DocumentSnapshot>> snapshots() {
     return edt(
@@ -215,7 +215,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
   /**
    * Reports host-owned drafts with unsaved changes.
    *
-   * @return unsaved (completion stage)
+   * @return stage completed with the snapshots observed by the host
    */
   public CompletionStage<List<DocumentSnapshot>> unsaved() {
     return edt(
@@ -241,7 +241,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
    * Resolves a VirtualFile to the URI used as its document-session key.
    *
    * @param file IntelliJ virtual file backing the editor
-   * @return canonical URI (resource identifier)
+   * @return a VirtualFile to the URI used as its document-session key
    */
   private static URI canonicalUri(VirtualFile file) {
     try {
@@ -254,8 +254,8 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
   /**
    * Reloads an externally changed source only while its IDE draft is clean.
    *
-   * @param s state used by refresh clean
-   * @throws java.io.IOException if the refresh clean operation fails
+   * @param s document state shared by open handles
+   * @throws java.io.IOException if the IntelliJ documents operation fails
    */
   private void refreshClean(State s) throws java.io.IOException {
     var manager = FileDocumentManager.getInstance();
@@ -276,7 +276,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
   /**
    * Reads the document text, revision and editability from the IDE.
    *
-   * @param s state used by snapshot
+   * @param s document state shared by open handles
    * @return captured state used by this operation
    */
   private DocumentSnapshot snapshot(State s) {
@@ -303,7 +303,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
      *
      * @param <T> type of value produced or consumed
      * @param action operation to execute on the required thread
-     * @return resulting completion stage
+     * @return stage completed with the work result, or exceptionally if cancelled or superseded
      */
     private <T> CompletionStage<T> run(Callable<T> action) {
       return edt(
@@ -316,7 +316,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
     /**
      * Reads the document text, revision and editability from the IDE.
      *
-     * @return captured state used by this operation
+     * @return stage completed with the document revision after the host operation
      */
     public CompletionStage<DocumentSnapshot> snapshot() {
       return run(
@@ -330,7 +330,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
      * Applies the requested change to the current source revision.
      *
      * @param edits ordered source replacements for one host undo command
-     * @return resulting completion stage
+     * @return stage completed with the document revision after the host operation
      */
     public CompletionStage<DocumentSnapshot> apply(EditBatch edits) {
       return run(
@@ -355,7 +355,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
     /**
      * Restores the previous host document revision.
      *
-     * @return undo (completion stage)
+     * @return stage completed with the document revision after the host operation
      */
     public CompletionStage<DocumentSnapshot> undo() {
       return history(false);
@@ -364,7 +364,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
     /**
      * Reapplies the document edit most recently undone.
      *
-     * @return redo (completion stage)
+     * @return stage completed with the document revision after the host operation
      */
     public CompletionStage<DocumentSnapshot> redo() {
       return history(true);
@@ -374,7 +374,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
      * Moves the host document through its undo or redo history.
      *
      * @param redo whether redo applies
-     * @return history (completion stage)
+     * @return stage completed with the document revision restored from history
      */
     private CompletionStage<DocumentSnapshot> history(boolean redo) {
       return run(
@@ -396,7 +396,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
      * Writes the current draft through its document owner.
      *
      * @param revision document revision against which the operation is applied
-     * @return save (completion stage)
+     * @return stage completed with the document revision after the host operation
      */
     public CompletionStage<DocumentSnapshot> save(long revision) {
       return run(

@@ -12,7 +12,15 @@ repositories {
 }
 java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
 tasks.withType<JavaCompile>().configureEach { options.release.set(25) }
-val fxPlatform = if (System.getProperty("os.arch") == "aarch64") "mac-aarch64" else "mac"
+// The embedding gate and native-library verification are qualified on macOS.
+require(System.getProperty("os.name").startsWith("Mac")) {
+    "The IntelliJ designer plugin targets macOS. Build the standalone Maven module on other platforms."
+}
+val fxPlatform = when (System.getProperty("os.arch")) {
+    "aarch64" -> "mac-aarch64"
+    "x86_64", "amd64" -> "mac"
+    else -> error("Unsupported macOS CPU architecture for the IntelliJ designer plugin")
+}
 val workerTools by configurations.creating { isTransitive = false }
 dependencies {
     // Keep aligned with the Maven parent's compile-time-only processor.

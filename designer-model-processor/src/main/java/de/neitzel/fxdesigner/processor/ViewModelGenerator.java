@@ -11,13 +11,13 @@ import javax.tools.StandardLocation;
 final class ViewModelGenerator {
   /** Env used by view model generator. */
   private final ProcessingEnvironment env;
-  /** Models retained for view model generator. */
+  /** Model declarations selected for compilation or discovery. */
   private final Map<String, ModelMetadata> models;
   /** Types retained for view model generator. */
   private final Map<String, TypeElement> types;
-  /** Pkg used by view model generator. */
+  /** Java package used to qualify the type name. */
   private final String pkg;
-  /** Names retained for view model generator. */
+  /** Names admitted or referenced by the declaration. */
   private final Map<String, String> names = new TreeMap<>();
 
   /**
@@ -43,7 +43,7 @@ final class ViewModelGenerator {
    * Tests whether the compiler considers the two types assignable.
    *
    * @param name name used for lookup or display
-   * @param parent parent
+   * @param parent enclosing element or owner from which lookup begins
    * @return whether the assignable condition holds
    */
   private boolean assignable(String name, String parent) {
@@ -77,8 +77,8 @@ final class ViewModelGenerator {
   /**
    * Formats a compiler type for use in generated Java source.
    *
-   * @param binary binary
-   * @return Java type result
+   * @param binary binary class name used for lookup
+   * @return a compiler type for use in generated Java source
    */
   private String javaType(String binary) {
     if (!binary.startsWith("[")) return binary.replace('$', '.');
@@ -102,8 +102,8 @@ final class ViewModelGenerator {
   /**
    * Builds an expression for the generated attribute's value.
    *
-   * @param p property used by value
-   * @return value result
+   * @param p instance of {@code ModelMetadata.Property} used for value
+   * @return an expression for the generated attribute's value
    */
   private String value(ModelMetadata.Property p) {
     if (names.containsKey(p.type())) return names.get(p.type());
@@ -116,7 +116,7 @@ final class ViewModelGenerator {
    * Identifies a property type with a specialized JavaFX representation.
    *
    * @param type declared type or category
-   * @return specialized result
+   * @return a property type with a specialized JavaFX representation
    */
   private String specialized(String type) {
     return switch (type) {
@@ -134,7 +134,7 @@ final class ViewModelGenerator {
    * Resolves a primitive type to its boxed representation.
    *
    * @param type declared type or category
-   * @return boxed result
+   * @return a primitive type to its boxed representation
    */
   private String boxed(String type) {
     return switch (type) {
@@ -148,7 +148,7 @@ final class ViewModelGenerator {
   /**
    * Selects a JavaFX property representation for the model attribute.
    *
-   * @param p property used by property
+   * @param p instance of {@code ModelMetadata.Property} used for property
    * @return property addressed on the selected object
    */
   private String property(ModelMetadata.Property p) {
@@ -162,7 +162,7 @@ final class ViewModelGenerator {
    * Determines which model declaration the processor should generate for.
    *
    * @param name name used for lookup or display
-   * @return selected model result
+   * @return which model declaration the processor should generate for
    */
   private String selectedModel(String name) {
     var type = env.getElementUtils().getTypeElement(name.replace('$', '.'));
@@ -174,7 +174,7 @@ final class ViewModelGenerator {
   /**
    * Writes the typed view-model source for the selected model.
    *
-   * @throws Exception if generate cannot complete
+   * @throws Exception if the requested view model generator operation fails
    */
   void generate() throws Exception {
     var required = new HashSet<String>();

@@ -15,13 +15,13 @@ import org.junit.jupiter.api.io.TempDir;
 class ConfigurationTest {
   /** Root from which the search begins. */
   @TempDir Path root;
-  /** JSON used by configuration test. */
+  /** JSON input to parse or validate. */
   private final ObjectMapper json = new ObjectMapper();
 
   /**
    * Supplies a schema-valid project configuration to the fixture.
    *
-   * @return valid (object node)
+   * @return predicate checked before accepting the result
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private ObjectNode valid() throws Exception {
@@ -31,7 +31,7 @@ class ConfigurationTest {
   /**
    * Constructs a configuration context for the selection tests.
    *
-   * @param n object node used by context
+   * @param n instance of {@code ObjectNode} used for context
    * @return designer configuration context
    */
   private ObjectNode context(ObjectNode n) {
@@ -41,7 +41,7 @@ class ConfigurationTest {
   /**
    * Runs the fixture configuration through schema validation.
    *
-   * @param n object node used by validate
+   * @param n instance of {@code ObjectNode} used for validate
    */
   private void validate(ObjectNode n) {
     ConfigurationFiles.validate(

@@ -35,7 +35,7 @@ final class InputTree {
    * Computes a content digest for an input file.
    *
    * @param file file read or updated by the operation
-   * @return hash result
+   * @return content digest used to detect changes
    * @throws IOException if reading or writing the required data fails
    */
   static String hash(Path file) throws IOException {
@@ -55,7 +55,7 @@ final class InputTree {
    * Records the identity and contents needed to detect a changed build input.
    *
    * @param file file read or updated by the operation
-   * @return signature result
+   * @return signature used to compare the captured and current inputs
    * @throws IOException if reading or writing the required data fails
    */
   static String signature(Path file) throws IOException {
@@ -67,7 +67,7 @@ final class InputTree {
    * Walks eligible source inputs while excluding generated and private build directories.
    *
    * @param root root from which the search begins
-   * @return scan (lookup table)
+   * @return entries indexed for input tree lookup
    * @throws IOException if reading or writing the required data fails
    */
   static Map<String, String> scan(Path root) throws IOException {
@@ -109,8 +109,8 @@ final class InputTree {
    * Copies eligible inputs into the build's private source tree.
    *
    * @param root root from which the search begins
-   * @param destination path to destination
-   * @param inputs inputs
+   * @param destination location receiving the moved or copied content
+   * @param inputs input signatures captured for the selected build
    * @throws IOException if reading or writing the required data fails
    */
   static void copy(Path root, Path destination, Map<String, String> inputs) throws IOException {

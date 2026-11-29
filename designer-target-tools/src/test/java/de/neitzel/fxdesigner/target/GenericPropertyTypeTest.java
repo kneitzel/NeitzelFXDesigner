@@ -38,7 +38,7 @@ class GenericPropertyTypeTest {
    *
    * @param id identifier used to locate the requested entry
    * @param property property addressed on the selected object
-   * @return signature (generic property type)
+   * @return signature used to compare the captured and current inputs
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private GenericPropertyType signature(String id, String property) throws Exception {

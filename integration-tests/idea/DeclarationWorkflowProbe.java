@@ -52,7 +52,7 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
    * Opens the live target preview for the selected example.
    *
    * @param id identifier used to locate the requested entry
-   * @param attempt attempt
+   * @param attempt scenario attempt whose output is being checked
    * @throws Exception if the fixture cannot be prepared or executed
    */
   void interactive(String id, String attempt) throws Exception {
@@ -81,8 +81,8 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
   /**
    * Reopens the saved document to verify persisted behavior.
    *
-   * @param form form
-   * @param saved saved
+   * @param form identifier or source of the form under test
+   * @param saved persisted source used to verify the edit
    * @throws Exception if the fixture cannot be prepared or executed
    */
   void reopen(String form, String saved) throws Exception {
@@ -174,7 +174,7 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
   /**
    * Applies the requested edit and observes the resulting state.
    *
-   * @param button button
+   * @param button action control or its lookup identifier
    * @param expected expected value for the check
    * @throws Exception if the fixture cannot be prepared or executed
    */

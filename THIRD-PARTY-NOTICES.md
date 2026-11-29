@@ -12,6 +12,6 @@ The separate Maven capture plugin compiles against provided Apache Maven 3.9.11 
 
 ## Narrow Scene Builder Kit patch
 
-The shared UI contains the Kit 26.0.0 `I18nStringEditor.java` source with only its forced select-all mouse/focus handlers removed. Original copyright and BSD 3-Clause terms remain in the file; the complete upstream license is bundled as `META-INF/SCENEBUILDER-LICENSE`. The patched class is compiled into the shared UI and must precede the unmodified Kit dependency in both hosts.
+The shared UI contains the Kit 26.0.0 `I18nStringEditor.java` source with its forced select-all mouse/focus handlers removed. Local Javadoc describes the maintained editor and its editing modes. Original copyright and BSD 3-Clause terms remain in the file; the complete upstream license is bundled as `META-INF/SCENEBUILDER-LICENSE`. The patched class is compiled into the shared UI and must precede the unmodified Kit dependency in both hosts.
 
 Source: Maven Central `com.gluonhq.scenebuilder:kit:26.0.0:sources`, archive SHA-256 `9271ede00df40910e5ebac37090f7d50541bf79ca73ae4094630d0a9535298c3`. This carries the previously verified mouse-selection fix only, not the prototype implementation. The upstream Maven cache is unchanged.

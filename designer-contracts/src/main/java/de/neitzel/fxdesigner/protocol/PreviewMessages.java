@@ -15,7 +15,7 @@ public final class PreviewMessages {
    * Encodes named message fields using the escaping rules of Java properties.
    *
    * @param values values forming the operation's input
-   * @return encode (byte)
+   * @return encoded bytes for preview messages
    * @throws IOException if reading or writing the required data fails
    */
   public static byte[] encode(Map<String, String> values) throws IOException {
@@ -31,7 +31,7 @@ public final class PreviewMessages {
   /**
    * Parses the named fields transported in a metadata message payload.
    *
-   * @param bytes bytes
+   * @param bytes encoded bytes to inspect or transfer
    * @return decoded lookup table
    * @throws IOException if reading or writing the required data fails
    */

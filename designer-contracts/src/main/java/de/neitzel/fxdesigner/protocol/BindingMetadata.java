@@ -11,7 +11,7 @@ import java.util.*;
  * @param attributes declared attributes available for inspection
  * @param targets targets in declaration order
  * @param diagnostics problems available for display or navigation
- * @param converters converters in declaration order
+ * @param converters candidate converter types available to the binding
  * @param problems validation problems found during discovery
  * @param controller controller associated with the view
  * @param viewModel view model supplying observable attributes and commands
@@ -24,7 +24,7 @@ import java.util.*;
  * @param tableColumns table columns in declaration order
  * @param commandPaths command paths in declaration order
  * @param commandTargets command targets in declaration order
- * @param actionEventHandlers action event handlers
+ * @param actionEventHandlers controller methods eligible to handle actions in the target view
  */
 public record BindingMetadata(
     String model,
@@ -56,7 +56,7 @@ public record BindingMetadata(
    * @param attributes declared attributes available for inspection
    * @param targets targets in declaration order
    * @param diagnostics problems available for display or navigation
-   * @param converters converters in declaration order
+   * @param converters candidate converter types available to the binding
    * @param problems validation problems found during discovery
    * @param controller controller associated with the view
    * @param viewModel view model supplying observable attributes and commands
@@ -122,7 +122,7 @@ public record BindingMetadata(
    * @param attributes declared attributes available for inspection
    * @param targets targets in declaration order
    * @param diagnostics problems available for display or navigation
-   * @param converters converters in declaration order
+   * @param converters candidate converter types available to the binding
    * @param problems validation problems found during discovery
    * @param controller controller associated with the view
    * @param viewModel view model supplying observable attributes and commands
@@ -183,7 +183,7 @@ public record BindingMetadata(
    * @param attributes declared attributes available for inspection
    * @param targets targets in declaration order
    * @param diagnostics problems available for display or navigation
-   * @param converters converters in declaration order
+   * @param converters candidate converter types available to the binding
    * @param problems validation problems found during discovery
    * @param controller controller associated with the view
    * @param viewModel view model supplying observable attributes and commands
@@ -255,7 +255,7 @@ public record BindingMetadata(
    * @param attributes declared attributes available for inspection
    * @param targets targets in declaration order
    * @param diagnostics problems available for display or navigation
-   * @param converters converters in declaration order
+   * @param converters candidate converter types available to the binding
    * @param problems validation problems found during discovery
    * @param controller controller associated with the view
    * @param viewModel view model supplying observable attributes and commands
@@ -318,7 +318,7 @@ public record BindingMetadata(
    * @param attributes declared attributes available for inspection
    * @param targets targets in declaration order
    * @param diagnostics problems available for display or navigation
-   * @param converters converters in declaration order
+   * @param converters candidate converter types available to the binding
    * @param problems validation problems found during discovery
    */
   public BindingMetadata(
@@ -432,7 +432,7 @@ public record BindingMetadata(
    * @param attributes declared attributes available for inspection
    * @param targets targets in declaration order
    * @param diagnostics problems available for display or navigation
-   * @param converters converters in declaration order
+   * @param converters candidate converter types available to the binding
    * @param problems validation problems found during discovery
    * @param controller controller associated with the view
    * @param viewModel view model supplying observable attributes and commands
@@ -445,7 +445,7 @@ public record BindingMetadata(
    * @param tableColumns table columns in declaration order
    * @param commandPaths command paths in declaration order
    * @param commandTargets command targets in declaration order
-   * @param actionEventHandlers action event handlers
+   * @param actionEventHandlers controller methods eligible to handle actions in the target view
    */
   public BindingMetadata {
     attributes = List.copyOf(attributes);
@@ -470,7 +470,7 @@ public record BindingMetadata(
   /**
    * Flattens the discovery result into named fields for a worker response.
    *
-   * @return encode (lookup table)
+   * @return entries indexed for binding metadata lookup
    */
   public Map<String, String> encode() {
     var m = new TreeMap<String, String>();
@@ -542,7 +542,7 @@ public record BindingMetadata(
   /**
    * Writes an indexed string list and its count to the metadata fields.
    *
-   * @param fields fields
+   * @param fields field declarations included in the current operation
    * @param key field name in the wire metadata
    * @param values values forming the operation's input
    */
@@ -554,9 +554,9 @@ public record BindingMetadata(
   /**
    * Reads exactly the number of indexed string entries declared in the metadata.
    *
-   * @param fields fields
+   * @param fields field declarations included in the current operation
    * @param key field name in the wire metadata
-   * @return decode strings (ordered entries)
+   * @return exactly the number of indexed string entries declared in the metadata
    */
   private static List<String> decodeStrings(Map<String, String> fields, String key) {
     return java.util.stream.IntStream.range(0, count(fields, key))
@@ -567,7 +567,7 @@ public record BindingMetadata(
   /**
    * Writes repeat choices and their compatibility evidence under an indexed prefix.
    *
-   * @param m lookup table used by encode options
+   * @param m named metadata fields in wire order
    * @param prefix prefix used when constructing or resolving names
    * @param values values forming the operation's input
    */
@@ -587,9 +587,9 @@ public record BindingMetadata(
   /**
    * Reconstructs the repeat choices below the selected field prefix.
    *
-   * @param m lookup table used by decode options
+   * @param m named metadata fields in wire order
    * @param prefix prefix used when constructing or resolving names
-   * @return decode options (ordered entries)
+   * @return the repeat choices below the selected field prefix
    */
   private static List<RepeatOption> decodeOptions(Map<String, String> m, String prefix) {
     var result = new ArrayList<RepeatOption>();
@@ -608,9 +608,9 @@ public record BindingMetadata(
   /**
    * Reads a mandatory metadata field and rejects an absent key.
    *
-   * @param m lookup table used by field
+   * @param m named metadata fields in wire order
    * @param key field name in the wire metadata
-   * @return field addressed by the declaration
+   * @return field selected for the current inspection
    */
   private static String field(Map<String, String> m, String key) {
     return Objects.requireNonNull(m.get(key), "Missing " + key);
@@ -619,7 +619,7 @@ public record BindingMetadata(
   /**
    * Parses an indexed collection size and rejects counts outside the protocol bound.
    *
-   * @param m lookup table used by count
+   * @param m named metadata fields in wire order
    * @param key field name in the wire metadata
    * @return number of entries to process
    */
@@ -632,7 +632,7 @@ public record BindingMetadata(
   /**
    * Reconstructs binding candidates and validation problems from the worker's named fields.
    *
-   * @param m lookup table used by decode
+   * @param m named metadata fields in wire order
    * @return decoded binding metadata
    */
   public static BindingMetadata decode(Map<String, String> m) {

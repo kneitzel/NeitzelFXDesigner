@@ -69,7 +69,7 @@ final class ContactBookJsonCodec {
     /**
      * Deserializes contact records and restores ownership links.
      *
-     * @param json JSON
+     * @param json JSON input to parse or validate
      * @return decoded contact book
      * @throws IOException if reading or writing the required data fails
      */
@@ -132,7 +132,7 @@ final class ContactBookJsonCodec {
 }
 
 /**
- * Contact book document representation carrying contacts.
+ * Persistent representation of the contact-book document.
  *
  * @param contacts ordered contacts in the current document
  */
@@ -140,7 +140,7 @@ record ContactBookDocument(List<ContactDocument> contacts) {
 }
 
 /**
- * Contact document representation carrying name, phone numbers and addresses.
+ * Persistent representation of one contact and its associated entries.
  *
  * @param name name used for lookup or display
  * @param phoneNumbers ordered phone entries belonging to the contact
@@ -150,7 +150,7 @@ record ContactDocument(String name, List<String> phoneNumbers, List<AddressDocum
 }
 
 /**
- * Address document representation carrying street, house number and postal code.
+ * Persistent JSON representation of a contact's postal address.
  *
  * @param street street name as entered in the address editor
  * @param houseNumber house number stored separately from the street

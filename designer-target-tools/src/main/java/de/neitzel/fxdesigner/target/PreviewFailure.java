@@ -28,15 +28,15 @@ public final class PreviewFailure extends RuntimeException {
     CLEANUP
   }
 
-  /** Code used by preview failure. */
+  /** Machine-readable diagnostic category. */
   private final Code code;
 
   /**
    * Describes the failure and retains the diagnostic information supplied by the caller.
    *
-   * @param code code
+   * @param code machine-readable diagnostic category
    * @param message message delivered to the caller
-   * @param cause cause
+   * @param cause original exception retained for diagnosis
    */
   public PreviewFailure(Code code, String message, Throwable cause) {
     super(message, cause);
@@ -44,9 +44,9 @@ public final class PreviewFailure extends RuntimeException {
   }
 
   /**
-   * Returns code.
+   * Returns machine-readable diagnostic category.
    *
-   * @return code
+   * @return machine-readable diagnostic category
    */
   public Code code() {
     return code;

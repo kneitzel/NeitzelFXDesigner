@@ -88,7 +88,7 @@ public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
   /**
    * Restores the fixture form to the baseline used by the next check.
    *
-   * @param prop prop
+   * @param prop name of the property under inspection
    * @param attribute model attribute or XML attribute addressed by the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -102,7 +102,7 @@ public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
    * Checks the form controls and their actions against the fixture source.
    *
    * @param project project owning the resources
-   * @param details whether details applies
+   * @param details additional metadata accompanying the result
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void checkForm(Project project, boolean details) throws Exception {

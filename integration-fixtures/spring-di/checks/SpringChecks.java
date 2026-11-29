@@ -107,7 +107,7 @@ public final class SpringChecks {
   /**
    * Checks {@code exact fixture descriptors} and {@code discovery did not open provider}.
    *
-   * @param mode mode
+   * @param mode launch or verification arrangement selected for the fixture
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void preview(String mode) throws Exception {
@@ -171,11 +171,11 @@ public final class SpringChecks {
   /**
    * Executes the check with the requested fixture context.
    *
-   * @param d example descriptor used by with
-   * @param mode mode
+   * @param d instance of {@code ExampleDescriptor} used for with
+   * @param mode launch or verification arrangement selected for the fixture
    * @param provider preview provider selected for the application
    * @param resource resource name or location to resolve
-   * @return with (example descriptor)
+   * @return example descriptor produced by the spring checks operation
    */
   private static ExampleDescriptor with(ExampleDescriptor d, String mode, String provider, String resource) {
     return new ExampleDescriptor(mode, d.label(), d.modelType(), provider, resource, d.componentPackage());
@@ -185,7 +185,7 @@ public final class SpringChecks {
    * Requires the supplied fixture operation to report a failure.
    *
    * @param target destination of the operation
-   * @param mode mode
+   * @param mode launch or verification arrangement selected for the fixture
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void expectFailure(TargetPreview target, String mode) throws Exception {
@@ -212,7 +212,7 @@ public final class SpringChecks {
    *
    * @param root root from which the search begins
    * @param text text to read or replace
-   * @param service service
+   * @param service fixture or application service used by this view
    */
   private static void checkBook(Parent root, String text, String service) {
     check(name(root).getText().equals(text) && name(root).getPromptText().equals(service), "FXML and injected service");
@@ -234,7 +234,7 @@ public final class SpringChecks {
   /**
    * Checks {@code context closed once, after all View objects were destroyed}.
    *
-   * @param service service
+   * @param service fixture or application service used by this view
    */
   private static void checkClosed(FixtureService service) {
     check(service.liveAtShutdown() == 0 && service.shutdownCount() == 1,
@@ -246,7 +246,7 @@ public final class SpringChecks {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return FX result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static <T> T fx(Callable<T> action) throws Exception {

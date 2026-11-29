@@ -17,14 +17,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public final class DiagnosticAnnotations {
   /**
-   * Publication for diagnostic annotations carrying owner, file and document.
+   * Revision-stamped IDE diagnostics owned by a particular editor.
    *
    * @param owner object responsible for the associated state
    * @param file IntelliJ virtual file backing the editor
    * @param document IDE document or parsed source used by this operation
-   * @param stamp stamp
+   * @param stamp document modification stamp used to reject stale diagnostics
    * @param diagnostics problems available for display or navigation
-   * @param apply apply
+   * @param apply callback that commits an accepted change
    */
   record Publication(
       String owner,
@@ -56,7 +56,7 @@ public final class DiagnosticAnnotations {
    * @param file IntelliJ virtual file backing the editor
    * @param document IDE document or parsed source used by this operation
    * @param diagnostics problems available for display or navigation
-   * @param apply apply
+   * @param apply callback that commits an accepted change
    */
   void replace(
       String owner,
@@ -102,7 +102,7 @@ public final class DiagnosticAnnotations {
    * Checks that the publication still matches the IDE document revision.
    *
    * @param file file read or updated by the operation
-   * @return current (ordered entries)
+   * @return state observed at the time of the operation
    */
   List<Publication> current(PsiFile file) {
     return owners.values().stream()
@@ -113,7 +113,7 @@ public final class DiagnosticAnnotations {
   /**
    * Checks that the publication still matches the IDE document revision.
    *
-   * @param p publication used by current
+   * @param p instance of {@code Publication} used for current
    * @return whether the current condition holds
    */
   boolean current(Publication p) {
@@ -125,7 +125,7 @@ public final class DiagnosticAnnotations {
   /**
    * Checks whether the published fix is still applicable to the current draft.
    *
-   * @param p publication used by available
+   * @param p instance of {@code Publication} used for available
    * @param fix quick fix
    * @return whether the available condition holds
    */

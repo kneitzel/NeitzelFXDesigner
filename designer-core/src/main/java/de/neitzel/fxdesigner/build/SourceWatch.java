@@ -7,9 +7,9 @@ import java.util.*;
 
 /** Detects transient changes and overflow in addition to pre/post hashes and file attributes. */
 final class SourceWatch implements AutoCloseable {
-  /** Watch used by source watch. */
+  /** Filesystem watcher monitoring the current source tree. */
   private final WatchService watch;
-  /** Keys retained for source watch. */
+  /** Watch keys or lookup identities associated with the registered inputs. */
   private final Map<WatchKey, Path> keys = new HashMap<>();
   /** Root from which the search begins. */
   private final Path root;

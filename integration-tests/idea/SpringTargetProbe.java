@@ -120,8 +120,8 @@ public final class SpringTargetProbe {
      * @param field field addressed by the declaration
      * @param book contact book displayed or persisted
      * @param output destination for the operation's output
-     * @param attempt attempt
-     * @param initialValue initial value
+     * @param attempt scenario attempt whose output is being checked
+     * @param initialValue value expected before the test action
      */
     private static void checkEditing(Stage stage, TextField field, boolean book, Path output,
         String attempt, String initialValue) {

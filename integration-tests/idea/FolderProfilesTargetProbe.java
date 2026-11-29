@@ -70,7 +70,7 @@ public final class FolderProfilesTargetProbe {
      * Finds the open dialog used by the scenario.
      *
      * @param title title shown to the user
-     * @return dialog (dialog pane)
+     * @return the open dialog used by the scenario
      */
     private static DialogPane dialog(String title) {
       return Window.getWindows().stream()
@@ -85,8 +85,8 @@ public final class FolderProfilesTargetProbe {
     /**
      * Applies an edit to the control under test.
      *
-     * @param d dialog pane used by change
-     * @return change (button)
+     * @param d instance of {@code DialogPane} used for change
+     * @return proposed edit and its associated revision
      */
     private static Button change(DialogPane d) {
       return (Button)
@@ -100,7 +100,7 @@ public final class FolderProfilesTargetProbe {
     /**
      * Changes the selection state of the requested fixture control.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param header text shown above the column
      */
     private static void toggle(Node grid, String header) {
@@ -121,7 +121,7 @@ public final class FolderProfilesTargetProbe {
      * Checks {@code New session inherited previous profile} and {@code Save availability}.
      *
      * @param root root from which the search begins
-     * @param attempt attempt
+     * @param attempt scenario attempt whose output is being checked
      * @return profile names affecting reactor contents
      * @throws Exception if the fixture cannot be prepared or executed
      */
@@ -230,9 +230,9 @@ public final class FolderProfilesTargetProbe {
     /**
      * Locates the grid cell used by this verification.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param text text to read or replace
-     * @return cell (label)
+     * @return the grid cell used by this verification
      */
     private static Label cell(Node grid, String text) {
       return grid.lookupAll(".label").stream()
@@ -246,7 +246,7 @@ public final class FolderProfilesTargetProbe {
     /**
      * Locates the row whose values are checked.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param file file read or updated by the operation
      * @return row to inspect or edit
      */
@@ -260,8 +260,8 @@ public final class FolderProfilesTargetProbe {
     /**
      * Creates the date value used in the fixture.
      *
-     * @param day day
-     * @return date result
+     * @param day calendar date used in the test data
+     * @return the date value used in the fixture
      */
     private static String date(String day) {
       return DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
@@ -272,7 +272,7 @@ public final class FolderProfilesTargetProbe {
     /**
      * Collects the cells referenced by the grid check.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param file file read or updated by the operation
      * @param expected expected value for the check
      */
@@ -291,9 +291,9 @@ public final class FolderProfilesTargetProbe {
      * Checks {@code Mail date sort order} and {@code Missing profile mapping}.
      *
      * @param root root from which the search begins
-     * @param attempt attempt
+     * @param attempt scenario attempt whose output is being checked
      * @param dir working directory
-     * @return metadata obtained without constructing application objects
+     * @return metadata associated with the selected target or example
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String metadata(Parent root, String attempt, Path dir) throws Exception {

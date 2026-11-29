@@ -16,11 +16,11 @@ public final class Examples implements PreviewProvider<Person, ApplicationContex
   public static Person person;
   /** Designer configuration context. */
   public static ApplicationContext context;
-  /** Service used by examples. */
+  /** Fixture or application service used by this view. */
   public static Greeting service;
-  /** Pending used by examples. */
+  /** Work admitted for the next dispatch while another request is in progress. */
   public static volatile CompletableFuture<Void> pending;
-  /** Closes used by examples. */
+  /** Counter used to verify cleanup of owned resources. */
   public static int closes;
 
   /**

@@ -17,7 +17,7 @@ public final class ExampleCatalog {
    * Collects preview examples from bounded classpath metadata resources.
    *
    * @param loader class loader for the relevant runtime
-   * @return discovered ordered entries
+   * @return callback requesting fresh target metadata
    * @throws IOException if reading or writing the required data fails
    */
   public static List<ExampleDescriptor> discover(ClassLoader loader) throws IOException {

@@ -94,7 +94,7 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
    * Opens the live target preview for the selected example.
    *
    * @param id identifier used to locate the requested entry
-   * @param attempt attempt
+   * @param attempt scenario attempt whose output is being checked
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void interactive(String id, String attempt) throws Exception {
@@ -123,8 +123,8 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
   /**
    * Reopens the saved document to verify persisted behavior.
    *
-   * @param form form
-   * @param saved saved
+   * @param form identifier or source of the form under test
+   * @param saved persisted source used to verify the edit
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void reopen(String form, String saved) throws Exception {
@@ -142,12 +142,12 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
   /**
    * Opens the management view in the running designer.
    *
-   * @param form form
-   * @param data data
-   * @param other other
+   * @param form identifier or source of the form under test
+   * @param data content delivered to the current operation
+   * @param other second candidate involved in the comparison
    * @param control control referenced by the declaration
    * @param path location or property path to resolve
-   * @param replacement replacement
+   * @param replacement value or range to substitute in the source
    * @param count number of entries to process
    * @throws Exception if the fixture cannot be prepared or executed
    */

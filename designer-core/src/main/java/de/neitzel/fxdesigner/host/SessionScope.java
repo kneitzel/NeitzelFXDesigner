@@ -14,7 +14,7 @@ public final class SessionScope implements AutoCloseable {
    *
    * @param <T> type of value produced or consumed
    * @param resource resource name or location to resolve
-   * @return own result
+   * @return value produced by the supplied operation
    */
   public synchronized <T extends AutoCloseable> T own(T resource) {
     if (closed) {

@@ -16,7 +16,7 @@ public final class KitWorkflowSmoke {
   static DesignerPane pane;
   /** JavaFX top-level window. */
   static Stage stage;
-  /** Fallback used by kit workflow smoke. */
+  /** Value used when no explicit declaration is present. */
   static de.neitzel.fxdesigner.kit.SourceOnlyPane fallback;
 
   /**
@@ -24,7 +24,7 @@ public final class KitWorkflowSmoke {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return FX result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   static <T> T fx(Callable<T> action) throws Exception {

@@ -8,7 +8,7 @@ import javafx.scene.control.TextField;
 
 /** FXML controller supplied by the Spring fixture's application context. */
 public final class BookController {
-  /** Service used by book controller. */
+  /** Fixture or application service used by this view. */
   private final FixtureService service;
 
   /** Text field used to edit book name. */
@@ -18,7 +18,7 @@ public final class BookController {
   /**
    * Initializes book controller with service.
    *
-   * @param service service
+   * @param service fixture or application service used by this view
    */
   @Inject
   public BookController(FixtureService service) {
@@ -34,9 +34,9 @@ public final class BookController {
   }
 
   /**
-   * Returns service.
+   * Returns fixture or application service used by this view.
    *
-   * @return service
+   * @return fixture or application service used by this view
    */
   public FixtureService service() { return service; }
 

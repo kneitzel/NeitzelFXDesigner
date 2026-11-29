@@ -14,16 +14,16 @@ final class DiagnosticsPane extends VBox {
   private final ListView<Diagnostic> problems = new ListView<>();
   /** Combo box used to edit fixes. */
   private final ComboBox<QuickFix> fixes = new ComboBox<>();
-  /** Apply used by diagnostics pane. */
+  /** Callback that commits an accepted change. */
   private Consumer<QuickFix> apply = f -> {};
-  /** Label for state ({@code Target validation not run}). */
+  /** Label for state associated with the current operation ({@code Target validation not run}). */
   private final Label state = new Label("Target validation not run");
 
   /**
    * Creates diagnostics pane from validate and navigate.
    *
    * @param validate callback for validate
-   * @param navigate navigate
+   * @param navigate callback used to open a source location
    */
   DiagnosticsPane(Runnable validate, Consumer<Diagnostic> navigate) {
     super(5);

@@ -8,7 +8,7 @@ public class GeneratedPerson {
 
   /** Name used for lookup or display. */
   private String name = "Generated sample";
-  /** Home used by generated person. */
+  /** Local installation or fixture-model home address. */
   private GeneratedAddress home = new GeneratedAddress();
   /** Visits retained for generated person. */
   private java.util.List<GeneratedAddress> visits = new java.util.ArrayList<>();
@@ -25,16 +25,16 @@ public class GeneratedPerson {
   /**
    * Updates the name.
    *
-   * @param v text used for set name
+   * @param v instance of {@code String} used for set name
    */
   public void setName(String v) {
     name = v;
   }
 
   /**
-   * Returns home.
+   * Returns local installation or fixture-model home address.
    *
-   * @return home
+   * @return local installation or fixture-model home address
    */
   public GeneratedAddress getHome() {
     return home;
@@ -43,7 +43,7 @@ public class GeneratedPerson {
   /**
    * Updates the home.
    *
-   * @param v generated address used by set home
+   * @param v generated address model supplying the bound value
    */
   public void setHome(GeneratedAddress v) {
     home = v;
@@ -61,7 +61,7 @@ public class GeneratedPerson {
   /**
    * Updates the visits.
    *
-   * @param v ordered entries used by set visits
+   * @param v instance of {@code java.util.List<GeneratedAddress>} used for set visits
    */
   public void setVisits(java.util.List<GeneratedAddress> v) {
     visits = v;

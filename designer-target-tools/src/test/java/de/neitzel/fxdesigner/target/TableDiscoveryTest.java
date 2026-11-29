@@ -28,14 +28,14 @@ class TableDiscoveryTest {
     /**
      * Updates the street.
      *
-     * @param v text used for set street
+     * @param v instance of {@code String} used for set street
      */
     public void setStreet(String v) {}
 
     /**
-     * Returns number.
+     * Returns phone entry or numeric value to validate.
      *
-     * @return number
+     * @return phone entry or numeric value to validate
      */
     public int getNumber() {
       throw new AssertionError();
@@ -44,7 +44,7 @@ class TableDiscoveryTest {
     /**
      * Updates the number.
      *
-     * @param v integer used by set number
+     * @param v numeric value used by the requested operation
      */
     public void setNumber(int v) {}
 
@@ -60,7 +60,7 @@ class TableDiscoveryTest {
     /**
      * Updates the nested.
      *
-     * @param v item used by set nested
+     * @param v instance of {@code Item} used for set nested
      */
     public void setNested(Item v) {}
 
@@ -76,7 +76,7 @@ class TableDiscoveryTest {
     /**
      * Updates the letter.
      *
-     * @param v char used by set letter
+     * @param v instance of {@code char} used for set letter
      */
     public void setLetter(char v) {}
 
@@ -108,7 +108,7 @@ class TableDiscoveryTest {
     /**
      * Updates the items.
      *
-     * @param v ordered entries used by set items
+     * @param v instance of {@code List<Item>} used for set items
      */
     public void setItems(List<Item> v) {}
 
@@ -124,7 +124,7 @@ class TableDiscoveryTest {
     /**
      * Updates the raw.
      *
-     * @param v ordered entries used by set raw
+     * @param v instance of {@code List} used for set raw
      */
     public void setRaw(List v) {}
 
@@ -140,7 +140,7 @@ class TableDiscoveryTest {
     /**
      * Updates the name.
      *
-     * @param v text used for set name
+     * @param v instance of {@code String} used for set name
      */
     public void setName(String v) {}
   }
@@ -154,7 +154,7 @@ class TableDiscoveryTest {
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
-     * @return observable property for model
+     * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Item> modelProperty() {
       throw new AssertionError();
@@ -166,7 +166,7 @@ class TableDiscoveryTest {
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
-     * @return observable property for model
+     * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Item> modelProperty() {
       throw new AssertionError();
@@ -196,7 +196,7 @@ class TableDiscoveryTest {
     /**
      * Creates replacement from m.
      *
-     * @param m model used by replacement
+     * @param m model attached to the target-side view
      */
     public Replacement(Model m) {
       throw new AssertionError();
@@ -221,7 +221,7 @@ class TableDiscoveryTest {
    *
    * @param path location or property path to resolve
    * @param row row to inspect or edit
-   * @param cols cols
+   * @param cols column declarations used to construct the fixture
    * @param controller controller associated with the view
    * @return FXML source to inspect or edit
    */
@@ -243,8 +243,8 @@ class TableDiscoveryTest {
   /**
    * Constructs a column declaration for the table-discovery check.
    *
-   * @param attr attr
-   * @return col result
+   * @param attr name or declaration of the inspected attribute
+   * @return a column declaration for the table-discovery check
    */
   private String col(String attr) {
     return "<Column header='" + attr + "' attribute='" + attr + "'/>";
@@ -255,7 +255,7 @@ class TableDiscoveryTest {
    *
    * @param path location or property path to resolve
    * @param row row to inspect or edit
-   * @param cols cols
+   * @param cols column declarations used to construct the fixture
    * @param controller controller associated with the view
    * @return observed binding metadata
    * @throws Exception if the fixture cannot be prepared or executed

@@ -130,16 +130,16 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
-     * @return application model exposed to the view
+     * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Object> modelProperty() {
         return model;
     }
 
     /**
-     * Returns current value of the model property.
+     * Returns model attached to this component.
      *
-     * @return current value of the model property
+     * @return model attached to this component
      */
     public Object getModel() {
         return model.get();
@@ -238,8 +238,8 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
      * Checks the selected country and the entered national number.
      *
      * @param country country associated with the address or phone entry
-     * @param input input
-     * @return validate (validation)
+     * @param input data presented for parsing or validation
+     * @return validation produced by the phone number editor operation
      */
     private static Validation validate(PhoneCountry country, String input) {
         if (input == null || input.isBlank()) {
@@ -265,8 +265,8 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
      * Explains why a number cannot be stored in canonical form.
      *
      * @param country country associated with the address or phone entry
-     * @param nationalNumber national number
-     * @return canonical number error result
+     * @param nationalNumber national portion without the international dialing prefix
+     * @return text produced for phone number editor
      */
     private static String canonicalNumberError(PhoneCountry country, String nationalNumber) {
         if (country.supportsCanonicalNationalNumber(nationalNumber)) {
@@ -288,7 +288,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
      * Updates the controls.
      *
      * @param country country associated with the address or phone entry
-     * @param national national
+     * @param national national phone number as entered by the user
      * @param error cause or diagnostic describing the failure
      */
     private void setControls(PhoneCountry country, String national, String error) {
@@ -312,7 +312,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
     /**
      * Validation for phone number editor carrying national number and error.
      *
-     * @param nationalNumber national number
+     * @param nationalNumber national portion without the international dialing prefix
      * @param error cause or diagnostic describing the failure
      */
     private record Validation(String nationalNumber, String error) {

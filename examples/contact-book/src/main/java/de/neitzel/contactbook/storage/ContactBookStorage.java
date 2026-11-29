@@ -37,7 +37,7 @@ public final class ContactBookStorage {
     /**
      * Reports the active persistence destination to the controller.
      *
-     * @return description result
+     * @return user-facing explanation of the selected item
      */
     public String description() {
         return backend.description();
@@ -60,7 +60,7 @@ public final class ContactBookStorage {
     /**
      * Resolves the default contact-book document on the local machine.
      *
-     * @return default file (filesystem path)
+     * @return default path for the contact-book document
      */
     public static Path defaultFile() {
         return Path.of(System.getProperty("user.home"), ".contact-book", "contacts.json");

@@ -69,7 +69,7 @@ final class BindingEditor extends VBox {
    */
   private final Label status = new Label("Open a valid FXML document to edit bindings.");
   /** Button for fresh ({@code New binding}). */
-  /** Button for apply ({@code Apply binding}). */
+  /** Button for callback that commits an accepted change ({@code Apply binding}). */
   /** Button for remove ({@code Remove binding}). */
   private final Button fresh = new Button("New binding"),
       apply = new Button("Apply binding"),
@@ -80,20 +80,20 @@ final class BindingEditor extends VBox {
   private Integer selected;
   /** Whether loading applies. */
   /** Whether whether a value can be written through the declared property. */
-  /** Whether active applies. */
+  /** Currently active operation owned by the coordinator. */
   /** Whether following canvas applies. */
   /** Whether updating choices applies. */
   private boolean loading, writable, active, followingCanvas, updatingChoices;
-  /** Navigate used by binding editor. */
+  /** Callback used to open a source location. */
   private final Consumer<String> navigate;
 
   /**
    * Initializes binding editor with kind and navigate.
    *
    * @param kind category used to interpret the remaining data
-   * @param edit edit
-   * @param navigate navigate
-   * @param discover discover
+   * @param edit change to submit to the source owner
+   * @param navigate callback used to open a source location
+   * @param discover callback requesting fresh target metadata
    */
   BindingEditor(
       BindingDocument.Kind kind,
@@ -261,7 +261,7 @@ final class BindingEditor extends VBox {
    * Creates a named text field used to enter a binding attribute.
    *
    * @param name name used for lookup or display
-   * @return field addressed by the declaration
+   * @return field selected for the current inspection
    */
   private static TextField field(String name) {
     var f = new TextField();
@@ -293,7 +293,7 @@ final class BindingEditor extends VBox {
   /**
    * Copies the selected declaration into the editable form.
    *
-   * @param v values used by fill
+   * @param v values entered for the source-backed binding declaration
    */
   private void fill(BindingDocument.Values v) {
     control.setText(v.control());
@@ -310,7 +310,7 @@ final class BindingEditor extends VBox {
   /**
    * Starts editing the selected control property.
    *
-   * @param v values used by edit property
+   * @param v values entered for the source-backed binding declaration
    */
   void editProperty(BindingDocument.Values v) {
     var existing =
@@ -327,7 +327,7 @@ final class BindingEditor extends VBox {
   /**
    * Starts a form for a binding with no existing source declaration.
    *
-   * @param v values used by new binding
+   * @param v values entered for the source-backed binding declaration
    */
   void newBinding(BindingDocument.Values v) {
     loading = true;
@@ -412,8 +412,8 @@ final class BindingEditor extends VBox {
    * Applies discovery results to the available binding choices.
    *
    * @param metadata metadata obtained without constructing application objects
-   * @param requested requested
-   * @param provenance provenance
+   * @param requested value or operation requested by the caller
+   * @param provenance source of the evidence shown for the declaration
    */
   void metadata(BindingMetadata metadata, BindingDocument.Values requested, String provenance) {
     status.setText(

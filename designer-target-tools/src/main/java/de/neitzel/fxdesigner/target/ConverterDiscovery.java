@@ -15,7 +15,7 @@ final class ConverterDiscovery {
   private final ClassLoader loader;
   /** Indexed used by converter discovery. */
   private int indexed;
-  /** Names retained for converter discovery. */
+  /** Names admitted or referenced by the declaration. */
   private final SortedSet<String> names = new TreeSet<>();
   /** Hierarchy retained for converter discovery. */
   private final Map<String, List<String>> hierarchy = new HashMap<>();
@@ -74,7 +74,7 @@ final class ConverterDiscovery {
   /**
    * Reads class metadata without initializing the application type.
    *
-   * @param stream stream
+   * @param stream stream used to transfer the encoded content
    * @throws IOException if reading or writing the required data fails
    */
   private void header(InputStream stream) throws IOException {
@@ -124,7 +124,7 @@ final class ConverterDiscovery {
    * @param model application model exposed to the view
    * @param control control referenced by the declaration
    * @param direction direction in which the binding propagates values
-   * @return candidates (ordered entries)
+   * @return eligible alternatives in the current selection
    */
   List<BindingMetadata.Converter> candidates(Class<?> model, Class<?> control, String direction) {
     return names.stream().map(n -> check(n, model, control, direction)).toList();
@@ -137,7 +137,7 @@ final class ConverterDiscovery {
    * @param model application model exposed to the view
    * @param control control referenced by the declaration
    * @param direction direction in which the binding propagates values
-   * @return check (converter)
+   * @return converter produced by the converter discovery operation
    */
   BindingMetadata.Converter check(String name, Class<?> model, Class<?> control, String direction) {
     try {
@@ -182,9 +182,9 @@ final class ConverterDiscovery {
   /**
    * Builds the compatibility result for the candidate converter.
    *
-   * @param n text used by result
-   * @param s text used by result
-   * @param r text used by result
+   * @param n instance of {@code String} used for result
+   * @param s instance of {@code String} used for result
+   * @param r instance of {@code String} used for result
    * @return result of the preceding operation
    */
   private static BindingMetadata.Converter result(String n, String s, String r) {

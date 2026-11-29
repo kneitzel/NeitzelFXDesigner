@@ -51,7 +51,7 @@ final class MavenDraftInputs {
     /**
      * Checks declared Maven dependencies for the requested artifact.
      *
-     * @param other other
+     * @param other second candidate involved in the comparison
      * @return whether the depends on condition holds
      */
     boolean dependsOn(Module other) {
@@ -87,7 +87,7 @@ final class MavenDraftInputs {
     /**
      * Finds the declared preview API dependency.
      *
-     * @param scope scope
+     * @param scope scope in which declarations or resources are resolved
      * @return whether the preview API condition holds
      */
     private boolean previewApi(Element scope) {
@@ -111,7 +111,7 @@ final class MavenDraftInputs {
      * Lists the launch arrangements supported by the prospective configuration.
      *
      * @param active active in the selected set
-     * @return launch modes (ordered entries)
+     * @return the launch arrangements supported by the prospective configuration
      */
     List<String> launchModes(Set<String> active) {
       var selected = nodes(pom, "profiles", "profile").stream()
@@ -125,7 +125,7 @@ final class MavenDraftInputs {
     /**
      * Identifies classpath or module-path operation for a Maven module.
      *
-     * @param scope scope
+     * @param scope scope in which declarations or resources are resolved
      * @return classpath or module-path launch arrangement
      */
     private static String launchMode(Element scope) {
@@ -144,7 +144,7 @@ final class MavenDraftInputs {
      * Collects resource roots declared by the selected Maven element.
      *
      * @param roots roots in declaration order
-     * @param scope scope
+     * @param scope scope in which declarations or resources are resolved
      * @param active active in declaration order
      */
     private void addResources(List<Resources> roots, Element scope, List<String> active) {
@@ -168,7 +168,7 @@ final class MavenDraftInputs {
      *
      * @param roots roots in declaration order
      * @param directory filesystem directory used by this operation
-     * @param test whether test applies
+     * @param test condition to await or fixture used for this check
      * @param active active in declaration order
      */
     private void addResource(List<Resources> roots, String directory, boolean test, List<String> active) {
@@ -179,7 +179,7 @@ final class MavenDraftInputs {
     /**
      * Reads the named module declared in the module descriptor.
      *
-     * @return module name result
+     * @return the named module declared in the module descriptor
      * @throws IOException if reading or writing the required data fails
      */
     String moduleName() throws IOException {
@@ -197,7 +197,7 @@ final class MavenDraftInputs {
    * Resources for Maven draft inputs carrying directory, test and profiles.
    *
    * @param directory filesystem directory used by this operation
-   * @param test whether test applies
+   * @param test condition to await or fixture used for this check
    * @param profiles profile names affecting reactor contents
    */
   record Resources(Path directory, boolean test, List<String> profiles) {}
@@ -223,7 +223,7 @@ final class MavenDraftInputs {
    * @param document source document involved in the operation
    * @param boundary path to boundary
    * @return decoded reactor
-   * @throws Exception if read cannot complete
+   * @throws Exception if the requested Maven draft inputs operation fails
    */
   static Reactor read(Path document, Path boundary) throws Exception {
     Path directory = document.toRealPath().getParent();
@@ -264,7 +264,7 @@ final class MavenDraftInputs {
    * @param profiles profile names affecting reactor contents
    * @param ancestors ancestors in the selected set
    * @param modules modules participating in the selected reactor
-   * @throws Exception if collect cannot complete
+   * @throws Exception if the requested Maven draft inputs operation fails
    */
   private static void collect(Path root, Path directory, List<String> profiles, Set<Path> ancestors, List<Module> modules)
       throws Exception {
@@ -284,7 +284,7 @@ final class MavenDraftInputs {
    *
    * @param base base location or type for the resolution
    * @param pom XML element
-   * @return links (ordered entries)
+   * @return Maven modules declared directly or through active profiles
    */
   private static List<Link> links(Path base, Element pom) {
     var links = new ArrayList<Link>();
@@ -327,7 +327,7 @@ final class MavenDraftInputs {
    *
    * @param profiles profile names affecting reactor contents
    * @param profile Maven profile selecting these inputs
-   * @return with profile (ordered entries)
+   * @return matching text entries for Maven draft inputs
    */
   private static List<String> withProfile(List<String> profiles, String profile) {
     if (profile == null || profiles.contains(profile)) return profiles;
@@ -340,8 +340,8 @@ final class MavenDraftInputs {
    * Reads the project's POM as XML for setup discovery.
    *
    * @param pom filesystem path
-   * @return parsed XML element
-   * @throws Exception if parse cannot complete
+   * @return parsed representation of the supplied input
+   * @throws Exception if the requested Maven draft inputs operation fails
    */
   private static Element parse(Path pom) throws Exception {
     var factory = DocumentBuilderFactory.newInstance();
@@ -362,7 +362,7 @@ final class MavenDraftInputs {
    * Reads the text content of the selected POM element.
    *
    * @param file file read or updated by the operation
-   * @return read text result
+   * @return the text content of the selected POM element
    * @throws IOException if reading or writing the required data fails
    */
   static String readText(Path file) throws IOException {
@@ -376,7 +376,7 @@ final class MavenDraftInputs {
   /**
    * Extracts the named Maven value from its XML element.
    *
-   * @param parent parent
+   * @param parent enclosing element or owner from which lookup begins
    * @param path location or property path to resolve
    * @return text to read or replace
    */
@@ -388,9 +388,9 @@ final class MavenDraftInputs {
   /**
    * Selects the matching child elements in the Maven document.
    *
-   * @param parent parent
+   * @param parent enclosing element or owner from which lookup begins
    * @param path location or property path to resolve
-   * @return nodes (ordered entries)
+   * @return nodes participating in the current traversal
    */
   private static List<Element> nodes(Element parent, String... path) {
     List<Element> current = List.of(parent);

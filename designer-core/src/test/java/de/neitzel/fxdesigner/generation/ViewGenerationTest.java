@@ -18,7 +18,7 @@ class ViewGenerationTest {
    * @param component application component used in the view
    * @param columns ordered column declarations
    * @param include whether include applies
-   * @return field addressed by the declaration
+   * @return field selected for the current inspection
    */
   private Field field(
       String path, Control control, String component, List<Column> columns, boolean include) {

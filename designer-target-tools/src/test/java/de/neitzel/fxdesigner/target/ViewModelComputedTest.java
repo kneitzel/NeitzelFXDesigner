@@ -30,7 +30,7 @@ class ViewModelComputedTest {
     /**
      * Updates the name.
      *
-     * @param s text used for set name
+     * @param s instance of {@code String} used for set name
      */
     public void setName(String s) {}
 
@@ -46,7 +46,7 @@ class ViewModelComputedTest {
     /**
      * Updates the latest message.
      *
-     * @param i i
+     * @param i index of the item to inspect
      */
     public void setLatestMessage(int i) {}
   }
@@ -60,7 +60,7 @@ class ViewModelComputedTest {
     /**
      * Creates custom from m.
      *
-     * @param m model used by custom
+     * @param m model attached to the target-side view
      */
     public Custom(Model m) {
       super(m);
@@ -131,7 +131,7 @@ class ViewModelComputedTest {
     /**
      * Creates replacement from m.
      *
-     * @param m model used by replacement
+     * @param m model attached to the target-side view
      */
     public Replacement(Model m) {
       throw new AssertionError("replacement constructed");
@@ -170,7 +170,7 @@ class ViewModelComputedTest {
     /**
      * Creates ambiguous from a.
      *
-     * @param a a used by ambiguous
+     * @param a instance of {@code A} used for ambiguous
      */
     public Ambiguous(A a) {}
 
@@ -191,7 +191,7 @@ class ViewModelComputedTest {
     /**
      * Creates wrong constructor from s.
      *
-     * @param s text used for <init>
+     * @param s instance of {@code String} used for wrong constructor
      */
     public WrongConstructor(String s) {}
 
@@ -210,7 +210,7 @@ class ViewModelComputedTest {
     /**
      * Creates dynamic from m.
      *
-     * @param m model used by dynamic
+     * @param m model attached to the target-side view
      */
     public Dynamic(Model m) {
       super(m);
@@ -228,7 +228,7 @@ class ViewModelComputedTest {
     /**
      * Provides the inherited method used by discovery checks.
      *
-     * @return inherited result
+     * @return configuration inherited from the enclosing project
      */
     public String inherited() {
       throw new AssertionError("method invoked");
@@ -250,7 +250,7 @@ class ViewModelComputedTest {
     /**
      * Provides a compatible signature for validation.
      *
-     * @return good result
+     * @return a compatible signature for validation
      */
     public String good() {
       throw new AssertionError("method invoked");
@@ -259,7 +259,7 @@ class ViewModelComputedTest {
     /**
      * Provides an incompatible signature for validation.
      *
-     * @return wrong result
+     * @return an incompatible signature for validation
      */
     public Integer wrong() {
       throw new AssertionError("method invoked");
@@ -268,7 +268,7 @@ class ViewModelComputedTest {
     /**
      * Provides a signature whose compatibility cannot be established.
      *
-     * @return unknown (object)
+     * @return a signature whose compatibility cannot be established
      */
     public Object unknown() {
       throw new AssertionError("method invoked");
@@ -282,8 +282,8 @@ class ViewModelComputedTest {
     /**
      * Provides a method with parameters for signature checking.
      *
-     * @param s text used for argument
-     * @return argument result
+     * @param s instance of {@code String} used for argument
+     * @return a method with parameters for signature checking
      */
     public String argument(String s) {
       throw new AssertionError("method invoked");
@@ -292,7 +292,7 @@ class ViewModelComputedTest {
     /**
      * Provides an inaccessible candidate for signature-discovery checks.
      *
-     * @return hidden result
+     * @return an inaccessible candidate for signature-discovery checks
      */
     @javafx.fxml.FXML
     private String hidden() {
@@ -337,7 +337,7 @@ class ViewModelComputedTest {
     /**
      * Supplies the computed caption exposed by the fixture.
      *
-     * @return caption result
+     * @return the computed caption exposed by the fixture
      */
     public String caption() {
       throw new AssertionError("component method invoked");
@@ -348,7 +348,7 @@ class ViewModelComputedTest {
    * Supplies the XML declarations inspected by this test.
    *
    * @param controller controller associated with the view
-   * @param binding binding
+   * @param binding binding declaration associated with this edit
    * @return FXML source to inspect or edit
    */
   private String xml(Class<?> controller, String binding) {
@@ -366,7 +366,7 @@ class ViewModelComputedTest {
    * Builds the computed-binding fixture used by the check.
    *
    * @param method method referenced by the declaration
-   * @return computed result
+   * @return the computed-binding fixture used by the check
    */
   private String computed(String method) {
     return "<de.neitzel.fx.view.ComputedBinding control='input' property='text' method='"
@@ -378,7 +378,7 @@ class ViewModelComputedTest {
    * Provides a direct-binding source declaration for validation.
    *
    * @param path location or property path to resolve
-   * @return direct result
+   * @return a direct-binding source declaration for validation
    */
   private String direct(String path) {
     return "<de.neitzel.fx.view.DirectBinding control='input' property='text' path='"

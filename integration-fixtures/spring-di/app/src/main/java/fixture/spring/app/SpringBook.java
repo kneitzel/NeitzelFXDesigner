@@ -12,7 +12,7 @@ import javafx.stage.Stage;
 public final class SpringBook extends Application {
   /** Designer configuration context. */
   private SpringBookContext context;
-  /** Models used by spring book. */
+  /** Model declarations selected for compilation or discovery. */
   private final ViewModelContext models = new ViewModelContext();
 
   /**

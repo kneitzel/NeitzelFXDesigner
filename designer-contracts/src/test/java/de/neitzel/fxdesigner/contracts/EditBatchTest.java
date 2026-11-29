@@ -11,7 +11,7 @@ class EditBatchTest {
   /**
    * Constructs the original document revision to which the test's ranges refer.
    *
-   * @param r number used by draft
+   * @param r instance of {@code long} used for draft
    * @param writable whether a value can be written through the declared property
    * @return in-memory source before saving
    */

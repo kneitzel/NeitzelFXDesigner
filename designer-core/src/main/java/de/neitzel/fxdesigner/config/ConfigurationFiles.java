@@ -34,7 +34,7 @@ public final class ConfigurationFiles {
    * Parses a bounded JSON document from the configured file.
    *
    * @param file file read or updated by the operation
-   * @param schema schema
+   * @param schema schema used to validate this configuration
    * @return decoded JSON node
    */
   public static JsonNode read(Path file, String schema) {
@@ -51,9 +51,9 @@ public final class ConfigurationFiles {
   /**
    * Checks the document against its packaged configuration schema.
    *
-   * @param bytes bytes
-   * @param schema schema
-   * @return validate (JSON node)
+   * @param bytes encoded bytes to inspect or transfer
+   * @param schema schema used to validate this configuration
+   * @return JSON node produced by the configuration files operation
    */
   public static JsonNode validate(byte[] bytes, String schema) {
     if (bytes.length > MAX_BYTES)
@@ -85,7 +85,7 @@ public final class ConfigurationFiles {
    * Extracts a list of string entries from the validated JSON.
    *
    * @param node node being inspected or manipulated
-   * @return strings (ordered entries)
+   * @return a list of string entries from the validated JSON
    */
   static List<String> strings(JsonNode node) {
     var result = new ArrayList<String>();
@@ -107,7 +107,7 @@ public final class ConfigurationFiles {
    * Validates a proposed configuration before the host writes it.
    *
    * @param draft in-memory source before saving
-   * @return load draft (designer configuration)
+   * @return designer configuration produced by the configuration files operation
    */
   public static DesignerConfiguration loadDraft(byte[] draft) {
     return model(validate(draft, "configuration"));

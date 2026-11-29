@@ -22,8 +22,8 @@ class AddressPreviewProviderTest {
     /**
      * Verifies that each standalone address preview has fresh model and context.
      *
-     * @param fx FX fixture used by each standalone address preview has fresh model and context
-     * @throws Exception if each standalone address preview has fresh model and context cannot complete
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
+     * @throws Exception if the requested address preview provider test operation fails
      */
     @Test
     void eachStandaloneAddressPreviewHasFreshModelAndContext(FxFixture fx) throws Exception {

@@ -11,7 +11,7 @@ final class ReferenceDocument {
   static final String FX = BindingDocument.FX;
 
   /**
-   * Entry for reference document carrying index, ID and type.
+   * One model entry displayed in the Spring fixture's book view.
    *
    * @param index zero-based position in the selection
    * @param id identifier used to locate the requested entry
@@ -59,7 +59,7 @@ final class ReferenceDocument {
   /**
    * Target for reference document carrying binding, element and attribute.
    *
-   * @param binding binding
+   * @param binding binding declaration associated with this edit
    * @param element element being inspected
    * @param attribute model attribute or XML attribute addressed by the operation
    * @param value value supplied to the operation
@@ -79,7 +79,7 @@ final class ReferenceDocument {
    * Creates reference document from text.
    *
    * @param text text to read or replace
-   * @throws Exception if <init> cannot complete
+   * @throws Exception if the supplied state cannot be initialized
    */
   ReferenceDocument(String text) throws Exception {
     xml = new BindingDocument(text);
@@ -110,7 +110,7 @@ final class ReferenceDocument {
   /**
    * Identifies a binding declaration in the current scope.
    *
-   * @param e XML element used by binding
+   * @param e XML element whose declaration is being inspected
    * @return whether the binding condition holds
    */
   private boolean binding(Element e) {
@@ -132,7 +132,7 @@ final class ReferenceDocument {
   /**
    * Checks whether a source element represents an object declaration.
    *
-   * @param e XML element used by object
+   * @param e XML element whose declaration is being inspected
    * @return whether the object condition holds
    */
   private static boolean object(Element e) {
@@ -144,7 +144,7 @@ final class ReferenceDocument {
   /**
    * Checks whether an identifier is defined in this FXML scope.
    *
-   * @param e XML element used by defined
+   * @param e XML element whose declaration is being inspected
    * @return whether the defined condition holds
    */
   private static boolean defined(Element e) {
@@ -156,8 +156,8 @@ final class ReferenceDocument {
   /**
    * Lists child elements relevant to the reference index.
    *
-   * @param e XML element used by children
-   * @return children (ordered entries)
+   * @param e XML element whose declaration is being inspected
+   * @return child elements relevant to the reference index
    */
   private static List<Element> children(Element e) {
     var result = new ArrayList<Element>();
@@ -169,8 +169,8 @@ final class ReferenceDocument {
   /**
    * Checks whether the source range lies within the selected subtree.
    *
-   * @param e XML element used by within
-   * @param ancestor ancestor
+   * @param e XML element whose declaration is being inspected
+   * @param ancestor enclosing node against which membership is tested
    * @return whether the within condition holds
    */
   private static boolean within(Element e, Element ancestor) {
@@ -182,7 +182,7 @@ final class ReferenceDocument {
    * Resolves an indexed reference entry in the document.
    *
    * @param index zero-based position in the selection
-   * @return entry (XML element)
+   * @return selected record within the fixture model or source index
    */
   private Element entry(int index) {
     if (entries.stream().noneMatch(e -> e.index() == index))
@@ -193,8 +193,8 @@ final class ReferenceDocument {
   /**
    * Reads the lexical source tag for an element.
    *
-   * @param e XML element used by tag
-   * @return tag result
+   * @param e XML element whose declaration is being inspected
+   * @return XML element name used to identify the declaration
    */
   private XmlSource.Tag tag(Element e) {
     return xml.source.tags.get(xml.elements.indexOf(e));
@@ -203,7 +203,7 @@ final class ReferenceDocument {
   /**
    * Collects attributes whose values may reference source objects.
    *
-   * @param e XML element used by attributes
+   * @param e XML element whose declaration is being inspected
    * @param values values forming the operation's input
    * @return declared attributes available for inspection
    */
@@ -214,7 +214,7 @@ final class ReferenceDocument {
   /**
    * Extracts text retained with the source reference entry.
    *
-   * @param t target used by text
+   * @param t instance of {@code Target} used for text
    * @param value value supplied to the operation
    * @return text to read or replace
    */
@@ -244,7 +244,7 @@ final class ReferenceDocument {
   /**
    * Collects dependencies that need explicit user review.
    *
-   * @return notes (ordered entries)
+   * @return dependencies that need explicit user review
    */
   private List<String> notes() {
     return new ArrayList<>(
@@ -258,7 +258,7 @@ final class ReferenceDocument {
    *
    * @param index zero-based position in the selection
    * @param name name used for lookup or display
-   * @return rename (change)
+   * @return change produced by the reference document operation
    */
   Change rename(int index, String name) {
     Element e = entry(index);
@@ -287,7 +287,7 @@ final class ReferenceDocument {
    * Computes edits for deleting the selected subtree and its owned bindings.
    *
    * @param index zero-based position in the selection
-   * @return delete (change)
+   * @return edits for deleting the selected subtree and its owned bindings
    */
   Change delete(int index) {
     Element selected = entry(index);
@@ -349,11 +349,11 @@ final class ReferenceDocument {
   /**
    * Inserts copied XML and updates identifiers to avoid collisions.
    *
-   * @param clip clip
-   * @param destination destination
+   * @param clip copied source fragment and its binding context
+   * @param destination location receiving the moved or copied content
    * @param origin location or declaration from which the value was obtained
-   * @return paste (change)
-   * @throws Exception if paste cannot complete
+   * @return change produced by the reference document operation
+   * @throws Exception if the requested reference document operation fails
    */
   Change paste(Clip clip, int destination, String origin) throws Exception {
     if (clip == null) throw new IllegalArgumentException("Copy a subtree first");
@@ -461,9 +461,9 @@ final class ReferenceDocument {
   /**
    * Extracts the original XML belonging to an indexed entry.
    *
-   * @param e XML element used by fragment
+   * @param e XML element whose declaration is being inspected
    * @param edits ordered source replacements for one host undo command
-   * @return fragment result
+   * @return original XML text covering the selected declaration
    */
   private String fragment(Element e, List<Replacement> edits) {
     var t = tag(e);
@@ -482,9 +482,9 @@ final class ReferenceDocument {
   /**
    * Finds references to a declared source identifier.
    *
-   * @param mapping mapping
+   * @param mapping mapping from original identifiers or types to their replacements
    * @param carried carried in declaration order
-   * @return references (ordered entries)
+   * @return references to a declared source identifier
    */
   private List<Replacement> references(Map<String, String> mapping, List<Element> carried) {
     var edits = new ArrayList<Replacement>();
@@ -535,8 +535,8 @@ final class ReferenceDocument {
   /**
    * Collects references whose semantics cannot be inferred safely.
    *
-   * @param names names in the selected set
-   * @return unknown references (ordered entries)
+   * @param names names admitted or referenced by the declaration
+   * @return references whose semantics cannot be inferred safely
    */
   private List<String> unknownReferences(Set<String> names) {
     var notes = new ArrayList<String>();
@@ -552,7 +552,7 @@ final class ReferenceDocument {
   /**
    * Collects broken object references in the edited source.
    *
-   * @return reference errors (ordered entries)
+   * @return broken object references in the edited source
    */
   List<String> referenceErrors() {
     var result = new ArrayList<String>();
@@ -576,7 +576,7 @@ final class ReferenceDocument {
    * Recognizes an FXML variable reference.
    *
    * @param value value supplied to the operation
-   * @return variable result
+   * @return an FXML variable reference
    */
   private static String variable(String value) {
     if (value.matches("\\$[\\p{javaJavaIdentifierStart}][\\p{javaJavaIdentifierPart}]*"))
@@ -591,7 +591,7 @@ final class ReferenceDocument {
    * Resolves the namespace prefix used for FXML attributes.
    *
    * @param root root from which the search begins
-   * @return FX prefix result
+   * @return FXML namespace prefix used by this document
    */
   private static String fxPrefix(Element root) {
     String p = root.lookupPrefix(FX);
@@ -604,8 +604,8 @@ final class ReferenceDocument {
   /**
    * Exposes the observable child property for JavaFX bindings.
    *
-   * @param e XML element used by child property
-   * @param child child
+   * @param e XML element whose declaration is being inspected
+   * @param child element below the selected container
    * @return observable property for child
    */
   private String childProperty(Element e, Element child) {
@@ -650,9 +650,9 @@ final class ReferenceDocument {
   /**
    * Adds binding declarations belonging to a pasted subtree.
    *
-   * @param body body
-   * @return append bindings result
-   * @throws Exception if append bindings cannot complete
+   * @param body content inside the enclosing declaration
+   * @return text produced for reference document
+   * @throws Exception if the requested reference document operation fails
    */
   private String appendBindings(String body) throws Exception {
     Element root = xml.document.getDocumentElement();
@@ -704,8 +704,8 @@ final class ReferenceDocument {
   /**
    * Reads type imports used to interpret source declarations.
    *
-   * @param d document used by imports
-   * @return imports (ordered entries)
+   * @param d parsed XML document containing the declaration
+   * @return type imports used to interpret source declarations
    */
   private static List<String> imports(Document d) {
     var result = new ArrayList<String>();
@@ -718,9 +718,9 @@ final class ReferenceDocument {
   /**
    * Reads type imports used to interpret source declarations.
    *
-   * @param from from
+   * @param from source from which the operation takes its input
    * @param result result of the preceding operation
-   * @return imports result
+   * @return type imports used to interpret source declarations
    */
   private String imports(ReferenceDocument from, String result) {
     var ours = imports(xml.document);
@@ -747,7 +747,7 @@ final class ReferenceDocument {
   /**
    * Identifies the model declaration associated with the binding scope.
    *
-   * @param d document used by model
+   * @param d parsed XML document containing the declaration
    * @return application model exposed to the view
    */
   private static String model(Document d) {
@@ -760,9 +760,9 @@ final class ReferenceDocument {
   /**
    * Computes a replacement range between two source versions.
    *
-   * @param a text used by difference
+   * @param a instance of {@code String} used for difference
    * @param b text used by difference
-   * @return difference (ordered entries)
+   * @return a replacement range between two source versions
    */
   private static List<Replacement> difference(String a, String b) {
     int start = 0, end = a.length(), last = b.length();

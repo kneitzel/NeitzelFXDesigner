@@ -31,7 +31,7 @@ public final class FolderActionsTargetProbe {
      *
      * @param <T> type of value produced or consumed
      * @param action operation to execute on the required thread
-     * @return FX result
+     * @return value produced by the supplied operation
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static <T> T fx(Callable<T> action) throws Exception {
@@ -43,8 +43,8 @@ public final class FolderActionsTargetProbe {
     /**
      * Waits for the observed condition within the test's deadline.
      *
-     * @param description description
-     * @param test test
+     * @param description user-facing explanation of the selected item
+     * @param test condition to await or fixture used for this check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static void await(String description, Callable<Boolean> test) throws Exception {
@@ -69,7 +69,7 @@ public final class FolderActionsTargetProbe {
     /**
      * Locates the JavaFX window displaying the target preview.
      *
-     * @return preview stage (stage)
+     * @return the JavaFX window displaying the target preview
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static Stage previewStage() throws Exception {
@@ -151,7 +151,7 @@ public final class FolderActionsTargetProbe {
     /**
      * Reads rows from the live table or grid.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @return rows in presentation order
      * @throws Exception if the fixture cannot be prepared or executed
      */
@@ -164,7 +164,7 @@ public final class FolderActionsTargetProbe {
      *
      * @param row row to inspect or edit
      * @param name name used for lookup or display
-     * @return attr result
+     * @return name or declaration of the inspected attribute
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static String attr(Object row, String name) throws Exception {
@@ -174,7 +174,7 @@ public final class FolderActionsTargetProbe {
     /**
      * Selects the requested entry in the live control.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param keys keys in declaration order
      * @throws Exception if the fixture cannot be prepared or executed
      */
@@ -185,9 +185,9 @@ public final class FolderActionsTargetProbe {
     /**
      * Invokes the action that moves the selected item to its destination.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param file file read or updated by the operation
-     * @return move (menu item)
+     * @return menu item produced by the worker operation
      */
     static MenuItem move(Node grid, String file) {
       Node anchor =
@@ -214,7 +214,7 @@ public final class FolderActionsTargetProbe {
     /**
      * Checks whether the expected control is visible in the running scene.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param column column to inspect or edit
      * @return whether the visible condition holds
      * @throws Exception if the fixture cannot be prepared or executed

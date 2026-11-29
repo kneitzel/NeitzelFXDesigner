@@ -12,11 +12,11 @@ import javafx.application.Platform;
 
 /** Target-only entry point. Stdin is the reserved owner channel, never application input. */
 public final class WorkerMain {
-  /** Preview used by worker main. */
+  /** Application preview configuration or session associated with the request. */
   private static volatile TargetPreview preview;
   /** Whether FX applies. */
   private static volatile boolean fx;
-  /** Lifecycle used by worker main. */
+  /** Scope owning resources until the session closes. */
   private static final Object lifecycle = new Object();
   /** Stopping used by worker main. */
   private static final java.util.concurrent.atomic.AtomicBoolean stopping =
@@ -25,7 +25,7 @@ public final class WorkerMain {
   /**
    * Writes a protocol packet to the host connection.
    *
-   * @param socket socket
+   * @param socket connection carrying worker protocol frames
    * @param message message delivered to the caller
    * @throws IOException if reading or writing the required data fails
    */
@@ -82,7 +82,7 @@ public final class WorkerMain {
    * Starts the target worker, authenticates to the host and dispatches preview requests.
    *
    * @param args arguments passed by the launcher
-   * @throws Exception if main cannot complete
+   * @throws Exception if the requested worker main operation fails
    */
   public static void main(String[] args) throws Exception {
     var owner = new DataInputStream(System.in);
@@ -267,11 +267,11 @@ public final class WorkerMain {
   /**
    * Constructs the reply packet for a successful worker operation.
    *
-   * @param ready ready
-   * @param p packet used by response
-   * @param data data
+   * @param ready readiness state or notification to observe
+   * @param p instance of {@code Packet} used for response
+   * @param data content delivered to the current operation
    * @return reply to the pending operation
-   * @throws Exception if response cannot complete
+   * @throws Exception if the requested worker main operation fails
    */
   private static byte[] response(TargetPreview ready, Packet p, Map<String, String> data)
       throws Exception {
@@ -300,8 +300,8 @@ public final class WorkerMain {
   /**
    * Constructs a protocol error correlated with the incoming request.
    *
-   * @param socket socket
-   * @param p packet used by error
+   * @param socket connection carrying worker protocol frames
+   * @param p instance of {@code Packet} used for error
    * @param error cause or diagnostic describing the failure
    */
   private static void error(Socket socket, Packet p, Throwable error) {

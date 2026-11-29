@@ -10,11 +10,11 @@ import java.util.function.Consumer;
  * Host integrations supplied to each designer session, with no host SDK types.
  *
  * @param documents source documents involved in the operation
- * @param builds builds
+ * @param builds host service that executes build processes
  * @param runtimes configured runtime installations
- * @param navigation navigation
+ * @param navigation host service for opening source locations
  * @param diagnostics problems available for display or navigation
- * @param lifecycle lifecycle
+ * @param lifecycle scope owning resources until the session closes
  */
 public record HostServices(
     Documents documents,
@@ -27,11 +27,11 @@ public record HostServices(
    * Creates host services from documents, builds and runtimes.
    *
    * @param documents source documents involved in the operation
-   * @param builds builds
+   * @param builds host service that executes build processes
    * @param runtimes configured runtime installations
-   * @param navigation navigation
+   * @param navigation host service for opening source locations
    * @param diagnostics problems available for display or navigation
-   * @param lifecycle lifecycle
+   * @param lifecycle scope owning resources until the session closes
    */
   public HostServices {
     Objects.requireNonNull(documents);
@@ -48,7 +48,7 @@ public record HostServices(
      * Opens a host-owned source document at the requested location.
      *
      * @param document source document involved in the operation
-     * @return opened completion stage
+     * @return stage completed with the opened document session
      */
     CompletionStage<DocumentSession> open(URI document);
 
@@ -57,7 +57,7 @@ public record HostServices(
      *
      * @param document source document involved in the operation
      * @param text text to read or replace
-     * @return new completion stage
+     * @return stage completed with the opened document session
      */
     default CompletionStage<DocumentSession> create(URI document, String text) {
       return java.util.concurrent.CompletableFuture.failedFuture(
@@ -68,7 +68,7 @@ public record HostServices(
      * Fired synchronously with host edits; listeners must not block the host thread.
      *
      * @param listener callback notified when the observed state changes
-     * @return on change (auto closeable)
+     * @return registration that removes this change listener when closed
      */
     default AutoCloseable onChange(Consumer<URI> listener) {
       return () -> {};
@@ -77,7 +77,7 @@ public record HostServices(
     /**
      * Saved resources restart affected interactive sessions; draft edits only mark them outdated.
      * @param listener callback notified when the observed state changes
-     * @return on save (auto closeable)
+     * @return registration that removes this save listener when closed
      */
     default AutoCloseable onSave(Consumer<URI> listener) {
       return () -> {};
@@ -86,7 +86,7 @@ public record HostServices(
     /**
      * Collects the revisions currently owned by the host.
      *
-     * @return snapshots (completion stage)
+     * @return stage completed with the resulting ordered entries
      */
     default CompletionStage<List<de.neitzel.fxdesigner.contracts.DocumentSnapshot>> snapshots() {
       return unsaved();
@@ -95,7 +95,7 @@ public record HostServices(
     /**
      * Reports host-owned drafts with unsaved changes.
      *
-     * @return unsaved (completion stage)
+     * @return stage completed with the resulting ordered entries
      */
     default CompletionStage<List<de.neitzel.fxdesigner.contracts.DocumentSnapshot>> unsaved() {
       return java.util.concurrent.CompletableFuture.failedFuture(
@@ -137,7 +137,7 @@ public record HostServices(
      *
      * @param logicalName runtime name used in the shared configuration
      * @param role purpose for which the runtime is selected
-     * @return resolved completion stage
+     * @return stage completed with the resulting runtime installation
      */
     CompletionStage<RuntimeInstallation> resolve(String logicalName, RuntimeRole role);
   }
@@ -167,7 +167,7 @@ public record HostServices(
      * Opens a host-owned source document at the requested location.
      *
      * @param location source position available for navigation
-     * @return opened completion stage
+     * @return stage completed when the host operation finishes
      */
     CompletionStage<Void> open(Location location);
 
@@ -175,7 +175,7 @@ public record HostServices(
      * Open authoritative source at an offset, rather than selecting the visual designer.
      *
      * @param location source position available for navigation
-     * @return open source (completion stage)
+     * @return stage completed when the host operation finishes
      */
     default CompletionStage<Void> openSource(Location location) {
       return open(location);
@@ -185,7 +185,7 @@ public record HostServices(
      * Editable attached sources whose owning project is known to the host.
      *
      * @param type declared type or category
-     * @return component sources (completion stage)
+     * @return stage completed with the resulting ordered entries
      */
     default CompletionStage<List<Location>> componentSources(String type) {
       return java.util.concurrent.CompletableFuture.completedFuture(List.of());
@@ -254,7 +254,7 @@ public record HostServices(
    * @param severity diagnostic importance shown by the host
    * @param message message delivered to the caller
    * @param location source position available for navigation
-   * @param range range
+   * @param range source coordinates associated with the selected declaration
    * @param fixes fixes in declaration order
    */
   public record Diagnostic(
@@ -284,7 +284,7 @@ public record HostServices(
      * @param severity diagnostic importance shown by the host
      * @param message message delivered to the caller
      * @param location source position available for navigation
-     * @param range range
+     * @param range source coordinates associated with the selected declaration
      * @param fixes fixes in declaration order
      */
     public Diagnostic {
@@ -302,7 +302,7 @@ public record HostServices(
     /**
      * Publishes diagnostics for presentation by the host.
      *
-     * @param diagnostic diagnostic
+     * @param diagnostic problem and source location reported to the user
      */
     void report(Diagnostic diagnostic);
 
@@ -327,7 +327,7 @@ public record HostServices(
      * @param source input source for the operation
      * @param context designer configuration context
      * @param diagnostics problems available for display or navigation
-     * @param apply apply
+     * @param apply callback that commits an accepted change
      */
     default void replace(
         String owner,
@@ -351,7 +351,7 @@ public record HostServices(
    *
    * @param directory filesystem directory used by this operation
    * @param command command in declaration order
-   * @param environment environment
+   * @param environment environment entries visible to the process
    */
   public record BuildRequest(
       Path directory, List<String> command, Map<String, String> environment) {
@@ -360,7 +360,7 @@ public record HostServices(
      *
      * @param directory filesystem directory used by this operation
      * @param command command in declaration order
-     * @param environment environment
+     * @param environment environment entries visible to the process
      */
     public BuildRequest {
       Objects.requireNonNull(directory);
@@ -374,15 +374,15 @@ public record HostServices(
    * Build output for host services carrying stderr and line.
    *
    * @param stderr whether stderr applies
-   * @param line line
+   * @param line output line emitted by the running process
    */
   public record BuildOutput(boolean stderr, String line) {}
 
   /**
    * Build result for host services carrying exit code and cancelled.
    *
-   * @param exitCode exit code
-   * @param cancelled whether cancelled applies
+   * @param exitCode process exit status reported to the coordinator
+   * @param cancelled cancellation signal consulted while work is in progress
    */
   public record BuildResult(int exitCode, boolean cancelled) {}
 
@@ -391,7 +391,7 @@ public record HostServices(
     /**
      * Exposes the eventual outcome of the host build.
      *
-     * @return completion (completion stage)
+     * @return stage completed with the process exit status and captured output
      */
     CompletionStage<BuildResult> completion();
 
@@ -416,7 +416,7 @@ public record HostServices(
      * @param request request being handled
      * @param output destination for the operation's output
      * @return inclusive starting position
-     * @throws java.io.IOException if the start operation fails
+     * @throws java.io.IOException if the builds operation fails
      */
     BuildRun start(BuildRequest request, Consumer<BuildOutput> output) throws java.io.IOException;
   }

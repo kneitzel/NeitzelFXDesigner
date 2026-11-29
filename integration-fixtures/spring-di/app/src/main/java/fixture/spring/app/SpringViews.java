@@ -8,10 +8,10 @@ import java.util.Set;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 
 /**
- * Spring views representation carrying beans, view beans and components.
+ * Target-side setup for loading views with the Spring application context.
  *
- * @param beans beans
- * @param viewBeans view beans
+ * @param beans bean declarations available for type or dependency discovery
+ * @param viewBeans objects created for this application view
  * @param components application components selected for the view
  */
 public record SpringViews(ConfigurableBeanFactory beans, Map<Class<?>, String> viewBeans,
@@ -19,8 +19,8 @@ public record SpringViews(ConfigurableBeanFactory beans, Map<Class<?>, String> v
   /**
    * Creates spring views from beans, view beans and components.
    *
-   * @param beans beans
-   * @param viewBeans view beans
+   * @param beans bean declarations available for type or dependency discovery
+   * @param viewBeans objects created for this application view
    * @param components application components selected for the view
    */
   public SpringViews {

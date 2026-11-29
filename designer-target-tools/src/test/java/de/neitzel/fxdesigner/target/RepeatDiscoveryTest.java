@@ -31,7 +31,7 @@ class RepeatDiscoveryTest {
     /**
      * Updates the items.
      *
-     * @param v ordered entries used by set items
+     * @param v instance of {@code List<Item>} used for set items
      */
     public void setItems(List<Item> v) {}
 
@@ -47,7 +47,7 @@ class RepeatDiscoveryTest {
     /**
      * Updates the raw.
      *
-     * @param v ordered entries used by set raw
+     * @param v instance of {@code List} used for set raw
      */
     public void setRaw(List v) {}
 
@@ -63,7 +63,7 @@ class RepeatDiscoveryTest {
     /**
      * Updates the name.
      *
-     * @param v text used for set name
+     * @param v instance of {@code String} used for set name
      */
     public void setName(String v) {}
   }
@@ -73,7 +73,7 @@ class RepeatDiscoveryTest {
     /**
      * Creates replacement from m.
      *
-     * @param m model used by replacement
+     * @param m model attached to the target-side view
      */
     public Replacement(Model m) {
       throw new AssertionError("constructor");
@@ -120,7 +120,7 @@ class RepeatDiscoveryTest {
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
-     * @return observable property for model
+     * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Item> modelProperty() {
       throw new AssertionError("accessor");
@@ -132,7 +132,7 @@ class RepeatDiscoveryTest {
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
-     * @return observable property for model
+     * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Model> modelProperty() {
       throw new AssertionError("accessor");
@@ -144,7 +144,7 @@ class RepeatDiscoveryTest {
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
-     * @return observable property for model
+     * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Object> modelProperty() {
       throw new AssertionError("accessor");
@@ -156,7 +156,7 @@ class RepeatDiscoveryTest {
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
-     * @return observable property for model
+     * @return observable model reference used by JavaFX bindings
      */
     public ReadOnlyObjectProperty<Item> modelProperty() {
       throw new AssertionError("accessor");

@@ -63,10 +63,10 @@ public final class ProcessBuilds implements HostServices.Builds {
   /**
    * Forwards one child-process stream to the host build output.
    *
-   * @param stream stream
+   * @param stream stream used to transfer the encoded content
    * @param stderr whether stderr applies
    * @param output destination for the operation's output
-   * @return pump (thread)
+   * @return thread produced by the process builds operation
    */
   private static Thread pump(
       InputStream stream, boolean stderr, Consumer<HostServices.BuildOutput> output) {

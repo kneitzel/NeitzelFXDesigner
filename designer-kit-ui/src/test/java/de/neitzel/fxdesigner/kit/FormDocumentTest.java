@@ -15,7 +15,7 @@ class FormDocumentTest {
   /**
    * Parses the fixture FXML for source-backed operations.
    *
-   * @return doc (form document)
+   * @return the fixture FXML for source-backed operations
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private FormDocument doc() throws Exception {
@@ -38,7 +38,7 @@ class FormDocumentTest {
    *
    * @param owner object responsible for the associated state
    * @param property property addressed on the selected object
-   * @return slot result
+   * @return destination property receiving a source item
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private FormDocument.Slot slot(String owner, String property) throws Exception {
@@ -51,7 +51,7 @@ class FormDocumentTest {
   /**
    * Applies the requested change to the current source revision.
    *
-   * @param edit edit
+   * @param edit change to submit to the source owner
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void apply(FormDocument.Edit edit) throws Exception {

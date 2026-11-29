@@ -14,7 +14,7 @@ public final class StageChecks {
   /**
    * Checks {@code Missing non-convergence diagnostic} and {@code Component command}.
    *
-   * @param mode mode
+   * @param mode launch or verification arrangement selected for the fixture
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static void run(String mode) throws Exception {

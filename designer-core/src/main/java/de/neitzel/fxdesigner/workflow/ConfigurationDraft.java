@@ -14,8 +14,8 @@ import java.util.regex.Pattern;
  * Proposed shared configuration and optional provider templates, before any project files change.
  *
  * @param configuration shared project configuration
- * @param json JSON
- * @param scaffold scaffold
+ * @param json JSON input to parse or validate
+ * @param scaffold proposed source files required for project setup
  */
 public record ConfigurationDraft(Path configuration, String json, Map<Path, String> scaffold) {
   /** Java type used by configuration draft. */
@@ -27,8 +27,8 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    * Creates configuration draft from configuration, JSON and scaffold.
    *
    * @param configuration shared project configuration
-   * @param json JSON
-   * @param scaffold scaffold
+   * @param json JSON input to parse or validate
+   * @param scaffold proposed source files required for project setup
    */
   public ConfigurationDraft {
     scaffold = Map.copyOf(scaffold);
@@ -40,9 +40,9 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
     /**
      * Asks the host to review the proposed configuration before publication.
      *
-     * @param proposal proposal
+     * @param proposal proposed setup that the user may accept or dismiss
      * @return whether the confirm condition holds
-     * @throws Exception if confirm cannot complete
+     * @throws Exception if the requested review operation fails
      */
     boolean confirm(ConfigurationDraft proposal) throws Exception;
   }
@@ -62,7 +62,7 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
   /**
    * Writes the approved scaffolding and configuration for a new project.
    *
-   * @return publish (filesystem path)
+   * @return resolved location for configuration draft
    * @throws IOException if reading or writing the required data fails
    */
   Path publish() throws IOException {
@@ -78,7 +78,7 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    * Provider for configuration draft carrying module, test and profiles.
    *
    * @param module Maven or Java module selected for the operation
-   * @param test whether test applies
+   * @param test condition to await or fixture used for this check
    * @param profiles profile names affecting reactor contents
    * @param type declared type or category
    */
@@ -89,9 +89,9 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    *
    * @param document source document involved in the operation
    * @param workspace path to workspace
-   * @param choice choice
-   * @return discovered configuration draft
-   * @throws Exception if discover cannot complete
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @return callback requesting fresh target metadata
+   * @throws Exception if the requested configuration draft operation fails
    */
   public static ConfigurationDraft discover(Path document, Path workspace, ProjectSetup.Choice choice) throws Exception {
     Path file = document.toRealPath();
@@ -179,8 +179,8 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    *
    * @param selected entry or state selected by the caller
    * @param alternatives alternatives in declaration order
-   * @param choice choice
-   * @throws Exception if add resource profiles cannot complete
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @throws Exception if the requested configuration draft operation fails
    */
   private static void addResourceProfiles(Set<String> selected, List<List<String>> alternatives,
       ProjectSetup.Choice choice) throws Exception {
@@ -198,9 +198,9 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    * Locates preview examples associated with the opened view.
    *
    * @param reactor effective Maven reactor for this selection
-   * @param application application
+   * @param application application project or model selected for this operation
    * @param resource resource name or location to resolve
-   * @return examples for (lookup table)
+   * @return preview examples associated with the opened view
    * @throws IOException if reading or writing the required data fails
    */
   private static Map<Provider, Set<String>> examplesFor(MavenDraftInputs.Reactor reactor,
@@ -234,11 +234,11 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
   /**
    * Selects a setup candidate or delegates an ambiguous choice to the host.
    *
-   * @param choice choice
-   * @param question question
-   * @param candidates candidates
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @param question prompt explaining the setup choice to present to the user
+   * @param candidates eligible alternatives in the current selection
    * @return selected text
-   * @throws Exception if select cannot complete
+   * @throws Exception if the requested configuration draft operation fails
    */
   private static String select(ProjectSetup.Choice choice, String question, Collection<String> candidates)
       throws Exception {
@@ -254,7 +254,7 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    *
    * @param base base location or type for the resolution
    * @param path filesystem path used for configuration draft
-   * @return relative result
+   * @return project-relative path for the shared configuration
    */
   private static String relative(Path base, Path path) {
     String relative = base.relativize(path).toString().replace(java.io.File.separatorChar, '/');
@@ -264,10 +264,10 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
   /**
    * Produces source for a proposed provider before the user approves writing it.
    *
-   * @param application path to application
+   * @param application application project or model selected for this operation
    * @param document source document involved in the operation
    * @param resource resource name or location to resolve
-   * @return provider scaffold (lookup table)
+   * @return proposed provider files and the source to write
    * @throws IOException if reading or writing the required data fails
    */
   private static Map<Path, String> providerScaffold(Path application, Path document, String resource) throws IOException {

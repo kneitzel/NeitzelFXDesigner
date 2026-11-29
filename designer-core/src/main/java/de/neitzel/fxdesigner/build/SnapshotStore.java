@@ -22,11 +22,11 @@ public final class SnapshotStore {
    *
    * @param id identifier used to locate the requested entry
    * @param context designer configuration context
-   * @param created created
-   * @param inputs inputs
-   * @param files files
+   * @param created time the snapshot was recorded
+   * @param inputs input signatures captured for the selected build
+   * @param files files included in the captured content
    * @param runtime runtime used by the target application
-   * @param details details
+   * @param details additional metadata accompanying the result
    */
   public record Snapshot(
       String id,
@@ -41,11 +41,11 @@ public final class SnapshotStore {
      *
      * @param id identifier used to locate the requested entry
      * @param context designer configuration context
-     * @param created created
-     * @param inputs inputs
-     * @param files files
+     * @param created time the snapshot was recorded
+     * @param inputs input signatures captured for the selected build
+     * @param files files included in the captured content
      * @param runtime runtime used by the target application
-     * @param details details
+     * @param details additional metadata accompanying the result
      */
     public Snapshot {
       inputs = Map.copyOf(inputs);
@@ -88,7 +88,7 @@ public final class SnapshotStore {
     /**
      * Executes a transaction while the caller owns the store lock.
      *
-     * @return resulting value
+     * @return active execution whose cancellation and completion are tracked
      * @throws IOException if reading or writing the required data fails
      */
     T run() throws IOException;
@@ -99,7 +99,7 @@ public final class SnapshotStore {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute
-   * @return locked result
+   * @return value produced by the supplied operation
    * @throws IOException if reading or writing the required data fails
    */
   private <T> T locked(Action<T> action) throws IOException {
@@ -134,7 +134,7 @@ public final class SnapshotStore {
    * Locates the on-disk last-successful pointer for a context.
    *
    * @param context designer configuration context
-   * @return state file (filesystem path)
+   * @return path to the context's persisted status
    */
   private Path stateFile(String context) {
     return root.resolve("context-" + key(context) + ".json");
@@ -144,7 +144,7 @@ public final class SnapshotStore {
    * Loads the current last-successful pointer and its invalidation metadata.
    *
    * @param context designer configuration context
-   * @return read state (state)
+   * @return last successful build and its invalidation state
    * @throws IOException if reading or writing the required data fails
    */
   private State readState(String context) throws IOException {
@@ -158,7 +158,7 @@ public final class SnapshotStore {
    * Reads the persisted status of this context's last successful build.
    *
    * @param context designer configuration context
-   * @return state result
+   * @return state associated with the current operation
    * @throws IOException if reading or writing the required data fails
    */
   public State state(String context) throws IOException {
@@ -169,7 +169,7 @@ public final class SnapshotStore {
    * Replaces persisted state for the selected context.
    *
    * @param context designer configuration context
-   * @param state state
+   * @param state state associated with the current operation
    * @throws IOException if reading or writing the required data fails
    */
   private void writeState(String context, State state) throws IOException {
@@ -206,11 +206,11 @@ public final class SnapshotStore {
    * Publishes a finished private build and updates the last-successful pointer.
    *
    * @param context designer configuration context
-   * @param inputs inputs
+   * @param inputs input signatures captured for the selected build
    * @param runtime runtime used by the target application
-   * @param details details
-   * @param valid valid
-   * @return publish (snapshot)
+   * @param details additional metadata accompanying the result
+   * @param valid predicate checked before accepting the result
+   * @return snapshot produced by the snapshot store operation
    * @throws IOException if reading or writing the required data fails
    */
   public Snapshot publish(
@@ -227,12 +227,12 @@ public final class SnapshotStore {
    * Publishes a finished private build and updates the last-successful pointer.
    *
    * @param context designer configuration context
-   * @param inputs inputs
+   * @param inputs input signatures captured for the selected build
    * @param runtime runtime used by the target application
-   * @param details details
-   * @param valid valid
-   * @param cancelled cancelled
-   * @return publish (snapshot)
+   * @param details additional metadata accompanying the result
+   * @param valid predicate checked before accepting the result
+   * @param cancelled cancellation signal consulted while work is in progress
+   * @return snapshot produced by the snapshot store operation
    * @throws IOException if reading or writing the required data fails
    */
   public Snapshot publish(
@@ -341,7 +341,7 @@ public final class SnapshotStore {
   /**
    * Validates the stored snapshot before it is used by a preview.
    *
-   * @param valid valid
+   * @param valid predicate checked before accepting the result
    * @throws IOException if reading or writing the required data fails
    */
   private static void check(BooleanSupplier valid) throws IOException {
@@ -355,9 +355,9 @@ public final class SnapshotStore {
    * @param source input source for the operation
    * @param dest path to dest
    * @param stage JavaFX top-level window
-   * @param files files
-   * @param sources sources
-   * @param valid valid
+   * @param files files included in the captured content
+   * @param sources inputs from which the stored files were captured
+   * @param valid predicate checked before accepting the result
    * @throws IOException if reading or writing the required data fails
    */
   private static void copy(
@@ -384,11 +384,11 @@ public final class SnapshotStore {
   public final class Lease implements AutoCloseable {
     /** Captured state used by this operation. */
     private final Snapshot snapshot;
-    /** Filesystem location of ticket. */
+    /** Identity used to reject a superseded asynchronous result. */
     private final Path ticket;
-    /** Channel used by lease. */
+    /** File channel owned for the duration of the snapshot lease. */
     private final FileChannel channel;
-    /** Lock used by lease. */
+    /** Lock protecting shared ownership or persistent state. */
     private final FileLock lock;
 
     /**
@@ -426,7 +426,7 @@ public final class SnapshotStore {
    * Acquires a lifetime claim that prevents eviction while the snapshot is in use.
    *
    * @param id identifier used to locate the requested entry
-   * @return lease result
+   * @return ownership claim held until the captured runtime is released
    * @throws IOException if reading or writing the required data fails
    */
   public Lease lease(String id) throws IOException {
@@ -472,7 +472,7 @@ public final class SnapshotStore {
 
   /**
    * Removes unpinned snapshots except retained last-successful builds; cleans abandoned staging.
-   * @return evict result
+   * @return position or count calculated for snapshot store
    * @throws IOException if reading or writing the required data fails
    */
   public int evict() throws IOException {

@@ -19,7 +19,7 @@ public class GeneratedAddress {
   /**
    * Updates the street.
    *
-   * @param v text used for set street
+   * @param v instance of {@code String} used for set street
    */
   public void setStreet(String v) {
     street = v;
@@ -37,7 +37,7 @@ public class GeneratedAddress {
   /**
    * Updates the next.
    *
-   * @param v generated address used by set next
+   * @param v generated address model supplying the bound value
    */
   public void setNext(GeneratedAddress v) {
     next = v;

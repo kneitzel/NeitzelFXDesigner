@@ -57,11 +57,11 @@ public final class ArchiveTargetProbe {
     /**
      * Exercises the archive scenario and checks its observable results.
      *
-     * @param state state
+     * @param state state associated with the current operation
      * @param expected expected value for the check
-     * @param commands commands
-     * @param trash trash
-     * @param evidence evidence
+     * @param commands available named actions in the target scene
+     * @param trash control opening the archive's trash view
+     * @param evidence observations written by the verification probe
      */
     static void verify(
         String state,

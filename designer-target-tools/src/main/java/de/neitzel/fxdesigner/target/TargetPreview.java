@@ -19,13 +19,13 @@ public final class TargetPreview implements AutoCloseable {
   private PreviewSession<?, ?> session;
   /** View being displayed or edited. */
   private LoadedView view;
-  /** Models used by target preview. */
+  /** Model declarations selected for compilation or discovery. */
   private final ViewModelContext models = new ViewModelContext();
   /** Scene graph containing the control. */
   private Scene scene;
-  /** Occurrences used by target preview. */
+  /** Index of rendered target nodes that can be addressed by the host. */
   private final Occurrences occurrences = new Occurrences();
-  /** Interactive used by target preview. */
+  /** Window or operation representing the target's live preview. */
   private javafx.stage.Stage interactive;
 
   /**
@@ -35,19 +35,19 @@ public final class TargetPreview implements AutoCloseable {
    * @param y vertical coordinate
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
-   * @param opacity opacity
+   * @param opacity alpha value applied to the displayed node
    */
   private record WindowGeometry(double x, double y, double width, double height, double opacity) {}
 
-  /** Before web snapshot used by target preview. */
+  /** Hook invoked before capturing web content for a preview. */
   private WindowGeometry beforeWebSnapshot;
   /** Whether closed applies. */
   private boolean closed;
-  /** Ready used by target preview. */
+  /** Readiness state or notification to observe. */
   private final CompletableFuture<TargetPreview> ready = new CompletableFuture<>();
-  /** Cleanup used by target preview. */
+  /** Cleanup action recorded for the active target view. */
   private final CompletableFuture<Void> cleanup = new CompletableFuture<>();
-  /** Timer used by target preview. */
+  /** Schedules checks of target layout or readiness. */
   private final ScheduledExecutorService timer =
       Executors.newSingleThreadScheduledExecutor(
           r -> {
@@ -59,9 +59,9 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Starts an isolated preview session for the requested example.
    *
-   * @param descriptor descriptor
+   * @param descriptor metadata describing the preview example
    * @param loader class loader for the relevant runtime
-   * @param timeout timeout
+   * @param timeout maximum duration allowed for completion
    * @return opened target preview
    */
   public static TargetPreview open(
@@ -92,25 +92,25 @@ public final class TargetPreview implements AutoCloseable {
   }
 
   /**
-   * Returns ready.
+   * Returns stage completed with the resulting target preview.
    *
-   * @return ready
+   * @return stage completed with the resulting target preview
    */
   public CompletionStage<TargetPreview> ready() {
     return ready;
   }
 
   /**
-   * Returns cleanup.
+   * Returns stage completed when the host operation finishes.
    *
-   * @return cleanup
+   * @return stage completed when the host operation finishes
    */
   public CompletionStage<Void> cleanup() {
     return cleanup;
   }
 
   /** Target-thread access for interactive preview and the adapter tests, never sent over IPC.
-   * @return loaded view result
+   * @return loaded view produced by the target preview operation
    */
   public LoadedView loadedView() {
     fx();
@@ -121,7 +121,7 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Loads the application view into the target preview session.
    *
-   * @param d example descriptor used by load
+   * @param d instance of {@code ExampleDescriptor} used for load
    * @param loader class loader for the relevant runtime
    */
   private void load(ExampleDescriptor d, ClassLoader loader) {
@@ -252,9 +252,9 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Examines exception causes for inaccessible target module members.
    *
-   * @param descriptor descriptor
-   * @param cause cause
-   * @return scan access (preview failure)
+   * @param descriptor metadata describing the preview example
+   * @param cause original exception retained for diagnosis
+   * @return preview failure produced by the target preview operation
    */
   private static PreviewFailure scanAccess(ExampleDescriptor descriptor, Throwable cause) {
     return failure(
@@ -266,9 +266,9 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Builds a structured target failure that can cross the process boundary.
    *
-   * @param code code
+   * @param code machine-readable diagnostic category
    * @param text text to read or replace
-   * @param e original failure used by failure
+   * @param e failure reported by the asynchronous operation
    * @return failure reported by the operation
    */
   private static PreviewFailure failure(PreviewFailure.Code code, String text, Throwable e) {
@@ -278,8 +278,8 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Maps a target failure to the diagnostic category sent to the host.
    *
-   * @param e original failure used by classify
-   * @return classify (preview failure)
+   * @param e failure reported by the asynchronous operation
+   * @return preview failure produced by the target preview operation
    */
   private static PreviewFailure classify(Throwable e) {
     if (e instanceof PreviewFailure f) return f;
@@ -327,10 +327,10 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Renders a target-owned node to the pixel payload consumed by the host.
    *
-   * @param nodeId node ID
+   * @param nodeId identifier of the node in the rendered scene
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
-   * @return render node (byte)
+   * @return encoded bytes for target preview
    */
   public byte[] renderNode(String nodeId, int width, int height) {
     return snapshotNode(nodeId, width, height, false).toCompletableFuture().join();
@@ -339,10 +339,10 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Captures a rendered preview frame for the worker protocol.
    *
-   * @param nodeId node ID
+   * @param nodeId identifier of the node in the rendered scene
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
-   * @return frame (completion stage)
+   * @return stage completed with the resulting byte
    */
   CompletionStage<byte[]> frame(String nodeId, int width, int height) {
     return snapshotNode(nodeId, width, height, true);
@@ -351,11 +351,11 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Captures a JavaFX node on the target toolkit thread.
    *
-   * @param nodeId node ID
+   * @param nodeId identifier of the node in the rendered scene
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
    * @param waitForWeb whether wait for web applies
-   * @return snapshot node (completion stage)
+   * @return stage completed with the resulting byte
    */
   private CompletionStage<byte[]> snapshotNode(
       String nodeId, int width, int height, boolean waitForWeb) {
@@ -431,9 +431,9 @@ public final class TargetPreview implements AutoCloseable {
    * WebKit updates its render queue on a stage pulse, before scene layout. Give it a pulse at the
    * new layout size before reading the next snapshot.
    * @param node node being inspected or manipulated
-   * @param parameters parameters
-   * @param image image
-   * @return web frame (completion stage)
+   * @param parameters declared inputs of the inspected target method
+   * @param image target preview pixels or image supplied for display
+   * @return stage completed with the resulting byte
    */
   private CompletionStage<byte[]> webFrame(
       Node node, SnapshotParameters parameters, WritableImage image) {
@@ -471,7 +471,7 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Encodes the target image in the host's preview pixel format.
    *
-   * @param image image
+   * @param image target preview pixels or image supplied for display
    * @return captured image data from the preview
    */
   private static byte[] pixels(javafx.scene.image.Image image) {
@@ -495,7 +495,7 @@ public final class TargetPreview implements AutoCloseable {
    * @param key lookup key
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
-   * @return measure (layout metrics)
+   * @return layout bounds for the requested preview occurrence
    */
   public de.neitzel.fxdesigner.protocol.LayoutMetrics measure(String key, int width, int height) {
     fx();
@@ -518,7 +518,7 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * Collects the node occurrences visible in the target preview.
    *
-   * @return occurrences (lookup table)
+   * @return the node occurrences visible in the target preview
    */
   public java.util.Map<String, String> occurrences() {
     fx();

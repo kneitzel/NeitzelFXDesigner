@@ -25,7 +25,7 @@ public interface PreviewSession<M, C> extends AutoCloseable {
 
   /**
    * Called after View loading/CSS/layout, on FX. Never block FX; complete asynchronously if needed.
-   * @return ready (completion stage)
+   * @return stage completed when the host operation finishes
    */
   default CompletionStage<Void> ready() {
     return CompletableFuture.completedFuture(null);
@@ -33,7 +33,7 @@ public interface PreviewSession<M, C> extends AutoCloseable {
 
   /**
    * Release owned services/timers/listeners. Called once on FX, including load/readiness failure.
-   * @throws Exception if close cannot complete
+   * @throws Exception if the requested preview session operation fails
    */
   @Override
   void close() throws Exception;

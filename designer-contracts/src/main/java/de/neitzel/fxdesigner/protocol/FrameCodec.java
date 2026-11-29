@@ -20,7 +20,7 @@ public final class FrameCodec {
   /**
    * Writes a length-prefixed protocol frame in network byte order.
    *
-   * @param stream stream
+   * @param stream stream used to transfer the encoded content
    * @param message message delivered to the caller
    * @throws IOException if reading or writing the required data fails
    */
@@ -75,7 +75,7 @@ public final class FrameCodec {
   /**
    * EOF/truncation is a transport failure. Length is checked before allocating the frame.
    *
-   * @param stream stream
+   * @param stream stream used to transfer the encoded content
    * @return decoded message
    * @throws IOException if reading or writing the required data fails
    */
@@ -198,7 +198,7 @@ public final class FrameCodec {
    * Transfers the major and minor version components of the wire contract.
    *
    * @param out destination for encoded data
-   * @param v version used by version
+   * @param v instance of {@code Version} used for version
    * @throws IOException if reading or writing the required data fails
    */
   private static void version(DataOutputStream out, Version v) throws IOException {
@@ -210,7 +210,7 @@ public final class FrameCodec {
    * Transfers the major and minor version components of the wire contract.
    *
    * @param in input from which fields are read
-   * @return version result
+   * @return version of the metadata or protocol being read
    * @throws IOException if reading or writing the required data fails
    */
   private static Version version(DataInputStream in) throws IOException {
@@ -234,7 +234,7 @@ public final class FrameCodec {
    * Transfers a bounded sequence of strings as a count followed by its elements.
    *
    * @param in input from which fields are read
-   * @return strings (distinct entries)
+   * @return matching text entries for frame codec
    * @throws IOException if reading or writing the required data fails
    */
   private static Set<String> strings(DataInputStream in) throws IOException {

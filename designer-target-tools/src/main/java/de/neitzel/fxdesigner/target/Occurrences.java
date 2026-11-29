@@ -32,18 +32,18 @@ public final class Occurrences {
 
   /** Monotonic sequence used to distinguish requests. */
   private int sequence;
-  /** Models retained for occurrences. */
+  /** Model declarations selected for compilation or discovery. */
   private final IdentityHashMap<Node, Object> models = new IdentityHashMap<>();
   /** Identities retained for occurrences. */
   private final IdentityHashMap<Node, String> identities = new IdentityHashMap<>();
-  /** Nodes retained for occurrences. */
+  /** Nodes participating in the current traversal. */
   private final Map<String, Node> nodes = new LinkedHashMap<>();
 
   /**
    * Associates target nodes with locating keys for this render snapshot.
    *
    * @param node node being inspected or manipulated
-   * @return identify result
+   * @return text produced for occurrences
    */
   public String identify(Node node) {
     Object model = null;
@@ -93,7 +93,7 @@ public final class Occurrences {
    * Reads the occurrence identities associated with the current render.
    *
    * @param root root from which the search begins
-   * @return catalog (lookup table)
+   * @return index used to resolve application contexts or examples
    */
   public Map<String, String> catalog(Parent root) {
     var all = new ArrayList<Node>();

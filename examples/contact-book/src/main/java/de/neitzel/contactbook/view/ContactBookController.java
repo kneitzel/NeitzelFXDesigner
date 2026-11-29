@@ -246,7 +246,7 @@ public class ContactBookController implements HasViewModel, AutoCloseable {
     /**
      * Finds a phone entry requiring correction before the document can be saved.
      *
-     * @return first invalid phone result
+     * @return a phone entry requiring correction before the document can be saved
      */
     private String firstInvalidPhone() {
         for (Contact contact : contacts()) {
@@ -298,7 +298,7 @@ public class ContactBookController implements HasViewModel, AutoCloseable {
     /**
      * Refreshes list presentation when the contact name changes.
      *
-     * @param loaded loaded
+     * @param loaded contact records restored from persistence
      */
     private void observeName(LoadedView loaded) {
         detailNameAttribute = attribute(loaded.getViewModel(), "name");
@@ -423,7 +423,7 @@ public class ContactBookController implements HasViewModel, AutoCloseable {
      * Computes the text displayed for a contact in the list.
      *
      * @param contact contact being edited
-     * @return display name result
+     * @return the text displayed for a contact in the list
      */
     private static String displayName(Contact contact) {
         return contact.getName().isBlank() ? "(Ohne Namen)" : contact.getName();

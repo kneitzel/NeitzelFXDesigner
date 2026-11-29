@@ -11,7 +11,7 @@ import java.util.*;
  */
 public record EditBatch(long expectedRevision, String name, List<Replacement> replacements) {
   /**
-   * Replacement for edit batch carrying start, end and text.
+   * One source range replacement in the coordinate system of the original revision.
    *
    * @param start inclusive UTF-16 source offset
    * @param end exclusive UTF-16 source offset
@@ -48,7 +48,7 @@ public record EditBatch(long expectedRevision, String name, List<Replacement> re
    * Validates every range before computing a result; never partially edits a host draft.
    *
    * @param draft in-memory source before saving
-   * @return apply to result
+   * @return text produced for edit batch
    */
   public String applyTo(DocumentSnapshot draft) {
     if (!draft.writable()) throw new IllegalStateException("Document is read-only");

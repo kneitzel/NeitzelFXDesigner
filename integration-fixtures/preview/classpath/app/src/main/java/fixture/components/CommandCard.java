@@ -11,7 +11,7 @@ public class CommandCard extends javafx.scene.layout.VBox {
   /**
    * Exposes the observable model property for JavaFX bindings.
    *
-   * @return application model exposed to the view
+   * @return observable model reference used by JavaFX bindings
    */
   public javafx.beans.property.ObjectProperty<fixture.model.Address> modelProperty() {
     return model;
@@ -19,7 +19,7 @@ public class CommandCard extends javafx.scene.layout.VBox {
 
   /** Fixture model used to exercise command card. */
   public static class Model extends de.neitzel.fx.view.ViewModel {
-    /** Run used by model. */
+    /** Active execution whose cancellation and completion are tracked. */
     private final de.neitzel.fx.view.Command run;
 
     /**
@@ -40,9 +40,9 @@ public class CommandCard extends javafx.scene.layout.VBox {
     }
 
     /**
-     * Returns run.
+     * Returns active execution whose cancellation and completion are tracked.
      *
-     * @return run
+     * @return active execution whose cancellation and completion are tracked
      */
     public de.neitzel.fx.view.Command getRun() {
       return run;

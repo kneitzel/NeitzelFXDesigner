@@ -9,7 +9,7 @@ import javafx.scene.layout.Region;
 public final class SnapshotRegion extends Region {
   /** Observable caption exposed to JavaFX bindings. */
   private final StringProperty caption = new SimpleStringProperty(this, "caption", "");
-  /** Alignment used by snapshot region. */
+  /** Observable positioning of target pixels within the host region. */
   private final ObjectProperty<javafx.geometry.Pos> alignment =
       new SimpleObjectProperty<>(this, "alignment", javafx.geometry.Pos.TOP_LEFT);
 
@@ -40,7 +40,7 @@ public final class SnapshotRegion extends Region {
     return alignment;
   }
 
-  /** Metrics used by snapshot region. */
+  /** Layout measurements captured for the rendered target. */
   private de.neitzel.fxdesigner.protocol.LayoutMetrics metrics;
 
   /**
@@ -83,7 +83,7 @@ public final class SnapshotRegion extends Region {
    * Computes the minimum width using target measurements.
    *
    * @param height vertical extent in logical pixels
-   * @return compute min width (measurement)
+   * @return measurement produced by the snapshot region operation
    */
   protected double computeMinWidth(double height) {
     return metrics == null ? 0 : metrics.minWidth();
@@ -93,7 +93,7 @@ public final class SnapshotRegion extends Region {
    * Computes the minimum height using target measurements.
    *
    * @param width horizontal extent in logical pixels
-   * @return compute min height (measurement)
+   * @return measurement produced by the snapshot region operation
    */
   protected double computeMinHeight(double width) {
     return metrics == null ? 0 : metrics.minHeight();
@@ -103,7 +103,7 @@ public final class SnapshotRegion extends Region {
    * Computes the maximum width using target measurements.
    *
    * @param height vertical extent in logical pixels
-   * @return compute max width (measurement)
+   * @return measurement produced by the snapshot region operation
    */
   protected double computeMaxWidth(double height) {
     return metrics == null ? Double.MAX_VALUE : metrics.maxWidth();
@@ -113,7 +113,7 @@ public final class SnapshotRegion extends Region {
    * Computes the maximum height using target measurements.
    *
    * @param width horizontal extent in logical pixels
-   * @return compute max height (measurement)
+   * @return measurement produced by the snapshot region operation
    */
   protected double computeMaxHeight(double width) {
     return metrics == null ? Double.MAX_VALUE : metrics.maxHeight();
@@ -167,7 +167,7 @@ public final class SnapshotRegion extends Region {
   /**
    * Displays target-rendered pixels in the host scene.
    *
-   * @param image image
+   * @param image target preview pixels or image supplied for display
    * @param message message delivered to the caller
    */
   public void show(Image image, String message) {
@@ -179,7 +179,7 @@ public final class SnapshotRegion extends Region {
   /**
    * Returns the image presented by this host-owned region.
    *
-   * @return image result
+   * @return target preview pixels or image supplied for display
    */
   public Image image() {
     return pixels.getImage();
@@ -188,7 +188,7 @@ public final class SnapshotRegion extends Region {
   /**
    * Returns the status message associated with the preview.
    *
-   * @return status text result
+   * @return message currently displayed with the preview image
    */
   public String statusText() {
     return status.getText();
@@ -210,7 +210,7 @@ public final class SnapshotRegion extends Region {
    * Computes the preferred width using target measurements.
    *
    * @param height vertical extent in logical pixels
-   * @return compute pref width (measurement)
+   * @return measurement produced by the snapshot region operation
    */
   protected double computePrefWidth(double height) {
     return metrics == null ? 300 : metrics.prefWidth();
@@ -220,7 +220,7 @@ public final class SnapshotRegion extends Region {
    * Computes the preferred height using target measurements.
    *
    * @param width horizontal extent in logical pixels
-   * @return compute pref height (measurement)
+   * @return measurement produced by the snapshot region operation
    */
   protected double computePrefHeight(double width) {
     return metrics == null ? 220 : metrics.prefHeight();

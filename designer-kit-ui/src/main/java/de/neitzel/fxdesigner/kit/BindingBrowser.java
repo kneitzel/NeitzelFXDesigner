@@ -26,8 +26,8 @@ final class BindingBrowser extends VBox {
   /**
    * Creates binding browser from discover and create.
    *
-   * @param discover discover
-   * @param create create
+   * @param discover callback requesting fresh target metadata
+   * @param create callback used to create the selected resource
    */
   BindingBrowser(BiConsumer<String, String> discover, Consumer<BindingDocument.Values> create) {
     setSpacing(5);
@@ -86,7 +86,7 @@ final class BindingBrowser extends VBox {
   /**
    * Reads the property path selected in the discovery browser.
    *
-   * @return location or property path to resolve
+   * @return path resolved for the selected declaration
    */
   private String path() {
     return paths.getValue() == null ? "" : paths.getValue().path();
@@ -128,7 +128,7 @@ final class BindingBrowser extends VBox {
    * Presents the discovered paths and targets for the current context.
    *
    * @param metadata metadata obtained without constructing application objects
-   * @param provenance provenance
+   * @param provenance source of the evidence shown for the declaration
    */
   void show(BindingMetadata metadata, String provenance) {
     updating = true;

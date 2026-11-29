@@ -151,7 +151,7 @@ class ConfigurationDraftTest {
   /**
    * Creates a minimal Maven application for setup discovery.
    *
-   * @return simple project (filesystem path)
+   * @return a minimal Maven application for setup discovery
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private Path simpleProject() throws Exception {
@@ -164,7 +164,7 @@ class ConfigurationDraftTest {
   /**
    * Builds local setup defaults pointing at the temporary fixture.
    *
-   * @return defaults result
+   * @return local setup values offered when no explicit mapping exists
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private ProjectSetup.Defaults defaults() throws Exception {
@@ -182,9 +182,9 @@ class ConfigurationDraftTest {
   /**
    * Fails when setup prompts for a choice that should be unambiguous.
    *
-   * @param question question
+   * @param question prompt explaining the setup choice to present to the user
    * @param options available choices for the operation
-   * @return unexpected result
+   * @return text produced for configuration draft test
    */
   private String unexpected(String question, List<String> options) {
     throw new AssertionError(question + " " + options);

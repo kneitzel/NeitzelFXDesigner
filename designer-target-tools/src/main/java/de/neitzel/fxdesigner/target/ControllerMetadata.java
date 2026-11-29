@@ -113,7 +113,7 @@ final class ControllerMetadata {
    *
    * @param severity diagnostic importance shown by the host
    * @param message message delivered to the caller
-   * @return problem result
+   * @return diagnostic describing why the operation is unavailable
    */
   private static Problem problem(String severity, String message) {
     return new Problem("", "", severity, message);
@@ -150,7 +150,7 @@ final class ControllerMetadata {
   }
 
   /** FXMLLoader gives an event-taking overload precedence over a parameterless handler.
-   * @return matching ordered entries, when available
+   * @return controller methods eligible to handle actions in the target view
    */
   Optional<List<String>> actionEventHandlers() {
     if (unknownController && controller == null) return Optional.empty();
@@ -199,7 +199,7 @@ final class ControllerMetadata {
    * Collects the relevant controller methods without invoking them.
    *
    * @param target destination of the operation
-   * @return methods (ordered entries)
+   * @return the relevant controller methods without invoking them
    */
   List<Computed> methods(Class<?> target) {
     if (controller == null) return List.of();
@@ -243,8 +243,8 @@ final class ControllerMetadata {
   /**
    * Explains why a controller method cannot serve as an action handler.
    *
-   * @param m method used by method error
-   * @return method error result
+   * @param m instance of {@code Method} used for method error
+   * @return text produced for controller metadata
    */
   private String methodError(Method m) {
     if (!Modifier.isPublic(m.getDeclaringClass().getModifiers())
@@ -262,7 +262,7 @@ final class ControllerMetadata {
    * @param property property addressed on the selected object
    * @param value value supplied to the operation
    * @param target destination of the operation
-   * @return validate (problem)
+   * @return problem produced by the controller metadata operation
    */
   Problem validate(String control, String property, String value, Class<?> target) {
     String severity = "ERROR", message;

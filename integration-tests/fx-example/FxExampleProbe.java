@@ -20,7 +20,7 @@ public final class FxExampleProbe {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return FX result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   static <T> T fx(Callable<T> action) throws Exception {
@@ -64,8 +64,8 @@ public final class FxExampleProbe {
   /**
    * Checks {@code Wrong declared Model} and {@code Generated metadata not used}.
    *
-   * @param arg arg
-   * @param ignored ignored
+   * @param arg command-line or reflected invocation argument
+   * @param ignored launcher argument unused by this probe
    */
   public static void premain(String arg, Instrumentation ignored) {
     Thread.ofPlatform()

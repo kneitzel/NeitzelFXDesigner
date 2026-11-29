@@ -10,7 +10,7 @@ import javafx.fxml.FXML;
  * Resolves JavaFX accessor signatures without constructing a controller or control.
  *
  * @param value value supplied to the operation
- * @param listElement list element
+ * @param listElement declared item type of the collection property
  */
 record GenericPropertyType(Class<?> value, Class<?> listElement) {
   /**
@@ -19,7 +19,7 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
    * @param controller controller associated with the view
    * @param id identifier used to locate the requested entry
    * @param control control referenced by the declaration
-   * @return control bindings (lookup table)
+   * @return the generic substitutions visible on a control type
    */
   static Map<TypeVariable<?>, Type> controlBindings(
       Class<?> controller, String id, Class<?> control) {
@@ -45,9 +45,9 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
   /**
    * Resolves the value type of a JavaFX property accessor.
    *
-   * @param receiver receiver
-   * @param accessor accessor
-   * @param fields fields
+   * @param receiver instance receiving the reflected method invocation
+   * @param accessor method exposing the model or control property
+   * @param fields field declarations included in the current operation
    * @return resulting generic property type
    */
   static GenericPropertyType of(
@@ -69,7 +69,7 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
    * Extracts the raw class from a reflective type.
    *
    * @param type declared type or category
-   * @return raw (declared Java type)
+   * @return the raw class from a reflective type
    */
   private static Class<?> raw(Type type) {
     if (type instanceof ParameterizedType p) return (Class<?>) p.getRawType();
@@ -80,7 +80,7 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
    * Resolves type variables under the concrete controller and control type bindings.
    *
    * @param type declared type or category
-   * @param scope scope
+   * @param scope scope in which declarations or resources are resolved
    * @return resolved type
    */
   private static Type resolve(Type type, Map<TypeVariable<?>, Type> scope) {
@@ -92,8 +92,8 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
    * Maps declared type parameters to the actual type arguments.
    *
    * @param type declared type or category
-   * @param scope scope
-   * @return bind arguments (lookup table)
+   * @param scope scope in which declarations or resources are resolved
+   * @return entries indexed for generic property type lookup
    */
   private static Map<TypeVariable<?>, Type> bindArguments(
       Type type, Map<TypeVariable<?>, Type> scope) {
@@ -116,8 +116,8 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
    *
    * @param type declared type or category
    * @param target destination of the operation
-   * @param scope scope
-   * @return bindings (lookup table)
+   * @param scope scope in which declarations or resources are resolved
+   * @return type-variable substitutions from the concrete inheritance hierarchy
    */
   private static Map<TypeVariable<?>, Type> bindings(
       Type type, Class<?> target, Map<TypeVariable<?>, Type> scope) {

@@ -33,10 +33,10 @@ public final class ConfigurationGate {
   /**
    * Resolves the chosen context and the two runtime roles before enabling designer operations.
    *
-   * @param catalog catalog
+   * @param catalog index used to resolve application contexts or examples
    * @param name name used for lookup or display
    * @param capabilities features advertised for negotiation
-   * @return check (completion stage)
+   * @return stage completed with the resulting ready
    */
   public CompletionStage<Ready> check(
       ContextCatalog catalog, String name, Set<String> capabilities) {
@@ -72,7 +72,7 @@ public final class ConfigurationGate {
   /**
    * Publishes setup problems through the host's diagnostic service.
    *
-   * @param e original failure used by report
+   * @param e failure reported by the asynchronous operation
    */
   private void report(Throwable e) {
     while (e instanceof CompletionException && e.getCause() != null) e = e.getCause();

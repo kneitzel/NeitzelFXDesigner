@@ -53,10 +53,10 @@ public final class ProjectSetup {
     /**
      * Returns the selected or entered value, or null if setup is cancelled.
      *
-     * @param question question
-     * @param candidates candidates in declaration order
-     * @return ask result
-     * @throws Exception if ask cannot complete
+     * @param question setup decision presented to the user before opening the project
+     * @param candidates eligible alternatives in the current selection
+     * @return text produced for choice
+     * @throws Exception if the requested choice operation fails
      */
     String ask(String question, List<String> candidates) throws Exception;
   }
@@ -67,10 +67,10 @@ public final class ProjectSetup {
    * @param document source document involved in the operation
    * @param hostFile path to host file
    * @param configuration shared project configuration
-   * @param defaults defaults
-   * @param choice choice
+   * @param defaults local setup values offered when no explicit mapping exists
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @return opened host launch
-   * @throws Exception if open cannot complete
+   * @throws Exception if the requested project setup operation fails
    */
   public static HostLaunch open(
       Path document, Path hostFile, Path configuration, Defaults defaults, Choice choice)
@@ -85,11 +85,11 @@ public final class ProjectSetup {
    * @param workspace path to workspace
    * @param expected expected filesystem path for the verification
    * @param existingHost path to existing host
-   * @param defaults defaults
-   * @param choice choice
-   * @param review review
-   * @return open draft (host launch)
-   * @throws Exception if open draft cannot complete
+   * @param defaults local setup values offered when no explicit mapping exists
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @param review host callback that obtains consent before writing proposed project files
+   * @return the setup draft for the selected application module and FXML document
+   * @throws Exception if the requested project setup operation fails
    */
   public static HostLaunch openDraft(
       Path document, Path workspace, Path expected, Path existingHost, Defaults defaults,
@@ -114,11 +114,11 @@ public final class ProjectSetup {
    * @param document source document involved in the operation
    * @param hostFile path to host file
    * @param configuration shared project configuration
-   * @param defaults defaults
-   * @param choice choice
+   * @param defaults local setup values offered when no explicit mapping exists
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @param draft in-memory source before saving
    * @return opened host launch
-   * @throws Exception if open cannot complete
+   * @throws Exception if the requested project setup operation fails
    */
   private static HostLaunch open(
       Path document, Path hostFile, Path configuration, Defaults defaults, Choice choice,
@@ -195,9 +195,9 @@ public final class ProjectSetup {
    * @param document source document involved in the operation
    * @param reactor effective Maven reactor for this selection
    * @param contexts configured designer contexts
-   * @param choice choice
-   * @return select context result
-   * @throws Exception if select context cannot complete
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @return the matching context or requests an explicit choice when ambiguous
+   * @throws Exception if the requested project setup operation fails
    */
   private static String selectContext(
       Path document, Path reactor, Map<String, Context> contexts, Choice choice) throws Exception {
@@ -219,7 +219,7 @@ public final class ProjectSetup {
    * @param document source document involved in the operation
    * @param reactor effective Maven reactor for this selection
    * @param module Maven or Java module selected for the operation
-   * @return whether the in module condition holds
+   * @return whether the file lies inside the selected module
    */
   private static boolean inModule(Path document, Path reactor, String module) {
     return module != null && document.startsWith(reactor.resolve(module).normalize());
@@ -229,9 +229,9 @@ public final class ProjectSetup {
    * Finds the project wrapper or configured Maven executable.
    *
    * @param reactor effective Maven reactor for this selection
-   * @param choice choice
-   * @return Maven (filesystem path)
-   * @throws Exception if Maven cannot complete
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @return the project wrapper or configured Maven executable
+   * @throws Exception if the requested project setup operation fails
    */
   private static Path maven(Path reactor, Choice choice) throws Exception {
     boolean windows = System.getProperty("os.name").startsWith("Windows");
@@ -256,7 +256,7 @@ public final class ProjectSetup {
    * Checks whether the path identifies an executable file.
    *
    * @param file file read or updated by the operation
-   * @return whether executable applies
+   * @return whether this path represents an executable file
    */
   private static boolean isExecutable(Path file) {
     return Files.isRegularFile(file) && Files.isExecutable(file);
@@ -265,8 +265,8 @@ public final class ProjectSetup {
   /**
    * Searches executable directories for the requested command.
    *
-   * @param executable executable
-   * @return on path (ordered entries)
+   * @param executable command or tool executable selected for invocation
+   * @return matching filesystem path entries for project setup
    */
   private static List<Path> onPath(String executable) {
     return Arrays.stream(System.getenv().getOrDefault("PATH", "").split(java.util.regex.Pattern.quote(File.pathSeparator)))
@@ -278,7 +278,7 @@ public final class ProjectSetup {
    * Locates the target worker artifacts required by the launch.
    *
    * @param directory filesystem directory used by this operation
-   * @return worker tools (ordered entries)
+   * @return the target worker artifacts required by the launch
    */
   private static List<Path> workerTools(Path directory) {
     if (directory == null) return List.of();
@@ -290,8 +290,8 @@ public final class ProjectSetup {
   /**
    * Collects the installations offered for explicit build and target selection.
    *
-   * @param defaults defaults
-   * @return available jdks (ordered entries)
+   * @param defaults local setup values offered when no explicit mapping exists
+   * @return the installations offered for explicit build and target selection
    */
   private static List<RuntimeInstallation> availableJdks(Defaults defaults) {
     var homes = new LinkedHashSet<>(defaults.knownJdks());
@@ -339,10 +339,10 @@ public final class ProjectSetup {
    * @param preferred path to preferred
    * @param jdks jdks in declaration order
    * @param title title shown to the user
-   * @param minimum minimum
-   * @param choice choice
-   * @return select JDK (filesystem path)
-   * @throws Exception if select JDK cannot complete
+   * @param minimum lower bound required for accepting the value
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @return a JDK for the requested role using the available local mappings
+   * @throws Exception if the requested project setup operation fails
    */
   private static Path selectJdk(Path preferred, List<RuntimeInstallation> jdks, String title, int minimum, Choice choice)
       throws Exception {
@@ -366,11 +366,11 @@ public final class ProjectSetup {
   /**
    * Obtains an explicit answer to an ambiguous setup choice.
    *
-   * @param choice choice
-   * @param question question
-   * @param candidates candidates in declaration order
-   * @return answer result
-   * @throws Exception if answer cannot complete
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @param question prompt explaining the setup choice to present to the user
+   * @param candidates eligible alternatives in the current selection
+   * @return an explicit answer to an ambiguous setup choice
+   * @throws Exception if the requested project setup operation fails
    */
   private static String answer(Choice choice, String question, List<String> candidates) throws Exception {
     String value = choice.ask(question, candidates);
@@ -383,7 +383,7 @@ public final class ProjectSetup {
    *
    * @param reactor effective Maven reactor for this selection
    * @param file file read or updated by the operation
-   * @param content content
+   * @param content contents to capture, display or persist
    * @throws IOException if reading or writing the required data fails
    */
   static void writeMissing(Path reactor, Path file, byte[] content) throws IOException {

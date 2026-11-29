@@ -27,7 +27,7 @@ interface ContactBookBackend {
     /**
      * Identifies the active persistence backend to the user.
      *
-     * @return description result
+     * @return user-facing explanation of the selected item
      */
     String description();
 }

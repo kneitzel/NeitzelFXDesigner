@@ -72,7 +72,7 @@ public class ProjectLaunchTest {
    * Creates a project launch configuration for this test.
    *
    * @param root root from which the search begins
-   * @return configure (filesystem path)
+   * @return a project launch configuration for this test
    * @throws IOException if reading or writing the required data fails
    */
   private static Path configure(Path root) throws IOException {

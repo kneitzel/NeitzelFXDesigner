@@ -11,7 +11,7 @@ public class RankConverter implements de.neitzel.fx.view.Converter {
    * Converts a model-side value to its control-side representation.
    *
    * @param value value supplied to the operation
-   * @return to control value (object)
+   * @return a model-side value to its control-side representation
    */
   public Object toControlValue(Object value) {
     return String.valueOf(value);
@@ -21,7 +21,7 @@ public class RankConverter implements de.neitzel.fx.view.Converter {
    * Converts a control-side value to its model-side representation.
    *
    * @param value value supplied to the operation
-   * @return to attribute value (object)
+   * @return a control-side value to its model-side representation
    */
   public Object toAttributeValue(Object value) {
     return Integer.valueOf((String) value);

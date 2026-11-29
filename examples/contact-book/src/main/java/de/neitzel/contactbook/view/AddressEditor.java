@@ -20,7 +20,7 @@ public class AddressEditor extends VBox {
     @FXML
     private Button removeAddressButton;
 
-    /** Address used by address editor. */
+    /** Postal address selected for editing. */
     private Address address;
 
     /** Creates an empty address editor. */
@@ -41,16 +41,16 @@ public class AddressEditor extends VBox {
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
-     * @return application model exposed to the view
+     * @return observable model reference used by JavaFX bindings
      */
     public ObjectProperty<Object> modelProperty() {
         return model;
     }
 
     /**
-     * Returns current value of the model property.
+     * Returns model attached to this component.
      *
-     * @return current value of the model property
+     * @return model attached to this component
      */
     public Object getModel() {
         return model.get();

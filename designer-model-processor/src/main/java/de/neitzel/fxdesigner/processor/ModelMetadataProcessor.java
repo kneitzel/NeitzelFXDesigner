@@ -119,7 +119,7 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
    * Computes the JVM binary name of a discovered type.
    *
    * @param type declared type or category
-   * @return binary result
+   * @return the JVM binary name of a discovered type
    */
   private String binary(TypeMirror type) {
     var types = processingEnv.getTypeUtils();
@@ -149,7 +149,7 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
    *
    * @param owner object responsible for the associated state
    * @param method method referenced by the declaration
-   * @return signature (executable type)
+   * @return signature used to compare the captured and current inputs
    */
   private ExecutableType signature(TypeElement owner, ExecutableElement method) {
     return (ExecutableType)
@@ -190,8 +190,8 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
    * Writes one model-signature resource into compiler output.
    *
    * @param owner object responsible for the associated state
-   * @param depth depth
-   * @throws Exception if emit cannot complete
+   * @param depth nesting depth within the current traversal
+   * @throws Exception if the requested model metadata processor operation fails
    */
   private void emit(TypeElement owner, int depth) throws Exception {
     String name = processingEnv.getElementUtils().getBinaryName(owner).toString();

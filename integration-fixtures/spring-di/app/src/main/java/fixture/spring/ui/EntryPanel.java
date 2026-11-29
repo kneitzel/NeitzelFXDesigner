@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 
 /** Container supplied by the Spring fixture for the preview's entry components. */
 public final class EntryPanel extends VBox {
-  /** Service used by entry panel. */
+  /** Fixture or application service used by this view. */
   private final FixtureService service;
   /** Application model exposed to the view. */
   private final ObjectProperty<Entry> model = new SimpleObjectProperty<>(this, "model");
@@ -18,7 +18,7 @@ public final class EntryPanel extends VBox {
   /**
    * Initializes entry panel with service.
    *
-   * @param service service
+   * @param service fixture or application service used by this view
    */
   @Inject
   public EntryPanel(FixtureService service) {
@@ -29,21 +29,21 @@ public final class EntryPanel extends VBox {
   /**
    * Exposes the observable model property for JavaFX bindings.
    *
-   * @return application model exposed to the view
+   * @return observable model reference used by JavaFX bindings
    */
   public ObjectProperty<Entry> modelProperty() { return model; }
 
   /**
-   * Returns current value of the model property.
+   * Returns model attached to this component.
    *
-   * @return current value of the model property
+   * @return model attached to this component
    */
   public Entry getModel() { return model.get(); }
 
   /**
    * Updates the model.
    *
-   * @param entry entry
+   * @param entry selected record within the fixture model or source index
    */
   public void setModel(Entry entry) { model.set(entry); }
 

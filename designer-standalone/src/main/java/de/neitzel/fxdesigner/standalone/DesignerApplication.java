@@ -12,7 +12,7 @@ import javafx.stage.Stage;
 
 /** Standalone document windows and lifecycle, shared by development and packaged launch. */
 public final class DesignerApplication extends Application {
-  /** Launch used by designer application. */
+  /** Configured build and target launch environment. */
   private HostLaunch launch;
   /** Adapter providing document, navigation and diagnostic services. */
   private StandaloneHost host;
@@ -97,9 +97,9 @@ public final class DesignerApplication extends Application {
   /**
    * Requests the user's selection among the available project setup options.
    *
-   * @param question question
-   * @param candidates candidates in declaration order
-   * @return setup choice result
+   * @param question setup decision presented to the user before opening the project
+   * @param candidates eligible alternatives in the current selection
+   * @return text produced for designer application
    */
   private static String setupChoice(String question, List<String> candidates) {
     var dialog = new javafx.scene.control.Dialog<String>();
@@ -141,7 +141,7 @@ public final class DesignerApplication extends Application {
    *
    * @param location source position available for navigation
    * @param source input source for the operation
-   * @return navigate (completable future)
+   * @return callback used to open a source location
    */
   private CompletableFuture<Void> navigate(
       de.neitzel.fxdesigner.host.HostServices.Location location, boolean source) {
@@ -166,7 +166,7 @@ public final class DesignerApplication extends Application {
    *
    * @param stage JavaFX top-level window
    * @param file file read or updated by the operation
-   * @throws Exception if open cannot complete
+   * @throws Exception if the requested designer application operation fails
    */
   private void open(Stage stage, Path file) throws Exception {
     Path identity = file.toRealPath();

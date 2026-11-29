@@ -8,7 +8,7 @@ import java.util.concurrent.*;
 
 /** Executed by check-bootstrap after the helper plugin and shared artifacts are installed. */
 public final class BuildRefreshSmoke {
-  /** Checks used by build refresh smoke. */
+  /** Count or collection of completed verification steps. */
   private static int checks;
 
   /**
@@ -40,8 +40,8 @@ public final class BuildRefreshSmoke {
    * Runs the build fixture as a separate child process.
    *
    * @param name name used for lookup or display
-   * @param extra extra
-   * @return child result
+   * @param extra additional input appended to the fixture configuration
+   * @return element below the selected container
    */
   private static String child(String name, String extra) {
     return "<project><modelVersion>4.0.0</modelVersion><parent><groupId>fixture</groupId><artifactId>parent</artifactId><version>1</version></parent><artifactId>"
@@ -222,10 +222,10 @@ public final class BuildRefreshSmoke {
   /**
    * Executes the build refresh scenario against the prepared fixture.
    *
-   * @param home path to home
-   * @param lease lease
-   * @param main main
-   * @return resulting text
+   * @param home local installation or fixture-model home address
+   * @param lease ownership claim held until the captured runtime is released
+   * @param main main source or entry point used for this fixture
+   * @return active execution whose cancellation and completion are tracked
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static String run(Path home, SnapshotStore.Lease lease, String main) throws Exception {

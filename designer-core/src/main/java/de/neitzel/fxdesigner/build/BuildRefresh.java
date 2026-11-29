@@ -81,17 +81,17 @@ public final class BuildRefresh implements AutoCloseable {
 
   /** Run for build refresh. */
   public final class Run implements AutoCloseable {
-    /** Cancelled used by run. */
+    /** Cancellation signal consulted while work is in progress. */
     private final AtomicBoolean cancelled = new AtomicBoolean();
-    /** Process used by run. */
+    /** Child execution handle used to request cancellation. */
     private final AtomicReference<HostServices.BuildRun> process = new AtomicReference<>();
     /** Result of the preceding operation. */
     private final CompletableFuture<Outcome> result = new CompletableFuture<>();
 
     /**
-     * Returns result of the preceding operation.
+     * Returns stage completed with the resulting build status and snapshot identity.
      *
-     * @return result of the preceding operation
+     * @return stage completed with the resulting build status and snapshot identity
      */
     public CompletionStage<Outcome> completion() {
       return result;
@@ -113,9 +113,9 @@ public final class BuildRefresh implements AutoCloseable {
 
   /** Adapter providing document, navigation and diagnostic services. */
   private final HostServices host;
-  /** Store used by build refresh. */
+  /** Storage service retaining the captured state. */
   private final SnapshotStore store;
-  /** Active used by build refresh. */
+  /** Currently active operation owned by the coordinator. */
   private Run active;
   /** Whether closed applies. */
   private boolean closed;
@@ -124,7 +124,7 @@ public final class BuildRefresh implements AutoCloseable {
    * Initializes build refresh with host and store.
    *
    * @param host adapter providing document, navigation and diagnostic services
-   * @param store store
+   * @param store storage service retaining the captured state
    */
   public BuildRefresh(HostServices host, SnapshotStore store) {
     this.host = host;
@@ -136,7 +136,7 @@ public final class BuildRefresh implements AutoCloseable {
    * Starts the requested build or returns its immediate validation outcome.
    *
    * @param request request being handled
-   * @param approvedSaves approved saves
+   * @param approvedSaves documents explicitly approved for saving before the build
    * @param output destination for the operation's output
    * @return inclusive starting position
    */
@@ -156,8 +156,8 @@ public final class BuildRefresh implements AutoCloseable {
    * Determines whether unsaved sources affect the input closure of this build.
    *
    * @param root root from which the search begins
-   * @return dirty (ordered entries)
-   * @throws Exception if dirty cannot complete
+   * @return whether unsaved sources affect the input closure of this build
+   * @throws Exception if the requested build refresh operation fails
    */
   private List<DocumentSnapshot> dirty(Path root) throws Exception {
     return host.documents().unsaved().toCompletableFuture().get().stream()
@@ -175,9 +175,9 @@ public final class BuildRefresh implements AutoCloseable {
   /**
    * Captures build inputs, invokes Maven and publishes the completed runtime snapshot.
    *
-   * @param run run
+   * @param run active execution whose cancellation and completion are tracked
    * @param request request being handled
-   * @param approvals approvals
+   * @param approvals user-approved input changes allowed during this build
    * @param output destination for the operation's output
    */
   private void execute(
@@ -350,7 +350,7 @@ public final class BuildRefresh implements AutoCloseable {
   /**
    * Collects settings files whose contents influence the Maven invocation.
    *
-   * @return settings paths (lookup table)
+   * @return settings locations keyed by build role
    */
   private static Map<String, Path> settingsPaths() {
     Path home = Path.of(System.getProperty("user.home"));
@@ -365,7 +365,7 @@ public final class BuildRefresh implements AutoCloseable {
    * Normalizes a Maven settings path for comparison with the recorded build inputs.
    *
    * @param path filesystem path used for build refresh
-   * @return canonical setting (filesystem path)
+   * @return normalized location of the selected Maven settings
    */
   private static Path canonicalSetting(Path path) {
     try {
@@ -379,7 +379,7 @@ public final class BuildRefresh implements AutoCloseable {
    * Records a content signature for subsequent stale-build detection.
    *
    * @param root root from which the search begins
-   * @return fingerprint (lookup table)
+   * @return content signatures keyed by build input
    * @throws IOException if reading or writing the required data fails
    */
   private static Map<String, String> fingerprint(Path root) throws IOException {
@@ -394,7 +394,7 @@ public final class BuildRefresh implements AutoCloseable {
   /**
    * Copies effective settings into the private build input tree.
    *
-   * @param work path to work
+   * @param work operation to perform while the resource is retained
    * @throws IOException if reading or writing the required data fails
    */
   private static void isolateSettings(Path work) throws IOException {
@@ -420,7 +420,7 @@ public final class BuildRefresh implements AutoCloseable {
   /**
    * Stops the build before the next stage if cancellation was requested.
    *
-   * @param run run
+   * @param run active execution whose cancellation and completion are tracked
    */
   private static void checkCancelled(Run run) {
     if (run.cancelled.get()) throw new CancellationException("Build cancelled");
@@ -432,8 +432,8 @@ public final class BuildRefresh implements AutoCloseable {
    * @param workspace path to workspace
    * @param metadata metadata obtained without constructing application objects
    * @param context designer configuration context
-   * @param fallback path to fallback
-   * @return command (ordered entries)
+   * @param fallback value used when no explicit declaration is present
+   * @return matching text entries for build refresh
    * @throws IOException if reading or writing the required data fails
    */
   static List<String> command(
@@ -486,7 +486,7 @@ public final class BuildRefresh implements AutoCloseable {
    *
    * @param root root from which the search begins
    * @param value value supplied to the operation
-   * @return selector result
+   * @return CSS selector used to locate a live control
    * @throws IOException if reading or writing the required data fails
    */
   private static String selector(Path root, String value) throws IOException {
@@ -506,8 +506,8 @@ public final class BuildRefresh implements AutoCloseable {
    * Selects a successful snapshot whose runtime and source inputs still match.
    *
    * @param request request being handled
-   * @return preview current (lease)
-   * @throws Exception if preview current cannot complete
+   * @return lease on the snapshot matching the current inputs
+   * @throws Exception if the requested build refresh operation fails
    */
   public SnapshotStore.Lease previewCurrent(Request request) throws Exception {
     return previewCurrent(request, Set.of());
@@ -517,8 +517,8 @@ public final class BuildRefresh implements AutoCloseable {
    * Saved FXML may differ only when that exact resource is supplied by the immutable draft overlay.
    * @param request request being handled
    * @param overlaidFXML overlaid FXML in the selected set
-   * @return preview current (lease)
-   * @throws Exception if preview current cannot complete
+   * @return lease on the snapshot matching the current inputs
+   * @throws Exception if the requested build refresh operation fails
    */
   public SnapshotStore.Lease previewCurrent(Request request, Set<URI> overlaidFXML)
       throws Exception {
@@ -549,8 +549,8 @@ public final class BuildRefresh implements AutoCloseable {
   /**
    * Compares live inputs with the signatures retained in the build snapshot.
    *
-   * @param captured captured
-   * @param current current
+   * @param captured previously recorded input state used for comparison
+   * @param current state observed at the time of the operation
    * @param root root from which the search begins
    * @param overlays overlays in the selected set
    * @return whether the inputs match condition holds
@@ -579,7 +579,7 @@ public final class BuildRefresh implements AutoCloseable {
    * @param request request being handled
    * @param snapshot captured state used by this operation
    * @return whether the runtime matches condition holds
-   * @throws Exception if runtime matches cannot complete
+   * @throws Exception if the requested build refresh operation fails
    */
   private boolean runtimeMatches(Request request, SnapshotStore.Snapshot snapshot)
       throws Exception {
@@ -606,7 +606,7 @@ public final class BuildRefresh implements AutoCloseable {
    * Selects the explicitly requested last successful snapshot, including stale state.
    *
    * @param context designer configuration context
-   * @return preview last successful (lease)
+   * @return lease on the explicitly selected last successful build
    * @throws IOException if reading or writing the required data fails
    */
   public SnapshotStore.Lease previewLastSuccessful(String context) throws IOException {

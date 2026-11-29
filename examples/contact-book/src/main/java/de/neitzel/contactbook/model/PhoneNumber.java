@@ -54,7 +54,7 @@ public class PhoneNumber {
      * Checks that the international number has a supported calling code and valid national form.
      *
      * @param value value supplied to the operation
-     * @return whether canonical applies
+     * @return whether the value is a supported canonical international number
      */
     public static boolean isCanonical(String value) {
         Matcher matcher = value == null ? null : CANONICAL_NUMBER.matcher(value);
@@ -96,8 +96,8 @@ public class PhoneNumber {
     /**
      * Retains the editor's country choice and text while validation is pending.
      *
-     * @param countryCode country code
-     * @param number number
+     * @param countryCode country selection used to interpret the phone number
+     * @param number phone entry or numeric value to validate
      * @param error cause or diagnostic describing the failure
      */
     public void rememberDraft(String countryCode, String number, String error) {

@@ -17,7 +17,7 @@ public final class PackageProbe {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return FX result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   static <T> T fx(Callable<T> action) throws Exception {
@@ -51,8 +51,8 @@ public final class PackageProbe {
   /**
    * Installs the observation hook before the instrumented application starts.
    *
-   * @param ignored ignored
-   * @param instrumentation instrumentation
+   * @param ignored launcher argument unused by this probe
+   * @param instrumentation Java agent instrumentation supplied during VM startup
    */
   public static void premain(String ignored, Instrumentation instrumentation) {
     Thread.ofPlatform()

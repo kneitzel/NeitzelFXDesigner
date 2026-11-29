@@ -78,7 +78,7 @@ final class BindingDocument {
      * @param pane designer surface used by the operation
      * @param component application component used in the view
      * @param collection collection bound to the repeated content
-     * @return repeat (values)
+     * @return a repeat declaration in the source
      */
     static Values repeat(String pane, String component, String collection) {
       return new Values("", "", "", "view", "", "", pane, component, collection);
@@ -99,7 +99,7 @@ final class BindingDocument {
      * @param control control referenced by the declaration
      * @param property property addressed on the selected object
      * @param method method referenced by the declaration
-     * @return computed (values)
+     * @return a computed binding declaration
      */
     static Values computed(String control, String property, String method) {
       return new Values(control, property, "", "view", "", method, "", "", "");
@@ -107,7 +107,7 @@ final class BindingDocument {
   }
 
   /**
-   * Entry for binding document carrying index, values and editable.
+   * One model entry displayed in the Spring fixture's book view.
    *
    * @param index zero-based position in the selection
    * @param values values forming the operation's input
@@ -165,7 +165,7 @@ final class BindingDocument {
    * Creates binding document from text.
    *
    * @param text text to read or replace
-   * @throws Exception if <init> cannot complete
+   * @throws Exception if the supplied state cannot be initialized
    */
   BindingDocument(String text) throws Exception {
     this(text, Kind.DIRECT);
@@ -176,7 +176,7 @@ final class BindingDocument {
    *
    * @param text text to read or replace
    * @param kind category used to interpret the remaining data
-   * @throws Exception if <init> cannot complete
+   * @throws Exception if the supplied state cannot be initialized
    */
   BindingDocument(String text, Kind kind) throws Exception {
     this.kind = kind;
@@ -202,7 +202,7 @@ final class BindingDocument {
   /**
    * Checks the XML tag against the requested declaration name.
    *
-   * @param e XML element used by named
+   * @param e XML element whose declaration is being inspected
    * @param type declared type or category
    * @return whether the named condition holds
    */
@@ -213,8 +213,8 @@ final class BindingDocument {
   /**
    * Checks the XML tag against the requested declaration name.
    *
-   * @param e XML element used by named
-   * @param pkg pkg
+   * @param e XML element whose declaration is being inspected
+   * @param pkg Java package used to qualify the type name
    * @param type declared type or category
    * @return whether the named condition holds
    */
@@ -225,10 +225,10 @@ final class BindingDocument {
   /**
    * Checks whether the element name resolves to the expected binding type.
    *
-   * @param tag tag
-   * @param pkg pkg
+   * @param tag XML element name used to identify the declaration
+   * @param pkg Java package used to qualify the type name
    * @param type declared type or category
-   * @return whether the resolves condition holds
+   * @return whether the source name resolves to the requested type
    */
   boolean resolves(String tag, String pkg, String type) {
     if (tag.equals(pkg + type)) return true;
@@ -241,7 +241,7 @@ final class BindingDocument {
   /**
    * Lists the binding declarations in source order.
    *
-   * @param e XML element used by list
+   * @param e XML element whose declaration is being inspected
    * @return whether the list condition holds
    */
   private boolean list(Element e) {
@@ -255,8 +255,8 @@ final class BindingDocument {
   /**
    * Locates the containing binding list for the given element.
    *
-   * @param e XML element used by binding list
-   * @return binding list (XML element)
+   * @param e XML element whose declaration is being inspected
+   * @return the containing binding list for the given element
    */
   private Element bindingList(Element e) {
     Node parent = e.getParentNode();
@@ -268,7 +268,7 @@ final class BindingDocument {
   /**
    * Identifies the source element for a binding declaration.
    *
-   * @param e XML element used by binding
+   * @param e XML element whose declaration is being inspected
    * @param name name used for lookup or display
    * @return whether the binding condition holds
    */
@@ -279,7 +279,7 @@ final class BindingDocument {
   /**
    * Reads the editable attributes of a binding declaration.
    *
-   * @param e XML element used by values
+   * @param e XML element whose declaration is being inspected
    * @return values forming the operation's input
    */
   private Values values(Element e) {
@@ -300,8 +300,8 @@ final class BindingDocument {
   /**
    * Checks whether the element contains nested declaration elements.
    *
-   * @param e XML element used by has element children
-   * @return whether element children is present
+   * @param e XML element whose declaration is being inspected
+   * @return whether the element contains a nested element
    */
   private static boolean hasElementChildren(Element e) {
     for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling())
@@ -313,7 +313,7 @@ final class BindingDocument {
    * Reads one binding and its editable lexical location.
    *
    * @param index zero-based position in the selection
-   * @return entry (XML element)
+   * @return selected record within the fixture model or source index
    */
   private Element entry(int index) {
     return entries.stream()
@@ -326,7 +326,7 @@ final class BindingDocument {
   /**
    * Collects problems that prevent the proposed binding edit.
    *
-   * @return errors (ordered entries)
+   * @return problems that prevent the proposed binding edit
    */
   List<String> errors() {
     var errors = new ArrayList<String>();
@@ -387,7 +387,7 @@ final class BindingDocument {
   /**
    * Locates binding declarations that would compete for the selected target property.
    *
-   * @param e XML element used by conflicts
+   * @param e XML element whose declaration is being inspected
    * @param value value supplied to the operation
    * @return whether the conflicts condition holds
    */
@@ -411,7 +411,7 @@ final class BindingDocument {
    * Computes a source edit that deletes the selected binding declaration.
    *
    * @param index zero-based position in the selection
-   * @return remove (ordered entries)
+   * @return a source edit that deletes the selected binding declaration
    */
   List<Replacement> remove(int index) {
     Element e = entry(index);
@@ -425,7 +425,7 @@ final class BindingDocument {
    * @param index zero-based position in the selection
    * @param value value supplied to the operation
    * @param replaceConflicts whether replace conflicts applies
-   * @return write (ordered entries)
+   * @return lexical source replacements for the requested binding change
    */
   List<Replacement> write(Integer index, Values value, boolean replaceConflicts) {
     if (kind == Kind.REPEAT && value.pane().isBlank())
@@ -587,7 +587,7 @@ final class BindingDocument {
   /**
    * Determines the newline representation for inserted source.
    *
-   * @return newline result
+   * @return the newline representation for inserted source
    */
   private String newline() {
     return text.contains("\r\n") ? "\r\n" : "\n";
@@ -596,10 +596,10 @@ final class BindingDocument {
   /**
    * Computes where to insert the new declaration in its existing container.
    *
-   * @param container container
-   * @param child child
+   * @param container enclosing node or property that owns the content
+   * @param child element below the selected container
    * @param attributes declared attributes available for inspection
-   * @return append (replacement)
+   * @return where to insert the new declaration in its existing container
    */
   Replacement append(Element container, String child, String attributes) {
     var t = source.tags.get(indexes.get(container));

@@ -83,7 +83,7 @@ public final class CapabilityCheck {
      *
      * @param <T> type of value produced or consumed
      * @param type Java class whose declared signatures are inspected
-     * @return create view object (view object)
+     * @return the requested view object through the fixture's context
      */
     public <T> ViewObject<T> createViewObject(Class<T> type) {
       throw new UnsupportedOperationException();

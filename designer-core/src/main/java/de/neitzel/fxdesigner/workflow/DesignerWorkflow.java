@@ -22,8 +22,8 @@ public final class DesignerWorkflow implements AutoCloseable {
    *
    * @param id identifier used to locate the requested entry
    * @param label label shown to the user
-   * @param viewResource view resource
-   * @param componentPackage component package
+   * @param viewResource classpath name of the view's FXML resource
+   * @param componentPackage Java package used for the generated component
    */
   public record Example(String id, String label, String viewResource, String componentPackage) {}
 
@@ -33,10 +33,10 @@ public final class DesignerWorkflow implements AutoCloseable {
    * @param node node being inspected or manipulated
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
-   * @param rgba RGBA
+   * @param rgba target-rendered pixel bytes in red, green, blue and alpha order
    * @param revisions document revisions represented by the inputs
    * @param snapshot captured state used by this operation
-   * @param metrics metrics
+   * @param metrics layout measurements captured for the rendered target
    * @param session session associated with this operation
    */
   public record Image(
@@ -54,10 +54,10 @@ public final class DesignerWorkflow implements AutoCloseable {
      * @param node node being inspected or manipulated
      * @param width horizontal extent in logical pixels
      * @param height vertical extent in logical pixels
-     * @param rgba RGBA
+     * @param rgba target-rendered pixel bytes in red, green, blue and alpha order
      * @param revisions document revisions represented by the inputs
      * @param snapshot captured state used by this operation
-     * @param metrics metrics
+     * @param metrics layout measurements captured for the rendered target
      * @param session session associated with this operation
      */
     public Image {
@@ -68,7 +68,7 @@ public final class DesignerWorkflow implements AutoCloseable {
     /**
      * Returns a defensive copy of the target-rendered pixel buffer.
      *
-     * @return RGBA (byte)
+     * @return RGBA pixels read from the target image
      */
     public byte[] rgba() {
       return rgba.clone();
@@ -85,14 +85,14 @@ public final class DesignerWorkflow implements AutoCloseable {
   private final BuildRefresh.Request request;
   /** Worker tool artifacts supplied to the target JVM. */
   private final List<Path> tools;
-  /** Log used by designer workflow. */
+  /** Receives progress and diagnostic output from the preview workflow. */
   private final Consumer<String> log;
-  /** Active used by designer workflow. */
+  /** Currently active operation owned by the coordinator. */
   private PreviewWorker active;
-  /** Rendering used by designer workflow. */
+  /** Owns the retained session used to obtain preview frames. */
   private final LatestSession<PreviewWorker> rendering =
       new LatestSession<>(PreviewWorker::healthy);
-  /** Render requests used by designer workflow. */
+  /** Sequence used to invalidate obsolete preview results. */
   private final java.util.concurrent.atomic.AtomicLong renderRequests =
       new java.util.concurrent.atomic.AtomicLong();
   /** Process ID of the worker producing the preview. */
@@ -101,7 +101,7 @@ public final class DesignerWorkflow implements AutoCloseable {
   /**
    * Identifies the separate target process responsible for the preview.
    *
-   * @return process ID of the worker producing the preview
+   * @return operating-system process ID of the active rendering worker
    */
   public long renderingPid() {
     return renderingPid;
@@ -111,7 +111,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * Render key for designer workflow carrying snapshot, example and drafts.
    *
    * @param snapshot captured state used by this operation
-   * @param example example
+   * @param example preview example selected for this session
    * @param drafts in-memory revisions to use in place of files on disk
    * @param last whether last applies
    */
@@ -132,7 +132,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * @param maven path to Maven
    * @param tools worker tool artifacts supplied to the target JVM
    * @param log consumer
-   * @throws Exception if <init> cannot complete
+   * @throws Exception if the supplied state cannot be initialized
    */
   public DesignerWorkflow(
       HostServices host,
@@ -162,7 +162,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * Maps a class reference to a navigable application source location.
    *
    * @param type declared type or category
-   * @return Java source (completion stage)
+   * @return stage completed with the resulting resource identifier
    */
   public CompletionStage<URI> javaSource(String type) {
     if (type == null || !type.matches("[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*"))
@@ -209,7 +209,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * Locates the FXML definition for the selected component occurrence.
    *
    * @param type declared type or category
-   * @return component source (completion stage)
+   * @return stage completed with the resulting resource identifier
    */
   public CompletionStage<URI> componentSource(String type) {
     return componentSources(type)
@@ -225,7 +225,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * Collects navigable component definitions from the built runtime.
    *
    * @param type declared type or category
-   * @return component sources (completion stage)
+   * @return stage completed with the resulting ordered entries
    */
   public CompletionStage<List<ComponentSource>> componentSources(String type) {
     if (!type.matches("[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*"))
@@ -299,7 +299,7 @@ public final class DesignerWorkflow implements AutoCloseable {
   /**
    * Cancels obsolete preview work and starts a fresh context build.
    *
-   * @param approved approved
+   * @param approved user approval state for applying the proposed change
    * @return build or captured build identity used by the operation
    */
   public BuildRefresh.Run build(Map<URI, Long> approved) {
@@ -311,7 +311,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * Identifies the build snapshot associated with this workflow.
    *
    * @param origin location or declaration from which the value was obtained
-   * @return current build ID (completion stage)
+   * @return stage completed with the resulting text
    */
   public CompletionStage<String> currentBuildId(URI origin) {
     return host.documents()
@@ -344,7 +344,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * @param document source document involved in the operation
    * @param path location or property path to resolve
    * @param direction direction in which the binding propagates values
-   * @return bindings (completion stage)
+   * @return stage completed with the discovered binding candidates and diagnostics
    */
   public CompletionStage<BindingMetadata> bindings(
       boolean last, DocumentSnapshot document, String path, String direction) {
@@ -360,7 +360,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * @param direction direction in which the binding propagates values
    * @param control control referenced by the declaration
    * @param property property addressed on the selected object
-   * @return binding details (completion stage)
+   * @return stage completed with the discovered binding candidates and diagnostics
    */
   public CompletionStage<BindingMetadata> bindingDetails(
       boolean last,
@@ -426,7 +426,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * Requests the built application's catalog of preview examples.
    *
    * @param lastSuccessful identity of the most recent successful build
-   * @return discovered completion stage
+   * @return stage completed with the resulting ordered entries
    */
   public CompletionStage<List<Example>> discover(boolean lastSuccessful) {
     return discover(lastSuccessful, false, List.of());
@@ -438,7 +438,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * @param lastSuccessful identity of the most recent successful build
    * @param allProviders whether all providers applies
    * @param documents source documents involved in the operation
-   * @return discovered completion stage
+   * @return stage completed with the resulting ordered entries
    */
   private CompletionStage<List<Example>> discover(
       boolean lastSuccessful, boolean allProviders, List<DocumentSnapshot> documents) {
@@ -479,7 +479,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    *
    * @param last whether last applies
    * @param document source document involved in the operation
-   * @return examples for (completion stage)
+   * @return stage completed with the resulting ordered entries
    */
   public CompletionStage<List<Example>> examplesFor(boolean last, URI document) {
     return host.documents()
@@ -522,7 +522,7 @@ public final class DesignerWorkflow implements AutoCloseable {
 
   /** Process ID of the live preview worker. */
   private volatile long interactivePid = -1;
-  /** Interactive closed used by designer workflow. */
+  /** Callback notifying the host that the live preview window closed. */
   private volatile Runnable interactiveClosed = () -> {};
 
   /**
@@ -538,9 +538,9 @@ public final class DesignerWorkflow implements AutoCloseable {
    * Requests a live preview window in the target process.
    *
    * @param last whether last applies
-   * @param example example
+   * @param example preview example selected for this session
    * @param drafts in-memory revisions to use in place of files on disk
-   * @return interactive (completion stage)
+   * @return stage completed when the host operation finishes
    */
   public CompletionStage<Void> interactive(
       boolean last, String example, List<DocumentSnapshot> drafts) {
@@ -593,12 +593,12 @@ public final class DesignerWorkflow implements AutoCloseable {
    * Requests target pixels for the selected document and preview example.
    *
    * @param lastSuccessful identity of the most recent successful build
-   * @param example example
+   * @param example preview example selected for this session
    * @param node node being inspected or manipulated
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
    * @param drafts in-memory revisions to use in place of files on disk
-   * @return resulting completion stage
+   * @return stage completed with the target-rendered preview
    */
   public CompletionStage<Image> render(
       boolean lastSuccessful,
@@ -615,10 +615,10 @@ public final class DesignerWorkflow implements AutoCloseable {
    * All Component images in this batch come from one loaded parent and one shared Model graph.
    *
    * @param lastSuccessful identity of the most recent successful build
-   * @param example example
-   * @param nodes nodes
+   * @param example preview example selected for this session
+   * @param nodes nodes participating in the current traversal
    * @param drafts in-memory revisions to use in place of files on disk
-   * @return render images (completion stage)
+   * @return stage completed with the resulting ordered entries
    */
   public CompletionStage<List<Image>> renderImages(
       boolean lastSuccessful,
@@ -699,8 +699,8 @@ public final class DesignerWorkflow implements AutoCloseable {
    *
    * @param last whether last applies
    * @param drafts in-memory revisions to use in place of files on disk
-   * @return lease result
-   * @throws Exception if lease cannot complete
+   * @return ownership claim held until the captured runtime is released
+   * @throws Exception if the requested designer workflow operation fails
    */
   private SnapshotStore.Lease lease(boolean last, List<DocumentSnapshot> drafts) throws Exception {
     return last
@@ -717,10 +717,10 @@ public final class DesignerWorkflow implements AutoCloseable {
    *
    * @param <T> type of value produced or consumed
    * @param last whether last applies
-   * @param example example
+   * @param example preview example selected for this session
    * @param drafts in-memory revisions to use in place of files on disk
-   * @param work work
-   * @return execute retained (completion stage)
+   * @param work operation to perform while the resource is retained
+   * @return stage completed with the work result, or exceptionally if cancelled or superseded
    */
   private <T> CompletionStage<T> executeRetained(
       boolean last, String example, List<DocumentSnapshot> drafts, Work<T> work) {
@@ -776,9 +776,9 @@ public final class DesignerWorkflow implements AutoCloseable {
     /**
      * Executes the requested operation against the supplied target worker.
      *
-     * @param worker worker
-     * @return resulting value
-     * @throws Exception if run cannot complete
+     * @param worker target process serving the preview request
+     * @return result of applying the work to the retained resource
+     * @throws Exception if the requested work operation fails
      */
     T run(PreviewWorker worker) throws Exception;
   }
@@ -789,8 +789,8 @@ public final class DesignerWorkflow implements AutoCloseable {
    * @param <T> type of value produced or consumed
    * @param last whether last applies
    * @param drafts in-memory revisions to use in place of files on disk
-   * @param work work
-   * @return execute (completion stage)
+   * @param work operation to perform while the resource is retained
+   * @return stage completed with the work result, or exceptionally if cancelled or superseded
    */
   private <T> CompletionStage<T> execute(
       boolean last, List<DocumentSnapshot> drafts, Work<T> work) {

@@ -20,7 +20,7 @@ class BindingDocumentTest {
    *
    * @param text text to read or replace
    * @param edits ordered source replacements for one host undo command
-   * @return resulting text
+   * @return callback that commits an accepted change
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private String apply(String text, List<EditBatch.Replacement> edits) throws Exception {
@@ -64,7 +64,7 @@ class BindingDocumentTest {
   /**
    * Builds source containing an existing declaration.
    *
-   * @return existing result
+   * @return source containing an existing declaration
    */
   private String existing() {
     return "<?neitzel-model app.Person?>\n"
@@ -189,7 +189,7 @@ class BindingDocumentTest {
    * Builds the computed-binding fixture used by the check.
    *
    * @param text text to read or replace
-   * @return computed (binding document)
+   * @return the computed-binding fixture used by the check
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private BindingDocument computed(String text) throws Exception {
@@ -315,7 +315,7 @@ class BindingDocumentTest {
    * Lists repeat declarations in the edited fixture.
    *
    * @param text text to read or replace
-   * @return repeats (binding document)
+   * @return repeat declarations collected from the view
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private BindingDocument repeats(String text) throws Exception {
@@ -351,7 +351,7 @@ class BindingDocumentTest {
   /**
    * Provides the source document for repeat-binding checks.
    *
-   * @return repeat source result
+   * @return the source document for repeat-binding checks
    */
   private String repeatSource() {
     return existing()

@@ -23,7 +23,7 @@ public final class ProtocolSession implements AutoCloseable {
     CLOSED
   }
 
-  /** State used by protocol session. */
+  /** State associated with the current operation. */
   private State state = State.NEW;
   /** Session associated with this operation. */
   /** Secret shared with the launched worker for session authentication. */
@@ -44,7 +44,7 @@ public final class ProtocolSession implements AutoCloseable {
    */
   private record Pending(Packet request, Instant deadline) {}
 
-  /** Pending retained for protocol session. */
+  /** Work admitted for the next dispatch while another request is in progress. */
   private final Map<String, Pending> pending = new HashMap<>();
   /** Monotonic sequence used to distinguish requests. */
   private long sequence;
@@ -76,7 +76,7 @@ public final class ProtocolSession implements AutoCloseable {
   /**
    * Creates a fresh secret for authenticating an individual worker process.
    *
-   * @return resulting text
+   * @return fresh token for authenticating the worker handshake
    */
   public static String newToken() {
     byte[] bytes = new byte[32];
@@ -87,9 +87,9 @@ public final class ProtocolSession implements AutoCloseable {
   /**
    * Validates the worker handshake and selects mutually supported protocol capabilities.
    *
-   * @param peer peer
-   * @param hello hello
-   * @return authenticate (distinct entries)
+   * @param peer remote endpoint participating in protocol negotiation
+   * @param hello worker greeting containing its identity, versions and capabilities
+   * @return operations admitted for this session
    */
   public synchronized Set<Operation> authenticate(InetAddress peer, Hello hello) {
     if (state != State.NEW) throw new IllegalStateException("Handshake already consumed");
@@ -142,7 +142,7 @@ public final class ProtocolSession implements AutoCloseable {
   /**
    * Builds the host handshake response with the negotiated operations.
    *
-   * @return welcome result
+   * @return negotiated session settings sent to the worker
    */
   public synchronized Welcome welcome() {
     ready();
@@ -158,9 +158,9 @@ public final class ProtocolSession implements AutoCloseable {
    * @param revisions document revisions represented by the inputs
    * @param width horizontal extent in logical pixels
    * @param height vertical extent in logical pixels
-   * @param payload payload
+   * @param payload encoded application data carried in the packet
    * @param now instant
-   * @param timeout timeout
+   * @param timeout maximum duration allowed for completion
    * @return request being handled
    */
   public synchronized Packet request(
@@ -229,7 +229,7 @@ public final class ProtocolSession implements AutoCloseable {
    * On any render input/size/snapshot change the caller cancels the superseded request before
    * issuing another.
    * @param now instant
-   * @return expire (ordered entries)
+   * @return matching packet entries for protocol session
    */
   public synchronized List<Packet> expire(Instant now) {
     var cancelled = new ArrayList<Packet>();

@@ -38,7 +38,7 @@ class ContactBookPersistenceTest {
     /**
      * Verifies that missing file starts empty and save then load restores the whole book.
      *
-     * @param fx FX fixture used by missing file starts empty and save then load restores the whole book
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -87,7 +87,7 @@ class ContactBookPersistenceTest {
     /**
      * Verifies that invalid load keeps the opened contact book unchanged.
      *
-     * @param fx FX fixture used by invalid load keeps the opened contact book unchanged
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -112,7 +112,7 @@ class ContactBookPersistenceTest {
     /**
      * Verifies that write failure is shown without replacing an existing target.
      *
-     * @param fx FX fixture used by write failure is shown without replacing an existing target
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -135,7 +135,7 @@ class ContactBookPersistenceTest {
     /**
      * Verifies that invalid draft on another contact blocks saving until corrected.
      *
-     * @param fx FX fixture used by invalid draft on another contact blocks saving until corrected
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @Test
@@ -173,7 +173,7 @@ class ContactBookPersistenceTest {
     /**
      * Loads the view or test fixture for the current scenario.
      *
-     * @param fx FX fixture used by load
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param book contact book displayed or persisted
      * @param file file read or updated by the operation
      * @return loaded loaded view
@@ -193,7 +193,7 @@ class ContactBookPersistenceTest {
     /**
      * Checks whether the loaded contact view exposes its name editor.
      *
-     * @param fx FX fixture used by has name field
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param view view being displayed or edited
      * @return whether name field is present
      */
@@ -208,9 +208,9 @@ class ContactBookPersistenceTest {
     /**
      * Counts the phone editors displayed for the contact.
      *
-     * @param fx FX fixture used by phone editor count
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param view view being displayed or edited
-     * @return phone editor count result
+     * @return position or count calculated for contact book persistence test
      */
     private static int phoneEditorCount(FxFixture fx, LoadedView view) {
         try {
@@ -224,7 +224,7 @@ class ContactBookPersistenceTest {
      * Collects the phone editors displayed for the contact.
      *
      * @param view view being displayed or edited
-     * @return phone editors (ordered entries)
+     * @return the phone editors displayed for the contact
      */
     private static List<PhoneNumberEditor> phoneEditors(LoadedView view) {
         VBox pane = (VBox) view.getRoot().lookup("#phonePane");
@@ -235,7 +235,7 @@ class ContactBookPersistenceTest {
      * Finds the text field bound to the contact name.
      *
      * @param view view being displayed or edited
-     * @return name field (text field)
+     * @return the text field bound to the contact name
      */
     private static TextField nameField(LoadedView view) {
         return (TextField) view.getRoot().lookup("#nameField");

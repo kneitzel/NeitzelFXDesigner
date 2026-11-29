@@ -131,7 +131,7 @@ class JsonContactBookStoreTest {
      * Builds a contact document with one contact for persistence checks.
      *
      * @param name name used for lookup or display
-     * @return book with contact (contact book)
+     * @return a contact document with one contact for persistence checks
      */
     private static ContactBook bookWithContact(String name) {
         ContactBook book = new ContactBook();

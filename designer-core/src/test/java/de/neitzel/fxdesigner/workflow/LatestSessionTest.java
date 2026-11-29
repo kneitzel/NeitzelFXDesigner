@@ -10,13 +10,13 @@ import org.junit.jupiter.api.Test;
 class LatestSessionTest {
   /** Fixture resource used to exercise latest session test. */
   static class Resource implements AutoCloseable {
-    /** Closes used by resource. */
+    /** Counter used to verify cleanup of owned resources. */
     final AtomicInteger closes;
 
     /**
      * Initializes resource with closes.
      *
-     * @param closes closes
+     * @param closes counter used to verify cleanup of owned resources
      */
     Resource(AtomicInteger closes) {
       this.closes = closes;

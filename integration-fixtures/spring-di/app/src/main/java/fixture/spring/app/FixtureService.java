@@ -34,14 +34,14 @@ public final class FixtureService {
   /**
    * Records creation of a view object in the fixture service.
    *
-   * @param object object
+   * @param object instance whose state or signature is inspected
    */
   public void created(Object object) { live.add(object); }
 
   /**
    * Releases the recorded instance when its preview closes.
    *
-   * @param object object
+   * @param object instance whose state or signature is inspected
    */
   public void release(Object object) {
     if (!live.remove(object)) throw new IllegalStateException("Unknown View object: " + object);
@@ -51,7 +51,7 @@ public final class FixtureService {
   /**
    * Reports how many fixture instances are still owned by the service.
    *
-   * @return live count result
+   * @return position or count calculated for fixture service
    */
   public int liveCount() { return live.size(); }
 

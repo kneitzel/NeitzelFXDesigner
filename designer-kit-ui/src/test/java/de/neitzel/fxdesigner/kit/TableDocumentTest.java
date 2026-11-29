@@ -23,7 +23,7 @@ class TableDocumentTest {
    *
    * @param text text to read or replace
    * @param edits ordered source replacements for one host undo command
-   * @return resulting text
+   * @return callback that commits an accepted change
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private String apply(String text, List<EditBatch.Replacement> edits) throws Exception {

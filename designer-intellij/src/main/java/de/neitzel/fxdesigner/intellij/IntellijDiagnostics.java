@@ -121,14 +121,14 @@ final class IntellijDiagnostics
   }
 
   /**
-   * Entry for IntelliJ diagnostics carrying provider, owner and file.
+   * One model entry displayed in the Spring fixture's book view.
    *
    * @param provider preview provider selected for the application
    * @param owner object responsible for the associated state
    * @param file IntelliJ virtual file backing the editor
-   * @param line line
+   * @param line output line emitted by the running process
    * @param column column to inspect or edit
-   * @param diagnostic diagnostic
+   * @param diagnostic problem and source location reported to the user
    * @param context designer configuration context
    */
   private record Entry(

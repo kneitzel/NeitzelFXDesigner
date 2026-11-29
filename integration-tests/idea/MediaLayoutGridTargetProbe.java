@@ -34,7 +34,7 @@ public final class MediaLayoutGridTargetProbe {
      *
      * @param <T> type of value produced or consumed
      * @param action operation to execute on the required thread
-     * @return FX result
+     * @return value produced by the supplied operation
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static <T> T fx(Callable<T> action) throws Exception {
@@ -124,7 +124,7 @@ public final class MediaLayoutGridTargetProbe {
      * Checks {@code Offline tooltip}.
      *
      * @param root root from which the search begins
-     * @return offline result
+     * @return text produced for worker
      */
     private static String offline(Node root) {
       var media = (Button) root.lookup("#external-media-load");
@@ -140,7 +140,7 @@ public final class MediaLayoutGridTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return details result
+     * @return additional metadata accompanying the result
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String details(Parent root, Path dir) throws Exception {
@@ -176,7 +176,7 @@ public final class MediaLayoutGridTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return trash result
+     * @return control opening the archive's trash view
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String trash(Parent root, Path dir) throws Exception {
@@ -200,7 +200,7 @@ public final class MediaLayoutGridTargetProbe {
      * Waits for the observed condition within the test's deadline.
      *
      * @param name name used for lookup or display
-     * @param test test
+     * @param test condition to await or fixture used for this check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static void await(String name, Callable<Boolean> test) throws Exception {
@@ -229,7 +229,7 @@ public final class MediaLayoutGridTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return media result
+     * @return text produced for worker
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String media(Parent root, Path dir) throws Exception {
@@ -332,7 +332,7 @@ public final class MediaLayoutGridTargetProbe {
     /**
      * Selects the requested entry in the live control.
      *
-     * @param tabs tabs
+     * @param tabs tabs available in the running window
      * @param title title shown to the user
      * @return selected node
      * @throws Exception if the fixture cannot be prepared or executed
@@ -357,7 +357,7 @@ public final class MediaLayoutGridTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return grid result
+     * @return grid control or source declaration currently under inspection
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String grid(Parent root, Path dir) throws Exception {

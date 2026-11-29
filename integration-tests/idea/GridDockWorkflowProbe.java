@@ -172,7 +172,7 @@ public final class GridDockWorkflowProbe implements StartupActivity.DumbAware {
   /**
    * Applies the requested edit and observes the resulting state.
    *
-   * @param button button
+   * @param button action control or its lookup identifier
    * @param expected expected value for the check
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -215,7 +215,7 @@ public final class GridDockWorkflowProbe implements StartupActivity.DumbAware {
   /**
    * Saves and reopens the source to verify that its declarations survive.
    *
-   * @param previous previous
+   * @param previous state observed before the test action
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void roundtrip(String previous) throws Exception {

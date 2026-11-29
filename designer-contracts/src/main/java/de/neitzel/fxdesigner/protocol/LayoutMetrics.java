@@ -12,8 +12,8 @@ import java.util.Map;
  * @param minHeight minimum vertical extent in logical pixels
  * @param prefHeight preferred vertical extent in logical pixels
  * @param maxHeight maximum vertical extent in logical pixels
- * @param baseline baseline
- * @param bias bias
+ * @param baseline state captured before applying the change
+ * @param bias direction used to resolve a boundary between source ranges
  */
 public record LayoutMetrics(
     String occurrence,
@@ -35,8 +35,8 @@ public record LayoutMetrics(
    * @param minHeight minimum vertical extent in logical pixels
    * @param prefHeight preferred vertical extent in logical pixels
    * @param maxHeight maximum vertical extent in logical pixels
-   * @param baseline baseline
-   * @param bias bias
+   * @param baseline state captured before applying the change
+   * @param bias direction used to resolve a boundary between source ranges
    */
   public LayoutMetrics {
     if (occurrence == null || occurrence.isBlank() || occurrence.length() > 4096)
@@ -52,7 +52,7 @@ public record LayoutMetrics(
   /**
    * Exports the occurrence identifier and logical pixel measurements as wire fields.
    *
-   * @return encode (lookup table)
+   * @return entries indexed for layout metrics lookup
    */
   public Map<String, String> encode() {
     return Map.of(
@@ -79,7 +79,7 @@ public record LayoutMetrics(
   /**
    * Reads measured minimum, preferred and maximum dimensions for one rendered occurrence.
    *
-   * @param m lookup table used by decode
+   * @param m named metadata fields in wire order
    * @return decoded layout metrics
    */
   public static LayoutMetrics decode(Map<String, String> m) {
@@ -98,9 +98,9 @@ public record LayoutMetrics(
   /**
    * Reads a required numeric dimension from the metadata map.
    *
-   * @param m lookup table used by number
+   * @param m named metadata fields in wire order
    * @param key field name in the wire metadata
-   * @return number (measurement)
+   * @return phone entry or numeric value to validate
    */
   private static double number(Map<String, String> m, String key) {
     return Double.parseDouble(m.get(key));

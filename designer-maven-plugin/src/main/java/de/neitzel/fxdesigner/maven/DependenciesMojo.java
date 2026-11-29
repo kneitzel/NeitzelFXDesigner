@@ -20,7 +20,7 @@ public final class DependenciesMojo extends AbstractMojo {
   /**
    * Captures dependency evidence for later validation during a designer build.
    *
-   * @throws MojoExecutionException if the execute operation fails
+   * @throws MojoExecutionException if the dependencies mojo operation fails
    */
   public void execute() throws MojoExecutionException {
     try {

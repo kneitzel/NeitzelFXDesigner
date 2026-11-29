@@ -25,11 +25,11 @@ public final class SavedDocumentTargetProbe {
 
   /** Observes  in the running IntelliJ host. */
   private static final class Probe {
-    /** Filesystem location of evidence. */
+    /** Observations written by the verification probe. */
     private Path evidence;
     /** Root from which the search begins. */
     private Parent root;
-    /** Viewer used by probe. */
+    /** Viewer control whose rendered state is inspected. */
     /** Engine used by probe. */
     private Object viewer, engine;
     /** Text field used to edit fixed. */
@@ -41,7 +41,7 @@ public final class SavedDocumentTargetProbe {
      *
      * @param <T> type of value produced or consumed
      * @param action operation to execute on the required thread
-     * @return FX result
+     * @return value produced by the supplied operation
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private <T> T fx(Callable<T> action) throws Exception {
@@ -53,7 +53,7 @@ public final class SavedDocumentTargetProbe {
     /**
      * Waits for the observed condition within the test's deadline.
      *
-     * @param check check
+     * @param check condition evaluated until it succeeds or times out
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private void await(Callable<Boolean> check) throws Exception {
@@ -208,7 +208,7 @@ public final class SavedDocumentTargetProbe {
      * Invokes the named method on the viewer under inspection.
      *
      * @param method method referenced by the declaration
-     * @return call (object)
+     * @return object produced by the probe operation
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private Object call(String method) throws Exception {
@@ -235,7 +235,7 @@ public final class SavedDocumentTargetProbe {
     /**
      * Reads the suggestion source exposed by the tag editor.
      *
-     * @return tag source (ordered entries)
+     * @return the suggestion source exposed by the tag editor
      * @throws Exception if the fixture cannot be prepared or executed
      */
     @SuppressWarnings("unchecked")

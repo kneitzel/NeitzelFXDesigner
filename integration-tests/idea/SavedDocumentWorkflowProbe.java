@@ -113,7 +113,7 @@ public final class SavedDocumentWorkflowProbe extends FormWorkflowProbe {
    * Normalizes insignificant whitespace before comparing source texts.
    *
    * @param source input source for the operation
-   * @return normalized result
+   * @return text produced for saved document workflow probe
    */
   private static String normalized(String source) {
     return source.replaceAll("(?m)^[ \t]+$", "");
@@ -227,7 +227,7 @@ public final class SavedDocumentWorkflowProbe extends FormWorkflowProbe {
    *
    * @param id identifier used to locate the requested entry
    * @param title title shown to the user
-   * @param accent accent
+   * @param accent color used for highlighting the selected control
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void frame(String id, String title, int accent) throws Exception {

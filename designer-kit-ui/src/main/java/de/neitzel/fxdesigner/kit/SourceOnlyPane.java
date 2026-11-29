@@ -17,7 +17,7 @@ public final class SourceOnlyPane extends BorderPane implements AutoCloseable {
   private final Label status = new Label();
   /** Source document involved in the operation. */
   private DocumentSession document;
-  /** Baseline used by source only pane. */
+  /** State captured before applying the change. */
   private DocumentSnapshot baseline;
   /** Whether closed applies. */
   private boolean closed;
@@ -71,7 +71,7 @@ public final class SourceOnlyPane extends BorderPane implements AutoCloseable {
    * Commits edits made while the visual designer is unavailable.
    *
    * @param save whether save applies
-   * @return resulting completion stage
+   * @return stage completed with the document revision after the host operation
    */
   private CompletionStage<DocumentSnapshot> apply(boolean save) {
     if (document == null || baseline == null)
@@ -94,7 +94,7 @@ public final class SourceOnlyPane extends BorderPane implements AutoCloseable {
   /**
    * Writes the current draft through its document owner.
    *
-   * @return save (completion stage)
+   * @return stage completed when the host operation finishes
    */
   public CompletionStage<Void> save() {
     return apply(true).thenApply(value -> null);

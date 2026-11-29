@@ -73,7 +73,7 @@ public final class RowMenusTargetProbe {
     /**
      * Locates the named entry in the displayed menu or control.
      *
-     * @param menu menu
+     * @param menu context menu whose actions are inspected
      * @param label label shown to the user
      * @return item selected in the current hierarchy
      */
@@ -91,8 +91,8 @@ public final class RowMenusTargetProbe {
      * Checks {@code Right-click outside selection} and {@code Old action still owns row}.
      *
      * @param root root from which the search begins
-     * @param edited whether edited applies
-     * @return folder result
+     * @param edited source or value after the proposed change
+     * @return text produced for check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static String folder(Parent root, boolean edited) throws Exception {
@@ -140,9 +140,9 @@ public final class RowMenusTargetProbe {
     /**
      * Finds the popup shown for the selected fixture control.
      *
-     * @param table table
+     * @param table table declaration currently selected
      * @param index zero-based position in the selection
-     * @return popup (context menu)
+     * @return the popup shown for the selected fixture control
      */
     static ContextMenu popup(TableView<?> table, int index) {
       table.applyCss();
@@ -173,7 +173,7 @@ public final class RowMenusTargetProbe {
      * Checks {@code Initial trash} and {@code Busy file open}.
      *
      * @param root root from which the search begins
-     * @return trash result
+     * @return control opening the archive's trash view
      */
     static String trash(Parent root) {
       var items = (TableView<?>) root.lookup("#trash-items");
@@ -240,9 +240,9 @@ public final class RowMenusTargetProbe {
     /**
      * Finds the control for the requested group heading.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param name name used for lookup or display
-     * @return heading (button)
+     * @return group heading selected for inspection
      */
     static Button heading(Node grid, String name) {
       return grid.lookupAll(".group-heading").stream()
@@ -255,7 +255,7 @@ public final class RowMenusTargetProbe {
     /**
      * Checks whether the grid displays the requested text.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param name name used for lookup or display
      * @return whether the displays condition holds
      */
@@ -267,10 +267,10 @@ public final class RowMenusTargetProbe {
     /**
      * Toggles a group heading and checks the visibility of its rows.
      *
-     * @param grid grid
+     * @param grid grid control or source declaration currently under inspection
      * @param group group that owns the item
      * @param inside inside in declaration order
-     * @param outside outside
+     * @param outside item that should remain outside the folded group
      */
     static void fold(Node grid, String group, List<String> inside, String outside) {
       var button = heading(grid, group);
@@ -290,7 +290,7 @@ public final class RowMenusTargetProbe {
      *
      * @param root root from which the search begins
      * @param dir working directory
-     * @return groups result
+     * @return text produced for check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static String groups(Parent root, Path dir) throws Exception {

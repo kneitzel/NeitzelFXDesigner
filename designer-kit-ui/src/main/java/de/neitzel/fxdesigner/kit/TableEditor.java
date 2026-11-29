@@ -34,7 +34,7 @@ final class TableEditor extends VBox {
       width = field("width");
   /** Label used to display status. */
   private final Label status = new Label();
-  /** Edit used by table editor. */
+  /** Change to submit to the source owner. */
   private final Consumer<Intent> edit;
   /** Input source for the operation. */
   private String source = "";
@@ -49,7 +49,7 @@ final class TableEditor extends VBox {
   private final ComboBox<BindingMetadata.RepeatOption> collectionChoices = new ComboBox<>(),
       rowChoices = new ComboBox<>(),
       columnChoices = new ComboBox<>();
-  /** Discover used by table editor. */
+  /** Callback requesting fresh target metadata. */
   private final Consumer<BindingDocument.Values> discover;
 
   /**
@@ -61,16 +61,16 @@ final class TableEditor extends VBox {
     return BindingDocument.Values.repeat("@table:" + table, row.getText(), collection.getText());
   }
 
-  /** Table used by table editor. */
+  /** Table declaration currently selected. */
   /** Column to inspect or edit. */
   private Integer table, column;
 
   /**
    * Initializes table editor with edit and discover.
    *
-   * @param edit edit
-   * @param navigate navigate
-   * @param discover discover
+   * @param edit change to submit to the source owner
+   * @param navigate callback used to open a source location
+   * @param discover callback requesting fresh target metadata
    */
   TableEditor(
       Consumer<Intent> edit, Consumer<String> navigate, Consumer<BindingDocument.Values> discover) {
@@ -228,7 +228,7 @@ final class TableEditor extends VBox {
    * Creates a named text field for a table or column attribute.
    *
    * @param name name used for lookup or display
-   * @return field addressed by the declaration
+   * @return field selected for the current inspection
    */
   private TextField field(String name) {
     var f = new TextField();
@@ -241,7 +241,7 @@ final class TableEditor extends VBox {
    *
    * @param text text to read or replace
    * @param action operation to execute on the required thread
-   * @return button result
+   * @return action control or its lookup identifier
    */
   private Button button(String text, Runnable action) {
     var b = new Button(text);
@@ -252,7 +252,7 @@ final class TableEditor extends VBox {
   /**
    * Requires a selected table before editing its source.
    *
-   * @return require table result
+   * @return position or count calculated for table editor
    */
   private int requireTable() {
     if (table == null) throw new IllegalArgumentException("Select a Table");
@@ -262,7 +262,7 @@ final class TableEditor extends VBox {
   /**
    * Requires a selected column before editing its source.
    *
-   * @return require column result
+   * @return position or count calculated for table editor
    */
   private int requireColumn() {
     if (column == null) throw new IllegalArgumentException("Select a Column");
@@ -388,8 +388,8 @@ final class TableEditor extends VBox {
    * Updates the inspector choices with target discovery results.
    *
    * @param metadata metadata obtained without constructing application objects
-   * @param requested requested
-   * @param provenance provenance
+   * @param requested value or operation requested by the caller
+   * @param provenance source of the evidence shown for the declaration
    */
   void metadata(BindingMetadata metadata, BindingDocument.Values requested, String provenance) {
     var messages = new java.util.ArrayList<String>();

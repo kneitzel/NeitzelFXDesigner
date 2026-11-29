@@ -19,7 +19,7 @@ public final class ConnectionWorkflowProbe extends FormWorkflowProbe {
    * Adds the item used in the current editing scenario.
    *
    * @param type declared type or category
-   * @param destination destination
+   * @param destination location receiving the moved or copied content
    * @param id identifier used to locate the requested entry
    * @throws Exception if the fixture cannot be prepared or executed
    */

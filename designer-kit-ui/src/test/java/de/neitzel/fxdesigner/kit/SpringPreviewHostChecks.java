@@ -23,7 +23,7 @@ public final class SpringPreviewHostChecks {
   /**
    * Exercises the spring preview host scenario and checks its observable results.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param label label shown to the user
    * @param book contact book displayed or persisted
    * @param output destination for the operation's output
@@ -77,7 +77,7 @@ public final class SpringPreviewHostChecks {
   /**
    * Checks whether a rendered node contains the expected label.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param text text to read or replace
    * @return whether label is present
    */
@@ -89,7 +89,7 @@ public final class SpringPreviewHostChecks {
   /**
    * Activates the requested control.
    *
-   * @param pane designer surface used by the operation
+   * @param pane running designer pane containing the controls to exercise
    * @param text text to read or replace
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -108,7 +108,7 @@ public final class SpringPreviewHostChecks {
    * Waits for the observed condition within the test's deadline.
    *
    * @param condition required condition
-   * @param description description
+   * @param description user-facing explanation of the selected item
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void await(Callable<Boolean> condition, String description) throws Exception {
@@ -125,7 +125,7 @@ public final class SpringPreviewHostChecks {
    *
    * @param <T> type of value produced or consumed
    * @param action operation to execute on the required thread
-   * @return FX result
+   * @return value produced by the supplied operation
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static <T> T fx(Callable<T> action) throws Exception {

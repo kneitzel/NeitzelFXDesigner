@@ -10,7 +10,7 @@ import javafx.scene.Parent;
 /**
  * Resolves the appropriate loader signature in the captured application's FX runtime.
  *
- * @param contract contract
+ * @param contract required application or target API
  * @param legacy whether legacy applies
  */
 record PreviewViewLoader(Class<?> contract, boolean legacy) {
@@ -25,7 +25,7 @@ record PreviewViewLoader(Class<?> contract, boolean legacy) {
    * Selects a loader compatible with the application's FX runtime and context.
    *
    * @param context designer configuration context
-   * @return for context (preview view loader)
+   * @return a loader compatible with the application's FX runtime and context
    */
   static PreviewViewLoader forContext(Object context) {
     for (Class<?> type = context.getClass(); type != null; type = type.getSuperclass()) {
@@ -103,8 +103,8 @@ record PreviewViewLoader(Class<?> contract, boolean legacy) {
   /**
    * Describes a required target capability that is unavailable.
    *
-   * @param cause cause
-   * @return missing capability (preview failure)
+   * @param cause original exception retained for diagnosis
+   * @return preview failure produced by the preview view loader operation
    */
   static PreviewFailure missingCapability(Throwable cause) {
     return new PreviewFailure(

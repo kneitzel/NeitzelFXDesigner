@@ -26,7 +26,7 @@ public final class CaptureMojo extends AbstractMojo {
   /**
    * Captures effective build and runtime inputs from the Maven session.
    *
-   * @throws MojoExecutionException if the execute operation fails
+   * @throws MojoExecutionException if the capture mojo operation fails
    */
   public void execute() throws MojoExecutionException {
     try {
@@ -82,7 +82,7 @@ public final class CaptureMojo extends AbstractMojo {
   /**
    * Writes ordered values into the capture metadata.
    *
-   * @param p properties used by list
+   * @param p named settings or metadata read by the caller
    * @param name name used for lookup or display
    * @param values values forming the operation's input
    */

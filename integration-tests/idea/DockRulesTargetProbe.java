@@ -33,7 +33,7 @@ public final class DockRulesTargetProbe {
      *
      * @param <T> type of value produced or consumed
      * @param action operation to execute on the required thread
-     * @return FX result
+     * @return value produced by the supplied operation
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static <T> T fx(Callable<T> action) throws Exception {
@@ -118,7 +118,7 @@ public final class DockRulesTargetProbe {
     /**
      * Waits for the observed condition within the test's deadline.
      *
-     * @param test test
+     * @param test condition to await or fixture used for this check
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static void await(Callable<Boolean> test) throws Exception {
@@ -181,7 +181,7 @@ public final class DockRulesTargetProbe {
      * Collects the currently displayed tabs.
      *
      * @param root root from which the search begins
-     * @return tabs (ordered entries)
+     * @return tabs available in the running window
      */
     static List<Tab> tabs(Parent root) {
       return root.lookupAll(".dock-group").stream()
@@ -195,7 +195,7 @@ public final class DockRulesTargetProbe {
      *
      * @param root root from which the search begins
      * @param name name used for lookup or display
-     * @return tab result
+     * @return tab selected in the running host
      */
     static Tab tab(Parent root, String name) {
       return tabs(root).stream().filter(t -> name.equals(t.getText())).findFirst().orElseThrow();
@@ -204,8 +204,8 @@ public final class DockRulesTargetProbe {
     /**
      * Opens or retrieves the menu of the selected control.
      *
-     * @param tab tab
-     * @return menu (context menu)
+     * @param tab tab selected in the running host
+     * @return context menu whose actions are inspected
      */
     static ContextMenu menu(Tab tab) {
       var m = tab.getContextMenu();
@@ -217,7 +217,7 @@ public final class DockRulesTargetProbe {
      * Locates the named entry in the displayed menu or control.
      *
      * @param items items in declaration order
-     * @param labels labels
+     * @param labels display text used to identify controls or groups
      * @return item selected in the current hierarchy
      */
     static MenuItem item(List<MenuItem> items, String... labels) {
@@ -246,7 +246,7 @@ public final class DockRulesTargetProbe {
      * @param root root from which the search begins
      * @param horizontal whether horizontal applies
      * @param large whether large applies
-     * @return check rules result
+     * @return text produced for worker
      */
     static String checkRules(Parent root, boolean horizontal, boolean large) {
       var delivery = tab(root, DELIVERY);
@@ -302,7 +302,7 @@ public final class DockRulesTargetProbe {
      * @param root root from which the search begins
      * @param horizontal whether horizontal applies
      * @param dir working directory
-     * @return inspect split result
+     * @return text produced for worker
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static String inspectSplit(Parent root, boolean horizontal, Path dir) throws Exception {
@@ -339,7 +339,7 @@ public final class DockRulesTargetProbe {
      *
      * @param root root from which the search begins
      * @param document source document involved in the operation
-     * @param destination destination
+     * @param destination location receiving the moved or copied content
      */
     static void move(Parent root, String document, String destination) {
       var m = menu(tab(root, document));
@@ -356,7 +356,7 @@ public final class DockRulesTargetProbe {
      * @param root root from which the search begins
      * @param persistent whether persistent applies
      * @param dir working directory
-     * @return verify empty result
+     * @return text produced for worker
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static String verifyEmpty(Parent root, boolean persistent, Path dir) throws Exception {
@@ -391,7 +391,7 @@ public final class DockRulesTargetProbe {
      * Checks {@code Effective defaults} and {@code Original sample content}.
      *
      * @param root root from which the search begins
-     * @return defaults result
+     * @return local setup values offered when no explicit mapping exists
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static String defaults(Parent root) throws Exception {

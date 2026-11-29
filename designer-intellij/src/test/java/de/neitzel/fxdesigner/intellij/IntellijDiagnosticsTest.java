@@ -13,7 +13,7 @@ public final class IntellijDiagnosticsTest extends BasePlatformTestCase {
   /**
    * Waits until the IDE publishes the expected diagnostic state.
    *
-   * @param ready ready
+   * @param ready readiness state or notification to observe
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void until(java.util.function.BooleanSupplier ready) throws Exception {

@@ -14,14 +14,14 @@ public final class PlanMojo extends AbstractMojo {
   @Parameter(defaultValue = "${session}", readonly = true, required = true)
   private MavenSession session;
 
-  /** Workspace used by plan mojo. */
+  /** Local workspace used for isolated build or editor checks. */
   @Parameter(property = "designer.workspace", required = true)
   private java.io.File workspace;
 
   /**
    * Captures the effective reactor plan for context selection.
    *
-   * @throws MojoExecutionException if the execute operation fails
+   * @throws MojoExecutionException if the plan mojo operation fails
    */
   public void execute() throws MojoExecutionException {
     try {

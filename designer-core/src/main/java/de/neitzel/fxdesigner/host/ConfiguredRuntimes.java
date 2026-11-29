@@ -16,13 +16,13 @@ public final class ConfiguredRuntimes implements HostServices.Runtimes {
    */
   public record Key(String logicalName, HostServices.RuntimeRole role) {}
 
-  /** Installations retained for configured runtimes. */
+  /** Available build or preview runtime installations. */
   private final Map<Key, HostServices.RuntimeInstallation> installations;
 
   /**
    * Initializes configured runtimes with installations.
    *
-   * @param installations installations
+   * @param installations available build or preview runtime installations
    */
   public ConfiguredRuntimes(Map<Key, HostServices.RuntimeInstallation> installations) {
     this.installations = Map.copyOf(installations);
@@ -33,7 +33,7 @@ public final class ConfiguredRuntimes implements HostServices.Runtimes {
    *
    * @param name name used for lookup or display
    * @param role purpose for which the runtime is selected
-   * @return resolved completion stage
+   * @return stage completed with the resulting runtime installation
    */
   public CompletionStage<HostServices.RuntimeInstallation> resolve(
       String name, HostServices.RuntimeRole role) {

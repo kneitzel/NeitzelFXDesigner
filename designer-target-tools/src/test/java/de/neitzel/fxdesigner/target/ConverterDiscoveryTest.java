@@ -25,7 +25,7 @@ class ConverterDiscoveryTest {
      * Converts a model-side value to its control-side representation.
      *
      * @param value value supplied to the operation
-     * @return to control value (object)
+     * @return a model-side value to its control-side representation
      */
     public Object toControlValue(Object value) {
       throw new AssertionError("invoked");
@@ -35,7 +35,7 @@ class ConverterDiscoveryTest {
      * Converts a control-side value to its model-side representation.
      *
      * @param value value supplied to the operation
-     * @return to attribute value (object)
+     * @return a control-side value to its model-side representation
      */
     public Object toAttributeValue(Object value) {
       throw new AssertionError("invoked");
@@ -51,7 +51,7 @@ class ConverterDiscoveryTest {
     /**
      * Converts a model-side value to its control-side representation.
      *
-     * @param v object used by to control value
+     * @param v instance of {@code Object} used for to control value
      * @return no value for this implementation
      */
     public Object toControlValue(Object v) {
@@ -65,7 +65,7 @@ class ConverterDiscoveryTest {
     /**
      * Converts a model-side value to its control-side representation.
      *
-     * @param v object used by to control value
+     * @param v instance of {@code Object} used for to control value
      * @return no value for this implementation
      */
     public Object toControlValue(Object v) {
@@ -76,7 +76,7 @@ class ConverterDiscoveryTest {
   /**
    * Creates the target-side discovery context for the fixture.
    *
-   * @return discovery (converter discovery)
+   * @return the target-side discovery context for the fixture
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private ConverterDiscovery discovery() throws Exception {

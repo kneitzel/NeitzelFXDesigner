@@ -18,7 +18,7 @@ public final class ConfigurationHostContract {
    * Locates the configuration fixture used by the host contract.
    *
    * @param root root from which the search begins
-   * @return fixture (context catalog)
+   * @return the configuration fixture used by the host contract
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static ContextCatalog fixture(Path root) throws Exception {
@@ -37,7 +37,7 @@ public final class ConfigurationHostContract {
    * Runs the shared configuration-failure checks against the supplied host adapter.
    *
    * @param host adapter providing document, navigation and diagnostic services
-   * @param catalog catalog
+   * @param catalog index used to resolve application contexts or examples
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static void exercise(HostServices host, ContextCatalog catalog) throws Exception {

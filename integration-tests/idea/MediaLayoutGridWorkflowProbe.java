@@ -38,8 +38,8 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
    * Inserts a new declaration through the designer.
    *
    * @param type declared type or category
-   * @param slot slot
-   * @param position position
+   * @param slot destination property receiving a source item
+   * @param position insertion position within the destination
    * @param id identifier used to locate the requested entry
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -61,7 +61,7 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
    * Checks that the editor refuses the invalid change.
    *
    * @param type declared type or category
-   * @param slot slot
+   * @param slot destination property receiving a source item
    * @param reason human-readable explanation of the outcome
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -78,8 +78,8 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
   /**
    * Moves the host document through its undo or redo history.
    *
-   * @param before before
-   * @param after after
+   * @param before state before the source edit
+   * @param after state expected after the source edit
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void history(String before, String after) throws Exception {
@@ -93,7 +93,7 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
   /**
    * Locates the declarations edited during the workflow.
    *
-   * @return declarations (ordered entries)
+   * @return the declarations edited during the workflow
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private List<String> declarations() throws Exception {

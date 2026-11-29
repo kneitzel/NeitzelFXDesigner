@@ -51,7 +51,7 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
    * Opens the requested fixture view or preview session.
    *
    * @param project project owning the resources
-   * @param form form
+   * @param form identifier or source of the form under test
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void open(Project project, String form) throws Exception {
@@ -67,7 +67,7 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
    * Applies the requested edit and observes the resulting state.
    *
    * @param project project owning the resources
-   * @param form form
+   * @param form identifier or source of the form under test
    * @param control control referenced by the declaration
    * @param property property addressed on the selected object
    * @param value value supplied to the operation
@@ -94,7 +94,7 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
   /**
    * Tests whether the requested editor action or example is available.
    *
-   * @return available (ordered entries)
+   * @return matching text entries for document tabs workflow probe
    */
   private List<String> available() {
     return ((ComboBox<?>) pane.lookup("#preview-example"))
@@ -104,7 +104,7 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
   /**
    * Reads the current state reported by the running fixture.
    *
-   * @return state result
+   * @return state associated with the current operation
    */
   private String state() {
     return ((Label) pane.lookup("#preview-state")).getText();
@@ -127,7 +127,7 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
    * Reads the diagnostic currently presented by the editor.
    *
    * @param required features the peer must provide
-   * @return diagnostic result
+   * @return problem and source location reported to the user
    */
   private String diagnostic(List<String> required) {
     return file.getName()
@@ -165,7 +165,7 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
   /**
    * Runs the checks required for the selected document scenario.
    *
-   * @param examples examples
+   * @param examples available application preview examples
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private void qualify(String... examples) throws Exception {

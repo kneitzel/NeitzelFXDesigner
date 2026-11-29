@@ -34,7 +34,7 @@ class DiagnosticActionsTest {
   /**
    * Obtains the binding direction used by the test.
    *
-   * @param d document snapshot used by direction
+   * @param d instance of {@code DocumentSnapshot} used for direction
    * @return direction in which the binding propagates values
    */
   private Diagnostic direction(DocumentSnapshot d) {
@@ -47,9 +47,9 @@ class DiagnosticActionsTest {
   /**
    * Applies the fixture's lexical source replacements.
    *
-   * @param d document snapshot used by apply
+   * @param d instance of {@code DocumentSnapshot} used for apply
    * @param fix quick fix
-   * @return resulting text
+   * @return callback that commits an accepted change
    */
   private String apply(DocumentSnapshot d, QuickFix fix) {
     return new EditBatch(d.revision(), fix.label(), fix.edits()).applyTo(d);

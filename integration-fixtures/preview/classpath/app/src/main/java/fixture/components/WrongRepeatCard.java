@@ -9,7 +9,7 @@ public class WrongRepeatCard extends javafx.scene.layout.VBox {
   /**
    * Exposes the observable model property for JavaFX bindings.
    *
-   * @return observable property for model
+   * @return observable model reference used by JavaFX bindings
    */
   public javafx.beans.property.ObjectProperty<Object> modelProperty() {
     throw new AssertionError("Discovery invoked Component");

@@ -26,9 +26,9 @@ class ReferenceDocumentTest {
   /**
    * Finds the declaration's index in the parsed fixture.
    *
-   * @param d reference document used by index
+   * @param d instance of {@code ReferenceDocument} used for index
    * @param id identifier used to locate the requested entry
-   * @return zero-based position in the selection
+   * @return zero-based index of the matched item
    */
   private int index(ReferenceDocument d, String id) {
     return d.entries.stream().filter(e -> e.id().equals(id)).findFirst().orElseThrow().index();
@@ -37,9 +37,9 @@ class ReferenceDocumentTest {
   /**
    * Applies the fixture's lexical source replacements.
    *
-   * @param before before
-   * @param c change used by apply
-   * @return resulting text
+   * @param before state before the source edit
+   * @param c instance of {@code ReferenceDocument.Change} used for apply
+   * @return callback that commits an accepted change
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private String apply(String before, ReferenceDocument.Change c) throws Exception {

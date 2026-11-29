@@ -10,7 +10,7 @@ import javafx.scene.layout.*;
 final class FormEditor extends VBox {
   /** Combo box for palette ({@code form-palette}). */
   private final ComboBox<String> palette = combo("form-palette");
-  /** Combo box for destination ({@code form-destination}). */
+  /** Combo box for location receiving the moved or copied content ({@code form-destination}). */
   private final ComboBox<FormDocument.Slot> destination = combo("form-destination");
   /** Label used to display destination info. */
   private final Label destinationInfo = new Label();
@@ -31,12 +31,12 @@ final class FormEditor extends VBox {
   /** Label used to display details. */
   /** Label used to display message. */
   private final Label details = new Label(), message = new Label();
-  /** Submit used by form editor. */
+  /** Callback that commits an edit to the host. */
   private final Consumer<FormDocument.Edit> submit;
-  /** Form used by form editor. */
+  /** Identifier or source of the form under test. */
   private FormDocument form;
   /** Text to read or replace. */
-  /** Pending ID used by form editor. */
+  /** Identifier to select after the source change is reflected in the inspector. */
   private String text = "", pendingId = "";
   /** Whether loading applies. */
   private boolean loading;
@@ -44,9 +44,9 @@ final class FormEditor extends VBox {
   /**
    * Initializes form editor with submit.
    *
-   * @param submit submit
-   * @param selectCanvas select canvas
-   * @param bind bind
+   * @param submit callback that commits an edit to the host
+   * @param selectCanvas callback that synchronizes selection on the design surface
+   * @param bind callback or declaration used to establish a binding
    */
   FormEditor(
       Consumer<FormDocument.Edit> submit,
@@ -167,7 +167,7 @@ final class FormEditor extends VBox {
   /**
    * Lays out a labelled row in the form inspector.
    *
-   * @param nodes nodes
+   * @param nodes nodes participating in the current traversal
    * @return row to inspect or edit
    */
   private static FlowPane row(Node... nodes) {
@@ -179,7 +179,7 @@ final class FormEditor extends VBox {
    *
    * @param <T> type of value produced or consumed
    * @param id identifier used to locate the requested entry
-   * @return combo (combo box)
+   * @return the named choice control used by the form inspector
    */
   private static <T> ComboBox<T> combo(String id) {
     var c = new ComboBox<T>();
@@ -192,7 +192,7 @@ final class FormEditor extends VBox {
    *
    * @param label label shown to the user
    * @param action operation to execute on the required thread
-   * @return button result
+   * @return action control or its lookup identifier
    */
   private static Button button(String label, Runnable action) {
     var b = new Button(label);
@@ -203,7 +203,7 @@ final class FormEditor extends VBox {
   /**
    * Submits the selected form operation and reports its outcome.
    *
-   * @param change change
+   * @param change proposed edit and its associated revision
    */
   private void perform(Supplier<FormDocument.Edit> change) {
     try {
@@ -265,7 +265,7 @@ final class FormEditor extends VBox {
   /**
    * Refreshes available event-handler methods from target metadata.
    *
-   * @param names names
+   * @param names names admitted or referenced by the declaration
    */
   void eventHandlers(Optional<List<String>> names) {
     verifiedHandlers = names;

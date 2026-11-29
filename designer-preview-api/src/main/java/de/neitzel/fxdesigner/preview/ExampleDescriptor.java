@@ -8,8 +8,8 @@ package de.neitzel.fxdesigner.preview;
  * @param label label shown to the user
  * @param modelType declared model type
  * @param providerClass binary name of the class providing the preview session
- * @param viewResource view resource
- * @param componentPackage component package
+ * @param viewResource classpath name of the view's FXML resource
+ * @param componentPackage Java package used for the generated component
  */
 public record ExampleDescriptor(
     String id,
@@ -25,8 +25,8 @@ public record ExampleDescriptor(
    * @param label label shown to the user
    * @param modelType declared model type
    * @param providerClass binary name of the class providing the preview session
-   * @param viewResource view resource
-   * @param componentPackage component package
+   * @param viewResource classpath name of the view's FXML resource
+   * @param componentPackage Java package used for the generated component
    */
   public ExampleDescriptor {
     for (String s :

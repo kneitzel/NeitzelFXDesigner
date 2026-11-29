@@ -41,7 +41,7 @@ public final class SpringPreviewHostSmoke {
    * Exercises the spring preview host scenario and checks its observable results.
    *
    * @param host adapter providing document, navigation and diagnostic services
-   * @param launch launch
+   * @param launch configured build and target launch environment
    * @param file file read or updated by the operation
    * @param label label shown to the user
    * @param book contact book displayed or persisted

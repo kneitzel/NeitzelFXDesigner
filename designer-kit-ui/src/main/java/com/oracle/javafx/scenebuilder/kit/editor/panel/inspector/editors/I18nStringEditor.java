@@ -57,26 +57,51 @@ import javafx.scene.layout.Priority;
  */
 public class I18nStringEditor extends PropertyEditor {
 
+    /** FXML prefix displayed beside a resource bundle key. */
     private static final String PERCENT_STR = "%"; //NOI18N
+    /** Current text field or multiline editor containing the editable value. */
     private TextInputControl textNode = new TextField();
+    /** Container that places the resource-key prefix next to the text editor. */
     private HBox i18nHBox = null;
+    /** Commits an entered value through the inspector property adapter. */
     private EventHandler<ActionEvent> valueListener;
+    /** Action that switches between literal text and a resource key. */
     private final MenuItem i18nMenuItem = new MenuItem();
+    /** Localized action label for switching to a resource key. */
     private final String I18N_ON = I18N.getString("inspector.i18n.on");
+    /** Localized action label for returning to literal text. */
     private final String I18N_OFF = I18N.getString("inspector.i18n.off");
+    /** Action that switches between single-line and multiline editing. */
     private final MenuItem multilineMenuItem = new MenuItem();
+    /** Localized action label for selecting multiline editing. */
     private final String MULTI_LINE = I18N.getString("inspector.i18n.multiline");
+    /** Localized action label for returning to single-line editing. */
     private final String SINGLE_LINE = I18N.getString("inspector.i18n.singleline");
+    /** Whether the selected property allows a multiline editor. */
     private boolean multiLineSupported = false;
     // Specific states
+    /** Whether the input contains a resource key instead of literal text. */
     private boolean i18nMode = false;
+    /** Whether the active input control is a text area. */
     private boolean multiLineMode = false;
 
+    /**
+     * Builds the inspector for a string-valued property.
+     *
+     * @param propMeta Scene Builder metadata describing the edited property
+     * @param selectedClasses component classes represented by the current inspector selection
+     * @param multiLineSupported whether the property permits entry in a text area
+     */
     public I18nStringEditor(ValuePropertyMetadata propMeta, Set<Class<?>> selectedClasses, boolean multiLineSupported) {
         super(propMeta, selectedClasses);
         initialize(multiLineSupported);
     }
     
+    /**
+     * Wires commit handling and the menu actions for resource keys and multiline text.
+     *
+     * @param multiLineSupported whether the selected property permits the multiline action
+     */
     private void initialize(boolean multiLineSupported) {
         this.multiLineSupported = multiLineSupported;
         valueListener = event -> {
@@ -110,6 +135,7 @@ public class I18nStringEditor extends PropertyEditor {
         // Neitzel FX Designer: retain native JavaFX caret, drag and word selection.
     }
 
+    /** {@inheritDoc} */
     @Override
     public Object getValue() {
         String val = textNode.getText();
@@ -121,6 +147,7 @@ public class I18nStringEditor extends PropertyEditor {
         return val;
     }
 
+    /** {@inheritDoc} */
     @Override
     public void setValue(Object value) {
         setValueGeneric(value);
@@ -184,6 +211,7 @@ public class I18nStringEditor extends PropertyEditor {
         textNode.setPromptText(null);
     }
 
+    /** {@inheritDoc} */
     @Override
     public Node getValueEditor() {
         Node valueEditor;
@@ -196,11 +224,13 @@ public class I18nStringEditor extends PropertyEditor {
         return super.handleGenericModes(valueEditor);
     }
 
+    /** {@inheritDoc} */
     @Override
     protected void valueIsIndeterminate() {
         handleIndeterminate(textNode);
     }
 
+    /** Replaces the text field with a text area while retaining its current string. */
     protected void switchToTextArea() {
         if (textNode instanceof TextArea) {
             return;
@@ -217,6 +247,7 @@ public class I18nStringEditor extends PropertyEditor {
         textNode = textArea;
     }
 
+    /** Returns to single-line editing and removes line feeds from the displayed text. */
     protected void switchToTextField() {
         if (textNode instanceof TextField) {
             return;
@@ -234,6 +265,7 @@ public class I18nStringEditor extends PropertyEditor {
         textNode = textField;
     }
 
+    /** Adds the resource-key prefix beside the current editor control. */
     private void wrapInHBox() {
         i18nHBox = new HBox();
         i18nHBox.setAlignment(Pos.CENTER);
@@ -248,20 +280,29 @@ public class I18nStringEditor extends PropertyEditor {
         HBox.setHgrow(textNode, Priority.ALWAYS);
     }
 
+    /** Restores the standalone editor control when leaving resource-key mode. */
     private void unwrapHBox() {
         i18nHBox.getChildren().remove(textNode);
         EditorUtils.replaceNode(i18nHBox, textNode, null);
     }
 
+    /**
+     * Checks whether a string requires the multiline editor.
+     *
+     * @param str property value inspected for a line-feed character
+     * @return whether the value contains a line feed
+     */
     private static boolean containsLineFeed(String str) {
         return str.contains("\n"); //NOI18N
     }
 
+    /** {@inheritDoc} */
     @Override
     public void requestFocus() {
         EditorUtils.doNextFrame(() -> textNode.requestFocus());
     }
 
+    /** Refreshes action labels and enabled states for the current editing modes. */
     private void updateMenuItems() {
         if (i18nMode) {
             i18nMenuItem.setText(I18N_OFF);

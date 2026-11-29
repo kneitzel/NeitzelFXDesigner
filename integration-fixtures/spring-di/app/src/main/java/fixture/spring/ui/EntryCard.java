@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 
 /** Spring-created component displaying a single fixture entry. */
 public final class EntryCard extends VBox {
-  /** Service used by entry card. */
+  /** Fixture or application service used by this view. */
   private final FixtureService service;
   /** Application model exposed to the view. */
   private final ObjectProperty<Entry> model = new SimpleObjectProperty<>(this, "model");
@@ -18,7 +18,7 @@ public final class EntryCard extends VBox {
   /**
    * Initializes entry card with service.
    *
-   * @param service service
+   * @param service fixture or application service used by this view
    */
   @Inject
   public EntryCard(FixtureService service) {
@@ -29,21 +29,21 @@ public final class EntryCard extends VBox {
   /**
    * Exposes the observable model property for JavaFX bindings.
    *
-   * @return application model exposed to the view
+   * @return observable model reference used by JavaFX bindings
    */
   public ObjectProperty<Entry> modelProperty() { return model; }
 
   /**
-   * Returns current value of the model property.
+   * Returns model attached to this component.
    *
-   * @return current value of the model property
+   * @return model attached to this component
    */
   public Entry getModel() { return model.get(); }
 
   /**
    * Updates the model.
    *
-   * @param entry entry
+   * @param entry selected record within the fixture model or source index
    */
   public void setModel(Entry entry) { model.set(entry); }
 

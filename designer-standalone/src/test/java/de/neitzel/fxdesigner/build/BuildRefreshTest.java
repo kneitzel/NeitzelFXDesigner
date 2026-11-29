@@ -119,8 +119,8 @@ class BuildRefreshTest {
   /**
    * Requests the fixture build and waits for the corresponding result.
    *
-   * @param refresh refresh
-   * @param approvals approvals
+   * @param refresh build coordinator used to refresh the preview runtime
+   * @param approvals user-approved input changes allowed during this build
    * @return build or captured build identity used by the operation
    * @throws Exception if the fixture cannot be prepared or executed
    */

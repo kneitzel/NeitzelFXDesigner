@@ -33,8 +33,8 @@ public final class DocumentTabsTargetProbe {
      * Runs the supplied operation on the JavaFX application thread.
      *
      * @param <T> type of value produced or consumed
-     * @param task task
-     * @return FX result
+     * @param task work to execute on the selected thread
+     * @return value produced by the supplied operation
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static <T> T fx(Callable<T> task) throws Exception {
@@ -46,8 +46,8 @@ public final class DocumentTabsTargetProbe {
     /**
      * Waits for the observed condition within the test's deadline.
      *
-     * @param description description
-     * @param check check
+     * @param description user-facing explanation of the selected item
+     * @param check condition evaluated until it succeeds or times out
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static void await(String description, Callable<Boolean> check) throws Exception {
@@ -125,7 +125,7 @@ public final class DocumentTabsTargetProbe {
      * @param dir working directory
      * @param root root from which the search begins
      * @param id identifier used to locate the requested entry
-     * @return check details result
+     * @return text produced for probe
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static String checkDetails(Path dir, Node root, String id) throws Exception {
@@ -253,7 +253,7 @@ public final class DocumentTabsTargetProbe {
      * Checks HTML content rendered in the document preview.
      *
      * @param root root from which the search begins
-     * @param heading heading
+     * @param heading group heading selected for inspection
      * @param text text to read or replace
      * @throws Exception if the fixture cannot be prepared or executed
      */
@@ -276,7 +276,7 @@ public final class DocumentTabsTargetProbe {
      * Reads the suggestions offered by the active editor.
      *
      * @param field field addressed by the declaration
-     * @return suggestions (ordered entries)
+     * @return the suggestions offered by the active editor
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static List<?> suggestions(TextField field) throws Exception {
@@ -287,7 +287,7 @@ public final class DocumentTabsTargetProbe {
      * Collects the tag chips currently shown by the editor.
      *
      * @param root root from which the search begins
-     * @return chips (lookup table)
+     * @return the tag chips currently shown by the editor
      * @throws Exception if the fixture cannot be prepared or executed
      */
     private static Map<String, Node> chips(Node root) throws Exception {
@@ -333,7 +333,7 @@ public final class DocumentTabsTargetProbe {
      *
      * @param root root from which the search begins
      * @param text text to read or replace
-     * @return remove button (button)
+     * @return the removal action associated with the current item
      * @throws Exception if the fixture cannot be prepared or executed
      */
     static Button removeButton(Node root, String text) throws Exception {
@@ -345,7 +345,7 @@ public final class DocumentTabsTargetProbe {
      * Finds the popup shown for the selected fixture control.
      *
      * @param field field addressed by the declaration
-     * @param suggestion suggestion
+     * @param suggestion candidate tag offered by the editor
      * @param file file read or updated by the operation
      * @throws Exception if the fixture cannot be prepared or executed
      */

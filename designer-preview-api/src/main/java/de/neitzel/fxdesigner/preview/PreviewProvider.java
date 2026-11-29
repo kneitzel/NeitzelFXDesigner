@@ -16,9 +16,9 @@ public interface PreviewProvider<M, C> {
 
   /**
    * Must create a fresh Model graph and context/services; clean partial allocations if this throws.
-   * @param exampleId example ID
+   * @param exampleId identifier of the requested preview example
    * @return opened preview session
-   * @throws Exception if open cannot complete
+   * @throws Exception if the requested preview provider operation fails
    */
   PreviewSession<M, C> open(String exampleId) throws Exception;
 }

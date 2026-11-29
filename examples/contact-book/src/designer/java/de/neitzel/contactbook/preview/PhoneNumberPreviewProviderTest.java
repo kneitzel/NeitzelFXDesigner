@@ -22,8 +22,8 @@ class PhoneNumberPreviewProviderTest {
     /**
      * Verifies that each standalone phone preview has fresh model and context.
      *
-     * @param fx FX fixture used by each standalone phone preview has fresh model and context
-     * @throws Exception if each standalone phone preview has fresh model and context cannot complete
+     * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
+     * @throws Exception if the requested phone number preview provider test operation fails
      */
     @Test
     void eachStandalonePhonePreviewHasFreshModelAndContext(FxFixture fx) throws Exception {

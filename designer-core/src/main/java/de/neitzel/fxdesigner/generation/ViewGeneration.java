@@ -96,7 +96,7 @@ public final class ViewGeneration {
    * Proposes editor fields from discoverable model attributes.
    *
    * @param metadata metadata obtained without constructing application objects
-   * @return propose (ordered entries)
+   * @return matching field entries for view generation
    */
   public static List<Field> propose(BindingMetadata metadata) {
     return metadata.attributes().stream()
@@ -132,7 +132,7 @@ public final class ViewGeneration {
    *
    * @param model application model exposed to the view
    * @param controller controller associated with the view
-   * @return seed result
+   * @return text produced for view generation
    */
   public static String seed(String model, String controller) {
     return generate(model, controller, List.of());
@@ -189,7 +189,7 @@ public final class ViewGeneration {
    *
    * @param model application model exposed to the view
    * @param controller controller associated with the view
-   * @param fields fields in declaration order
+   * @param fields field declarations included in the current operation
    * @return formatted FXML source
    */
   public static String generate(String model, String controller, List<Field> fields) {

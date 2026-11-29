@@ -20,11 +20,11 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
   private final HostServices host;
   /** Location or declaration from which the value was obtained. */
   private final Path origin;
-  /** Workflow used by view generation pane. */
+  /** Coordinates builds, target discovery and preview requests for this editor. */
   private final DesignerWorkflow workflow;
   /** Text field for application model exposed to the view ({@code generate-model}). */
   /** Text field for controller associated with the view ({@code generate-controller}). */
-  /** Text field for destination ({@code generate-file}). */
+  /** Text field for location receiving the moved or copied content ({@code generate-file}). */
   /** Text field for label shown to the user ({@code generate-label}). */
   private final TextField model = text("generate-model", "Fully qualified Model"),
       controller = text("generate-controller", "Optional existing Controller"),
@@ -48,38 +48,38 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
   private final TextArea columns = new TextArea(),
       preview = new TextArea(),
       choices = new TextArea();
-  /** Layout preview used by view generation pane. */
+  /** Visual preview of the proposed generated view. */
   private final GridPane layoutPreview = new GridPane();
   /** Label used to display status. */
   private final Label status =
       new Label("Load a Model from the current successful build, choose fields, then review.");
-  /** Button for create ({@code Create reviewed View}). */
+  /** Button for callback used to create the selected resource ({@code Create reviewed View}). */
   private final Button create = new Button("Create reviewed View");
-  /** Changes used by view generation pane. */
+  /** Observed document or model changes used by the check. */
   private final AutoCloseable changes;
   /** Whether loading applies. */
   /** Whether closed applies. */
   private boolean loading, closed;
-  /** Version used by view generation pane. */
+  /** Version of the metadata or protocol being read. */
   private long version;
-  /** Reviewed used by view generation pane. */
+  /** Proposal retained for confirmation before generating source. */
   private Review reviewed;
 
   /**
    * Review for view generation pane carrying text, filename and build.
    *
    * @param text text to read or replace
-   * @param filename filename
+   * @param filename name for the generated source file
    * @param build build or captured build identity used by the operation
    * @param revision document revision against which the operation is applied
-   * @param version version
+   * @param version version of the metadata or protocol being read
    */
   private record Review(String text, String filename, String build, long revision, long version) {}
 
   /**
    * Checked review for view generation pane carrying review and metadata.
    *
-   * @param review review
+   * @param review host callback that obtains consent before writing proposed project files
    * @param metadata metadata obtained without constructing application objects
    */
   private record CheckedReview(Review review, BindingMetadata metadata) {}
@@ -88,7 +88,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
    * Creates a named text entry field with a prompt for the user.
    *
    * @param id identifier used to locate the requested entry
-   * @param prompt prompt
+   * @param prompt placeholder or question displayed to the user
    * @return text to read or replace
    */
   private static TextField text(String id, String prompt) {
@@ -103,7 +103,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
    *
    * @param name name used for lookup or display
    * @param action operation to execute on the required thread
-   * @return button result
+   * @return action control or its lookup identifier
    */
   private static Button button(String name, Runnable action) {
     var b = new Button(name);
@@ -114,7 +114,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
   /**
    * Runs the supplied operation on the JavaFX application thread.
    *
-   * @param task callback for task
+   * @param task work to execute on the selected thread
    */
   private void fx(Runnable task) {
     Platform.runLater(
@@ -146,9 +146,9 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
    * Initializes view generation pane with host and origin.
    *
    * @param host adapter providing document, navigation and diagnostic services
-   * @param launch launch
+   * @param launch configured build and target launch environment
    * @param origin location or declaration from which the value was obtained
-   * @throws Exception if <init> cannot complete
+   * @throws Exception if the supplied state cannot be initialized
    */
   public ViewGenerationPane(HostServices host, HostLaunch launch, Path origin) throws Exception {
     super(6);
@@ -266,7 +266,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
   /**
    * Captures the inputs used to review a generation request.
    *
-   * @return captured state used by this operation
+   * @return stage completed with the document revision after the host operation
    */
   private CompletionStage<DocumentSnapshot> snapshot() {
     return host.documents()
@@ -279,7 +279,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
    *
    * @param base base location or type for the resolution
    * @param xml FXML source to inspect or edit
-   * @return proposed (document snapshot)
+   * @return candidate value to validate before committing it
    */
   private static DocumentSnapshot proposed(DocumentSnapshot base, String xml) {
     return new DocumentSnapshot(base.document(), base.revision(), xml, true, true);
@@ -383,7 +383,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
   /**
    * Moves a selected field within the proposed order.
    *
-   * @param delta delta
+   * @param delta relative change from the current position
    */
   private void move(int delta) {
     int from = fields.getSelectionModel().getSelectedIndex(), to = from + delta;
@@ -513,7 +513,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
   /**
    * Derives the filename for the generated view.
    *
-   * @return filename result
+   * @return name for the generated source file
    */
   private String filename() {
     String name = destination.getText().trim();

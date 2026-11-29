@@ -4,14 +4,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Phone country representation carrying iso code, name and calling code.
+ * Supported country, its calling code and the rules for a canonical national number.
  *
- * @param isoCode iso code
+ * @param isoCode ISO country code used for lookup
  * @param name name used for lookup or display
- * @param callingCode calling code
- * @param flag flag
- * @param minNationalDigits min national digits
- * @param maxNationalDigits max national digits
+ * @param callingCode international dialing prefix without the national number
+ * @param flag flag displayed beside the country name
+ * @param minNationalDigits smallest valid number of national subscriber digits
+ * @param maxNationalDigits largest valid number of national subscriber digits
  * @param trunkPrefix whether trunk prefix applies
  */
 public record PhoneCountry(String isoCode, String name, String callingCode, String flag,
@@ -50,7 +50,7 @@ public record PhoneCountry(String isoCode, String name, String callingCode, Stri
     /**
      * Looks up a supported country by its ISO identifier.
      *
-     * @param isoCode iso code
+     * @param isoCode ISO country code used for lookup
      * @return matching phone country, when available
      */
     public static Optional<PhoneCountry> byIsoCode(String isoCode) {
@@ -60,7 +60,7 @@ public record PhoneCountry(String isoCode, String name, String callingCode, Stri
     /**
      * Looks up a supported country by its international calling code.
      *
-     * @param callingCode calling code
+     * @param callingCode international dialing prefix without the national number
      * @return matching phone country, when available
      */
     public static Optional<PhoneCountry> byCallingCode(String callingCode) {
@@ -70,7 +70,7 @@ public record PhoneCountry(String isoCode, String name, String callingCode, Stri
     /**
      * Checks whether the national number follows this country's canonical format.
      *
-     * @param nationalNumber national number
+     * @param nationalNumber national portion without the international dialing prefix
      * @return whether the supports canonical national number condition holds
      */
     public boolean supportsCanonicalNationalNumber(String nationalNumber) {

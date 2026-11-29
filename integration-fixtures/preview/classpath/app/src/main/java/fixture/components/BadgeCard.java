@@ -15,7 +15,7 @@ public class BadgeCard extends javafx.scene.layout.VBox {
   /**
    * Exposes the observable model property for JavaFX bindings.
    *
-   * @return application model exposed to the view
+   * @return observable model reference used by JavaFX bindings
    */
   public javafx.beans.property.ObjectProperty<Object> modelProperty() {
     return model;
@@ -24,7 +24,7 @@ public class BadgeCard extends javafx.scene.layout.VBox {
   /**
    * Supplies the computed caption exposed by the fixture.
    *
-   * @return caption result
+   * @return the computed caption exposed by the fixture
    */
   public String caption() {
     throw new AssertionError("Metadata must not invoke Component method");

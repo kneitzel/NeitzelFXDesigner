@@ -50,7 +50,7 @@ public class Person {
 
   /** Name used for lookup or display. */
   private String name = "Ada";
-  /** Home used by person. */
+  /** Local installation or fixture-model home address. */
   private Address home = new Address();
 
   /** Creates an empty person for editing or deserialization. */
@@ -79,9 +79,9 @@ public class Person {
   }
 
   /**
-   * Returns home.
+   * Returns local installation or fixture-model home address.
    *
-   * @return home
+   * @return local installation or fixture-model home address
    */
   public Address getHome() {
     return home;
@@ -90,7 +90,7 @@ public class Person {
   /**
    * Updates the home.
    *
-   * @param home home
+   * @param home local installation or fixture-model home address
    */
   public void setHome(Address home) {
     this.home = home;

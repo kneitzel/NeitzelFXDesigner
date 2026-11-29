@@ -36,8 +36,8 @@ public final class DiagnosticAnnotator implements Annotator {
   /**
    * Fix for diagnostic annotator carrying store, publication and fix.
    *
-   * @param store store
-   * @param publication publication
+   * @param store storage service retaining the captured state
+   * @param publication diagnostics published for one document revision
    * @param fix quick fix
    */
   private record Fix(

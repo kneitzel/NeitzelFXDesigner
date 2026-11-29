@@ -3,16 +3,16 @@ package fixture.components;
 /** Application-side fixture component loaded in the target preview process. */
 @jakarta.inject.Singleton
 public class Card extends javafx.scene.layout.VBox implements de.neitzel.fx.view.HasViewModel {
-  /** Greeting used by card. */
+  /** Fixture bean supplying the greeting shown in the view. */
   public final Greeting greeting;
   /** Application model exposed to the view. */
   private final javafx.beans.property.ObjectProperty<Object> model =
       new javafx.beans.property.SimpleObjectProperty<>();
-  /** Caption label used by card. */
+  /** Label displaying the bound component caption. */
   @javafx.fxml.FXML private javafx.scene.control.Label captionLabel;
   /** Street name as entered in the address editor. */
   @javafx.fxml.FXML private javafx.scene.control.TextField street;
-  /** Received used by card. */
+  /** Messages or values observed by the test receiver. */
   public de.neitzel.fx.view.ViewModel received;
   /** Whether injected applies. */
   public boolean injected;
@@ -20,7 +20,7 @@ public class Card extends javafx.scene.layout.VBox implements de.neitzel.fx.view
   /**
    * Initializes card with greeting.
    *
-   * @param greeting greeting
+   * @param greeting fixture bean supplying the greeting shown in the view
    */
   public Card(Greeting greeting) {
     this.greeting = greeting;
@@ -55,16 +55,16 @@ public class Card extends javafx.scene.layout.VBox implements de.neitzel.fx.view
   /**
    * Exposes the observable model property for JavaFX bindings.
    *
-   * @return application model exposed to the view
+   * @return observable model reference used by JavaFX bindings
    */
   public javafx.beans.property.ObjectProperty<Object> modelProperty() {
     return model;
   }
 
   /**
-   * Returns current value of the model property.
+   * Returns model attached to this component.
    *
-   * @return current value of the model property
+   * @return model attached to this component
    */
   public Object getModel() {
     return model.get();
@@ -82,7 +82,7 @@ public class Card extends javafx.scene.layout.VBox implements de.neitzel.fx.view
   /**
    * Updates the view model.
    *
-   * @param vm view model
+   * @param vm view model resolved for the fixture component
    */
   public void setViewModel(de.neitzel.fx.view.ViewModel vm) {
     received = vm;

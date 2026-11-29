@@ -14,7 +14,7 @@ final class XmlSource {
    * @param end exclusive UTF-16 source offset
    * @param valueStart first character in the attribute value
    * @param valueEnd position following the attribute value
-   * @param quote quote
+   * @param quote delimiter enclosing the XML attribute value
    */
   record Attribute(int start, int end, int valueStart, int valueEnd, char quote) {}
 
@@ -23,8 +23,8 @@ final class XmlSource {
    *
    * @param start inclusive UTF-16 source offset
    * @param insert source offset for insertion
-   * @param openEnd open end
-   * @param closeStart close start
+   * @param openEnd source offset following the opening tag
+   * @param closeStart source offset at the start of the closing tag
    * @param end exclusive UTF-16 source offset
    * @param selfClosing whether self closing applies
    * @param attributes declared attributes available for inspection
@@ -147,7 +147,7 @@ final class XmlSource {
    * Escapes text for insertion into XML.
    *
    * @param value value supplied to the operation
-   * @param quote quote
+   * @param quote delimiter enclosing the XML attribute value
    * @return formatted text
    */
   static String escape(String value, char quote) {
@@ -164,7 +164,7 @@ final class XmlSource {
    * Applies lexical replacements to the original source text.
    *
    * @param edits ordered source replacements for one host undo command
-   * @return resulting text
+   * @return callback that commits an accepted change
    */
   String apply(List<Replacement> edits) {
     var sorted = new ArrayList<>(edits);

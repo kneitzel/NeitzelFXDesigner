@@ -21,7 +21,7 @@ class ProtocolTest {
   /**
    * Creates the worker greeting used by the handshake checks.
    *
-   * @return hello result
+   * @return worker greeting containing its identity, versions and capabilities
    */
   private Hello hello() {
     return new Hello(
@@ -50,7 +50,7 @@ class ProtocolTest {
   /**
    * Creates a render request with the fixture's session identity.
    *
-   * @param s protocol session used by render
+   * @param s instance of {@code ProtocolSession} used for render
    * @return resulting packet
    * @throws Exception if the fixture cannot be prepared or executed
    */

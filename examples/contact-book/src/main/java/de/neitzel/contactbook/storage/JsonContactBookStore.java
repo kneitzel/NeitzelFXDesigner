@@ -15,9 +15,9 @@ public final class JsonContactBookStore implements ContactBookBackend {
 
     /** File read or updated by the operation. */
     private final Path file;
-    /** Codec used by JSON contact book store. */
+    /** Converts between stored contact records and the editable model. */
     private final ContactBookJsonCodec codec = new ContactBookJsonCodec();
-    /** File mover used by JSON contact book store. */
+    /** Operation publishing a completed file at its final path. */
     private final AtomicFileMover fileMover;
 
     /**
@@ -34,7 +34,7 @@ public final class JsonContactBookStore implements ContactBookBackend {
      * Initializes JSON contact book store with file and file mover.
      *
      * @param file file read or updated by the operation
-     * @param fileMover file mover
+     * @param fileMover operation publishing a completed file at its final path
      */
     JsonContactBookStore(Path file, AtomicFileMover fileMover) {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath();

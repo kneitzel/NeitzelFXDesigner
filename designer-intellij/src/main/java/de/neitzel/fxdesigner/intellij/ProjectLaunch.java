@@ -29,10 +29,10 @@ final class ProjectLaunch {
    *
    * @param project project owning the resources
    * @param file IntelliJ virtual file backing the editor
-   * @param choice choice
-   * @param review review
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @param review host callback that obtains consent before writing proposed project files
    * @return loaded host launch
-   * @throws Exception if load cannot complete
+   * @throws Exception if the requested project launch operation fails
    */
   static HostLaunch load(Project project, VirtualFile file, ProjectSetup.Choice choice,
       ConfigurationDraft.Review review) throws Exception {
@@ -53,11 +53,11 @@ final class ProjectLaunch {
    *
    * @param project project owning the resources
    * @param document source document involved in the operation
-   * @param explicit explicit
-   * @param defaults defaults
-   * @param choice choice
+   * @param explicit value selected explicitly in the launch configuration
+   * @param defaults local setup values offered when no explicit mapping exists
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @return loaded host launch
-   * @throws Exception if load cannot complete
+   * @throws Exception if the requested project launch operation fails
    */
   static HostLaunch load(
       Path project, Path document, String explicit, ProjectSetup.Defaults defaults, ProjectSetup.Choice choice)
@@ -70,12 +70,12 @@ final class ProjectLaunch {
    *
    * @param project project owning the resources
    * @param document source document involved in the operation
-   * @param explicit explicit
-   * @param defaults defaults
-   * @param choice choice
-   * @param review review
+   * @param explicit value selected explicitly in the launch configuration
+   * @param defaults local setup values offered when no explicit mapping exists
+   * @param choice host callback that asks the user to resolve an ambiguous project setup choice
+   * @param review host callback that obtains consent before writing proposed project files
    * @return loaded host launch
-   * @throws Exception if load cannot complete
+   * @throws Exception if the requested project launch operation fails
    */
   static HostLaunch load(
       Path project, Path document, String explicit, ProjectSetup.Defaults defaults, ProjectSetup.Choice choice,
@@ -103,7 +103,7 @@ final class ProjectLaunch {
    *
    * @param project project owning the resources
    * @param directory filesystem directory used by this operation
-   * @return application root (filesystem path)
+   * @return the application project root associated with the opened file
    */
   private static Path applicationRoot(Path project, Path directory) {
     for (Path candidate = directory; candidate != null && candidate.startsWith(project); candidate = candidate.getParent()) {
@@ -116,8 +116,8 @@ final class ProjectLaunch {
   /**
    * Resolves the local Java installation for an IDE runtime.
    *
-   * @param sdk sdk
-   * @return home (filesystem path)
+   * @param sdk IDE or project SDK selected for the runtime lookup
+   * @return local installation or fixture-model home address
    */
   private static Path home(Sdk sdk) {
     return sdk == null || sdk.getHomePath() == null ? null : Path.of(sdk.getHomePath());
@@ -126,7 +126,7 @@ final class ProjectLaunch {
   /**
    * Locates the worker JARs bundled outside the plugin host classpath.
    *
-   * @return directory containing the three preview worker JARs
+   * @return directory containing the worker tools for this host
    */
   private static Path toolsDirectory() {
     var plugin = PluginManagerCore.getPlugin(PluginId.getId("de.neitzel.fxdesigner"));
