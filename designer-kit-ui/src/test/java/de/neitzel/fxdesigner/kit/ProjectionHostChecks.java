@@ -58,10 +58,10 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Obtains the source text used for the current verification.
+   * Locates the editable FXML source area in the running designer.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @return input source for the operation
+   * @return live source editor displayed by the host
    */
   private static TextArea source(DesignerPane pane) {
     return (TextArea) pane.lookup("#fxml-source");
@@ -99,9 +99,9 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Assigns the supplied value to the fixture control or declaration.
+   * Replaces the current host document using its authoritative revision.
    *
-   * @param document source document involved in the operation
+   * @param document authoritative host session for the fixture FXML
    * @param text text to read or replace
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -242,7 +242,7 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Component properties shown for a standard control} and {@code Component properties missing}.
+   * Verifies that selecting a component exposes its properties, then expands the inspector.
    *
    * @param pane running designer pane containing the controls to exercise
    * @param id identifier used to locate the requested entry
@@ -275,10 +275,10 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Native resize handles missing} and {@code Resize must preserve real Component declaration}.
+   * Drags the native resize handle and verifies that only the selected component's dimensions change in source.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
+   * @param document authoritative host session for the fixture FXML
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static void resizeCorner(DesignerPane pane, DocumentSession document) throws Exception {
@@ -394,11 +394,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Finds the input used to configure a direct binding.
+   * Enters a value in the named direct-binding text field.
    *
    * @param pane running designer pane containing the controls to exercise
    * @param field field addressed by the declaration
-   * @param value value supplied to the operation
+   * @param value text to enter in the specified inspector field
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void directField(DesignerPane pane, String field, String value) throws Exception {
@@ -479,11 +479,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Existing Converter changed} and {@code Validation altered source}.
+   * Checks target converter discovery, preview diagnostics, and source preservation when editing the converter.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void converterEdits(DesignerPane pane, DocumentSession document, String full)
@@ -565,11 +565,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Create binding failed} and {@code Binding save changed source}.
+   * Creates, edits and removes a direct binding through the inspector and verifies saved FXML and history.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void directBindingEdits(DesignerPane pane, DocumentSession document, String full)
@@ -706,11 +706,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Finds the field used to configure a computed binding.
+   * Enters a value in the named computed-binding text field.
    *
    * @param pane running designer pane containing the controls to exercise
    * @param field field addressed by the declaration
-   * @param value value supplied to the operation
+   * @param value text to enter in the specified inspector field
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void computedField(DesignerPane pane, String field, String value)
@@ -744,11 +744,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Computed method type comparison failed} and {@code Method choice changed source before Apply}.
+   * Checks method discovery and authors a computed binding against the fixture model.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void computedBindingEdits(DesignerPane pane, DocumentSession document, String full)
@@ -891,11 +891,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Finds the repeat-binding input used by the test.
+   * Enters a value in the named repeat-binding text field.
    *
    * @param pane running designer pane containing the controls to exercise
    * @param name name used for lookup or display
-   * @param value value supplied to the operation
+   * @param value text to enter in the specified inspector field
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void repeatField(DesignerPane pane, String name, String value) throws Exception {
@@ -931,7 +931,7 @@ public final class ProjectionHostChecks {
    * Verifies repeat changes through document undo and redo.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
+   * @param document authoritative host session for the fixture FXML
    * @param before state before the source edit
    * @param after state expected after the source edit
    * @throws Exception if the fixture cannot be prepared or executed
@@ -987,11 +987,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Diagnostic did not locate authoritative binding declaration} and {@code Diagnostic navigation mutated source}.
+   * Checks navigation from binding diagnostics into the authoritative document.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void diagnosticsEdits(DesignerPane pane, DocumentSession document, String full)
@@ -1053,11 +1053,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Highlighting changed caret}.
+   * Checks that diagnostic highlighting preserves the caret and reviewed fixes edit the intended source.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   @SuppressWarnings("unchecked")
@@ -1192,11 +1192,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Copy mutated source} and {@code Subtree/binding IDs not copied together}.
+   * Copies and edits FXML subtrees with their bindings, checking identifiers, source and history.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void structureEdits(DesignerPane pane, DocumentSession document, String full)
@@ -1364,11 +1364,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Finds the field used to configure a table declaration.
+   * Enters a value in the named table inspector field.
    *
    * @param pane running designer pane containing the controls to exercise
    * @param field field addressed by the declaration
-   * @param value value supplied to the operation
+   * @param value text to enter in the specified inspector field
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void tableField(DesignerPane pane, String field, String value) throws Exception {
@@ -1396,11 +1396,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Declared Row alignment missing} and {@code Compatible Row absent}.
+   * Verifies target row and attribute choices, unsaved row overlays, and preview rejection for an invalid column.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void tableDiscovery(DesignerPane pane, DocumentSession document, String full)
@@ -1516,11 +1516,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Table form changed source before Apply} and {@code Table invalid draft not saved}.
+   * Creates and edits table declarations, verifying preview diagnostics, saved drafts and exact undo/redo.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void tableEdits(DesignerPane pane, DocumentSession document, String full)
@@ -1648,11 +1648,11 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Repeat fixture pane missing} and {@code Repeat form changed source before Apply}.
+   * Creates, edits and removes repeat declarations, then checks history, save and target validation.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
-   * @param full qualified type name used to resolve the declaration
+   * @param document authoritative host session for the fixture FXML
+   * @param full complete fixture FXML used as the reference text for source-preserving edits
    * @throws Exception if the fixture cannot be prepared or executed
    */
   private static void repeatBindingEdits(DesignerPane pane, DocumentSession document, String full)
@@ -1875,10 +1875,10 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Computed inventory missing} and {@code ViewModel discovery altered FXML}.
+   * Checks discovery and editing against the view-model fixture without changing unrelated FXML.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
+   * @param document authoritative host session for the fixture FXML
    * @param original original file or source before the proposed edit
    * @throws Exception if the fixture cannot be prepared or executed
    */
@@ -1978,7 +1978,7 @@ public final class ProjectionHostChecks {
    * Force a host revision to arrive after validation starts, with identical final text.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
+   * @param document authoritative host session for the fixture FXML
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static void renderRevisionRace(DesignerPane pane, DocumentSession document)
@@ -2071,7 +2071,7 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Reviewed creation unavailable}.
+   * Reviews the current generation choices and waits until creation of the reviewed view is available.
    *
    * @param pane running designer pane containing the controls to exercise
    * @throws Exception if the fixture cannot be prepared or executed
@@ -2089,10 +2089,10 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Generator did not use shared generated metadata} and {@code Unconfigured nested field allowed creation}.
+   * Exercises metadata-backed generation, validation of field choices and reviewed view creation.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
+   * @param document authoritative host session for the fixture FXML
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static void generation(DesignerPane pane, DocumentSession document) throws Exception {
@@ -2374,10 +2374,10 @@ public final class ProjectionHostChecks {
   }
 
   /**
-   * Checks {@code Fixture must add nested Component} and {@code Unaffected source selection lost}.
+   * Exercises native selection, binding editors, source history, diagnostics and target previews against shared host documents.
    *
    * @param pane running designer pane containing the controls to exercise
-   * @param document source document involved in the operation
+   * @param document authoritative host session for the fixture FXML
    * @throws Exception if the fixture cannot be prepared or executed
    */
   public static void run(DesignerPane pane, DocumentSession document) throws Exception {
