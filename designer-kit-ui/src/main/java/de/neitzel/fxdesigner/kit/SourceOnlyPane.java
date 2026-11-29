@@ -112,7 +112,7 @@ public final class SourceOnlyPane extends BorderPane implements AutoCloseable {
   /**
    * Refreshes the source editor from the current document snapshot.
    *
-   * @param result result of the preceding operation
+   * @param result host operation whose completed snapshot updates the source and saved-state indicator
    */
   private void update(CompletionStage<DocumentSnapshot> result) {
     result.whenComplete(

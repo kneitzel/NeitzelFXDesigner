@@ -68,7 +68,7 @@ public final class TextSelectionChecks {
    * Executes the text selection scenario against the prepared fixture.
    *
    * @param t text input whose selection is being exercised
-   * @param result result of the preceding operation
+   * @param result report buffer receiving one pass or failure line per click and selection gesture
    */
   public static void run(TextInputControl t, StringBuilder result) {
     t.requestFocus();

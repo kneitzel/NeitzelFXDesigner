@@ -191,8 +191,8 @@ public final class ContextCatalog {
    *
    * @param dir working directory
    * @param modules modules participating in the selected reactor
-   * @param visited visited in the selected set
-   * @param result result of the preceding operation
+   * @param visited canonical module directories already visited during dependency traversal
+   * @param result set receiving canonical source roots from this module and its transitive reactor dependencies
    */
   private static void collect(
       Path dir, Map<Path, MavenModule> modules, Set<Path> visited, Set<Path> result) {

@@ -17,14 +17,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class IntellijDiagnostics
     implements HostServices.Diagnostics, ProblemsProvider, AutoCloseable {
-  /** Project owning the resources. */
-  @Getter(onMethod_ = @Override)
+  /** IntelliJ project that owns this Problems provider. */
+  @Getter
   private final Project project;
-  /** Destination for the operation's output. */
+  /** Host diagnostics sink receiving the same evidence as the IntelliJ Problems collector. */
   private final HostServices.Diagnostics output;
-  /** Owned retained for IntelliJ diagnostics. */
+  /** Currently published problems per producer, accessed on the IntelliJ event dispatch thread. */
   private final Map<String, List<Problem>> owned = new HashMap<>(); // EDT only
-  /** Whether closed applies. */
+  /** Set when the editor releases this provider and further updates must be ignored. */
   private volatile boolean closed;
 
   /** {@inheritDoc} */

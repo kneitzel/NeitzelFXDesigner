@@ -194,9 +194,9 @@ public final class ProtocolSession implements AutoCloseable {
   /**
    * False means stale/unrelated/mismatched; such results must not mutate the UI.
    *
-   * @param result result of the preceding operation
+   * @param result worker response to correlate with a pending request and operation
    * @param now instant
-   * @return whether the accept condition holds
+   * @return true when the response matches an unexpired request and consumes it
    */
   public synchronized boolean accept(Packet result, Instant now) {
     ready();

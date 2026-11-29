@@ -716,11 +716,11 @@ final class ReferenceDocument {
   }
 
   /**
-   * Reads type imports used to interpret source declarations.
+   * Merges missing, unambiguous type imports into the pasted FXML.
    *
-   * @param from source from which the operation takes its input
-   * @param result result of the preceding operation
-   * @return type imports used to interpret source declarations
+   * @param from document containing the copied subtree and its imports
+   * @param result destination FXML text after pasting the subtree and before merging its imports
+   * @return pasted FXML with the necessary import processing instructions
    */
   private String imports(ReferenceDocument from, String result) {
     var ours = imports(xml.document);
