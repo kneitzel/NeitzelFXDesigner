@@ -15,22 +15,49 @@ import org.w3c.dom.*;
 /** Generated-first, non-initializing discovery with shared compiled-signature fallback. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BindingDiscovery {
+  /** FX identifier {@code http://javafx.com/fxml/1}. */
   private static final String FX = "http://javafx.com/fxml/1";
+  /** Class loader for the relevant runtime. */
   private final ClassLoader loader;
+  /** Problems available for display or navigation. */
   private final List<String> diagnostics = new ArrayList<>();
+  /** Whether incomplete model applies. */
   private boolean incompleteModel;
+  /** Bean cache retained for binding discovery. */
   private final Map<Class<?>, List<PropertyDescriptor>> beanCache = new HashMap<>();
+  /** Generated elements retained for binding discovery. */
   private final Map<String, String> generatedElements = new HashMap<>();
+  /** Object responsible for the associated state. */
   private ControllerMetadata owner;
+  /** Selection problems retained for binding discovery. */
   private final List<Problem> selectionProblems = new ArrayList<>();
+  /** Read only sources retained for binding discovery. */
   private final Set<String> readOnlySources = new HashSet<>();
+  /** Candidate paths to resolve. */
   private final Map<String, Class<?>> paths = new TreeMap<>();
+  /** Declared attributes available for inspection. */
   private final List<Attribute> attributes = new ArrayList<>();
 
+  /** List elements retained for binding discovery. */
   private final Map<String, Class<?>> listElements = new HashMap<>();
 
+  /**
+   * Target type for binding discovery carrying type, writable and list element.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @param writable whether a value can be written through the declared property
+   * @param listElement list element
+   */
   private record TargetType(Class<?> type, boolean writable, Class<?> listElement) {}
 
+  /**
+   * Determines whether both declared collection element types are known.
+   *
+   * @param path location or property path to resolve
+   * @param target destination of the operation
+   * @param direction direction in which the binding propagates values
+   * @return whether the known list pair condition holds
+   */
   private boolean knownListPair(String path, TargetType target, String direction) {
     return direction.equals("view")
         && listElements.containsKey(path)
@@ -39,6 +66,13 @@ public final class BindingDiscovery {
         && target.type().isAssignableFrom(paths.get(path));
   }
 
+  /**
+   * Identifies declared collection element types that cannot be assigned.
+   *
+   * @param source input source for the operation
+   * @param target destination of the operation
+   * @return whether the disjoint collection types condition holds
+   */
   private static boolean disjointCollectionTypes(Class<?> source, Class<?> target) {
     if (source == null || target == null || source == Object.class || target == Object.class)
       return false;
@@ -50,11 +84,25 @@ public final class BindingDiscovery {
         && !target.isAssignableFrom(source);
   }
 
+  /** Action handlers retained for binding discovery. */
   private final Set<String> actionHandlers = new HashSet<>();
+  /** Control types retained for binding discovery. */
   private final Map<String, Class<?>> controlTypes = new HashMap<>();
+  /** Repeats used by binding discovery. */
   private RepeatDiscovery repeats;
+  /** Target types retained for binding discovery. */
   private final Map<String, TargetType> targetTypes = new HashMap<>();
 
+  /**
+   * Inspects model and controller signatures for binding candidates and problems.
+   *
+   * @param fxml view resource supplied to the loader
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param loader class loader for the relevant runtime
+   * @return observed binding metadata
+   * @throws Exception if inspect cannot complete
+   */
   public static BindingMetadata inspect(
       String fxml, String path, String direction, ClassLoader loader) throws Exception {
     if (!Set.of("view", "model", "both").contains(direction))
@@ -62,6 +110,18 @@ public final class BindingDiscovery {
     return inspect(fxml, path, direction, "", "", loader);
   }
 
+  /**
+   * Inspects model and controller signatures for binding candidates and problems.
+   *
+   * @param fxml view resource supplied to the loader
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param control control referenced by the declaration
+   * @param property property addressed on the selected object
+   * @param loader class loader for the relevant runtime
+   * @return observed binding metadata
+   * @throws Exception if inspect cannot complete
+   */
   public static BindingMetadata inspect(
       String fxml,
       String path,
@@ -75,6 +135,19 @@ public final class BindingDiscovery {
     return inspect(fxml, path, direction, control, property, "", loader);
   }
 
+  /**
+   * Inspects model and controller signatures for binding candidates and problems.
+   *
+   * @param fxml view resource supplied to the loader
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param control control referenced by the declaration
+   * @param property property addressed on the selected object
+   * @param resource resource name or location to resolve
+   * @param loader class loader for the relevant runtime
+   * @return observed binding metadata
+   * @throws Exception if inspect cannot complete
+   */
   public static BindingMetadata inspect(
       String fxml,
       String path,
@@ -89,6 +162,13 @@ public final class BindingDiscovery {
     return new BindingDiscovery(loader).inspect(fxml, path, direction, control, property, resource);
   }
 
+  /**
+   * Parses the supplied FXML for non-constructing discovery.
+   *
+   * @param xml FXML source to inspect or edit
+   * @return parsed document
+   * @throws Exception if parse cannot complete
+   */
   static Document parse(String xml) throws Exception {
     if (xml.length() > 512 * 1024) throw new IOException("FXML metadata input exceeds limit");
     var f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
@@ -101,6 +181,12 @@ public final class BindingDiscovery {
     return f.newDocumentBuilder().parse(new org.xml.sax.InputSource(new StringReader(xml)));
   }
 
+  /**
+   * Resolves the selected model for signature discovery.
+   *
+   * @param doc document
+   * @return application model exposed to the view
+   */
   static String model(Document doc) {
     String model = "";
     for (Node n = doc.getFirstChild(); n != null; n = n.getNextSibling())
@@ -113,10 +199,24 @@ public final class BindingDiscovery {
     return model;
   }
 
+  /**
+   * Resolves an application class through the supplied target class loader.
+   *
+   * @param name name used for lookup or display
+   * @return loaded declared Java type
+   * @throws ClassNotFoundException if the target type cannot be resolved
+   */
   private Class<?> load(String name) throws ClassNotFoundException {
     return Class.forName(name, false, loader);
   }
 
+  /**
+   * Reads bean property descriptors without constructing a model instance.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @return beans (ordered entries)
+   * @throws Exception if beans cannot complete
+   */
   private List<PropertyDescriptor> beans(Class<?> type) throws Exception {
     if (beanCache.containsKey(type)) return beanCache.get(type);
     var result = modelBeans(type);
@@ -124,6 +224,13 @@ public final class BindingDiscovery {
     return result;
   }
 
+  /**
+   * Collects model-side bean descriptors for the selected type.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @return model beans (ordered entries)
+   * @throws Exception if model beans cannot complete
+   */
   private List<PropertyDescriptor> modelBeans(Class<?> type) throws Exception {
     if (type == Object.class || type.isInterface()) return List.of();
     // Custom BeanInfo is executable and may change runtime semantics. Never override it silently.
@@ -203,6 +310,12 @@ public final class BindingDiscovery {
     }
   }
 
+  /**
+   * Recognizes a simple type eligible for binding discovery.
+   *
+   * @param c declared Java type used by simple
+   * @return whether the simple condition holds
+   */
   private static boolean simple(Class<?> c) {
     return c.isPrimitive()
         || c.isEnum()
@@ -217,6 +330,12 @@ public final class BindingDiscovery {
         || c.getPackageName().startsWith("java.time");
   }
 
+  /**
+   * Resolves the item type of a declared collection.
+   *
+   * @param t type used by element
+   * @return element being inspected
+   */
   private static String element(Type t) {
     if (t instanceof ParameterizedType p && p.getActualTypeArguments().length == 1) {
       Type a = p.getActualTypeArguments()[0];
@@ -229,6 +348,15 @@ public final class BindingDiscovery {
     return "";
   }
 
+  /**
+   * Collects writable and readable attributes of the declared model.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @param prefix prefix used when constructing or resolving names
+   * @param ancestors ancestors in the selected set
+   * @param depth depth
+   * @throws Exception if attributes cannot complete
+   */
   private void attributes(Class<?> type, String prefix, Set<Class<?>> ancestors, int depth)
       throws Exception {
     if (depth > 4 || ancestors.contains(type)) {
@@ -273,6 +401,18 @@ public final class BindingDiscovery {
     attributes.add(new Attribute(prefix + "latestMessage", String.class.getName(), "BUILTIN", ""));
   }
 
+  /**
+   * Inspects model and controller signatures for binding candidates and problems.
+   *
+   * @param xml FXML source to inspect or edit
+   * @param selected entry or state selected by the caller
+   * @param direction direction in which the binding propagates values
+   * @param selectedControl selected control
+   * @param selectedProperty selected property
+   * @param resource resource name or location to resolve
+   * @return observed binding metadata
+   * @throws Exception if inspect cannot complete
+   */
   private BindingMetadata inspect(
       String xml,
       String selected,
@@ -487,6 +627,11 @@ public final class BindingDiscovery {
         owner.actionEventHandlers());
   }
 
+  /**
+   * Collects command paths available to an FXML binding.
+   *
+   * @return command paths (ordered entries)
+   */
   private List<String> commandPaths() {
     if (owner.viewModel == null) return List.of();
     return Arrays.stream(owner.viewModel.getMethods())
@@ -503,12 +648,27 @@ public final class BindingDiscovery {
         .toList();
   }
 
+  /**
+   * Determines whether the selected target accepts a command.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @return whether the command target condition holds
+   */
   private static boolean commandTarget(Class<?> type) {
     return type != null
         && (javafx.scene.control.ButtonBase.class.isAssignableFrom(type)
             || javafx.scene.control.MenuItem.class.isAssignableFrom(type));
   }
 
+  /**
+   * Determines which model or controller owns the selected attribute.
+   *
+   * @param doc document
+   * @param imports imports in declaration order
+   * @param resource resource name or location to resolve
+   * @param model application model exposed to the view
+   * @throws Exception if select owner cannot complete
+   */
   private void selectOwner(Document doc, List<String> imports, String resource, Class<?> model)
       throws Exception {
     Element root = doc.getDocumentElement();
@@ -547,6 +707,12 @@ public final class BindingDiscovery {
     owner = new ControllerMetadata(controller, unresolved, model);
   }
 
+  /**
+   * Collects exposed properties that are absent from the primary discovery pass.
+   *
+   * @param vm declared Java type
+   * @throws Exception if additional properties cannot complete
+   */
   private void additionalProperties(Class<?> vm) throws Exception {
     for (Method m : vm.getMethods()) {
       if (m.getParameterCount() != 0
@@ -581,11 +747,24 @@ public final class BindingDiscovery {
     }
   }
 
+  /**
+   * Determines whether a binding direction can use direct assignment.
+   *
+   * @param path location or property path to resolve
+   * @return whether the bypasses converter condition holds
+   */
   private boolean bypassesConverter(String path) {
     return attributes.stream()
         .anyMatch(a -> a.path().equals(path) && Set.of("COMPLEX", "COLLECTION").contains(a.kind()));
   }
 
+  /**
+   * Determines the value type exposed by the declared property.
+   *
+   * @param declaration declaration
+   * @param name name used for lookup or display
+   * @return property value result
+   */
   private static String propertyValue(Element declaration, String name) {
     if (declaration.hasAttribute(name)) return declaration.getAttribute(name);
     for (Node n = declaration.getFirstChild(); n != null; n = n.getNextSibling())
@@ -594,6 +773,17 @@ public final class BindingDiscovery {
     return "";
   }
 
+  /**
+   * Checks binding declarations against the discovered target signatures.
+   *
+   * @param doc document
+   * @param imports imports in declaration order
+   * @param ids distinct entries
+   * @param converters converters
+   * @param commands commands in declaration order
+   * @return validate (ordered entries)
+   * @throws Exception if validate cannot complete
+   */
   private List<Problem> validate(
       Document doc,
       List<String> imports,
@@ -787,6 +977,14 @@ public final class BindingDiscovery {
     return problems;
   }
 
+  /**
+   * Recognizes a declaration belonging to the target FX library.
+   *
+   * @param e XML element used by library
+   * @param simple simple
+   * @param imports imports in declaration order
+   * @return whether the library condition holds
+   */
   private boolean library(Element e, String simple, List<String> imports) {
     String name = "de.neitzel.fx.view." + simple;
     if (e.getTagName().equals(name)) return true;
@@ -798,12 +996,26 @@ public final class BindingDiscovery {
     }
   }
 
+  /**
+   * Checks whether the declaration refers to a known source object.
+   *
+   * @param e XML element used by defined
+   * @return whether the defined condition holds
+   */
   private static boolean defined(Element e) {
     for (Node n = e; n instanceof Element a; n = n.getParentNode())
       if (FX.equals(a.getNamespaceURI()) && a.getLocalName().equals("define")) return true;
     return false;
   }
 
+  /**
+   * Resolves the application type referenced by a declaration.
+   *
+   * @param e XML element used by resolve
+   * @param imports imports in declaration order
+   * @return resolved declared Java type
+   * @throws Exception if resolve cannot complete
+   */
   private Class<?> resolve(Element e, List<String> imports) throws Exception {
     String tag = e.getTagName();
     if (FX.equals(e.getNamespaceURI()) && e.getLocalName().equals("root"))
@@ -821,6 +1033,13 @@ public final class BindingDiscovery {
     return candidates.iterator().next();
   }
 
+  /**
+   * Resolves the declared Java type exposed by the property.
+   *
+   * @param control control referenced by the declaration
+   * @param name name used for lookup or display
+   * @return value type (declared Java type)
+   */
   private static Class<?> valueType(Class<?> control, String name) {
     String suffix = Character.toUpperCase(name.charAt(0)) + name.substring(1);
     for (String prefix : List.of("get", "is"))
@@ -833,6 +1052,12 @@ public final class BindingDiscovery {
     return null;
   }
 
+  /**
+   * Resolves a primitive type to its boxed class for assignment checks.
+   *
+   * @param c declared Java type used by box
+   * @return box (declared Java type)
+   */
   static Class<?> box(Class<?> c) {
     if (!c.isPrimitive()) return c;
     return Map.<Class<?>, Class<?>>of(

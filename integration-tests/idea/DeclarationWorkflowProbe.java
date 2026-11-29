@@ -13,8 +13,15 @@ import org.w3c.dom.Element;
 
 /** Shared actions for editing declarations and opening the resulting Archiver preview. */
 abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
+  /** Project owning the resources. */
   Project project;
 
+  /**
+   * Opens the requested fixture view or preview session.
+   *
+   * @param name name used for lookup or display
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void open(String name) throws Exception {
     var path =
         Path.of(project.getBasePath(), "src/main/resources/de/neitzel/archiver/ui", name + ".fxml");
@@ -24,6 +31,12 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
       throw new AssertionError(name);
   }
 
+  /**
+   * Requests the fixture build and waits for the corresponding result.
+   *
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void build(String id) throws Exception {
     click(pane, "Form preview");
     click(pane, "Build and Refresh");
@@ -35,6 +48,13 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
                         .getItems().stream().anyMatch(item -> item.toString().contains(id))));
   }
 
+  /**
+   * Opens the live target preview for the selected example.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param attempt attempt
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void interactive(String id, String attempt) throws Exception {
     choose("preview-example", id);
     await(
@@ -58,6 +78,13 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
     click(pane, "Stop preview");
   }
 
+  /**
+   * Reopens the saved document to verify persisted behavior.
+   *
+   * @param form form
+   * @param saved saved
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void reopen(String form, String saved) throws Exception {
     click(pane, "Save");
     await(() -> Files.readString(Path.of(file.getPath())).contains(saved));
@@ -70,6 +97,12 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
     if (!source().contains(saved)) throw new AssertionError("Reopened " + form);
   }
 
+  /**
+   * Opens the inspector required for the operation.
+   *
+   * @param expanded whether expanded applies
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void inspector(boolean expanded) throws Exception {
     fx(
         () -> {
@@ -94,6 +127,13 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
         });
   }
 
+  /**
+   * Selects the requested entry in the live control.
+   *
+   * @param name name used for lookup or display
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void select(String name, String id) throws Exception {
     fx(
         () -> {
@@ -115,6 +155,13 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
         });
   }
 
+  /**
+   * Selects the requested value in an inspector choice control.
+   *
+   * @param name name used for lookup or display
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void combo(String name, String text) throws Exception {
     fx(
         () -> {
@@ -124,6 +171,13 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
         });
   }
 
+  /**
+   * Applies the requested edit and observes the resulting state.
+   *
+   * @param button button
+   * @param expected expected value for the check
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void edit(String button, String expected) throws Exception {
     String before = source();
     click(pane, button);
@@ -143,6 +197,13 @@ abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
     step(button + " · " + expected);
   }
 
+  /**
+   * Enters the setting and applies its change to the source.
+   *
+   * @param field field addressed by the declaration
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void applySetting(String field, String value) throws Exception {
     combo("declaration-property", field);
     fx(

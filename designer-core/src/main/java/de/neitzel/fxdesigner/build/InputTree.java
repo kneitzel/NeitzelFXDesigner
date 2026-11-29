@@ -8,9 +8,17 @@ import java.util.*;
 
 /** Conservative reactor input closure, excluding mutable build/cache and editor metadata. */
 final class InputTree {
+  /** Ignored retained for input tree. */
   private static final Set<String> IGNORED =
       Set.of(".git", ".idea", ".gradle", ".neitzel-fx-designer");
 
+  /**
+   * Tests whether a path belongs to the captured build input closure.
+   *
+   * @param root root from which the search begins
+   * @param relative path to relative
+   * @return whether the included condition holds
+   */
   static boolean included(Path root, Path relative) {
     Path parent = root;
     for (Path part : relative) {
@@ -23,6 +31,13 @@ final class InputTree {
     return true;
   }
 
+  /**
+   * Computes a content digest for an input file.
+   *
+   * @param file file read or updated by the operation
+   * @return hash result
+   * @throws IOException if reading or writing the required data fails
+   */
   static String hash(Path file) throws IOException {
     try {
       var digest = MessageDigest.getInstance("SHA-256");
@@ -36,11 +51,25 @@ final class InputTree {
     }
   }
 
+  /**
+   * Records the identity and contents needed to detect a changed build input.
+   *
+   * @param file file read or updated by the operation
+   * @return signature result
+   * @throws IOException if reading or writing the required data fails
+   */
   static String signature(Path file) throws IOException {
     var a = Files.readAttributes(file, BasicFileAttributes.class);
     return hash(file) + ":" + a.size() + ":" + a.lastModifiedTime() + ":" + a.fileKey();
   }
 
+  /**
+   * Walks eligible source inputs while excluding generated and private build directories.
+   *
+   * @param root root from which the search begins
+   * @return scan (lookup table)
+   * @throws IOException if reading or writing the required data fails
+   */
   static Map<String, String> scan(Path root) throws IOException {
     var files = new TreeMap<String, String>();
     Files.walkFileTree(
@@ -76,6 +105,14 @@ final class InputTree {
     return Map.copyOf(files);
   }
 
+  /**
+   * Copies eligible inputs into the build's private source tree.
+   *
+   * @param root root from which the search begins
+   * @param destination path to destination
+   * @param inputs inputs
+   * @throws IOException if reading or writing the required data fails
+   */
   static void copy(Path root, Path destination, Map<String, String> inputs) throws IOException {
     for (String name : inputs.keySet()) {
       Path source = root.resolve(name), target = destination.resolve(name);
@@ -86,6 +123,12 @@ final class InputTree {
     }
   }
 
+  /**
+   * Removes an isolated input tree after its owner finishes.
+   *
+   * @param root root from which the search begins
+   * @throws IOException if reading or writing the required data fails
+   */
   static void delete(Path root) throws IOException {
     if (!Files.exists(root)) return;
     try (var paths = Files.walk(root)) {

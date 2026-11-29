@@ -6,11 +6,14 @@ import de.neitzel.fxdesigner.preview.PreviewSession;
 import fixture.spring.app.SpringBookContext;
 import fixture.spring.model.Entry;
 
+/** Supplies sample preview sessions for the card component. */
 public final class CardExamples implements PreviewProvider<Entry, ViewDependencies> {
 
+  /** {@inheritDoc} */
   @Override
   public Class<Entry> modelType() { return Entry.class; }
 
+  /** {@inheritDoc} */
   @Override
   public PreviewSession<Entry, ViewDependencies> open(String id) {
     var model = new Entry("Preview entry");

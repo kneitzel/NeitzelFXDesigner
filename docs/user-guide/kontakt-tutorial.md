@@ -12,10 +12,10 @@ Die überprüfte Ausgangskombination für dieses Beispiel ist:
 | --- | --- |
 | JDK für Build und App | JDK 25 |
 | Maven | 3.9.11 oder neuer |
-| JavaFX der Anwendung | 27.0.1 |
+| JavaFX der Anwendung | 27.0.1.1 |
 | NeitzelLib FX | `1.0.6`, aus der Gitea Maven-Registry |
 | IntelliJ-Plugin | NeitzelFXDesigner `0.1.2-SNAPSHOT`, lokal gebaut |
-| IntelliJ-Host | SDK `263.7307.200` auf macOS; JavaFX/Scene Builder Kit 26 im Host |
+| IntelliJ-Host | SDK `263.7307.200` auf macOS; JavaFX 27.0.1.1 und Scene Builder Kit 26 im Host |
 
 Die JDK-/JavaFX-Version der Anwendung ist unabhängig vom JavaFX-Toolkit des IntelliJ-Prozesses. Anwendungs- und Vorschau-Code läuft im Zielprozess. Die Kombination wurde mit dem aufgeführten IntelliJ SDK auf macOS geprüft. Die zugehörigen Quellstände und Artefaktgrenzen stehen in der [NeitzelLib-Baseline](../runtime/neitzellib-baseline.md).
 

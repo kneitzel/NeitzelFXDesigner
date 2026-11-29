@@ -17,9 +17,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+/** Verifies contact book preview provider behavior. */
 @FxTest
 class ContactBookPreviewProviderTest {
 
+    /**
+     * Verifies that every preview starts with fresh contact models.
+     *
+     * @param fx FX fixture used by every preview starts with fresh contact models
+     * @throws Exception if every preview starts with fresh contact models cannot complete
+     */
     @Test
     void everyPreviewStartsWithFreshContactModels(FxFixture fx) throws Exception {
         ContactBookPreviewProvider provider = new ContactBookPreviewProvider();
@@ -56,6 +63,14 @@ class ContactBookPreviewProviderTest {
         restarted.close();
     }
 
+    /**
+     * Loads the contact-book preview with the selected example context.
+     *
+     * @param fx FX fixture used by load
+     * @param session session associated with this operation
+     * @return loaded loaded view
+     * @throws Exception if load cannot complete
+     */
     private static LoadedView load(FxFixture fx,
                                    PreviewSession<ContactBook, ApplicationContext> session) throws Exception {
         LoadedView view = fx.load(ContactBookController.class.getResource("ContactBook.fxml"),
@@ -67,6 +82,13 @@ class ContactBookPreviewProviderTest {
         return view;
     }
 
+    /**
+     * Checks whether the loaded contact view exposes its name editor.
+     *
+     * @param fx FX fixture used by has name field
+     * @param view view being displayed or edited
+     * @return whether name field is present
+     */
     private static boolean hasNameField(FxFixture fx, LoadedView view) {
         try {
             return fx.call(() -> view.getRoot().lookup("#nameField") instanceof TextField);

@@ -8,6 +8,13 @@ import org.w3c.dom.Element;
 
 /** Conservative, lexical fixes; no inference about application semantics. */
 final class DiagnosticActions {
+  /**
+   * Indexes bindings in the current lexical FXML scope.
+   *
+   * @param source input source for the operation
+   * @param xml FXML source to inspect or edit
+   * @return local bindings (ordered entries)
+   */
   static List<Diagnostic> localBindings(DocumentSnapshot source, BindingDocument xml) {
     var out = new ArrayList<Diagnostic>();
     var occupied = new HashSet<String>();
@@ -60,6 +67,18 @@ final class DiagnosticActions {
     return out;
   }
 
+  /**
+   * Locates the source declaration at the diagnostic's position.
+   *
+   * @param source input source for the operation
+   * @param xml FXML source to inspect or edit
+   * @param index zero-based position in the selection
+   * @param operation requested protocol operation
+   * @param severity diagnostic importance shown by the host
+   * @param message message delivered to the caller
+   * @param allowRemoval whether allow removal applies
+   * @return at (diagnostic)
+   */
   static Diagnostic at(
       DocumentSnapshot source,
       BindingDocument xml,
@@ -91,6 +110,13 @@ final class DiagnosticActions {
         fixes);
   }
 
+  /**
+   * Finds the binding declaration referenced by the diagnostic.
+   *
+   * @param xml FXML source to inspect or edit
+   * @param e XML element used by binding
+   * @return whether the binding condition holds
+   */
   private static boolean binding(BindingDocument xml, Element e) {
     // Only declarations in the root BindingList are eligible, including its elements wrapper.
     if (!(xml.named(e, "DirectBinding")
@@ -107,6 +133,12 @@ final class DiagnosticActions {
         && define.getParentNode() == xml.document.getDocumentElement();
   }
 
+  /**
+   * Selects direct child elements in the parsed declaration.
+   *
+   * @param e XML element used by children
+   * @return whether the children condition holds
+   */
   private static boolean children(Element e) {
     for (var n = e.getFirstChild(); n != null; n = n.getNextSibling())
       if (n instanceof Element) return true;

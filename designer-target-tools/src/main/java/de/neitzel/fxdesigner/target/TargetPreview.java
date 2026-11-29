@@ -13,20 +13,41 @@ import javafx.scene.paint.Color;
 
 /** A worker owns one preview session and its managed Views. */
 public final class TargetPreview implements AutoCloseable {
+  /** Consumed used by target preview. */
   private static final AtomicBoolean CONSUMED = new AtomicBoolean();
+  /** Session associated with this operation. */
   private PreviewSession<?, ?> session;
+  /** View being displayed or edited. */
   private LoadedView view;
+  /** Models used by target preview. */
   private final ViewModelContext models = new ViewModelContext();
+  /** Scene graph containing the control. */
   private Scene scene;
+  /** Occurrences used by target preview. */
   private final Occurrences occurrences = new Occurrences();
+  /** Interactive used by target preview. */
   private javafx.stage.Stage interactive;
 
+  /**
+   * Window geometry for target preview carrying x, y and width.
+   *
+   * @param x horizontal coordinate
+   * @param y vertical coordinate
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   * @param opacity opacity
+   */
   private record WindowGeometry(double x, double y, double width, double height, double opacity) {}
 
+  /** Before web snapshot used by target preview. */
   private WindowGeometry beforeWebSnapshot;
+  /** Whether closed applies. */
   private boolean closed;
+  /** Ready used by target preview. */
   private final CompletableFuture<TargetPreview> ready = new CompletableFuture<>();
+  /** Cleanup used by target preview. */
   private final CompletableFuture<Void> cleanup = new CompletableFuture<>();
+  /** Timer used by target preview. */
   private final ScheduledExecutorService timer =
       Executors.newSingleThreadScheduledExecutor(
           r -> {
@@ -35,6 +56,14 @@ public final class TargetPreview implements AutoCloseable {
             return t;
           });
 
+  /**
+   * Starts an isolated preview session for the requested example.
+   *
+   * @param descriptor descriptor
+   * @param loader class loader for the relevant runtime
+   * @param timeout timeout
+   * @return opened target preview
+   */
   public static TargetPreview open(
       ExampleDescriptor descriptor, ClassLoader loader, Duration timeout) {
     if (timeout.isNegative() || timeout.isZero() || timeout.compareTo(Duration.ofMinutes(5)) > 0)
@@ -62,21 +91,39 @@ public final class TargetPreview implements AutoCloseable {
     return preview;
   }
 
+  /**
+   * Returns ready.
+   *
+   * @return ready
+   */
   public CompletionStage<TargetPreview> ready() {
     return ready;
   }
 
+  /**
+   * Returns cleanup.
+   *
+   * @return cleanup
+   */
   public CompletionStage<Void> cleanup() {
     return cleanup;
   }
 
-  /** Target-thread access for interactive preview and the adapter tests, never sent over IPC. */
+  /** Target-thread access for interactive preview and the adapter tests, never sent over IPC.
+   * @return loaded view result
+   */
   public LoadedView loadedView() {
     fx();
     if (closed || view == null) throw new IllegalStateException("Preview not loaded");
     return view;
   }
 
+  /**
+   * Loads the application view into the target preview session.
+   *
+   * @param d example descriptor used by load
+   * @param loader class loader for the relevant runtime
+   */
   private void load(ExampleDescriptor d, ClassLoader loader) {
     fx();
     if (closed) return;
@@ -174,11 +221,23 @@ public final class TargetPreview implements AutoCloseable {
     }
   }
 
+  /**
+   * Identifies module access denied to the loader.
+   *
+   * @param name name used for lookup or display
+   * @return whether the closed module package condition holds
+   */
   private static boolean closedModulePackage(String name) {
     return ModuleLayer.boot().modules().stream()
         .anyMatch(module -> module.getPackages().contains(name) && !module.isOpen(name));
   }
 
+  /**
+   * Identifies a failed application lookup by the FX runtime.
+   *
+   * @param error cause or diagnostic describing the failure
+   * @return whether the failed neitzel lookup condition holds
+   */
   private static boolean failedNeitzelLookup(Throwable error) {
     for (Throwable cause = error; cause != null; cause = cause.getCause()) {
       for (var frame : cause.getStackTrace()) {
@@ -190,6 +249,13 @@ public final class TargetPreview implements AutoCloseable {
     return false;
   }
 
+  /**
+   * Examines exception causes for inaccessible target module members.
+   *
+   * @param descriptor descriptor
+   * @param cause cause
+   * @return scan access (preview failure)
+   */
   private static PreviewFailure scanAccess(ExampleDescriptor descriptor, Throwable cause) {
     return failure(
         PreviewFailure.Code.MODULE_ACCESS,
@@ -197,10 +263,24 @@ public final class TargetPreview implements AutoCloseable {
         cause);
   }
 
+  /**
+   * Builds a structured target failure that can cross the process boundary.
+   *
+   * @param code code
+   * @param text text to read or replace
+   * @param e original failure used by failure
+   * @return failure reported by the operation
+   */
   private static PreviewFailure failure(PreviewFailure.Code code, String text, Throwable e) {
     return new PreviewFailure(code, text, e);
   }
 
+  /**
+   * Maps a target failure to the diagnostic category sent to the host.
+   *
+   * @param e original failure used by classify
+   * @return classify (preview failure)
+   */
   private static PreviewFailure classify(Throwable e) {
     if (e instanceof PreviewFailure f) return f;
     for (Throwable t = e; t != null; t = t.getCause()) {
@@ -217,6 +297,12 @@ public final class TargetPreview implements AutoCloseable {
     return failure(PreviewFailure.Code.LOAD, "NeitzelLib View load failed", e);
   }
 
+  /**
+   * Measures the target-owned layout for the host preview.
+   *
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   */
   private void layout(int width, int height) {
     view.getRoot().resize(width, height);
     view.getRoot().applyCss();
@@ -227,19 +313,50 @@ public final class TargetPreview implements AutoCloseable {
     throw new IllegalStateException("Target layout did not converge after 8 passes");
   }
 
-  /** Raw, row-major, straight-alpha RGBA8 matching the wire contract. Must run on FX. */
+  /**
+   * Raw, row-major, straight-alpha RGBA8 matching the wire contract. Must run on FX.
+   *
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   * @return resulting byte
+   */
   public byte[] render(int width, int height) {
     return renderNode("", width, height);
   }
 
+  /**
+   * Renders a target-owned node to the pixel payload consumed by the host.
+   *
+   * @param nodeId node ID
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   * @return render node (byte)
+   */
   public byte[] renderNode(String nodeId, int width, int height) {
     return snapshotNode(nodeId, width, height, false).toCompletableFuture().join();
   }
 
+  /**
+   * Captures a rendered preview frame for the worker protocol.
+   *
+   * @param nodeId node ID
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   * @return frame (completion stage)
+   */
   CompletionStage<byte[]> frame(String nodeId, int width, int height) {
     return snapshotNode(nodeId, width, height, true);
   }
 
+  /**
+   * Captures a JavaFX node on the target toolkit thread.
+   *
+   * @param nodeId node ID
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   * @param waitForWeb whether wait for web applies
+   * @return snapshot node (completion stage)
+   */
   private CompletionStage<byte[]> snapshotNode(
       String nodeId, int width, int height, boolean waitForWeb) {
     fx();
@@ -313,6 +430,10 @@ public final class TargetPreview implements AutoCloseable {
   /**
    * WebKit updates its render queue on a stage pulse, before scene layout. Give it a pulse at the
    * new layout size before reading the next snapshot.
+   * @param node node being inspected or manipulated
+   * @param parameters parameters
+   * @param image image
+   * @return web frame (completion stage)
    */
   private CompletionStage<byte[]> webFrame(
       Node node, SnapshotParameters parameters, WritableImage image) {
@@ -347,6 +468,12 @@ public final class TargetPreview implements AutoCloseable {
     return result;
   }
 
+  /**
+   * Encodes the target image in the host's preview pixel format.
+   *
+   * @param image image
+   * @return captured image data from the preview
+   */
   private static byte[] pixels(javafx.scene.image.Image image) {
     int width = (int) image.getWidth(), height = (int) image.getHeight();
     byte[] bytes = new byte[width * height * 4];
@@ -362,6 +489,14 @@ public final class TargetPreview implements AutoCloseable {
     return bytes;
   }
 
+  /**
+   * Reads layout bounds for the requested preview occurrence.
+   *
+   * @param key lookup key
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   * @return measure (layout metrics)
+   */
   public de.neitzel.fxdesigner.protocol.LayoutMetrics measure(String key, int width, int height) {
     fx();
     var node = occurrences.resolve(view.getRoot(), key);
@@ -380,11 +515,22 @@ public final class TargetPreview implements AutoCloseable {
         node.getContentBias() == null ? "NONE" : node.getContentBias().name());
   }
 
+  /**
+   * Collects the node occurrences visible in the target preview.
+   *
+   * @return occurrences (lookup table)
+   */
   public java.util.Map<String, String> occurrences() {
     fx();
     return occurrences.catalog(view.getRoot());
   }
 
+  /**
+   * Displays the live target scene in its own preview window.
+   *
+   * @param title title shown to the user
+   * @param onClosed callback for on closed
+   */
   public void showInteractive(String title, Runnable onClosed) {
     fx();
     if (beforeWebSnapshot != null) {
@@ -405,11 +551,17 @@ public final class TargetPreview implements AutoCloseable {
     interactive.toFront();
   }
 
+  /** Rejects callers outside the worker JavaFX thread. */
   private static void fx() {
     if (!Platform.isFxApplicationThread())
       throw new IllegalStateException("Must run on target FX thread");
   }
 
+  /**
+   * Reports target failure on the JavaFX thread.
+   *
+   * @param failure failure reported by the operation
+   */
   private void failOnFx(PreviewFailure failure) {
     if (!Platform.isFxApplicationThread()) {
       Platform.runLater(() -> failOnFx(failure));
@@ -420,6 +572,11 @@ public final class TargetPreview implements AutoCloseable {
     ready.completeExceptionally(failure);
   }
 
+  /**
+   * Closes the target scene and its resources on the JavaFX thread.
+   *
+   * @param failure failure reported by the operation
+   */
   private void closeOnFx(Throwable failure) {
     fx();
     if (closed) return;
@@ -446,10 +603,12 @@ public final class TargetPreview implements AutoCloseable {
     }
   }
 
+  /** Cancels the current preview operation and releases its target-side state. */
   public void cancel() {
     failOnFx(failure(PreviewFailure.Code.CANCELLED, "Preview cancelled", null));
   }
 
+  /** {@inheritDoc} */
   @Override
   public void close() {
     if (Platform.isFxApplicationThread()) {

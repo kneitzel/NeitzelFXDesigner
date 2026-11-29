@@ -15,6 +15,14 @@ import javafx.stage.*;
 
 /** External probe for the actual library example, never shipped in a host or application. */
 public final class FxExampleProbe {
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return FX result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static <T> T fx(Callable<T> action) throws Exception {
     var answer = new CompletableFuture<T>();
     Platform.runLater(
@@ -28,6 +36,12 @@ public final class FxExampleProbe {
     return answer.get(20, TimeUnit.SECONDS);
   }
 
+  /**
+   * Waits for the observed condition within the test's deadline.
+   *
+   * @param condition required condition
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static void await(Callable<Boolean> condition) throws Exception {
     long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(150);
     while (System.nanoTime() < end) {
@@ -37,10 +51,22 @@ public final class FxExampleProbe {
     throw new AssertionError("fx-example condition timed out");
   }
 
+  /**
+   * Fails the check when its condition is false.
+   *
+   * @param condition required condition
+   * @param message message delivered to the caller
+   */
   static void check(boolean condition, String message) {
     if (!condition) throw new AssertionError(message);
   }
 
+  /**
+   * Checks {@code Wrong declared Model} and {@code Generated metadata not used}.
+   *
+   * @param arg arg
+   * @param ignored ignored
+   */
   public static void premain(String arg, Instrumentation ignored) {
     Thread.ofPlatform()
         .daemon()

@@ -19,21 +19,33 @@ import javax.tools.*;
   "designer.viewModelDefaults"
 })
 public final class ModelMetadataProcessor extends AbstractProcessor {
+  /** Emitted retained for model metadata processor. */
   private final Set<String> emitted = new HashSet<>();
+  /** Metadata obtained without constructing application objects. */
   private final Map<String, ModelMetadata> metadata = new TreeMap<>();
+  /** Model types retained for model metadata processor. */
   private final Map<String, TypeElement> modelTypes = new TreeMap<>();
+  /** Whether delayed applies. */
   private boolean delayed;
+  /** Whether generated applies. */
   private boolean generated;
 
+  /**
+   * Checks the declared type used for a candidate attribute.
+   *
+   * @return whether the typed condition holds
+   */
   private boolean typed() {
     return "true".equals(processingEnv.getOptions().get("designer.viewModels"));
   }
 
+  /** {@inheritDoc} */
   @Override
   public SourceVersion getSupportedSourceVersion() {
     return SourceVersion.latestSupported();
   }
 
+  /** {@inheritDoc} */
   @Override
   public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment round) {
     if (round.processingOver()) return false;
@@ -103,6 +115,12 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
     return false;
   }
 
+  /**
+   * Computes the JVM binary name of a discovered type.
+   *
+   * @param type declared type or category
+   * @return binary result
+   */
   private String binary(TypeMirror type) {
     var types = processingEnv.getTypeUtils();
     type = types.erasure(type);
@@ -126,11 +144,24 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
         : type.toString();
   }
 
+  /**
+   * Converts a compiler type mirror into a portable model signature.
+   *
+   * @param owner object responsible for the associated state
+   * @param method method referenced by the declaration
+   * @return signature (executable type)
+   */
   private ExecutableType signature(TypeElement owner, ExecutableElement method) {
     return (ExecutableType)
         processingEnv.getTypeUtils().asMemberOf((DeclaredType) owner.asType(), method);
   }
 
+  /**
+   * Detects collection-valued attribute signatures.
+   *
+   * @param type declared type or category
+   * @return whether the collection condition holds
+   */
   private boolean collection(TypeMirror type) {
     var types = processingEnv.getTypeUtils();
     return types.isAssignable(
@@ -139,6 +170,12 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
             processingEnv.getElementUtils().getTypeElement("java.util.Collection").asType()));
   }
 
+  /**
+   * Determines the declared element type of the collection.
+   *
+   * @param type declared type or category
+   * @return element being inspected
+   */
   private String element(TypeMirror type) {
     if (!(type instanceof DeclaredType d) || d.getTypeArguments().size() != 1) return "";
     TypeMirror value = d.getTypeArguments().getFirst();
@@ -149,6 +186,13 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
         : "";
   }
 
+  /**
+   * Writes one model-signature resource into compiler output.
+   *
+   * @param owner object responsible for the associated state
+   * @param depth depth
+   * @throws Exception if emit cannot complete
+   */
   private void emit(TypeElement owner, int depth) throws Exception {
     String name = processingEnv.getElementUtils().getBinaryName(owner).toString();
     Element source = owner;

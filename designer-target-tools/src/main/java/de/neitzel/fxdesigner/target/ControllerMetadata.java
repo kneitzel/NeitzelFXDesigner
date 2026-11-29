@@ -9,12 +9,24 @@ import java.util.*;
  * Controller/ViewModel signatures only; no constructor, accessor or application method is invoked.
  */
 final class ControllerMetadata {
+  /** Controller associated with the view. */
   final Class<?> controller;
+  /** View model supplying observable attributes and commands. */
   final Class<?> viewModel;
+  /** Whether unknown controller applies. */
   final boolean unknownController;
+  /** Validation problems found during discovery. */
   final List<Problem> problems = new ArrayList<>();
+  /** Whether dynamic properties applies. */
   boolean dynamicProperties;
 
+  /**
+   * Initializes controller metadata with controller and unknown controller.
+   *
+   * @param controller controller associated with the view
+   * @param unknownController whether unknown controller applies
+   * @param model application model exposed to the view
+   */
   ControllerMetadata(Class<?> controller, boolean unknownController, Class<?> model) {
     this.controller = controller;
     this.unknownController = unknownController;
@@ -96,10 +108,24 @@ final class ControllerMetadata {
       }
   }
 
+  /**
+   * Builds a structured discovery problem for the affected declaration.
+   *
+   * @param severity diagnostic importance shown by the host
+   * @param message message delivered to the caller
+   * @return problem result
+   */
   private static Problem problem(String severity, String message) {
     return new Problem("", "", severity, message);
   }
 
+  /**
+   * Determines whether a controller member is accessible for invocation.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @param publicMember whether public member applies
+   * @return whether the accessible condition holds
+   */
   static boolean accessible(Class<?> type, boolean publicMember) {
     Module source = type.getModule(), runtime = ViewModel.class.getModule();
     return source.isOpen(type.getPackageName(), runtime)
@@ -108,6 +134,12 @@ final class ControllerMetadata {
             && source.isExported(type.getPackageName(), runtime));
   }
 
+  /**
+   * Identifies base Object methods to exclude from controller action candidates.
+   *
+   * @param name name used for lookup or display
+   * @return whether the object method condition holds
+   */
   static boolean objectMethod(String name) {
     try {
       Object.class.getMethod(name);
@@ -117,7 +149,9 @@ final class ControllerMetadata {
     }
   }
 
-  /** FXMLLoader gives an event-taking overload precedence over a parameterless handler. */
+  /** FXMLLoader gives an event-taking overload precedence over a parameterless handler.
+   * @return matching ordered entries, when available
+   */
   Optional<List<String>> actionEventHandlers() {
     if (unknownController && controller == null) return Optional.empty();
     var names = new TreeSet<String>();
@@ -161,6 +195,12 @@ final class ControllerMetadata {
     return Optional.of(List.copyOf(names));
   }
 
+  /**
+   * Collects the relevant controller methods without invoking them.
+   *
+   * @param target destination of the operation
+   * @return methods (ordered entries)
+   */
   List<Computed> methods(Class<?> target) {
     if (controller == null) return List.of();
     var result = new TreeMap<String, Computed>();
@@ -200,6 +240,12 @@ final class ControllerMetadata {
     return List.copyOf(result.values());
   }
 
+  /**
+   * Explains why a controller method cannot serve as an action handler.
+   *
+   * @param m method used by method error
+   * @return method error result
+   */
   private String methodError(Method m) {
     if (!Modifier.isPublic(m.getDeclaringClass().getModifiers())
         || !accessible(m.getDeclaringClass(), true))
@@ -209,6 +255,15 @@ final class ControllerMetadata {
     return null;
   }
 
+  /**
+   * Checks controller and view-model declarations against callable signatures.
+   *
+   * @param control control referenced by the declaration
+   * @param property property addressed on the selected object
+   * @param value value supplied to the operation
+   * @param target destination of the operation
+   * @return validate (problem)
+   */
   Problem validate(String control, String property, String value, Class<?> target) {
     String severity = "ERROR", message;
     if (controller == null) {

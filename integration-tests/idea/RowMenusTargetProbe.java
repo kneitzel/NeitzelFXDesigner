@@ -11,14 +11,26 @@ import javafx.scene.control.*;
 import javafx.scene.input.ContextMenuEvent;
 import javafx.stage.Window;
 
+/** Observes row menus target in the running IntelliJ host. */
 public final class RowMenusTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param dir working directory
+   */
   public static void premain(String dir) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Check.run(Path.of(dir)));
   }
 
+  /** Fixture check used to exercise row menus target probe. */
   private static final class Check {
+    /**
+     * Executes the row menus scenario against the prepared fixture.
+     *
+     * @param dir working directory
+     */
     static void run(Path dir) {
       try {
         var stage = previewStage();
@@ -58,6 +70,13 @@ public final class RowMenusTargetProbe {
       }
     }
 
+    /**
+     * Locates the named entry in the displayed menu or control.
+     *
+     * @param menu menu
+     * @param label label shown to the user
+     * @return item selected in the current hierarchy
+     */
     static MenuItem item(ContextMenu menu, String label) {
       return menu.getItems().stream()
           .filter(i -> label.equals(i.getText()))
@@ -68,6 +87,14 @@ public final class RowMenusTargetProbe {
                       label + " in " + menu.getItems().stream().map(MenuItem::getText).toList()));
     }
 
+    /**
+     * Checks {@code Right-click outside selection} and {@code Old action still owns row}.
+     *
+     * @param root root from which the search begins
+     * @param edited whether edited applies
+     * @return folder result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static String folder(Parent root, boolean edited) throws Exception {
       var grid = root.lookup("#grid");
       var feedback = (Label) root.lookup("#example-folder-result");
@@ -110,6 +137,13 @@ public final class RowMenusTargetProbe {
           + " selected keys.";
     }
 
+    /**
+     * Finds the popup shown for the selected fixture control.
+     *
+     * @param table table
+     * @param index zero-based position in the selection
+     * @return popup (context menu)
+     */
     static ContextMenu popup(TableView<?> table, int index) {
       table.applyCss();
       table.layout();
@@ -135,6 +169,12 @@ public final class RowMenusTargetProbe {
           .orElseThrow();
     }
 
+    /**
+     * Checks {@code Initial trash} and {@code Busy file open}.
+     *
+     * @param root root from which the search begins
+     * @return trash result
+     */
     static String trash(Parent root) {
       var items = (TableView<?>) root.lookup("#trash-items");
       var files = (TableView<?>) root.lookup("#trash-files");
@@ -197,6 +237,13 @@ public final class RowMenusTargetProbe {
           + " entries/3 files → 1/2 → 0/0).";
     }
 
+    /**
+     * Finds the control for the requested group heading.
+     *
+     * @param grid grid
+     * @param name name used for lookup or display
+     * @return heading (button)
+     */
     static Button heading(Node grid, String name) {
       return grid.lookupAll(".group-heading").stream()
           .map(Button.class::cast)
@@ -205,11 +252,26 @@ public final class RowMenusTargetProbe {
           .orElseThrow(() -> new AssertionError("Heading " + name));
     }
 
+    /**
+     * Checks whether the grid displays the requested text.
+     *
+     * @param grid grid
+     * @param name name used for lookup or display
+     * @return whether the displays condition holds
+     */
     static boolean displays(Node grid, String name) {
       return grid.lookupAll(".label").stream()
           .anyMatch(n -> n instanceof Label l && name.equals(l.getText()));
     }
 
+    /**
+     * Toggles a group heading and checks the visibility of its rows.
+     *
+     * @param grid grid
+     * @param group group that owns the item
+     * @param inside inside in declaration order
+     * @param outside outside
+     */
     static void fold(Node grid, String group, List<String> inside, String outside) {
       var button = heading(grid, group);
       require(inside.stream().allMatch(s -> displays(grid, s)), group + " initially expanded");
@@ -223,6 +285,14 @@ public final class RowMenusTargetProbe {
           "Expand " + group);
     }
 
+    /**
+     * Exercises the grouping state of the live grid.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return groups result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static String groups(Parent root, Path dir) throws Exception {
       var grid = fx(() -> root.lookup("#grid"));
       await("Four distinct folders", () -> grid.lookupAll(".group-heading").size() == 4);

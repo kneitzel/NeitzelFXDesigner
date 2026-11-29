@@ -8,7 +8,14 @@ import java.nio.file.attribute.PosixFilePermissions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies source watch behavior. */
 class SourceWatchTest {
+  /**
+   * Verifies that registering build inputs never traverses snapshot contents.
+   *
+   * @param project project owning the resources
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void registeringBuildInputsNeverTraversesSnapshotContents(@TempDir Path project)
       throws Exception {

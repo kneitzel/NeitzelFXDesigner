@@ -14,33 +14,63 @@ import lombok.RequiredArgsConstructor;
  * UI threads.
  */
 public final class FileDocuments implements HostServices.Documents, AutoCloseable {
+  /** Executor used by file documents. */
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(Thread.ofVirtual().factory());
+  /** Changes retained for file documents. */
   private final java.util.concurrent.CopyOnWriteArrayList<java.util.function.Consumer<URI>>
       changes = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+  /** Saves retained for file documents. */
   private final java.util.List<java.util.function.Consumer<URI>> saves =
       new java.util.concurrent.CopyOnWriteArrayList<>();
 
+  /**
+   * Registers a callback for host document saves.
+   *
+   * @param listener callback notified when the observed state changes
+   * @return on save (auto closeable)
+   */
   public AutoCloseable onSave(java.util.function.Consumer<URI> listener) {
     saves.add(listener);
     return () -> saves.remove(listener);
   }
 
+  /**
+   * Registers a callback for source changes.
+   *
+   * @param listener callback notified when the observed state changes
+   * @return on change (auto closeable)
+   */
   public AutoCloseable onChange(java.util.function.Consumer<URI> listener) {
     changes.add(listener);
     return () -> changes.remove(listener);
   }
 
+  /** Source documents involved in the operation. */
   private final Map<Path, State> documents = new HashMap<>();
 
+  /** State for file documents. */
   private static final class State {
+    /** File read or updated by the operation. */
     Path file;
+    /** Text to read or replace. */
+    /** Saved used by state. */
     String text, saved;
+    /** Document revision against which the operation is applied. */
     long revision;
+    /** Undo used by state. */
+    /** Redo used by state. */
     ArrayDeque<String> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
   }
 
+  /**
+   * Submits the source operation to the document owner.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return resulting completion stage
+   */
   private <T> CompletionStage<T> submit(Callable<T> action) {
     var future = new CompletableFuture<T>();
     try {
@@ -58,6 +88,13 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
     return future;
   }
 
+  /**
+   * Creates a new source file and opens its editable document state.
+   *
+   * @param uri document resource identifier
+   * @param text text to read or replace
+   * @return new completion stage
+   */
   public CompletionStage<DocumentSession> create(URI uri, String text) {
     return submit(
             () -> {
@@ -68,6 +105,12 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
         .thenCompose(this::open);
   }
 
+  /**
+   * Acquires a handle sharing the file's draft and history.
+   *
+   * @param uri document resource identifier
+   * @return opened completion stage
+   */
   public CompletionStage<DocumentSession> open(URI uri) {
     return submit(
         () -> {
@@ -83,6 +126,11 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
         });
   }
 
+  /**
+   * Collects the revisions currently owned by the host.
+   *
+   * @return snapshots (completion stage)
+   */
   public CompletionStage<List<DocumentSnapshot>> snapshots() {
     return submit(
         () -> {
@@ -91,6 +139,11 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
         });
   }
 
+  /**
+   * Reports host-owned drafts with unsaved changes.
+   *
+   * @return unsaved (completion stage)
+   */
   public CompletionStage<List<DocumentSnapshot>> unsaved() {
     return submit(
         () ->
@@ -100,6 +153,12 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
                 .toList());
   }
 
+  /**
+   * Reloads external file changes when the draft is clean.
+   *
+   * @param s state used by refresh
+   * @throws java.io.IOException if the refresh operation fails
+   */
   private void refresh(State s) throws java.io.IOException {
     if (!s.text.equals(s.saved)) return; // Dirty draft belongs to the user; save detects conflict.
     String disk = Files.readString(s.file);
@@ -112,16 +171,32 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
     }
   }
 
+  /**
+   * Captures the current text, revision and editability of the file.
+   *
+   * @param s state used by snapshot
+   * @return captured state used by this operation
+   */
   private static DocumentSnapshot snapshot(State s) {
     return new DocumentSnapshot(
         s.file.toUri(), s.revision, s.text, Files.isWritable(s.file), !s.text.equals(s.saved));
   }
 
+  /** One editor's handle to shared document state and history. */
   @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
   private final class Handle implements DocumentSession {
+    /** S used by handle. */
     private final State s;
+    /** Whether closed applies. */
     private volatile boolean closed;
 
+    /**
+     * Executes document work against the shared file state.
+     *
+     * @param <T> type of value produced or consumed
+     * @param action operation to execute on the required thread
+     * @return resulting completion stage
+     */
     private <T> CompletionStage<T> run(Callable<T> action) {
       return submit(
           () -> {
@@ -130,6 +205,11 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
           });
     }
 
+    /**
+     * Captures the current text, revision and editability of the file.
+     *
+     * @return captured state used by this operation
+     */
     public CompletionStage<DocumentSnapshot> snapshot() {
       return run(
           () -> {
@@ -138,6 +218,12 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
           });
     }
 
+    /**
+     * Applies the requested change to the current source revision.
+     *
+     * @param edits ordered source replacements for one host undo command
+     * @return resulting completion stage
+     */
     public CompletionStage<DocumentSnapshot> apply(EditBatch edits) {
       return run(
           () -> {
@@ -154,14 +240,31 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
           });
     }
 
+    /**
+     * Restores the previous host document revision.
+     *
+     * @return undo (completion stage)
+     */
     public CompletionStage<DocumentSnapshot> undo() {
       return history(s.undo, s.redo);
     }
 
+    /**
+     * Reapplies the document edit most recently undone.
+     *
+     * @return redo (completion stage)
+     */
     public CompletionStage<DocumentSnapshot> redo() {
       return history(s.redo, s.undo);
     }
 
+    /**
+     * Moves the host document through its undo or redo history.
+     *
+     * @param from from
+     * @param to array deque
+     * @return history (completion stage)
+     */
     private CompletionStage<DocumentSnapshot> history(
         ArrayDeque<String> from, ArrayDeque<String> to) {
       return run(
@@ -177,6 +280,12 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
           });
     }
 
+    /**
+     * Writes the current draft through its document owner.
+     *
+     * @param revision document revision against which the operation is applied
+     * @return save (completion stage)
+     */
     public CompletionStage<DocumentSnapshot> save(long revision) {
       return run(
           () -> {
@@ -208,11 +317,13 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
           });
     }
 
+    /** Releases resources owned by this instance. */
     public void close() {
       closed = true;
     }
   }
 
+  /** Releases resources owned by this instance. */
   public void close() {
     executor.shutdown();
   }

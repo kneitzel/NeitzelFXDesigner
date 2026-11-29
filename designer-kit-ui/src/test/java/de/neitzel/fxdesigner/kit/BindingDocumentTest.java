@@ -7,11 +7,22 @@ import java.net.URI;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies binding document behavior. */
 class BindingDocumentTest {
+  /** P identifier {@code de.neitzel.fx.view.}. */
   private static final String P = "de.neitzel.fx.view.";
+  /** Value used by binding document test. */
   private static final BindingDocument.Values VALUE =
       new BindingDocument.Values("label", "text", "name", "view", "");
 
+  /**
+   * Applies the requested change to the current source revision.
+   *
+   * @param text text to read or replace
+   * @param edits ordered source replacements for one host undo command
+   * @return resulting text
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private String apply(String text, List<EditBatch.Replacement> edits) throws Exception {
     String result =
         new EditBatch(7, "binding", edits)
@@ -20,6 +31,11 @@ class BindingDocumentTest {
     return result;
   }
 
+  /**
+   * Verifies that binding document creates required containers without serializing the document.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void createsRequiredContainersWithoutSerializingTheDocument() throws Exception {
     for (String root :
@@ -45,6 +61,11 @@ class BindingDocumentTest {
     }
   }
 
+  /**
+   * Builds source containing an existing declaration.
+   *
+   * @return existing result
+   */
   private String existing() {
     return "<?neitzel-model app.Person?>\n"
         + "<?import de.neitzel.fx.view.*?>\n"
@@ -55,6 +76,11 @@ class BindingDocumentTest {
         + " value='keep'/></BindingList></fx:define><Label fx:id='label'/></VBox>";
   }
 
+  /**
+   * Verifies that binding document changes only requested attribute ranges and retains unknown content.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void changesOnlyRequestedAttributeRangesAndRetainsUnknownContent() throws Exception {
     String text = existing();
@@ -78,6 +104,11 @@ class BindingDocumentTest {
     assertFalse(new BindingDocument(escaped).errors().isEmpty());
   }
 
+  /**
+   * Verifies that binding document removes only the selected element including paired tags.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void removesOnlyTheSelectedElementIncludingPairedTags() throws Exception {
     String text =
@@ -91,6 +122,11 @@ class BindingDocumentTest {
     assertTrue(result.contains("app.Unknown"));
   }
 
+  /**
+   * Verifies that binding document replaces all conflicting direct and computed bindings atomically.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void replacesAllConflictingDirectAndComputedBindingsAtomically() throws Exception {
     String text =
@@ -110,6 +146,11 @@ class BindingDocumentTest {
     assertTrue(replaced.contains("app.Unknown"));
   }
 
+  /**
+   * Verifies that binding document supports explicit elements wrapper and refuses nested property edits.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void supportsExplicitElementsWrapperAndRefusesNestedPropertyEdits() throws Exception {
     String text =
@@ -129,6 +170,11 @@ class BindingDocumentTest {
     assertEquals(2, new BindingDocument(result).entries.size());
   }
 
+  /**
+   * Verifies that binding document uses only the library declarations and rejects malformed XML.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void usesOnlyTheLibraryDeclarationsAndRejectsMalformedXml() throws Exception {
     String text =
@@ -139,10 +185,22 @@ class BindingDocumentTest {
         Exception.class, () -> new BindingDocument("<!DOCTYPE x SYSTEM 'file:///etc/passwd'><x/>"));
   }
 
+  /**
+   * Builds the computed-binding fixture used by the check.
+   *
+   * @param text text to read or replace
+   * @return computed (binding document)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private BindingDocument computed(String text) throws Exception {
     return new BindingDocument(text, BindingDocument.Kind.COMPUTED);
   }
 
+  /**
+   * Verifies that computed creates containers and round trips escaped methods.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void computedCreatesContainersAndRoundTripsEscapedMethods() throws Exception {
     for (String root :
@@ -165,6 +223,11 @@ class BindingDocumentTest {
     }
   }
 
+  /**
+   * Verifies that computed changes only its fields and removes paired declaration.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void computedChangesOnlyItsFieldsAndRemovesPairedDeclaration() throws Exception {
     String text =
@@ -190,6 +253,11 @@ class BindingDocumentTest {
     assertTrue(removed.contains("<!-- preserve -->"));
   }
 
+  /**
+   * Verifies that computed replacement removes direct and computed conflicts together.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void computedReplacementRemovesDirectAndComputedConflictsTogether() throws Exception {
     String text =
@@ -215,6 +283,11 @@ class BindingDocumentTest {
     assertEquals(1, new BindingDocument(direct).entries.size());
   }
 
+  /**
+   * Verifies that computed nested syntax is visible removable but not flattened.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void computedNestedSyntaxIsVisibleRemovableButNotFlattened() throws Exception {
     String text =
@@ -238,10 +311,22 @@ class BindingDocumentTest {
             .isEmpty());
   }
 
+  /**
+   * Lists repeat declarations in the edited fixture.
+   *
+   * @param text text to read or replace
+   * @return repeats (binding document)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private BindingDocument repeats(String text) throws Exception {
     return new BindingDocument(text, BindingDocument.Kind.REPEAT);
   }
 
+  /**
+   * Verifies that repeat creates containers and escapes fields.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void repeatCreatesContainersAndEscapesFields() throws Exception {
     for (String root :
@@ -263,6 +348,11 @@ class BindingDocumentTest {
     }
   }
 
+  /**
+   * Provides the source document for repeat-binding checks.
+   *
+   * @return repeat source result
+   */
   private String repeatSource() {
     return existing()
         .replace(
@@ -272,6 +362,11 @@ class BindingDocumentTest {
         .replace("</VBox>", "<VBox fx:id='rows'/><VBox fx:id='other'/></VBox>");
   }
 
+  /**
+   * Verifies that repeat changes all fields without rewriting other bindings.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void repeatChangesAllFieldsWithoutRewritingOtherBindings() throws Exception {
     String text = repeatSource();
@@ -291,6 +386,11 @@ class BindingDocumentTest {
     assertTrue(removed.contains("<!-- preserve -->"));
   }
 
+  /**
+   * Verifies that repeat conflicts are scoped to the pane and replaced atomically.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void repeatConflictsAreScopedToThePaneAndReplacedAtomically() throws Exception {
     String text =
@@ -312,6 +412,11 @@ class BindingDocumentTest {
     assertEquals(1, repeats(withDirect).entries.size());
   }
 
+  /**
+   * Verifies that repeat nested syntax and import identity are preserved.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void repeatNestedSyntaxAndImportIdentityArePreserved() throws Exception {
     String text =

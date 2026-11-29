@@ -8,11 +8,19 @@ import java.net.URI;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Verifies FXML diagnostics behavior. */
 class FxmlDiagnosticsTest {
+  /**
+   * Obtains the source text used for the current verification.
+   *
+   * @param xml FXML source to inspect or edit
+   * @return input source for the operation
+   */
   private DocumentSnapshot source(String xml) {
     return new DocumentSnapshot(URI.create("file:/View.fxml"), 3, xml, true, true);
   }
 
+  /** XML used by FXML diagnostics test. */
   private static final String XML =
       "<?import de.neitzel.fx.view.*?><VBox xmlns:fx='http://javafx.com/fxml/1'>\n"
           + "<fx:define><BindingList><!-- untouched --><DirectBinding control='field'"
@@ -22,6 +30,7 @@ class FxmlDiagnosticsTest {
           + " row='app.Row'><columns><Column header='N'"
           + " attribute='name'/></columns></Table></VBox>";
 
+  /** Verifies that FXML diagnostics locates bindings repeat and table without projection identities. */
   @Test
   void locatesBindingsRepeatAndTableWithoutProjectionIdentities() {
     var d = source(XML);
@@ -39,6 +48,7 @@ class FxmlDiagnosticsTest {
         result.stream().allMatch(p -> p.location().orElseThrow().document().equals(d.document())));
   }
 
+  /** Verifies that ambiguous targets identify every declaration and deduplicate evidence. */
   @Test
   void ambiguousTargetsIdentifyEveryDeclarationAndDeduplicateEvidence() {
     String xml =
@@ -52,6 +62,7 @@ class FxmlDiagnosticsTest {
         xml.indexOf("<ComputedBinding"), result.getFirst().location().orElseThrow().offset());
   }
 
+  /** Verifies that unknown origins fall back to root and nested targets are located. */
   @Test
   void unknownOriginsFallBackToRootAndNestedTargetsAreLocated() {
     String xml =
@@ -70,6 +81,7 @@ class FxmlDiagnosticsTest {
     assertEquals(xml.indexOf("<VBox"), result.getLast().location().orElseThrow().offset());
   }
 
+  /** Verifies that structural errors and malformed XML remain navigable. */
   @Test
   void structuralErrorsAndMalformedXmlRemainNavigable() {
     assertFalse(

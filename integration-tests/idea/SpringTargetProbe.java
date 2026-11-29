@@ -14,15 +14,27 @@ import javafx.stage.WindowEvent;
 
 /** Test-only observer of the actual interactive window, inside the target JVM. */
 public final class SpringTargetProbe {
+  /** Preview title identifier {@code Neitzel preview \u2014 }. */
   private static final String PREVIEW_TITLE = "Neitzel preview — ";
 
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param output destination for the operation's output
+   */
   public static void premain(String output) {
     var command = System.getProperty("sun.java.command", "").split(" ", 2)[0];
     if (command.endsWith(".WorkerMain"))
       Thread.ofPlatform().daemon().name("spring-preview-probe").start(() -> Observer.observe(Path.of(output)));
   }
 
+  /** Fixture observer used to exercise spring target probe. */
   private static class Observer {
+    /**
+     * Waits for the target and collects evidence from its live controls.
+     *
+     * @param output destination for the operation's output
+     */
     private static void observe(Path output) {
       try {
         while (true) {
@@ -38,6 +50,11 @@ public final class SpringTargetProbe {
       }
     }
 
+    /**
+     * Finds the active window displaying the Spring preview.
+     *
+     * @return matching stage, when available
+     */
     private static Optional<Stage> previewWindow() {
       return Window.getWindows().stream()
           .filter(Stage.class::isInstance)
@@ -47,6 +64,11 @@ public final class SpringTargetProbe {
           .findFirst();
     }
 
+    /**
+     * Watches for creation of the requested preview window.
+     *
+     * @param output destination for the operation's output
+     */
     private static void watchOpening(Path output) {
       var windows = Window.getWindows();
       if (previewWindow().isPresent()) {
@@ -64,6 +86,12 @@ public final class SpringTargetProbe {
       });
     }
 
+    /**
+     * Checks that the preview receives the expected initial model value.
+     *
+     * @param stage JavaFX top-level window
+     * @param output destination for the operation's output
+     */
     private static void checkInitialValue(Stage stage, Path output) {
       try {
         String attempt = Files.readString(output.resolve("spring-attempt"));
@@ -85,6 +113,16 @@ public final class SpringTargetProbe {
       }
     }
 
+    /**
+     * Checks editing through the Spring-backed preview controls.
+     *
+     * @param stage JavaFX top-level window
+     * @param field field addressed by the declaration
+     * @param book contact book displayed or persisted
+     * @param output destination for the operation's output
+     * @param attempt attempt
+     * @param initialValue initial value
+     */
     private static void checkEditing(Stage stage, TextField field, boolean book, Path output,
         String attempt, String initialValue) {
       try {
@@ -98,6 +136,12 @@ public final class SpringTargetProbe {
       }
     }
 
+    /**
+     * Records an asynchronous probe failure for the host.
+     *
+     * @param output destination for the operation's output
+     * @param failure failure reported by the operation
+     */
     private static void reportFailure(Path output, Throwable failure) {
       try {
         Files.writeString(output.resolve("target-error.txt"), failure.toString());

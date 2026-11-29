@@ -11,13 +11,24 @@ import javax.imageio.ImageIO;
 
 /** Reads the visible rows and drives the real import controls in the worker's interactive stage. */
 public final class ImportTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param directory filesystem directory used by this operation
+   */
   public static void premain(String directory) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Probe.run(Path.of(directory)));
   }
 
+  /** Observes  in the running IntelliJ host. */
   private static final class Probe {
+    /**
+     * Executes the import scenario against the prepared fixture.
+     *
+     * @param directory filesystem directory used by this operation
+     */
     static void run(Path directory) {
       try {
         while (true) {
@@ -41,6 +52,13 @@ public final class ImportTargetProbe {
       }
     }
 
+    /**
+     * Checks {@code Initial free name} and {@code Folder/name write-back}.
+     *
+     * @param directory filesystem directory used by this operation
+     * @return whether the inspect condition holds
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static boolean inspect(Path directory) throws Exception {
       var stage =
           Window.getWindows().stream()
@@ -131,10 +149,23 @@ public final class ImportTargetProbe {
       return true;
     }
 
+    /**
+     * Fails the check when its condition is false.
+     *
+     * @param condition required condition
+     * @param message message delivered to the caller
+     */
     static void check(boolean condition, String message) {
       if (!condition) throw new AssertionError(message);
     }
 
+    /**
+     * Obtains the picture shown by the imported viewer fixture.
+     *
+     * @param node node being inspected or manipulated
+     * @param file file read or updated by the operation
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void picture(Node node, Path file) throws Exception {
       node.getScene().getRoot().applyCss();
       node.getScene().getRoot().layout();

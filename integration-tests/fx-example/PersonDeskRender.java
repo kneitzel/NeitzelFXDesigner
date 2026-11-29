@@ -9,6 +9,12 @@ import javafx.application.Platform;
 
 /** Run once per example in a fresh target JVM with fx-example's designer test classpath. */
 public final class PersonDeskRender {
+  /**
+   * Runs the person desk render integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     var loader = PersonDeskRender.class.getClassLoader();
     var example =

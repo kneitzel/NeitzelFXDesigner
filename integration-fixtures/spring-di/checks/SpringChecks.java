@@ -27,10 +27,19 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/** Exercises spring in the running integration scenario. */
 public final class SpringChecks {
+  /** UI identifier {@code fixture/spring/ui/}. */
   private static final String UI = "fixture/spring/ui/";
+  /** Assertions used by spring checks. */
   private static int assertions;
 
+  /**
+   * Runs the spring checks integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     Platform.startup(() -> Platform.setImplicitExit(false));
     try {
@@ -45,6 +54,11 @@ public final class SpringChecks {
     }
   }
 
+  /**
+   * Checks {@code normal application launch} and {@code prototype controllers share one injected service}.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void application() throws Exception {
     var app = new SpringBook();
     var stage = new Stage();
@@ -90,6 +104,12 @@ public final class SpringChecks {
     checkClosed(service);
   }
 
+  /**
+   * Checks {@code exact fixture descriptors} and {@code discovery did not open provider}.
+   *
+   * @param mode mode
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void preview(String mode) throws Exception {
     var loader = SpringChecks.class.getClassLoader();
     var descriptors = ExampleCatalog.discover(loader);
@@ -148,10 +168,26 @@ public final class SpringChecks {
       fx(() -> { checkClosed(BookExamples.lastService()); return null; });
   }
 
+  /**
+   * Executes the check with the requested fixture context.
+   *
+   * @param d example descriptor used by with
+   * @param mode mode
+   * @param provider preview provider selected for the application
+   * @param resource resource name or location to resolve
+   * @return with (example descriptor)
+   */
   private static ExampleDescriptor with(ExampleDescriptor d, String mode, String provider, String resource) {
     return new ExampleDescriptor(mode, d.label(), d.modelType(), provider, resource, d.componentPackage());
   }
 
+  /**
+   * Requires the supplied fixture operation to report a failure.
+   *
+   * @param target destination of the operation
+   * @param mode mode
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void expectFailure(TargetPreview target, String mode) throws Exception {
     var expected = switch (mode) {
       case "cancel" -> PreviewFailure.Code.CANCELLED;
@@ -171,6 +207,13 @@ public final class SpringChecks {
     target.cleanup().toCompletableFuture().get(5, TimeUnit.SECONDS);
   }
 
+  /**
+   * Checks {@code FXML and injected service} and {@code Spring Converter}.
+   *
+   * @param root root from which the search begins
+   * @param text text to read or replace
+   * @param service service
+   */
   private static void checkBook(Parent root, String text, String service) {
     check(name(root).getText().equals(text) && name(root).getPromptText().equals(service), "FXML and injected service");
     check(((Label) root.lookup("#convertedName")).getText().equals("[" + text + "]"), "Spring Converter");
@@ -180,28 +223,56 @@ public final class SpringChecks {
     check(root.lookup("#entriesTable") != null, "Table loaded");
   }
 
+  /**
+   * Reads the displayed name for the fixture check.
+   *
+   * @param root root from which the search begins
+   * @return name used for lookup or display
+   */
   private static TextField name(Parent root) { return (TextField) root.lookup("#bookName"); }
 
+  /**
+   * Checks {@code context closed once, after all View objects were destroyed}.
+   *
+   * @param service service
+   */
   private static void checkClosed(FixtureService service) {
     check(service.liveAtShutdown() == 0 && service.shutdownCount() == 1,
         "context closed once, after all View objects were destroyed");
   }
 
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return FX result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static <T> T fx(Callable<T> action) throws Exception {
     var task = new FutureTask<T>(action);
     Platform.runLater(task);
     return task.get(20, TimeUnit.SECONDS);
   }
 
+  /**
+   * Fails the check when its condition is false.
+   *
+   * @param ok whether ok applies
+   * @param message message delivered to the caller
+   */
   private static void check(boolean ok, String message) {
     if (!ok) throw new AssertionError(message);
     assertions++;
   }
 
+  /** Fixture failing release example used to exercise spring checks. */
   public static final class FailingReleaseExample implements PreviewProvider<Book, ViewDependencies> {
+    /** {@inheritDoc} */
     @Override
     public Class<Book> modelType() { return Book.class; }
 
+    /** {@inheritDoc} */
     @Override
     public PreviewSession<Book, ViewDependencies> open(String id) {
       var delegate = new BookExamples().open(id);
@@ -230,10 +301,13 @@ public final class SpringChecks {
     }
   }
 
+  /** Fixture wrong example used to exercise spring checks. */
   public static final class WrongExample implements PreviewProvider<Book, Object> {
+    /** {@inheritDoc} */
     @Override
     public Class<Book> modelType() { return Book.class; }
 
+    /** {@inheritDoc} */
     @Override
     public PreviewSession<Book, Object> open(String id) {
       return new PreviewSession<>() {

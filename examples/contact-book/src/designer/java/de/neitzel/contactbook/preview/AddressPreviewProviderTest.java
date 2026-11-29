@@ -15,9 +15,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+/** Verifies address preview provider behavior. */
 @FxTest
 class AddressPreviewProviderTest {
 
+    /**
+     * Verifies that each standalone address preview has fresh model and context.
+     *
+     * @param fx FX fixture used by each standalone address preview has fresh model and context
+     * @throws Exception if each standalone address preview has fresh model and context cannot complete
+     */
     @Test
     void eachStandaloneAddressPreviewHasFreshModelAndContext(FxFixture fx) throws Exception {
         AddressPreviewProvider provider = new AddressPreviewProvider();

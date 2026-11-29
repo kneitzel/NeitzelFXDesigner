@@ -8,181 +8,349 @@ import java.util.*;
 import javafx.beans.property.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies view model computed behavior. */
 class ViewModelComputedTest {
+  /** A contract for view model computed test. */
   public interface A {}
 
+  /** B contract for view model computed test. */
   public interface B {}
 
+  /** Fixture model used to exercise view model computed test. */
   public static class Model implements A, B {
+    /**
+     * Returns name used for lookup or display.
+     *
+     * @return name used for lookup or display
+     */
     public String getName() {
       throw new AssertionError("getter invoked");
     }
 
+    /**
+     * Updates the name.
+     *
+     * @param s text used for set name
+     */
     public void setName(String s) {}
 
+    /**
+     * Returns 0.
+     *
+     * @return 0
+     */
     public int getLatestMessage() {
       return 0;
     }
 
+    /**
+     * Updates the latest message.
+     *
+     * @param i i
+     */
     public void setLatestMessage(int i) {}
   }
 
+  /** Fixture custom used to exercise view model computed test. */
   public static class Custom extends ViewModel {
     static {
       System.setProperty("vm.metadata.initialized", "yes");
     }
 
+    /**
+     * Creates custom from m.
+     *
+     * @param m model used by custom
+     */
     public Custom(Model m) {
       super(m);
       throw new AssertionError("ViewModel constructed");
     }
 
+    /**
+     * Exposes the observable badge property for JavaFX bindings.
+     *
+     * @return observable property for badge
+     */
     public StringProperty badgeProperty() {
       throw new AssertionError("property invoked");
     }
 
+    /**
+     * Exposes the observable name property for JavaFX bindings.
+     *
+     * @return observable property for name
+     */
     public IntegerProperty nameProperty() {
       throw new AssertionError("shadow invoked");
     }
 
+    /**
+     * Exposes the observable latest message property for JavaFX bindings.
+     *
+     * @return observable property for latest message
+     */
     public IntegerProperty latestMessageProperty() {
       throw new AssertionError("reserved invoked");
     }
 
+    /**
+     * Exposes the observable tags property for JavaFX bindings.
+     *
+     * @return observable property for tags
+     */
     public ReadOnlyListProperty<String> tagsProperty() {
       throw new AssertionError("property invoked");
     }
 
+    /**
+     * Exposes the observable numbers property for JavaFX bindings.
+     *
+     * @return observable property for numbers
+     */
     public ObjectProperty<javafx.collections.ObservableList<Integer>> numbersProperty() {
       throw new AssertionError("property invoked");
     }
 
+    /**
+     * Exposes the observable read only property for JavaFX bindings.
+     *
+     * @return observable property for read only
+     */
     public ReadOnlyStringProperty readOnlyProperty() {
       throw new AssertionError("readonly invoked");
     }
   }
 
+  /** One source range replacement in the coordinate system of the original revision. */
   public static class Replacement {
     static {
       System.setProperty("replacement.metadata.initialized", "yes");
     }
 
+    /**
+     * Creates replacement from m.
+     *
+     * @param m model used by replacement
+     */
     public Replacement(Model m) {
       throw new AssertionError("replacement constructed");
     }
 
+    /**
+     * Exposes the observable name property for JavaFX bindings.
+     *
+     * @return observable property for name
+     */
     public IntegerProperty nameProperty() {
       throw new AssertionError("property invoked");
     }
 
+    /**
+     * Exposes the observable home property for JavaFX bindings.
+     *
+     * @return observable property for home
+     */
     public ObjectProperty<Model> homeProperty() {
       throw new AssertionError("property invoked");
     }
 
+    /**
+     * Exposes the observable badge property for JavaFX bindings.
+     *
+     * @return observable property for badge
+     */
     public StringProperty badgeProperty() {
       throw new AssertionError("property invoked");
     }
   }
 
+  /** Fixture ambiguous used to exercise view model computed test. */
   public static class Ambiguous {
+    /**
+     * Creates ambiguous from a.
+     *
+     * @param a a used by ambiguous
+     */
     public Ambiguous(A a) {}
 
+    /**
+     * Creates ambiguous from b.
+     *
+     * @param b b used by ambiguous
+     */
     public Ambiguous(B b) {}
   }
 
+  /** Fixture ambiguous controller used to exercise view model computed test. */
   @ViewModelClass(Ambiguous.class)
   public static class AmbiguousController {}
 
+  /** Fixture wrong constructor used to exercise view model computed test. */
   public static class WrongConstructor {
+    /**
+     * Creates wrong constructor from s.
+     *
+     * @param s text used for <init>
+     */
     public WrongConstructor(String s) {}
 
+    /**
+     * Exposes the observable badge property for JavaFX bindings.
+     *
+     * @return no value for this implementation
+     */
     public StringProperty badgeProperty() {
       return null;
     }
   }
 
+  /** Fixture dynamic used to exercise view model computed test. */
   public static class Dynamic extends Custom {
+    /**
+     * Creates dynamic from m.
+     *
+     * @param m model used by dynamic
+     */
     public Dynamic(Model m) {
       super(m);
     }
 
+    /** {@inheritDoc} */
     @Override
     public Property<?> property(String name) {
       throw new AssertionError("dynamic invoked");
     }
   }
 
+  /** Fixture parent controller used to exercise view model computed test. */
   public static class ParentController {
+    /**
+     * Provides the inherited method used by discovery checks.
+     *
+     * @return inherited result
+     */
     public String inherited() {
       throw new AssertionError("method invoked");
     }
   }
 
+  /** Fixture controller used to exercise view model computed test. */
   @ViewModelClass(Custom.class)
   public static class Controller extends ParentController {
     static {
       System.setProperty("controller.metadata.initialized", "yes");
     }
 
+    /** Creates controller. */
     public Controller() {
       throw new AssertionError("Controller constructed");
     }
 
+    /**
+     * Provides a compatible signature for validation.
+     *
+     * @return good result
+     */
     public String good() {
       throw new AssertionError("method invoked");
     }
 
+    /**
+     * Provides an incompatible signature for validation.
+     *
+     * @return wrong result
+     */
     public Integer wrong() {
       throw new AssertionError("method invoked");
     }
 
+    /**
+     * Provides a signature whose compatibility cannot be established.
+     *
+     * @return unknown (object)
+     */
     public Object unknown() {
       throw new AssertionError("method invoked");
     }
 
+    /** Provides the action candidate inspected by the fixture. */
     public void action() {
       throw new AssertionError("method invoked");
     }
 
+    /**
+     * Provides a method with parameters for signature checking.
+     *
+     * @param s text used for argument
+     * @return argument result
+     */
     public String argument(String s) {
       throw new AssertionError("method invoked");
     }
 
+    /**
+     * Provides an inaccessible candidate for signature-discovery checks.
+     *
+     * @return hidden result
+     */
     @javafx.fxml.FXML
     private String hidden() {
       throw new AssertionError("method invoked");
     }
 
+    /** {@inheritDoc} */
     @Override
     public String toString() {
       throw new AssertionError("method invoked");
     }
   }
 
+  /** Controller fixture selecting an alternative view-model implementation. */
   @ViewModelClass(Replacement.class)
   public static class ReplacementController {}
 
+  /** Fixture wrong controller used to exercise view model computed test. */
   @ViewModelClass(WrongConstructor.class)
   public static class WrongController {}
 
+  /** Fixture dynamic controller used to exercise view model computed test. */
   @ViewModelClass(Dynamic.class)
   public static class DynamicController {}
 
+  /** Fixture component used to exercise view model computed test. */
   @ViewModelClass(Replacement.class)
   public static class Component extends javafx.scene.layout.VBox {
     static {
       System.setProperty("component.metadata.initialized", "yes");
     }
 
+    /**
+     * Exposes the observable caption property for JavaFX bindings.
+     *
+     * @return observable property for caption
+     */
     public StringProperty captionProperty() {
       throw new AssertionError("property invoked");
     }
 
+    /**
+     * Supplies the computed caption exposed by the fixture.
+     *
+     * @return caption result
+     */
     public String caption() {
       throw new AssertionError("component method invoked");
     }
   }
 
+  /**
+   * Supplies the XML declarations inspected by this test.
+   *
+   * @param controller controller associated with the view
+   * @param binding binding
+   * @return FXML source to inspect or edit
+   */
   private String xml(Class<?> controller, String binding) {
     return "<?neitzel-model "
         + Model.class.getName()
@@ -194,23 +362,47 @@ class ViewModelComputedTest {
         + "</de.neitzel.fx.view.BindingList></fx:define></TextField>";
   }
 
+  /**
+   * Builds the computed-binding fixture used by the check.
+   *
+   * @param method method referenced by the declaration
+   * @return computed result
+   */
   private String computed(String method) {
     return "<de.neitzel.fx.view.ComputedBinding control='input' property='text' method='"
         + method
         + "'/>";
   }
 
+  /**
+   * Provides a direct-binding source declaration for validation.
+   *
+   * @param path location or property path to resolve
+   * @return direct result
+   */
   private String direct(String path) {
     return "<de.neitzel.fx.view.DirectBinding control='input' property='text' path='"
         + path
         + "' direction='view'/>";
   }
 
+  /**
+   * Inspects the running fixture and records the observed state.
+   *
+   * @param xml FXML source to inspect or edit
+   * @return observed binding metadata
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private BindingMetadata inspect(String xml) throws Exception {
     return BindingDiscovery.inspect(
         xml, "badge", "view", "input", "text", getClass().getClassLoader());
   }
 
+  /**
+   * Verifies that subclass uses runtime precedence and never initializes application classes.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void subclassUsesRuntimePrecedenceAndNeverInitializesApplicationClasses() throws Exception {
     var result =
@@ -245,6 +437,11 @@ class ViewModelComputedTest {
       assertNull(System.getProperty(key));
   }
 
+  /**
+   * Verifies that list targets check the declared element type for discovery and validation.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void listTargetsCheckTheDeclaredElementTypeForDiscoveryAndValidation() throws Exception {
     for (String path : List.of("tags", "numbers")) {
@@ -269,6 +466,11 @@ class ViewModelComputedTest {
     }
   }
 
+  /**
+   * Verifies that replacement does not inherit model attributes or dotted traversal.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void replacementDoesNotInheritModelAttributesOrDottedTraversal() throws Exception {
     var result = inspect(xml(ReplacementController.class, direct("home.name")));
@@ -288,6 +490,11 @@ class ViewModelComputedTest {
     assertNull(System.getProperty("replacement.metadata.initialized"));
   }
 
+  /**
+   * Verifies that computed signatures and targets are checked without invoking methods.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void computedSignaturesAndTargetsAreCheckedWithoutInvokingMethods() throws Exception {
     var valid = inspect(xml(Controller.class, computed("#inherited")));
@@ -328,6 +535,11 @@ class ViewModelComputedTest {
     assertNull(System.getProperty("controller.metadata.initialized"));
   }
 
+  /**
+   * Verifies that construction and dynamic resolution are reported.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void constructionAndDynamicResolutionAreReported() throws Exception {
     assertTrue(
@@ -341,6 +553,11 @@ class ViewModelComputedTest {
             .anyMatch(p -> p.severity().equals("WARNING")));
   }
 
+  /**
+   * Verifies that component resource selects its own controller and view model.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void componentResourceSelectsItsOwnControllerAndViewModel() throws Exception {
     String xml =

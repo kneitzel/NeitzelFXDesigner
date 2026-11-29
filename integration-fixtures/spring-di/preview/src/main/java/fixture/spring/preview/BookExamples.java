@@ -9,15 +9,24 @@ import fixture.spring.model.Book;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
+/** Registers Spring-backed sample sessions for the book preview. */
 public final class BookExamples implements PreviewProvider<Book, ViewDependencies> {
 
+  /** Last service used by book examples. */
   private static FixtureService lastService;
 
+  /**
+   * Returns last service.
+   *
+   * @return last service
+   */
   public static FixtureService lastService() { return lastService; }
 
+  /** {@inheritDoc} */
   @Override
   public Class<Book> modelType() { return Book.class; }
 
+  /** {@inheritDoc} */
   @Override
   public PreviewSession<Book, ViewDependencies> open(String id) {
     var book = Book.sample("Preview contact book");

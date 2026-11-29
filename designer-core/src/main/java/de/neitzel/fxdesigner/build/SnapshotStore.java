@@ -14,8 +14,20 @@ import lombok.RequiredArgsConstructor;
  * Atomic private copies with persistent last-successful state and cross-process eviction leases.
  */
 public final class SnapshotStore {
+  /** JSON used by snapshot store. */
   private static final ObjectMapper JSON = new ObjectMapper();
 
+  /**
+   * Snapshot for snapshot store carrying ID, context and created.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param context designer configuration context
+   * @param created created
+   * @param inputs inputs
+   * @param files files
+   * @param runtime runtime used by the target application
+   * @param details details
+   */
   public record Snapshot(
       String id,
       String context,
@@ -24,6 +36,17 @@ public final class SnapshotStore {
       Map<String, String> files,
       List<String> runtime,
       Map<String, String> details) {
+    /**
+     * Creates snapshot from ID, context and created.
+     *
+     * @param id identifier used to locate the requested entry
+     * @param context designer configuration context
+     * @param created created
+     * @param inputs inputs
+     * @param files files
+     * @param runtime runtime used by the target application
+     * @param details details
+     */
     public Snapshot {
       inputs = Map.copyOf(inputs);
       files = Map.copyOf(files);
@@ -32,20 +55,53 @@ public final class SnapshotStore {
     }
   }
 
+  /**
+   * State for snapshot store carrying last successful, outdated and reason.
+   *
+   * @param lastSuccessful identity of the most recent successful build
+   * @param outdated whether input changes have invalidated the last successful build
+   * @param reason human-readable explanation of the outcome
+   */
   public record State(String lastSuccessful, boolean outdated, String reason) {}
 
+  /** Root from which the search begins. */
   private final Path root;
 
+  /**
+   * Initializes snapshot store with root.
+   *
+   * @param root root from which the search begins
+   * @throws IOException if reading or writing the required data fails
+   */
   public SnapshotStore(Path root) throws IOException {
     Files.createDirectories(root);
     this.root = root.toRealPath();
     Files.createDirectories(this.root.resolve("leases"));
   }
 
+  /**
+   * Action contract for snapshot store.
+   *
+   * @param <T> type of value produced or consumed
+   */
   interface Action<T> {
+    /**
+     * Executes a transaction while the caller owns the store lock.
+     *
+     * @return resulting value
+     * @throws IOException if reading or writing the required data fails
+     */
     T run() throws IOException;
   }
 
+  /**
+   * Executes a store transaction under the shared file lock.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute
+   * @return locked result
+   * @throws IOException if reading or writing the required data fails
+   */
   private <T> T locked(Action<T> action) throws IOException {
     synchronized (root.toString().intern()) {
       try (var channel =
@@ -57,6 +113,12 @@ public final class SnapshotStore {
     }
   }
 
+  /**
+   * Computes the storage key for a build context.
+   *
+   * @param context designer configuration context
+   * @return lookup key
+   */
   private static String key(String context) {
     try {
       return HexFormat.of()
@@ -68,10 +130,23 @@ public final class SnapshotStore {
     }
   }
 
+  /**
+   * Locates the on-disk last-successful pointer for a context.
+   *
+   * @param context designer configuration context
+   * @return state file (filesystem path)
+   */
   private Path stateFile(String context) {
     return root.resolve("context-" + key(context) + ".json");
   }
 
+  /**
+   * Loads the current last-successful pointer and its invalidation metadata.
+   *
+   * @param context designer configuration context
+   * @return read state (state)
+   * @throws IOException if reading or writing the required data fails
+   */
   private State readState(String context) throws IOException {
     Path p = stateFile(context);
     return Files.exists(p)
@@ -79,10 +154,24 @@ public final class SnapshotStore {
         : new State(null, true, "No successful build");
   }
 
+  /**
+   * Reads the persisted status of this context's last successful build.
+   *
+   * @param context designer configuration context
+   * @return state result
+   * @throws IOException if reading or writing the required data fails
+   */
   public State state(String context) throws IOException {
     return locked(() -> readState(context));
   }
 
+  /**
+   * Replaces persisted state for the selected context.
+   *
+   * @param context designer configuration context
+   * @param state state
+   * @throws IOException if reading or writing the required data fails
+   */
   private void writeState(String context, State state) throws IOException {
     Path temp = Files.createTempFile(root, "state-", ".tmp");
     try {
@@ -97,6 +186,13 @@ public final class SnapshotStore {
     }
   }
 
+  /**
+   * Marks a context's last successful build as outdated while retaining the snapshot.
+   *
+   * @param context designer configuration context
+   * @param reason human-readable explanation of the outcome
+   * @throws IOException if reading or writing the required data fails
+   */
   public void invalidate(String context, String reason) throws IOException {
     locked(
         () -> {
@@ -106,6 +202,17 @@ public final class SnapshotStore {
         });
   }
 
+  /**
+   * Publishes a finished private build and updates the last-successful pointer.
+   *
+   * @param context designer configuration context
+   * @param inputs inputs
+   * @param runtime runtime used by the target application
+   * @param details details
+   * @param valid valid
+   * @return publish (snapshot)
+   * @throws IOException if reading or writing the required data fails
+   */
   public Snapshot publish(
       String context,
       Map<String, String> inputs,
@@ -116,6 +223,18 @@ public final class SnapshotStore {
     return publish(context, inputs, runtime, details, valid, () -> false);
   }
 
+  /**
+   * Publishes a finished private build and updates the last-successful pointer.
+   *
+   * @param context designer configuration context
+   * @param inputs inputs
+   * @param runtime runtime used by the target application
+   * @param details details
+   * @param valid valid
+   * @param cancelled cancelled
+   * @return publish (snapshot)
+   * @throws IOException if reading or writing the required data fails
+   */
   public Snapshot publish(
       String context,
       Map<String, String> inputs,
@@ -190,6 +309,13 @@ public final class SnapshotStore {
         });
   }
 
+  /**
+   * Locates the private file tree that belongs to a stored snapshot.
+   *
+   * @param root root from which the search begins
+   * @return root of the file or node hierarchy
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Map<String, String> tree(Path root) throws IOException {
     var map = new TreeMap<String, String>();
     try (var paths = Files.walk(root)) {
@@ -212,11 +338,28 @@ public final class SnapshotStore {
     return map;
   }
 
+  /**
+   * Validates the stored snapshot before it is used by a preview.
+   *
+   * @param valid valid
+   * @throws IOException if reading or writing the required data fails
+   */
   private static void check(BooleanSupplier valid) throws IOException {
     if (!valid.getAsBoolean())
       throw new IOException("Build cancelled or inputs changed before publication");
   }
 
+  /**
+   * Copies a file into staging and verifies that its source did not change.
+   *
+   * @param source input source for the operation
+   * @param dest path to dest
+   * @param stage JavaFX top-level window
+   * @param files files
+   * @param sources sources
+   * @param valid valid
+   * @throws IOException if reading or writing the required data fails
+   */
   private static void copy(
       Path source,
       Path dest,
@@ -236,21 +379,41 @@ public final class SnapshotStore {
     sources.put(source, before);
   }
 
+  /** Lifetime claim preventing eviction of a runtime still in use. */
   @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
   public final class Lease implements AutoCloseable {
+    /** Captured state used by this operation. */
     private final Snapshot snapshot;
+    /** Filesystem location of ticket. */
     private final Path ticket;
+    /** Channel used by lease. */
     private final FileChannel channel;
+    /** Lock used by lease. */
     private final FileLock lock;
 
+    /**
+     * Returns captured state used by this operation.
+     *
+     * @return captured state used by this operation
+     */
     public Snapshot snapshot() {
       return snapshot;
     }
 
+    /**
+     * Resolves the captured runtime files for a stored snapshot.
+     *
+     * @return runtime used by the target application
+     */
     public List<Path> runtime() {
       return snapshot.runtime().stream().map(p -> root.resolve(snapshot.id()).resolve(p)).toList();
     }
 
+    /**
+     * Releases resources owned by this instance.
+     *
+     * @throws IOException if reading or writing the required data fails
+     */
     public synchronized void close() throws IOException {
       if (!channel.isOpen()) return;
       lock.release();
@@ -259,6 +422,13 @@ public final class SnapshotStore {
     }
   }
 
+  /**
+   * Acquires a lifetime claim that prevents eviction while the snapshot is in use.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return lease result
+   * @throws IOException if reading or writing the required data fails
+   */
   public Lease lease(String id) throws IOException {
     return locked(
         () -> {
@@ -302,6 +472,8 @@ public final class SnapshotStore {
 
   /**
    * Removes unpinned snapshots except retained last-successful builds; cleans abandoned staging.
+   * @return evict result
+   * @throws IOException if reading or writing the required data fails
    */
   public int evict() throws IOException {
     return locked(
@@ -336,6 +508,13 @@ public final class SnapshotStore {
         });
   }
 
+  /**
+   * Determines whether another owner still holds an eviction lease.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return whether the pinned condition holds
+   * @throws IOException if reading or writing the required data fails
+   */
   private boolean pinned(String id) throws IOException {
     boolean pinned = false;
     try (var tickets = Files.list(root.resolve("leases"))) {

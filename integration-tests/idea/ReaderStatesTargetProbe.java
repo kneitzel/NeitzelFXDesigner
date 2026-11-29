@@ -10,14 +10,26 @@ import javafx.scene.control.*;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 
+/** Observes reader states target in the running IntelliJ host. */
 public final class ReaderStatesTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param dir working directory
+   */
   public static void premain(String dir) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Check.run(Path.of(dir)));
   }
 
+  /** Fixture check used to exercise reader states target probe. */
   private static final class Check {
+    /**
+     * Executes the reader states scenario against the prepared fixture.
+     *
+     * @param dir working directory
+     */
     static void run(Path dir) {
       try {
         var stage = previewStage();
@@ -51,14 +63,36 @@ public final class ReaderStatesTargetProbe {
       }
     }
 
+    /**
+     * Creates or finds the button used for the indicated action.
+     *
+     * @param root root from which the search begins
+     * @param id identifier used to locate the requested entry
+     * @return button result
+     */
     private static Button button(Node root, String id) {
       return (Button) Objects.requireNonNull(root.lookup("#" + id), id);
     }
 
+    /**
+     * Reads or locates the label displayed by the fixture.
+     *
+     * @param root root from which the search begins
+     * @param id identifier used to locate the requested entry
+     * @return label shown to the user
+     */
     private static Label label(Node root, String id) {
       return (Label) Objects.requireNonNull(root.lookup("#" + id), id);
     }
 
+    /**
+     * Checks {@code Model text} and {@code Reopened style}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return tag result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String tag(Parent root, Path dir) throws Exception {
       var chip = (Region) root.lookup(".tag-chip");
       var remove = (Button) chip.lookup(".tag-chip-remove");
@@ -93,6 +127,14 @@ public final class ReaderStatesTargetProbe {
           + " Read-only and busy retained it.";
     }
 
+    /**
+     * Checks {@code No selection} and {@code Text attachment}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return attachment result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String attachment(Parent root, Path dir) throws Exception {
       var pick = (ComboBox<?>) root.lookup("#example-attachments");
       var open = button(root, "open-attachment");
@@ -133,10 +175,25 @@ public final class ReaderStatesTargetProbe {
           + " Drei Archivkartons).";
     }
 
+    /**
+     * Invokes the requested property accessor on the live target object.
+     *
+     * @param node node being inspected or manipulated
+     * @param method method referenced by the declaration
+     * @return decoded object
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static Object read(Node node, String method) throws Exception {
       return node.getClass().getMethod(method).invoke(node);
     }
 
+    /**
+     * Locates the visible explanation for a failed reader operation.
+     *
+     * @param viewer viewer
+     * @param cause cause
+     * @return whether the failure label condition holds
+     */
     private static boolean failureLabel(Node viewer, Throwable cause) {
       return viewer.lookupAll(".label").stream()
           .anyMatch(
@@ -146,6 +203,15 @@ public final class ReaderStatesTargetProbe {
                       && Objects.equals(l.getText(), cause.getMessage()));
     }
 
+    /**
+     * Records a failed assertion for the running fixture.
+     *
+     * @param invoice invoice
+     * @param viewer viewer
+     * @param dir working directory
+     * @param first whether first applies
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void fail(Node invoice, Node viewer, Path dir, boolean first) throws Exception {
       fx(
           () -> {
@@ -179,6 +245,14 @@ public final class ReaderStatesTargetProbe {
           });
     }
 
+    /**
+     * Exercises the archived-document view and records its reader state.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return archive result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String archive(Parent root, Path dir) throws Exception {
       var group =
           fx(

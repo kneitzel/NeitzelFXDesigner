@@ -15,11 +15,22 @@ import javafx.scene.control.Button;
 
 /** Disposable companion plugin, never included in the delivered designer plugin. */
 public final class WorkflowProbe implements StartupActivity.DumbAware {
+  /** Destination for the operation's output. */
   static final Path output = Path.of(System.getProperty("designer.check.output"));
+  /** Active used by workflow probe. */
   static DesignerPane active;
+  /** Started used by workflow probe. */
   static final java.util.concurrent.atomic.AtomicBoolean started =
       new java.util.concurrent.atomic.AtomicBoolean();
 
+  /**
+   * Runs the supplied operation on the IntelliJ event dispatch thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return edt result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static <T> T edt(Callable<T> action) throws Exception {
     var f = new CompletableFuture<T>();
     ApplicationManager.getApplication()
@@ -37,6 +48,14 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
     return f.get(20, TimeUnit.SECONDS);
   }
 
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return FX result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static <T> T fx(Callable<T> action) throws Exception {
     var f = new CompletableFuture<T>();
     Platform.runLater(
@@ -50,6 +69,12 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
     return f.get(20, TimeUnit.SECONDS);
   }
 
+  /**
+   * Locates the bridge connecting the IDE editor to the designer.
+   *
+   * @param c component used by bridge
+   * @return bridge (jfx panel)
+   */
   static JFXPanel bridge(java.awt.Component c) {
     if (c instanceof JFXPanel p) return p;
     if (c instanceof java.awt.Container parent)
@@ -60,6 +85,14 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
     return null;
   }
 
+  /**
+   * Opens the fixture FXML through the registered IDE file editor.
+   *
+   * @param project project owning the resources
+   * @param file IntelliJ virtual file backing the editor
+   * @return open designer (designer pane)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static DesignerPane openDesigner(Project project, VirtualFile file) throws Exception {
     var editor =
         edt(
@@ -80,6 +113,12 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
     return pane;
   }
 
+  /**
+   * Waits for the observed condition within the test's deadline.
+   *
+   * @param condition required condition
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static void await(Callable<Boolean> condition) throws Exception {
     long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(120);
     while (System.nanoTime() < until) {
@@ -89,6 +128,13 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
     throw new AssertionError("IDE workflow timed out");
   }
 
+  /**
+   * Activates the requested control.
+   *
+   * @param pane designer surface used by the operation
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static void click(DesignerPane pane, String text) throws Exception {
     fx(
         () -> {
@@ -102,6 +148,13 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
         });
   }
 
+  /**
+   * Locates the source highlight for a binding-direction problem.
+   *
+   * @param project project owning the resources
+   * @param file IntelliJ virtual file backing the editor
+   * @return direction highlight (highlight info)
+   */
   private static com.intellij.codeInsight.daemon.impl.HighlightInfo directionHighlight(
       Project project, VirtualFile file) {
     var document = FileDocumentManager.getInstance().getDocument(file);
@@ -121,6 +174,15 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
     return result.isEmpty() ? null : result.getFirst();
   }
 
+  /**
+   * Checks diagnostic fixes through IntelliJ's native quick-fix UI.
+   *
+   * @param project project owning the resources
+   * @param file IntelliJ virtual file backing the editor
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void checkNativeFixes(
       Project project,
       VirtualFile file,
@@ -271,6 +333,15 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
             + " transaction, Undo/Redo, stale action rejection and highlight withdrawal");
   }
 
+  /**
+   * Checks the diagnostics reported to IntelliJ's Problems view.
+   *
+   * @param project project owning the resources
+   * @param file IntelliJ virtual file backing the editor
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void checkProblems(
       Project project,
       VirtualFile file,
@@ -420,6 +491,11 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
             + " redo validation and editor-close cleanup");
   }
 
+  /**
+   * Starts the verification when IntelliJ opens the fixture project.
+   *
+   * @param project project owning the resources
+   */
   public void runActivity(Project project) {
     if (!started.compareAndSet(false, true)) return;
     ApplicationManager.getApplication()
@@ -586,7 +662,7 @@ public final class WorkflowProbe implements StartupActivity.DumbAware {
                   checkProblems(project, file, pane, document);
                 }
                 String version = fx(() -> System.getProperty("javafx.runtime.version"));
-                if (!version.startsWith("26"))
+                if (!version.split("\\+", 2)[0].equals("27.0.1.1"))
                   throw new AssertionError("Wrong host JavaFX: " + version);
                 Files.writeString(
                     output.resolve("SUCCESS.txt"),

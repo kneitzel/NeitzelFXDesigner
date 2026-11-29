@@ -6,19 +6,33 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies latest session behavior. */
 class LatestSessionTest {
+  /** Fixture resource used to exercise latest session test. */
   static class Resource implements AutoCloseable {
+    /** Closes used by resource. */
     final AtomicInteger closes;
 
+    /**
+     * Initializes resource with closes.
+     *
+     * @param closes closes
+     */
     Resource(AtomicInteger closes) {
       this.closes = closes;
     }
 
+    /** Releases resources owned by this instance. */
     public void close() {
       closes.incrementAndGet();
     }
   }
 
+  /**
+   * Verifies that latest session retains replaces and releases.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void retainsReplacesAndReleases() throws Exception {
     var opens = new AtomicInteger();
@@ -42,6 +56,11 @@ class LatestSessionTest {
     assertEquals(2, closes.get());
   }
 
+  /**
+   * Verifies that coalesces pending and rejects running stale result.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void coalescesPendingAndRejectsRunningStaleResult() throws Exception {
     var entered = new CountDownLatch(1);

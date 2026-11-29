@@ -16,6 +16,7 @@ import javax.imageio.ImageIO;
 
 /** Edits the real chip template and opens both child resources and the archive window. */
 public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     edit(project, "DocumentTag", "TagChip #chip", "style", "-fx-background-color: #f2d58a;");
@@ -46,6 +47,13 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
     Files.writeString(output.resolve("SUCCESS.txt"), Files.readString(output.resolve("steps.txt")));
   }
 
+  /**
+   * Opens the requested fixture view or preview session.
+   *
+   * @param project project owning the resources
+   * @param form form
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void open(Project project, String form) throws Exception {
     var path =
         Path.of(project.getBasePath(), "src/main/resources/de/neitzel/archiver/ui", form + ".fxml");
@@ -55,6 +63,16 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
     step("Opened " + form + ".fxml in Neitzel Designer");
   }
 
+  /**
+   * Applies the requested edit and observes the resulting state.
+   *
+   * @param project project owning the resources
+   * @param form form
+   * @param control control referenced by the declaration
+   * @param property property addressed on the selected object
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void edit(Project project, String form, String control, String property, String value)
       throws Exception {
     open(project, form);
@@ -73,15 +91,30 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
     step("Saved and reopened " + control + "." + property + " = " + value);
   }
 
+  /**
+   * Tests whether the requested editor action or example is available.
+   *
+   * @return available (ordered entries)
+   */
   private List<String> available() {
     return ((ComboBox<?>) pane.lookup("#preview-example"))
         .getItems().stream().map(Example.class::cast).map(Example::id).toList();
   }
 
+  /**
+   * Reads the current state reported by the running fixture.
+   *
+   * @return state result
+   */
   private String state() {
     return ((Label) pane.lookup("#preview-state")).getText();
   }
 
+  /**
+   * Reports the failed verification and captures its cause.
+   *
+   * @return whether the failed condition holds
+   */
   private boolean failed() {
     String state = state();
     return state.startsWith("Preview failed")
@@ -90,6 +123,12 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
         || state.contains("correct the build");
   }
 
+  /**
+   * Reads the diagnostic currently presented by the editor.
+   *
+   * @param required features the peer must provide
+   * @return diagnostic result
+   */
   private String diagnostic(List<String> required) {
     return file.getName()
         + " · required "
@@ -100,6 +139,12 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
         + state();
   }
 
+  /**
+   * Waits until discovery has populated the preview example choices.
+   *
+   * @param required features the peer must provide
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void awaitExamples(List<String> required) throws Exception {
     try {
       // Discovery publishes the complete list at once. Additional providers may extend it.
@@ -117,6 +162,12 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
       throw new IllegalStateException(fx(() -> diagnostic(required)));
   }
 
+  /**
+   * Runs the checks required for the selected document scenario.
+   *
+   * @param examples examples
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void qualify(String... examples) throws Exception {
     var required = List.of(examples);
     click(pane, "Form preview");
@@ -126,6 +177,12 @@ public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
     for (String id : required) preview(id);
   }
 
+  /**
+   * Opens or inspects the target preview for the selected fixture.
+   *
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void preview(String id) throws Exception {
     String label =
         fx(

@@ -15,41 +15,89 @@ import java.util.function.Consumer;
  * One context's build/refresh owner. UI callers await stages; they never block the host UI thread.
  */
 public final class BuildRefresh implements AutoCloseable {
+  /** Allowed status values for build refresh. */
   public enum Status {
+    /** The session or result can be used by the caller. */
     READY,
+    /** A changed input must be saved or explicitly approved before building. */
     NEEDS_SAVE,
+    /** The operation was cancelled before completion. */
     CANCELLED,
+    /** The requested build did not complete successfully. */
     FAILED,
+    /** The input state changed before the result could be activated. */
     STALE
   }
 
+  /**
+   * Request for build refresh carrying configuration, context and fallback Maven.
+   *
+   * @param configuration shared project configuration
+   * @param context designer configuration context
+   * @param fallbackMaven Maven executable to use when the project supplies no wrapper
+   */
   public record Request(Path configuration, String context, Path fallbackMaven) {
+    /**
+     * Creates request from configuration, context and fallback Maven.
+     *
+     * @param configuration shared project configuration
+     * @param context designer configuration context
+     * @param fallbackMaven Maven executable to use when the project supplies no wrapper
+     */
     public Request {
       Objects.requireNonNull(configuration);
       Objects.requireNonNull(context);
     }
   }
 
+  /**
+   * Outcome for build refresh carrying status, snapshot and unsaved.
+   *
+   * @param status current outcome or availability classification
+   * @param snapshot captured state used by this operation
+   * @param unsaved unsaved in declaration order
+   * @param message message delivered to the caller
+   * @param reactor effective Maven reactor for this selection
+   */
   public record Outcome(
       Status status,
       String snapshot,
       List<DocumentSnapshot> unsaved,
       String message,
       ContextCatalog.ReactorView reactor) {
+    /**
+     * Creates outcome from status, snapshot and unsaved.
+     *
+     * @param status current outcome or availability classification
+     * @param snapshot captured state used by this operation
+     * @param unsaved unsaved in declaration order
+     * @param message message delivered to the caller
+     * @param reactor effective Maven reactor for this selection
+     */
     public Outcome {
       unsaved = List.copyOf(unsaved);
     }
   }
 
+  /** Run for build refresh. */
   public final class Run implements AutoCloseable {
+    /** Cancelled used by run. */
     private final AtomicBoolean cancelled = new AtomicBoolean();
+    /** Process used by run. */
     private final AtomicReference<HostServices.BuildRun> process = new AtomicReference<>();
+    /** Result of the preceding operation. */
     private final CompletableFuture<Outcome> result = new CompletableFuture<>();
 
+    /**
+     * Returns result of the preceding operation.
+     *
+     * @return result of the preceding operation
+     */
     public CompletionStage<Outcome> completion() {
       return result;
     }
 
+    /** Flags the run as cancelled and signals its active child process. */
     public void cancel() {
       if (result.isDone()) return;
       cancelled.set(true);
@@ -57,22 +105,41 @@ public final class BuildRefresh implements AutoCloseable {
       if (p != null) p.cancel();
     }
 
+    /** Releases resources owned by this instance. */
     public void close() {
       cancel();
     }
   }
 
+  /** Adapter providing document, navigation and diagnostic services. */
   private final HostServices host;
+  /** Store used by build refresh. */
   private final SnapshotStore store;
+  /** Active used by build refresh. */
   private Run active;
+  /** Whether closed applies. */
   private boolean closed;
 
+  /**
+   * Initializes build refresh with host and store.
+   *
+   * @param host adapter providing document, navigation and diagnostic services
+   * @param store store
+   */
   public BuildRefresh(HostServices host, SnapshotStore store) {
     this.host = host;
     this.store = store;
     host.lifecycle().own(this);
   }
 
+  /**
+   * Starts the requested build or returns its immediate validation outcome.
+   *
+   * @param request request being handled
+   * @param approvedSaves approved saves
+   * @param output destination for the operation's output
+   * @return inclusive starting position
+   */
   public synchronized Run start(
       Request request, Map<URI, Long> approvedSaves, Consumer<HostServices.BuildOutput> output) {
     if (closed) throw new IllegalStateException("Build owner closed");
@@ -85,6 +152,13 @@ public final class BuildRefresh implements AutoCloseable {
     return run;
   }
 
+  /**
+   * Determines whether unsaved sources affect the input closure of this build.
+   *
+   * @param root root from which the search begins
+   * @return dirty (ordered entries)
+   * @throws Exception if dirty cannot complete
+   */
   private List<DocumentSnapshot> dirty(Path root) throws Exception {
     return host.documents().unsaved().toCompletableFuture().get().stream()
         .filter(
@@ -98,6 +172,14 @@ public final class BuildRefresh implements AutoCloseable {
         .toList();
   }
 
+  /**
+   * Captures build inputs, invokes Maven and publishes the completed runtime snapshot.
+   *
+   * @param run run
+   * @param request request being handled
+   * @param approvals approvals
+   * @param output destination for the operation's output
+   */
   private void execute(
       Run run,
       Request request,
@@ -265,6 +347,11 @@ public final class BuildRefresh implements AutoCloseable {
     }
   }
 
+  /**
+   * Collects settings files whose contents influence the Maven invocation.
+   *
+   * @return settings paths (lookup table)
+   */
   private static Map<String, Path> settingsPaths() {
     Path home = Path.of(System.getProperty("user.home"));
     return Map.of(
@@ -274,6 +361,12 @@ public final class BuildRefresh implements AutoCloseable {
         canonicalSetting(home.resolve(".m2/toolchains.xml")));
   }
 
+  /**
+   * Normalizes a Maven settings path for comparison with the recorded build inputs.
+   *
+   * @param path filesystem path used for build refresh
+   * @return canonical setting (filesystem path)
+   */
   private static Path canonicalSetting(Path path) {
     try {
       return path.toRealPath();
@@ -282,6 +375,13 @@ public final class BuildRefresh implements AutoCloseable {
     }
   }
 
+  /**
+   * Records a content signature for subsequent stale-build detection.
+   *
+   * @param root root from which the search begins
+   * @return fingerprint (lookup table)
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Map<String, String> fingerprint(Path root) throws IOException {
     var map = new TreeMap<>(InputTree.scan(root));
     for (var e : settingsPaths().entrySet())
@@ -291,6 +391,12 @@ public final class BuildRefresh implements AutoCloseable {
     return Map.copyOf(map);
   }
 
+  /**
+   * Copies effective settings into the private build input tree.
+   *
+   * @param work path to work
+   * @throws IOException if reading or writing the required data fails
+   */
   private static void isolateSettings(Path work) throws IOException {
     for (var e : settingsPaths().entrySet()) {
       Path dest = work.resolve(e.getKey() + ".xml");
@@ -299,16 +405,37 @@ public final class BuildRefresh implements AutoCloseable {
     }
   }
 
+  /** Stale for build refresh. */
   private static final class Stale extends IOException {
+    /**
+     * Creates stale from message.
+     *
+     * @param message message delivered to the caller
+     */
     Stale(String message) {
       super(message);
     }
   }
 
+  /**
+   * Stops the build before the next stage if cancellation was requested.
+   *
+   * @param run run
+   */
   private static void checkCancelled(Run run) {
     if (run.cancelled.get()) throw new CancellationException("Build cancelled");
   }
 
+  /**
+   * Assembles the Maven arguments for the selected reactor and context.
+   *
+   * @param workspace path to workspace
+   * @param metadata metadata obtained without constructing application objects
+   * @param context designer configuration context
+   * @param fallback path to fallback
+   * @return command (ordered entries)
+   * @throws IOException if reading or writing the required data fails
+   */
   static List<String> command(
       Path workspace, Path metadata, DesignerConfiguration.Context context, Path fallback)
       throws IOException {
@@ -354,6 +481,14 @@ public final class BuildRefresh implements AutoCloseable {
     return List.copyOf(command);
   }
 
+  /**
+   * Converts a selected reactor module into a Maven project selector.
+   *
+   * @param root root from which the search begins
+   * @param value value supplied to the operation
+   * @return selector result
+   * @throws IOException if reading or writing the required data fails
+   */
   private static String selector(Path root, String value) throws IOException {
     Path relative = Path.of(value);
     if (relative.isAbsolute()
@@ -367,12 +502,23 @@ public final class BuildRefresh implements AutoCloseable {
     return selector.isEmpty() ? "." : selector;
   }
 
+  /**
+   * Selects a successful snapshot whose runtime and source inputs still match.
+   *
+   * @param request request being handled
+   * @return preview current (lease)
+   * @throws Exception if preview current cannot complete
+   */
   public SnapshotStore.Lease previewCurrent(Request request) throws Exception {
     return previewCurrent(request, Set.of());
   }
 
   /**
    * Saved FXML may differ only when that exact resource is supplied by the immutable draft overlay.
+   * @param request request being handled
+   * @param overlaidFXML overlaid FXML in the selected set
+   * @return preview current (lease)
+   * @throws Exception if preview current cannot complete
    */
   public SnapshotStore.Lease previewCurrent(Request request, Set<URI> overlaidFXML)
       throws Exception {
@@ -400,6 +546,16 @@ public final class BuildRefresh implements AutoCloseable {
     }
   }
 
+  /**
+   * Compares live inputs with the signatures retained in the build snapshot.
+   *
+   * @param captured captured
+   * @param current current
+   * @param root root from which the search begins
+   * @param overlays overlays in the selected set
+   * @return whether the inputs match condition holds
+   * @throws IOException if reading or writing the required data fails
+   */
   private static boolean inputsMatch(
       Map<String, String> captured, Map<String, String> current, Path root, Set<URI> overlays)
       throws IOException {
@@ -417,6 +573,14 @@ public final class BuildRefresh implements AutoCloseable {
     return before.equals(after);
   }
 
+  /**
+   * Checks that the recorded runtime still corresponds to the configured installation.
+   *
+   * @param request request being handled
+   * @param snapshot captured state used by this operation
+   * @return whether the runtime matches condition holds
+   * @throws Exception if runtime matches cannot complete
+   */
   private boolean runtimeMatches(Request request, SnapshotStore.Snapshot snapshot)
       throws Exception {
     var context =
@@ -438,12 +602,20 @@ public final class BuildRefresh implements AutoCloseable {
         && Integer.toString(target.javaFeature()).equals(snapshot.details().get("targetJava"));
   }
 
+  /**
+   * Selects the explicitly requested last successful snapshot, including stale state.
+   *
+   * @param context designer configuration context
+   * @return preview last successful (lease)
+   * @throws IOException if reading or writing the required data fails
+   */
   public SnapshotStore.Lease previewLastSuccessful(String context) throws IOException {
     var state = store.state(context);
     if (state.lastSuccessful() == null) throw new IOException("No successful build available");
     return store.lease(state.lastSuccessful());
   }
 
+  /** Releases the build execution resources owned by this context. */
   public synchronized void close() {
     closed = true;
     if (active != null) active.cancel();

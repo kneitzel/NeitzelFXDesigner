@@ -11,9 +11,16 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
+/** Verifies project launch behavior in the IntelliJ host. */
 public class ProjectLaunchTest {
+  /** Temporary used by project launch test. */
   @Rule public final TemporaryFolder temporary = new TemporaryFolder();
 
+  /**
+   * Verifies that project launch uses local settings for each application in a workspace.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   public void usesLocalSettingsForEachApplicationInAWorkspace() throws Exception {
     Path workspace = temporary.getRoot().toPath();
@@ -24,6 +31,11 @@ public class ProjectLaunchTest {
     assertEquals(second, load(workspace, view(second), null).configuration().getParent());
   }
 
+  /**
+   * Verifies that project launch creates setup in the nested application even with workspace settings.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   public void createsSetupInTheNestedApplicationEvenWithWorkspaceSettings() throws Exception {
     Path workspace = configure(temporary.getRoot().toPath());
@@ -41,12 +53,28 @@ public class ProjectLaunchTest {
     assertTrue(Files.readString(settings).contains("0.1.2-SNAPSHOT.jar"));
   }
 
+  /**
+   * Opens the temporary project's launch settings.
+   *
+   * @param workspace path to workspace
+   * @param document source document involved in the operation
+   * @param tools worker tool artifacts supplied to the target JVM
+   * @return loaded host launch
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static de.neitzel.fxdesigner.workflow.HostLaunch load(Path workspace, Path document, Path tools)
       throws Exception {
     return ProjectLaunch.load(workspace, document, null, new ProjectSetup.Defaults(tools, null, List.of()),
         (question, candidates) -> { throw new AssertionError(question); });
   }
 
+  /**
+   * Creates a project launch configuration for this test.
+   *
+   * @param root root from which the search begins
+   * @return configure (filesystem path)
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Path configure(Path root) throws IOException {
     Path local = Files.createDirectories(root.resolve(".neitzel-fx-designer"));
     Files.writeString(root.resolve("neitzel-fx-designer.json"), """
@@ -68,6 +96,13 @@ public class ProjectLaunchTest {
     return root.toRealPath();
   }
 
+  /**
+   * Creates a test FXML view at the requested project location.
+   *
+   * @param root root from which the search begins
+   * @return view being displayed or edited
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Path view(Path root) throws IOException {
     Path resources = Files.createDirectories(root.resolve("src/main/resources"));
     return Files.createFile(resources.resolve("View.fxml"));

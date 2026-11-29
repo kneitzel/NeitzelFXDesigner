@@ -16,8 +16,15 @@ import javax.imageio.ImageIO;
 
 /** Changes the draft via the registered inspector, then exercises its managed worker. */
 public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
+  /** Project owning the resources. */
   private Project project;
 
+  /**
+   * Exercises the management readers scenario and checks its observable results.
+   *
+   * @param project project owning the resources
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void verify(Project project) throws Exception {
     this.project = project;
     management(
@@ -51,6 +58,12 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
     Files.writeString(output.resolve("SUCCESS.txt"), Files.readString(output.resolve("steps.txt")));
   }
 
+  /**
+   * Opens the requested fixture view or preview session.
+   *
+   * @param name name used for lookup or display
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void open(String name) throws Exception {
     var path =
         Path.of(project.getBasePath(), "src/main/resources/de/neitzel/archiver/ui", name + ".fxml");
@@ -60,6 +73,12 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
       throw new AssertionError(name);
   }
 
+  /**
+   * Requests the fixture build and waits for the corresponding result.
+   *
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void build(String id) throws Exception {
     click(pane, "Form preview");
     click(pane, "Build and Refresh");
@@ -71,6 +90,13 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
                         .getItems().stream().anyMatch(item -> item.toString().contains(id))));
   }
 
+  /**
+   * Opens the live target preview for the selected example.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param attempt attempt
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void interactive(String id, String attempt) throws Exception {
     choose("preview-example", id);
     await(
@@ -94,6 +120,13 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
     click(pane, "Stop preview");
   }
 
+  /**
+   * Reopens the saved document to verify persisted behavior.
+   *
+   * @param form form
+   * @param saved saved
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void reopen(String form, String saved) throws Exception {
     click(pane, "Save");
     await(() -> Files.readString(Path.of(file.getPath())).contains(saved));
@@ -106,6 +139,18 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
     if (!source().contains(saved)) throw new AssertionError("Reopened " + form);
   }
 
+  /**
+   * Opens the management view in the running designer.
+   *
+   * @param form form
+   * @param data data
+   * @param other other
+   * @param control control referenced by the declaration
+   * @param path location or property path to resolve
+   * @param replacement replacement
+   * @param count number of entries to process
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void management(
       String form,
       String data,
@@ -144,6 +189,13 @@ public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
     interactive(data, data + "-edited");
   }
 
+  /**
+   * Reads a model or source attribute for the fixture.
+   *
+   * @param name name used for lookup or display
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void attribute(String name, String value) throws Exception {
     fx(
         () -> {

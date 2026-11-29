@@ -7,7 +7,13 @@ import java.net.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies layout protocol behavior. */
 class LayoutProtocolTest {
+  /**
+   * Verifies that negotiated metadata carries render identity but not pixel length.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void negotiatedMetadataCarriesRenderIdentityButNotPixelLength() throws Exception {
     var token = ProtocolSession.newToken();
@@ -42,6 +48,7 @@ class LayoutProtocolTest {
     }
   }
 
+  /** Verifies that invalid measurements and missing capabilities fail. */
   @Test
   void invalidMeasurementsAndMissingCapabilitiesFail() {
     assertThrows(

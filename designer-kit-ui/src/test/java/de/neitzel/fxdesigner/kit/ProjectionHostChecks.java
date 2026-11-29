@@ -12,6 +12,14 @@ import javafx.scene.control.*;
  * Identical live UI/document scenarios used by native standalone and the isolated IDE companion.
  */
 public final class ProjectionHostChecks {
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param task task
+   * @return FX result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static <T> T fx(Callable<T> task) throws Exception {
     var f = new CompletableFuture<T>();
     Platform.runLater(
@@ -25,6 +33,12 @@ public final class ProjectionHostChecks {
     return f.get(15, TimeUnit.SECONDS);
   }
 
+  /**
+   * Waits for the observed condition within the test's deadline.
+   *
+   * @param test test
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void await(Callable<Boolean> test) throws Exception {
     long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(45);
     while (!test.call()) {
@@ -33,18 +47,44 @@ public final class ProjectionHostChecks {
     }
   }
 
+  /**
+   * Fails the check when its condition is false.
+   *
+   * @param ok whether ok applies
+   * @param message message delivered to the caller
+   */
   private static void check(boolean ok, String message) {
     if (!ok) throw new AssertionError(message);
   }
 
+  /**
+   * Obtains the source text used for the current verification.
+   *
+   * @param pane designer surface used by the operation
+   * @return input source for the operation
+   */
   private static TextArea source(DesignerPane pane) {
     return (TextArea) pane.lookup("#fxml-source");
   }
 
+  /**
+   * Finds the object declaration selected by the check.
+   *
+   * @param pane designer surface used by the operation
+   * @param id identifier used to locate the requested entry
+   * @return object (fxom instance)
+   */
   private static FXOMInstance object(DesignerPane pane, String id) {
     return (FXOMInstance) new FXOMFxIdIndex(pane.kit().editor().getFxomDocument()).lookup(id);
   }
 
+  /**
+   * Activates the requested control.
+   *
+   * @param pane designer surface used by the operation
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void click(DesignerPane pane, String text) throws Exception {
     fx(
         () -> {
@@ -58,6 +98,13 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Assigns the supplied value to the fixture control or declaration.
+   *
+   * @param document source document involved in the operation
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void set(DocumentSession document, String text) throws Exception {
     var current = document.snapshot().toCompletableFuture().get();
     document
@@ -70,6 +117,15 @@ public final class ProjectionHostChecks {
         .get();
   }
 
+  /**
+   * Dispatches the mouse gesture used by the UI check.
+   *
+   * @param node node being inspected or manipulated
+   * @param type declared type or category
+   * @param dx dx
+   * @param dy dy
+   * @param down whether down applies
+   */
   private static void mouse(
       javafx.scene.Node node,
       javafx.event.EventType<javafx.scene.input.MouseEvent> type,
@@ -79,6 +135,16 @@ public final class ProjectionHostChecks {
     mouse(node, type, dx, dy, down, node);
   }
 
+  /**
+   * Dispatches the mouse gesture used by the UI check.
+   *
+   * @param node node being inspected or manipulated
+   * @param type declared type or category
+   * @param dx dx
+   * @param dy dy
+   * @param down whether down applies
+   * @param receiver receiver
+   */
   private static void mouse(
       javafx.scene.Node node,
       javafx.event.EventType<javafx.scene.input.MouseEvent> type,
@@ -114,6 +180,12 @@ public final class ProjectionHostChecks {
             new javafx.scene.input.PickResult(node, p.getX() + dx, p.getY() + dy)));
   }
 
+  /**
+   * Resizes the host workspace before checking its layout.
+   *
+   * @param pane designer surface used by the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void resizeWorkspace(DesignerPane pane) throws Exception {
     click(pane, "Split");
     fx(
@@ -133,6 +205,14 @@ public final class ProjectionHostChecks {
     System.out.println("PASS mouse resizing of source, canvas, hierarchy, inspector, tools and output");
   }
 
+  /**
+   * Moves a workspace divider using a mouse drag.
+   *
+   * @param pane designer surface used by the operation
+   * @param split split
+   * @param index zero-based position in the selection
+   * @param distance distance
+   */
   private static void dragDivider(DesignerPane pane, SplitPane split, int index, double distance) {
     boolean vertical = split.getOrientation() == javafx.geometry.Orientation.VERTICAL;
     var dividers =
@@ -161,6 +241,13 @@ public final class ProjectionHostChecks {
     pane.layout();
   }
 
+  /**
+   * Checks {@code Component properties shown for a standard control} and {@code Component properties missing}.
+   *
+   * @param pane designer surface used by the operation
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void openComponentProperties(DesignerPane pane, String id) throws Exception {
     var propertyScroll = fx(
         () -> {
@@ -187,6 +274,13 @@ public final class ProjectionHostChecks {
     await(() -> fx(() -> propertyScroll.getViewportBounds().getHeight() >= 80));
   }
 
+  /**
+   * Checks {@code Native resize handles missing} and {@code Resize must preserve real Component declaration}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void resizeCorner(DesignerPane pane, DocumentSession document) throws Exception {
     String before = document.snapshot().toCompletableFuture().get().text();
     fx(
@@ -276,6 +370,13 @@ public final class ProjectionHostChecks {
     await(() -> fx(() -> source(pane).getText().equals(before)));
   }
 
+  /**
+   * Selects the binding tab used by this verification.
+   *
+   * @param pane designer surface used by the operation
+   * @param name name used for lookup or display
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void bindingTab(DesignerPane pane, String name) throws Exception {
     fx(
         () -> {
@@ -292,6 +393,14 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Finds the input used to configure a direct binding.
+   *
+   * @param pane designer surface used by the operation
+   * @param field field addressed by the declaration
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void directField(DesignerPane pane, String field, String value) throws Exception {
     fx(
         () -> {
@@ -300,6 +409,13 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Selects the direct declaration in the binding inspector.
+   *
+   * @param pane designer surface used by the operation
+   * @param control control referenced by the declaration
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void selectDirect(DesignerPane pane, String control) throws Exception {
     fx(
         () -> {
@@ -315,6 +431,13 @@ public final class ProjectionHostChecks {
   }
 
   // The live IDE probe uses a separate plugin loader: assert exported UI and XML, not internals.
+  /**
+   * Reads the direct binding declarations from the fixture source.
+   *
+   * @param text text to read or replace
+   * @return direct declarations (ordered entries)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static List<org.w3c.dom.Element> directDeclarations(String text) throws Exception {
     var factory = javax.xml.parsers.DocumentBuilderFactory.newInstance();
     factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -332,14 +455,37 @@ public final class ProjectionHostChecks {
     return result;
   }
 
+  /**
+   * Reads the authoritative host document after an editor action.
+   *
+   * @param doc document session
+   * @return document text result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static String documentText(DocumentSession doc) throws Exception {
     return doc.snapshot().toCompletableFuture().get().text();
   }
 
+  /**
+   * Reads the validation status shown by the binding inspector.
+   *
+   * @param pane designer surface used by the operation
+   * @param text text to read or replace
+   * @return whether the binding status condition holds
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static boolean bindingStatus(DesignerPane pane, String text) throws Exception {
     return fx(() -> ((Label) pane.lookup("#direct-status")).getText().contains(text));
   }
 
+  /**
+   * Checks {@code Existing Converter changed} and {@code Validation altered source}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void converterEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     bindingTab(pane, "Direct bindings");
@@ -418,6 +564,14 @@ public final class ProjectionHostChecks {
     check(documentText(document).equals(full), "Converter browsing altered source");
   }
 
+  /**
+   * Checks {@code Create binding failed} and {@code Binding save changed source}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void directBindingEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     bindingTab(pane, "Direct bindings");
@@ -551,6 +705,14 @@ public final class ProjectionHostChecks {
     await(() -> fx(() -> source(pane).getText().equals(full)));
   }
 
+  /**
+   * Finds the field used to configure a computed binding.
+   *
+   * @param pane designer surface used by the operation
+   * @param field field addressed by the declaration
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void computedField(DesignerPane pane, String field, String value)
       throws Exception {
     fx(
@@ -560,6 +722,13 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Selects the computed declaration in the binding inspector.
+   *
+   * @param pane designer surface used by the operation
+   * @param control control referenced by the declaration
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void selectComputed(DesignerPane pane, String control) throws Exception {
     fx(
         () -> {
@@ -574,6 +743,14 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Checks {@code Computed method type comparison failed} and {@code Method choice changed source before Apply}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void computedBindingEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     bindingTab(pane, "Computed bindings");
@@ -713,6 +890,14 @@ public final class ProjectionHostChecks {
     await(() -> fx(() -> source(pane).getText().equals(full)));
   }
 
+  /**
+   * Finds the repeat-binding input used by the test.
+   *
+   * @param pane designer surface used by the operation
+   * @param name name used for lookup or display
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void repeatField(DesignerPane pane, String name, String value) throws Exception {
     fx(
         () -> {
@@ -721,6 +906,13 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Selects the repeat declaration in the binding inspector.
+   *
+   * @param pane designer surface used by the operation
+   * @param name name used for lookup or display
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void selectRepeat(DesignerPane pane, String name) throws Exception {
     fx(
         () -> {
@@ -735,6 +927,15 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Verifies repeat changes through document undo and redo.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param before before
+   * @param after after
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void repeatHistory(
       DesignerPane pane, DocumentSession document, String before, String after) throws Exception {
     click(pane, "Undo");
@@ -744,6 +945,13 @@ public final class ProjectionHostChecks {
     await(() -> fx(() -> source(pane).getText().equals(after)));
   }
 
+  /**
+   * Selects the requested source item in the structure inspector.
+   *
+   * @param pane designer surface used by the operation
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void structureSelect(DesignerPane pane, String id) throws Exception {
     fx(
         () -> {
@@ -760,6 +968,13 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Collects the problems associated with the current source.
+   *
+   * @param pane designer surface used by the operation
+   * @return problems available for display or navigation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @SuppressWarnings("unchecked")
   private static java.util.List<de.neitzel.fxdesigner.host.HostServices.Diagnostic> diagnostics(
       DesignerPane pane) throws Exception {
@@ -771,6 +986,14 @@ public final class ProjectionHostChecks {
                     .getItems()));
   }
 
+  /**
+   * Checks {@code Diagnostic did not locate authoritative binding declaration} and {@code Diagnostic navigation mutated source}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void diagnosticsEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     String invalid = full.replace("path=\"rank\"", "path=\"diagnosticMissing\"");
@@ -829,6 +1052,14 @@ public final class ProjectionHostChecks {
             + " withdrawal, correction, exact undo/redo and malformed FXML recovery");
   }
 
+  /**
+   * Checks {@code Highlighting changed caret}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @SuppressWarnings("unchecked")
   private static void diagnosticFixes(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
@@ -960,6 +1191,14 @@ public final class ProjectionHostChecks {
             + " direction and duplicate removal, lexical preservation and single-step Undo/Redo");
   }
 
+  /**
+   * Checks {@code Copy mutated source} and {@code Subtree/binding IDs not copied together}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void structureEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     String base =
@@ -1124,6 +1363,14 @@ public final class ProjectionHostChecks {
             + " save/load, cross-View paste and destination validation");
   }
 
+  /**
+   * Finds the field used to configure a table declaration.
+   *
+   * @param pane designer surface used by the operation
+   * @param field field addressed by the declaration
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void tableField(DesignerPane pane, String field, String value) throws Exception {
     fx(
         () -> {
@@ -1132,6 +1379,14 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Selects the table or column declaration for editing.
+   *
+   * @param pane designer surface used by the operation
+   * @param list list
+   * @param index zero-based position in the selection
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void tableSelect(DesignerPane pane, String list, int index) throws Exception {
     fx(
         () -> {
@@ -1140,6 +1395,14 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Checks {@code Declared Row alignment missing} and {@code Compatible Row absent}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void tableDiscovery(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     bindingTab(pane, "Table / Columns");
@@ -1252,6 +1515,14 @@ public final class ProjectionHostChecks {
             + " errors, preview gating and undo/redo");
   }
 
+  /**
+   * Checks {@code Table form changed source before Apply} and {@code Table invalid draft not saved}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void tableEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     set(document, full);
@@ -1376,6 +1647,14 @@ public final class ProjectionHostChecks {
             + " and target load");
   }
 
+  /**
+   * Checks {@code Repeat fixture pane missing} and {@code Repeat form changed source before Apply}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param full full
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void repeatBindingEdits(DesignerPane pane, DocumentSession document, String full)
       throws Exception {
     String base =
@@ -1595,6 +1874,14 @@ public final class ProjectionHostChecks {
             + " load and invalid draft");
   }
 
+  /**
+   * Checks {@code Computed inventory missing} and {@code ViewModel discovery altered FXML}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @param original original
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void viewModelBindings(
       DesignerPane pane, DocumentSession document, String original) throws Exception {
     bindingTab(pane, "Discover targets");
@@ -1673,13 +1960,27 @@ public final class ProjectionHostChecks {
     await(() -> fx(() -> source(pane).getText().equals(original)));
   }
 
+  /**
+   * Finds the named input or member used by the fixture.
+   *
+   * @param pane designer surface used by the operation
+   * @param name name used for lookup or display
+   * @return field addressed by the declaration
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static Object field(DesignerPane pane, String name) throws Exception {
     var field = DesignerPane.class.getDeclaredField(name);
     field.setAccessible(true);
     return field.get(pane);
   }
 
-  /** Force a host revision to arrive after validation starts, with identical final text. */
+  /**
+   * Force a host revision to arrive after validation starts, with identical final text.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void renderRevisionRace(DesignerPane pane, DocumentSession document)
       throws Exception {
     String original = document.snapshot().toCompletableFuture().get().text();
@@ -1737,6 +2038,13 @@ public final class ProjectionHostChecks {
     }
   }
 
+  /**
+   * Selects an option in the view-generation pane.
+   *
+   * @param pane designer surface used by the operation
+   * @param path location or property path to resolve
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @SuppressWarnings("unchecked")
   private static void generationSelect(DesignerPane pane, String path) throws Exception {
     fx(
@@ -1754,6 +2062,14 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Reads or enters text in the view-generation pane.
+   *
+   * @param pane designer surface used by the operation
+   * @param id identifier used to locate the requested entry
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void generationText(DesignerPane pane, String id, String text) throws Exception {
     fx(
         () -> {
@@ -1764,6 +2080,12 @@ public final class ProjectionHostChecks {
         });
   }
 
+  /**
+   * Checks {@code Reviewed creation unavailable}.
+   *
+   * @param pane designer surface used by the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void generationReady(DesignerPane pane) throws Exception {
     click(pane, "Review generated View");
     await(
@@ -1776,6 +2098,13 @@ public final class ProjectionHostChecks {
     check(fx(() -> !pane.lookup("#generate-create").isDisabled()), "Reviewed creation unavailable");
   }
 
+  /**
+   * Checks {@code Generator did not use shared generated metadata} and {@code Unconfigured nested field allowed creation}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void generation(DesignerPane pane, DocumentSession document) throws Exception {
     String original = documentText(document);
     bindingTab(pane, "Generate View");
@@ -2054,6 +2383,13 @@ public final class ProjectionHostChecks {
             + " Undo/Redo and rebuild");
   }
 
+  /**
+   * Checks {@code Fixture must add nested Component} and {@code Unaffected source selection lost}.
+   *
+   * @param pane designer surface used by the operation
+   * @param document source document involved in the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void run(DesignerPane pane, DocumentSession document) throws Exception {
     resizeWorkspace(pane);
     renderRevisionRace(pane, document);

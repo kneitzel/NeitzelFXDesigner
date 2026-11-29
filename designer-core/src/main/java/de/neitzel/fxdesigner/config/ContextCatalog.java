@@ -9,7 +9,21 @@ import java.util.*;
  * Context selection over an explicit effective Maven reactor model supplied by build integration.
  */
 public final class ContextCatalog {
+  /**
+   * Maven module for context catalog carrying directory, source roots and dependencies.
+   *
+   * @param directory filesystem directory used by this operation
+   * @param sourceRoots directories included in this module's sources
+   * @param dependencies dependencies in the selected set
+   */
   public record MavenModule(Path directory, List<Path> sourceRoots, Set<Path> dependencies) {
+    /**
+     * Creates Maven module from directory, source roots and dependencies.
+     *
+     * @param directory filesystem directory used by this operation
+     * @param sourceRoots directories included in this module's sources
+     * @param dependencies dependencies in the selected set
+     */
     public MavenModule {
       if (!directory.isAbsolute()
           || sourceRoots.stream().anyMatch(p -> !p.isAbsolute())
@@ -20,32 +34,69 @@ public final class ContextCatalog {
     }
   }
 
+  /**
+   * Reactor view for context catalog carrying profiles and modules.
+   *
+   * @param profiles profile names affecting reactor contents
+   * @param modules modules participating in the selected reactor
+   */
   public record ReactorView(List<String> profiles, Collection<MavenModule> modules) {
+    /**
+     * Creates reactor view from profiles and modules.
+     *
+     * @param profiles profile names affecting reactor contents
+     * @param modules modules participating in the selected reactor
+     */
     public ReactorView {
       profiles = List.copyOf(profiles);
       modules = List.copyOf(modules);
     }
   }
 
+  /**
+   * Selection for context catalog carrying selected and candidates.
+   *
+   * @param selected entry or state selected by the caller
+   * @param candidates candidates in declaration order
+   */
   public record Selection(Optional<String> selected, List<String> candidates) {
+    /**
+     * Creates selection from selected and candidates.
+     *
+     * @param selected entry or state selected by the caller
+     * @param candidates candidates in declaration order
+     */
     public Selection {
       candidates = List.copyOf(candidates);
     }
   }
 
+  /** Shared project configuration. */
   private final Path configuration;
+  /** Machine-local runtime and tool settings. */
   private final DesignerConfiguration settings;
+  /** Roots retained for context catalog. */
   private final Map<String, Set<Path>> roots = new TreeMap<>();
 
   /**
    * Convenience for a single unprofiled effective reactor. Profiled contexts require explicit
    * views.
+   * @param configuration shared project configuration
+   * @param settings machine-local runtime and tool settings
+   * @param reactor effective Maven reactor for this selection
    */
   public ContextCatalog(
       Path configuration, DesignerConfiguration settings, Collection<MavenModule> reactor) {
     this(configuration, settings, unprofiled(settings, reactor));
   }
 
+  /**
+   * Creates a reactor view for a project without selected Maven profiles.
+   *
+   * @param settings machine-local runtime and tool settings
+   * @param reactor effective Maven reactor for this selection
+   * @return unprofiled (lookup table)
+   */
   private static Map<String, ReactorView> unprofiled(
       DesignerConfiguration settings, Collection<MavenModule> reactor) {
     var views = new HashMap<String, ReactorView>();
@@ -61,6 +112,13 @@ public final class ContextCatalog {
     return views;
   }
 
+  /**
+   * Initializes context catalog with configuration and settings.
+   *
+   * @param configuration shared project configuration
+   * @param settings machine-local runtime and tool settings
+   * @param views views
+   */
   public ContextCatalog(
       Path configuration, DesignerConfiguration settings, Map<String, ReactorView> views) {
     this.configuration = real(configuration);
@@ -93,6 +151,11 @@ public final class ContextCatalog {
     }
   }
 
+  /**
+   * Checks module access against the effective reactor and the selected launch mode.
+   *
+   * @param m module path used by validate access
+   */
   private static void validateAccess(ModulePath m) {
     if (m == null) return;
     String qualified = "[A-Za-z_$][A-Za-z0-9_$]*(?:[.][A-Za-z_$][A-Za-z0-9_$]*)*";
@@ -106,6 +169,14 @@ public final class ContextCatalog {
         throw failure("MODULE_ACCESS", "Invalid addOpens declaration");
   }
 
+  /**
+   * Finds the module for a configured path in the effective reactor.
+   *
+   * @param root root from which the search begins
+   * @param name name used for lookup or display
+   * @param modules modules participating in the selected reactor
+   * @return Maven or Java module selected for the operation
+   */
   private static Path module(Path root, String name, Map<Path, MavenModule> modules) {
     Path relative = Path.of(name);
     if (relative.isAbsolute()) throw failure("MODULE_PATH", "Module path must be relative");
@@ -115,6 +186,14 @@ public final class ContextCatalog {
     return p;
   }
 
+  /**
+   * Accumulates the modules and resources relevant to context selection.
+   *
+   * @param dir working directory
+   * @param modules modules participating in the selected reactor
+   * @param visited visited in the selected set
+   * @param result result of the preceding operation
+   */
   private static void collect(
       Path dir, Map<Path, MavenModule> modules, Set<Path> visited, Set<Path> result) {
     if (!visited.add(dir)) return;
@@ -128,6 +207,12 @@ public final class ContextCatalog {
     for (Path d : m.dependencies()) collect(real(d), modules, visited, result);
   }
 
+  /**
+   * Resolves a path against its actual filesystem location.
+   *
+   * @param path filesystem path used for context catalog
+   * @return real (filesystem path)
+   */
   private static Path real(Path path) {
     try {
       return path.toRealPath();
@@ -136,14 +221,32 @@ public final class ContextCatalog {
     }
   }
 
+  /**
+   * Describes a configuration selection failure for the host.
+   *
+   * @param c text used by failure
+   * @param m text used by failure
+   * @return failure reported by the operation
+   */
   private static ConfigurationException failure(String c, String m) {
     return new ConfigurationException(c, m);
   }
 
+  /**
+   * Returns shared project configuration.
+   *
+   * @return shared project configuration
+   */
   public Path configuration() {
     return configuration;
   }
 
+  /**
+   * Looks up a named designer context in the loaded configuration.
+   *
+   * @param name name used for lookup or display
+   * @return designer configuration context
+   */
   public Context context(String name) {
     var c = settings.contexts().get(name);
     if (c == null) throw failure("CONTEXT_UNKNOWN", "Unknown context: " + name);
@@ -153,6 +256,10 @@ public final class ContextCatalog {
   /**
    * Inherited context is explicit parent ownership, even for a Component outside the parent's
    * roots.
+   * @param document source document involved in the operation
+   * @param inherited inherited
+   * @param remembered remembered
+   * @return selected selection
    */
   public Selection select(Path document, Optional<String> inherited, Optional<String> remembered) {
     real(document);

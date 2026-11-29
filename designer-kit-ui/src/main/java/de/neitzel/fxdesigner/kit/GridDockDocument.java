@@ -6,8 +6,11 @@ import org.w3c.dom.*;
 
 /** Address declarations by their source elements. Replacing a branch retains its complete XML. */
 final class GridDockDocument {
+  /** Dock identifier {@code de.neitzel.fx.docking.}. */
   static final String DOCK = "de.neitzel.fx.docking.";
+  /** Areas retained for grid dock document. */
   static final List<String> AREAS = List.of("center", "left", "right", "top", "bottom");
+  /** Settings retained for grid dock document. */
   static final Map<String, List<String>> SETTINGS =
       Map.of(
           "DataGrid",
@@ -54,6 +57,12 @@ final class GridDockDocument {
                   "splitDirections"),
           "DockSplitDefinition", List.of("destinationId", "orientation", "position"));
 
+  /**
+   * Lists settings available for the selected structural type.
+   *
+   * @param field field addressed by the declaration
+   * @return available choices for the operation
+   */
   static List<String> options(String field) {
     return switch (field) {
       case "filterable",
@@ -75,12 +84,25 @@ final class GridDockDocument {
     };
   }
 
+  /** FXML source to inspect or edit. */
   final BindingDocument xml;
 
+  /**
+   * Creates grid dock document from text.
+   *
+   * @param text text to read or replace
+   * @throws Exception if <init> cannot complete
+   */
   GridDockDocument(String text) throws Exception {
     xml = new BindingDocument(text);
   }
 
+  /**
+   * Resolves the structural type represented by the source element.
+   *
+   * @param e XML element used by type
+   * @return declared type or category
+   */
   String type(Element e) {
     String tag = e.getTagName(), name = tag.substring(tag.lastIndexOf('.') + 1);
     if ((name.equals("DataGrid") || name.equals("DataGridColumn")) && xml.named(e, name))
@@ -91,12 +113,23 @@ final class GridDockDocument {
     return "";
   }
 
+  /**
+   * Lists the editable DataGrid and docking roots in the source.
+   *
+   * @return roots (ordered entries)
+   */
   List<Element> roots() {
     return xml.elements.stream()
         .filter(e -> Set.of("DataGrid", "DockPane").contains(type(e)))
         .toList();
   }
 
+  /**
+   * Reads the direct XML children of the selected declaration.
+   *
+   * @param e XML element used by children
+   * @return children (ordered entries)
+   */
   static List<Element> children(Element e) {
     var result = new ArrayList<Element>();
     for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling())
@@ -104,18 +137,38 @@ final class GridDockDocument {
     return result;
   }
 
+  /**
+   * Locates the named FXML property on the declaration.
+   *
+   * @param e XML element used by property
+   * @param name name used for lookup or display
+   * @return property addressed on the selected object
+   */
   static Element property(Element e, String name) {
     var list = children(e).stream().filter(c -> c.getTagName().equals(name)).toList();
     if (list.size() > 1) throw new IllegalArgumentException("Multiple declarations of " + name);
     return list.isEmpty() ? null : list.getFirst();
   }
 
+  /**
+   * Finds the nearest enclosing declaration of the requested type.
+   *
+   * @param e XML element used by parent of type
+   * @param type declared type or category
+   * @return parent of type (XML element)
+   */
   Element parentOfType(Element e, String type) {
     for (Node n = e; n instanceof Element p; n = n.getParentNode())
       if (type(p).equals(type)) return p;
     throw new IllegalArgumentException("Missing " + type);
   }
 
+  /**
+   * Locates the component that owns the column declarations.
+   *
+   * @param grid grid
+   * @return columns owner (XML element)
+   */
   private Element columnsOwner(Element grid) {
     var wrapper = property(grid, "columns");
     if (wrapper != null && children(grid).stream().anyMatch(c -> type(c).equals("DataGridColumn")))
@@ -124,6 +177,12 @@ final class GridDockDocument {
     return wrapper == null ? grid : wrapper;
   }
 
+  /**
+   * Lists the branch nodes of a docking split.
+   *
+   * @param e XML element used by branches
+   * @return branches (ordered entries)
+   */
   List<Element> branches(Element e) {
     if (type(e).equals("DataGrid"))
       return children(columnsOwner(e)).stream()
@@ -139,6 +198,12 @@ final class GridDockDocument {
         .toList();
   }
 
+  /**
+   * Formats an element label for the inspector tree.
+   *
+   * @param e XML element used by label
+   * @return label shown to the user
+   */
   String label(Element e) {
     String label = type(e);
     if (label.isEmpty()) return e.getTagName();
@@ -148,20 +213,45 @@ final class GridDockDocument {
     return id.isEmpty() ? label : label + " · " + id;
   }
 
+  /**
+   * Identifies the lexical tag of the XML element.
+   *
+   * @param e XML element used by tag
+   * @return tag result
+   */
   private XmlSource.Tag tag(Element e) {
     return xml.source.tags.get(xml.elements.indexOf(e));
   }
 
+  /**
+   * Extracts an element's lexical source fragment.
+   *
+   * @param e XML element used by fragment
+   * @return fragment result
+   */
   private String fragment(Element e) {
     var t = tag(e);
     return xml.text.substring(t.start(), t.end());
   }
 
+  /**
+   * Computes a revision-relative replacement for the requested XML.
+   *
+   * @param e XML element used by replace
+   * @param snippet snippet
+   * @return replace (replacement)
+   */
   private Replacement replace(Element e, String snippet) {
     var t = tag(e);
     return new Replacement(t.start(), t.end(), snippet);
   }
 
+  /**
+   * Checks whether group-related settings apply to this declaration.
+   *
+   * @param grid grid
+   * @return grouped (ordered entries)
+   */
   private List<String> grouped(Element grid) {
     return Arrays.stream(grid.getAttribute("groupBy").split(","))
         .map(String::trim)
@@ -169,6 +259,12 @@ final class GridDockDocument {
         .toList();
   }
 
+  /**
+   * Lists legal docking destinations in the current tree.
+   *
+   * @param e XML element used by destinations
+   * @return destinations (ordered entries)
+   */
   private List<Element> destinations(Element e) {
     var pane = parentOfType(e, "DockPane");
     return xml.elements.stream()
@@ -179,6 +275,14 @@ final class GridDockDocument {
         .toList();
   }
 
+  /**
+   * Allocates an unused identifier within this document.
+   *
+   * @param elements elements in declaration order
+   * @param attr attr
+   * @param base base location or type for the resolution
+   * @return fresh result
+   */
   private String fresh(List<Element> elements, String attr, String base) {
     var used = new HashSet<String>();
     elements.forEach(e -> used.add(e.getAttribute(attr)));
@@ -187,6 +291,12 @@ final class GridDockDocument {
     return id;
   }
 
+  /**
+   * Collects the group label declarations in source order.
+   *
+   * @param column column to inspect or edit
+   * @return group labels (lookup table)
+   */
   Map<String, String> groupLabels(Element column) {
     var names = new TreeMap<String, String>();
     var map = property(column, "groupLabels");
@@ -209,6 +319,12 @@ final class GridDockDocument {
     return names;
   }
 
+  /**
+   * Reads the declared group key and label pairs.
+   *
+   * @param column column to inspect or edit
+   * @return label pairs (ordered entries)
+   */
   private List<Element> labelPairs(Element column) {
     return children(column).stream()
         .filter(
@@ -226,14 +342,32 @@ final class GridDockDocument {
         .toList();
   }
 
+  /**
+   * Recognizes a literal setting that can be interpreted without the target runtime.
+   *
+   * @param value value supplied to the operation
+   * @return literal result
+   */
   private static String literal(String value) {
     return value.startsWith("\\") ? value.substring(1) : value;
   }
 
+  /**
+   * Escapes a literal value for use in FXML.
+   *
+   * @param value value supplied to the operation
+   * @return FXML literal result
+   */
   private static String fxmlLiteral(String value) {
     return reference(value) || value.startsWith("\\") ? "\\" + value : value;
   }
 
+  /**
+   * Extracts the literal group key from a map entry.
+   *
+   * @param key lookup key
+   * @return whether the literal key condition holds
+   */
   private static boolean literalKey(String key) {
     // FXMLLoader reads an inline, read-only Map's ordinary property attributes as keys.
     return key.matches("[\\p{L}_][\\p{L}\\p{N}_-]*")
@@ -241,10 +375,25 @@ final class GridDockDocument {
         && !key.startsWith("on");
   }
 
+  /**
+   * Recognizes a value that references another FXML object.
+   *
+   * @param text text to read or replace
+   * @return whether the reference condition holds
+   */
   private static boolean reference(String text) {
     return !text.isEmpty() && "%@$".indexOf(text.charAt(0)) >= 0;
   }
 
+  /**
+   * Reads the displayed label for a group key.
+   *
+   * @param column column to inspect or edit
+   * @param key lookup key
+   * @param label label shown to the user
+   * @param remove whether remove applies
+   * @return group label (ordered entries)
+   */
   List<Replacement> groupLabel(Element column, String key, String label, boolean remove) {
     if (!type(column).equals("DataGridColumn") || key.isEmpty())
       throw new IllegalArgumentException("Enter a group key.");
@@ -311,10 +460,26 @@ final class GridDockDocument {
   }
 
   // DataGridColumn defaults in the target library. The Kit does not load target classes.
+  /** Column widths retained for grid dock document. */
   static final Map<String, String> COLUMN_WIDTHS =
       Map.of("minimumWidth", "80", "width", "150", "maximumWidth", "1200");
 
+  /**
+   * Column width for grid dock document carrying description and literal.
+   *
+   * @param description description
+   * @param literal literal
+   */
   private record ColumnWidth(String description, Double literal) {
+    /**
+     * Reads the setting currently declared in the source.
+     *
+     * @param column column to inspect or edit
+     * @param name name used for lookup or display
+     * @param edited edited
+     * @param proposed proposed
+     * @return decoded column width
+     */
     static ColumnWidth read(Element column, String name, String edited, String proposed) {
       String text = column.getAttribute(name);
       if (name.equals(edited)) text = proposed;
@@ -344,11 +509,24 @@ final class GridDockDocument {
       return new ColumnWidth(label + (useDefault ? " (default)" : ""), pixels);
     }
 
+    /**
+     * Checks a literal width against its configured bound.
+     *
+     * @param other other
+     * @return whether the exceeds condition holds
+     */
     boolean exceeds(ColumnWidth other) {
       return literal != null && other.literal != null && literal > other.literal;
     }
   }
 
+  /**
+   * Checks the constraints on the declared column widths.
+   *
+   * @param column column to inspect or edit
+   * @param edited edited
+   * @param proposed proposed
+   */
   private static void validateColumnWidths(Element column, String edited, String proposed) {
     var minimum = ColumnWidth.read(column, "minimumWidth", edited, proposed);
     var width = ColumnWidth.read(column, "width", edited, proposed);
@@ -363,6 +541,14 @@ final class GridDockDocument {
               + maximum.description());
   }
 
+  /**
+   * Updates one declarative setting using a lexical source edit.
+   *
+   * @param e XML element used by set
+   * @param field field addressed by the declaration
+   * @param value new  value
+   * @return set (ordered entries)
+   */
   List<Replacement> set(Element e, String field, String value) {
     if (!SETTINGS.getOrDefault(type(e), List.of()).contains(field)
         || Set.of("items", "source", "groupLabels").contains(field))
@@ -452,6 +638,12 @@ final class GridDockDocument {
     return edits;
   }
 
+  /**
+   * Adds a column declaration at the requested position.
+   *
+   * @param e XML element used by add column
+   * @return add column (ordered entries)
+   */
   List<Replacement> addColumn(Element e) {
     var grid = parentOfType(e, "DataGrid");
     var cols = branches(grid);
@@ -472,6 +664,13 @@ final class GridDockDocument {
             ""));
   }
 
+  /**
+   * Computes the edit for reordering the selected declaration.
+   *
+   * @param col XML element
+   * @param delta delta
+   * @return move (ordered entries)
+   */
   List<Replacement> move(Element col, int delta) {
     var columns = branches(parentOfType(col, "DataGrid"));
     int index = columns.indexOf(col);
@@ -483,11 +682,23 @@ final class GridDockDocument {
     return List.of(replace(other, fragment(col)), replace(col, fragment(other)));
   }
 
+  /**
+   * Determines whether the column has a fixed width.
+   *
+   * @param col XML element
+   * @return whether the fixed condition holds
+   */
   private boolean fixed(Element col) {
     return property(col, "fixedPosition") != null
         || col.hasAttribute("fixedPosition") && !col.getAttribute("fixedPosition").equals("-1");
   }
 
+  /**
+   * Removes a column while retaining neighboring source declarations.
+   *
+   * @param col XML element
+   * @return remove column (ordered entries)
+   */
   List<Replacement> removeColumn(Element col) {
     if (!type(col).equals("DataGridColumn")) throw new IllegalArgumentException("Select a column.");
     if (grouped(parentOfType(col, "DataGrid")).contains(col.getAttribute("id")))
@@ -506,10 +717,23 @@ final class GridDockDocument {
     return List.of(replace(col, ""));
   }
 
+  /**
+   * Locates the group associated with a column or label entry.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return group that owns the item
+   */
   private String group(String id) {
     return "<" + DOCK + "DockGroupDefinition destinationId=\"" + id + "\"/>";
   }
 
+  /**
+   * Inserts a dock area into the source-backed layout tree.
+   *
+   * @param e XML element used by add area
+   * @param area area
+   * @return add area (ordered entries)
+   */
   List<Replacement> addArea(Element e, String area) {
     if (!AREAS.contains(area)) throw new IllegalArgumentException("Choose a dock area.");
     var pane = parentOfType(e, "DockPane");
@@ -549,6 +773,13 @@ final class GridDockDocument {
     return List.of(xml.append(layout, child, ""));
   }
 
+  /**
+   * Moves a dock area to another legal destination.
+   *
+   * @param origin location or declaration from which the value was obtained
+   * @param target destination of the operation
+   * @return move area (ordered entries)
+   */
   List<Replacement> moveArea(Element origin, String target) {
     if (!AREAS.contains(origin.getTagName())
         || !AREAS.contains(target)
@@ -566,6 +797,12 @@ final class GridDockDocument {
         new Replacement(t.closeStart() + 2, t.closeStart() + 2 + name.length(), target));
   }
 
+  /**
+   * Wraps a dock destination in a split with a new branch.
+   *
+   * @param e XML element used by split
+   * @return split (ordered entries)
+   */
   List<Replacement> split(Element e) {
     if (!Set.of("DockGroupDefinition", "DockSplitDefinition").contains(type(e)))
       throw new IllegalArgumentException("Select a dock group or split.");

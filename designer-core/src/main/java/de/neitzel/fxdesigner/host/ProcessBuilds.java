@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 
 /** Shared process executor used by both adapters; host output is supplied explicitly. */
 public final class ProcessBuilds implements HostServices.Builds {
+  /** {@inheritDoc} */
   @Override
   public HostServices.BuildRun start(
       HostServices.BuildRequest request, Consumer<HostServices.BuildOutput> output)
@@ -59,6 +60,14 @@ public final class ProcessBuilds implements HostServices.Builds {
     };
   }
 
+  /**
+   * Forwards one child-process stream to the host build output.
+   *
+   * @param stream stream
+   * @param stderr whether stderr applies
+   * @param output destination for the operation's output
+   * @return pump (thread)
+   */
   private static Thread pump(
       InputStream stream, boolean stderr, Consumer<HostServices.BuildOutput> output) {
     return Thread.ofVirtual()

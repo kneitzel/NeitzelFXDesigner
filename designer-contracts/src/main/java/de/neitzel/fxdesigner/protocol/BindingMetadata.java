@@ -2,7 +2,30 @@ package de.neitzel.fxdesigner.protocol;
 
 import java.util.*;
 
-/** Non-constructing target metadata; compatibility is computed by the target type system. */
+/**
+ * Non-constructing target metadata; compatibility is computed by the target type system.
+ *
+ * @param model application model exposed to the view
+ * @param path location or property path to resolve
+ * @param direction direction in which the binding propagates values
+ * @param attributes declared attributes available for inspection
+ * @param targets targets in declaration order
+ * @param diagnostics problems available for display or navigation
+ * @param converters converters in declaration order
+ * @param problems validation problems found during discovery
+ * @param controller controller associated with the view
+ * @param viewModel view model supplying observable attributes and commands
+ * @param computed computed in declaration order
+ * @param collections collections in declaration order
+ * @param components application components selected for the view
+ * @param panes panes in declaration order
+ * @param tableCollections table collections in declaration order
+ * @param tableRows table rows in declaration order
+ * @param tableColumns table columns in declaration order
+ * @param commandPaths command paths in declaration order
+ * @param commandTargets command targets in declaration order
+ * @param actionEventHandlers action event handlers
+ */
 public record BindingMetadata(
     String model,
     String path,
@@ -24,6 +47,29 @@ public record BindingMetadata(
     List<String> commandPaths,
     List<String> commandTargets,
     Optional<List<String>> actionEventHandlers) {
+  /**
+   * Creates binding metadata from model, path and direction.
+   *
+   * @param model application model exposed to the view
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param attributes declared attributes available for inspection
+   * @param targets targets in declaration order
+   * @param diagnostics problems available for display or navigation
+   * @param converters converters in declaration order
+   * @param problems validation problems found during discovery
+   * @param controller controller associated with the view
+   * @param viewModel view model supplying observable attributes and commands
+   * @param computed computed in declaration order
+   * @param collections collections in declaration order
+   * @param components application components selected for the view
+   * @param panes panes in declaration order
+   * @param tableCollections table collections in declaration order
+   * @param tableRows table rows in declaration order
+   * @param tableColumns table columns in declaration order
+   * @param commandPaths command paths in declaration order
+   * @param commandTargets command targets in declaration order
+   */
   public BindingMetadata(
       String model,
       String path,
@@ -67,6 +113,27 @@ public record BindingMetadata(
         Optional.empty());
   }
 
+  /**
+   * Creates binding metadata from model, path and direction.
+   *
+   * @param model application model exposed to the view
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param attributes declared attributes available for inspection
+   * @param targets targets in declaration order
+   * @param diagnostics problems available for display or navigation
+   * @param converters converters in declaration order
+   * @param problems validation problems found during discovery
+   * @param controller controller associated with the view
+   * @param viewModel view model supplying observable attributes and commands
+   * @param computed computed in declaration order
+   * @param collections collections in declaration order
+   * @param components application components selected for the view
+   * @param panes panes in declaration order
+   * @param tableCollections table collections in declaration order
+   * @param tableRows table rows in declaration order
+   * @param tableColumns table columns in declaration order
+   */
   public BindingMetadata(
       String model,
       String path,
@@ -107,6 +174,24 @@ public record BindingMetadata(
         List.of());
   }
 
+  /**
+   * Creates binding metadata from model, path and direction.
+   *
+   * @param model application model exposed to the view
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param attributes declared attributes available for inspection
+   * @param targets targets in declaration order
+   * @param diagnostics problems available for display or navigation
+   * @param converters converters in declaration order
+   * @param problems validation problems found during discovery
+   * @param controller controller associated with the view
+   * @param viewModel view model supplying observable attributes and commands
+   * @param computed computed in declaration order
+   * @param collections collections in declaration order
+   * @param components application components selected for the view
+   * @param panes panes in declaration order
+   */
   public BindingMetadata(
       String model,
       String path,
@@ -142,12 +227,40 @@ public record BindingMetadata(
         List.of());
   }
 
+  /**
+   * Repeat option for binding metadata carrying name, type and status.
+   *
+   * @param name name used for lookup or display
+   * @param type declared type or category
+   * @param status current outcome or availability classification
+   * @param reason human-readable explanation of the outcome
+   */
   public record RepeatOption(String name, String type, String status, String reason) {
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return formatted text
+     */
     public String toString() {
       return name + " : " + type + " — " + status + " (" + reason + ")";
     }
   }
 
+  /**
+   * Creates binding metadata from model, path and direction.
+   *
+   * @param model application model exposed to the view
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param attributes declared attributes available for inspection
+   * @param targets targets in declaration order
+   * @param diagnostics problems available for display or navigation
+   * @param converters converters in declaration order
+   * @param problems validation problems found during discovery
+   * @param controller controller associated with the view
+   * @param viewModel view model supplying observable attributes and commands
+   * @param computed computed in declaration order
+   */
   public BindingMetadata(
       String model,
       String path,
@@ -177,12 +290,37 @@ public record BindingMetadata(
         List.of());
   }
 
+  /**
+   * Computed for binding metadata carrying method, return type and status.
+   *
+   * @param method method referenced by the declaration
+   * @param returnType type produced by the selected method
+   * @param status current outcome or availability classification
+   * @param reason human-readable explanation of the outcome
+   */
   public record Computed(String method, String returnType, String status, String reason) {
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return formatted text
+     */
     public String toString() {
       return method + " : " + returnType + " — " + status + " (" + reason + ")";
     }
   }
 
+  /**
+   * Creates binding metadata from model, path and direction.
+   *
+   * @param model application model exposed to the view
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param attributes declared attributes available for inspection
+   * @param targets targets in declaration order
+   * @param diagnostics problems available for display or navigation
+   * @param converters converters in declaration order
+   * @param problems validation problems found during discovery
+   */
   public BindingMetadata(
       String model,
       String path,
@@ -206,14 +344,44 @@ public record BindingMetadata(
         List.of());
   }
 
+  /**
+   * Converter for binding metadata carrying name, status and reason.
+   *
+   * @param name name used for lookup or display
+   * @param status current outcome or availability classification
+   * @param reason human-readable explanation of the outcome
+   */
   public record Converter(String name, String status, String reason) {
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return formatted text
+     */
     public String toString() {
       return name + " — " + status + ": " + reason;
     }
   }
 
+  /**
+   * Problem for binding metadata carrying control, property and severity.
+   *
+   * @param control control referenced by the declaration
+   * @param property property addressed on the selected object
+   * @param severity diagnostic importance shown by the host
+   * @param message message delivered to the caller
+   */
   public record Problem(String control, String property, String severity, String message) {}
 
+  /**
+   * Creates binding metadata from model, path and direction.
+   *
+   * @param model application model exposed to the view
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param attributes declared attributes available for inspection
+   * @param targets targets in declaration order
+   * @param diagnostics problems available for display or navigation
+   */
   public BindingMetadata(
       String model,
       String path,
@@ -224,15 +392,61 @@ public record BindingMetadata(
     this(model, path, direction, attributes, targets, diagnostics, List.of(), List.of());
   }
 
+  /**
+   * Attribute for binding metadata carrying path, type and kind.
+   *
+   * @param path location or property path to resolve
+   * @param type declared type or category
+   * @param kind category used to interpret the remaining data
+   * @param elementType declared type of collection elements
+   */
   public record Attribute(String path, String type, String kind, String elementType) {
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return formatted text
+     */
     public String toString() {
       return path + " : " + type + " (" + kind + ")";
     }
   }
 
+  /**
+   * Target for binding metadata carrying control, property and type.
+   *
+   * @param control control referenced by the declaration
+   * @param property property addressed on the selected object
+   * @param type declared type or category
+   * @param status current outcome or availability classification
+   * @param reason human-readable explanation of the outcome
+   */
   public record Target(
       String control, String property, String type, String status, String reason) {}
 
+  /**
+   * Creates binding metadata from model, path and direction.
+   *
+   * @param model application model exposed to the view
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   * @param attributes declared attributes available for inspection
+   * @param targets targets in declaration order
+   * @param diagnostics problems available for display or navigation
+   * @param converters converters in declaration order
+   * @param problems validation problems found during discovery
+   * @param controller controller associated with the view
+   * @param viewModel view model supplying observable attributes and commands
+   * @param computed computed in declaration order
+   * @param collections collections in declaration order
+   * @param components application components selected for the view
+   * @param panes panes in declaration order
+   * @param tableCollections table collections in declaration order
+   * @param tableRows table rows in declaration order
+   * @param tableColumns table columns in declaration order
+   * @param commandPaths command paths in declaration order
+   * @param commandTargets command targets in declaration order
+   * @param actionEventHandlers action event handlers
+   */
   public BindingMetadata {
     attributes = List.copyOf(attributes);
     targets = List.copyOf(targets);
@@ -253,6 +467,11 @@ public record BindingMetadata(
       throw new IllegalArgumentException("Invalid direction");
   }
 
+  /**
+   * Flattens the discovery result into named fields for a worker response.
+   *
+   * @return encode (lookup table)
+   */
   public Map<String, String> encode() {
     var m = new TreeMap<String, String>();
     m.put("format", "5");
@@ -320,17 +539,38 @@ public record BindingMetadata(
     return m;
   }
 
+  /**
+   * Writes an indexed string list and its count to the metadata fields.
+   *
+   * @param fields fields
+   * @param key field name in the wire metadata
+   * @param values values forming the operation's input
+   */
   private static void encodeStrings(Map<String, String> fields, String key, List<String> values) {
     fields.put(key, Integer.toString(values.size()));
     for (int i = 0; i < values.size(); i++) fields.put(key + "." + i, values.get(i));
   }
 
+  /**
+   * Reads exactly the number of indexed string entries declared in the metadata.
+   *
+   * @param fields fields
+   * @param key field name in the wire metadata
+   * @return decode strings (ordered entries)
+   */
   private static List<String> decodeStrings(Map<String, String> fields, String key) {
     return java.util.stream.IntStream.range(0, count(fields, key))
         .mapToObj(i -> field(fields, key + "." + i))
         .toList();
   }
 
+  /**
+   * Writes repeat choices and their compatibility evidence under an indexed prefix.
+   *
+   * @param m lookup table used by encode options
+   * @param prefix prefix used when constructing or resolving names
+   * @param values values forming the operation's input
+   */
   private static void encodeOptions(
       Map<String, String> m, String prefix, List<RepeatOption> values) {
     m.put(prefix, "" + values.size());
@@ -344,6 +584,13 @@ public record BindingMetadata(
     }
   }
 
+  /**
+   * Reconstructs the repeat choices below the selected field prefix.
+   *
+   * @param m lookup table used by decode options
+   * @param prefix prefix used when constructing or resolving names
+   * @return decode options (ordered entries)
+   */
   private static List<RepeatOption> decodeOptions(Map<String, String> m, String prefix) {
     var result = new ArrayList<RepeatOption>();
     for (int i = 0; i < count(m, prefix); i++) {
@@ -358,16 +605,36 @@ public record BindingMetadata(
     return result;
   }
 
+  /**
+   * Reads a mandatory metadata field and rejects an absent key.
+   *
+   * @param m lookup table used by field
+   * @param key field name in the wire metadata
+   * @return field addressed by the declaration
+   */
   private static String field(Map<String, String> m, String key) {
     return Objects.requireNonNull(m.get(key), "Missing " + key);
   }
 
+  /**
+   * Parses an indexed collection size and rejects counts outside the protocol bound.
+   *
+   * @param m lookup table used by count
+   * @param key field name in the wire metadata
+   * @return number of entries to process
+   */
   private static int count(Map<String, String> m, String key) {
     int n = Integer.parseInt(field(m, key));
     if (n < 0 || n > 2048) throw new IllegalArgumentException("Invalid metadata count");
     return n;
   }
 
+  /**
+   * Reconstructs binding candidates and validation problems from the worker's named fields.
+   *
+   * @param m lookup table used by decode
+   * @return decoded binding metadata
+   */
   public static BindingMetadata decode(Map<String, String> m) {
     boolean commands = m.containsKey("commands");
     if (!"5".equals(field(m, "format")))

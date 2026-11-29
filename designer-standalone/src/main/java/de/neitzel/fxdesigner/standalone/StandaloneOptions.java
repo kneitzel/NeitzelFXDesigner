@@ -7,9 +7,19 @@ import de.neitzel.fxdesigner.workflow.ProjectSetup;
 import java.nio.file.*;
 import java.util.*;
 
-/** Standalone launch inputs; application runtimes remain explicitly configured. */
+/**
+ * Standalone launch inputs; application runtimes remain explicitly configured.
+ *
+ * @param legacy path to legacy
+ * @param configuration shared project configuration
+ * @param settings machine-local runtime and tool settings
+ * @param context designer configuration context
+ * @param maven path to Maven
+ * @param document source document involved in the operation
+ */
 public record StandaloneOptions(
     Path legacy, Path configuration, Path settings, String context, Path maven, Path document) {
+  /** Usage used by standalone options. */
   public static final String USAGE =
       "Neitzel FX Designer\n"
           + "  [View.fxml]\n"
@@ -19,6 +29,12 @@ public record StandaloneOptions(
           + "  --help | --version\n"
           + "Without View.fxml, select a document in the file chooser.";
 
+  /**
+   * Parses launcher options and rejects incompatible or incomplete arguments.
+   *
+   * @param args command-line arguments
+   * @return parsed standalone options
+   */
   public static StandaloneOptions parse(List<String> args) {
     if (args.size() == 2 && !args.get(0).startsWith("--"))
       return new StandaloneOptions(
@@ -59,10 +75,23 @@ public record StandaloneOptions(
         document);
   }
 
+  /**
+   * Normalizes an optional command-line path to its absolute form.
+   *
+   * @param values values forming the operation's input
+   * @param key lookup key
+   * @return location or property path to resolve
+   */
   private static Path path(Map<String, String> values, String key) {
     return values.containsKey(key) ? Path.of(values.get(key)).toAbsolutePath().normalize() : null;
   }
 
+  /**
+   * Loads the selected context and resolves the worker tools for standalone use.
+   *
+   * @return loaded host launch
+   * @throws Exception if load cannot complete
+   */
   public HostLaunch load() throws Exception {
     if (legacy != null) return HostLaunch.load(legacy);
     var contexts = ConfigurationFiles.load(configuration).contexts();
@@ -81,6 +110,15 @@ public record StandaloneOptions(
     return new HostLaunch(configuration, selected, maven, tools, LocalSettings.load(settings));
   }
 
+  /**
+   * Loads the selected context and resolves the worker tools for standalone use.
+   *
+   * @param file file read or updated by the operation
+   * @param choice choice
+   * @param review review
+   * @return loaded host launch
+   * @throws Exception if load cannot complete
+   */
   HostLaunch load(Path file, ProjectSetup.Choice choice, ConfigurationDraft.Review review) throws Exception {
     if (settings != null) return load();
     Path config = configuration;
@@ -97,10 +135,16 @@ public record StandaloneOptions(
     return ProjectSetup.open(file, hostFile, config, defaults, choice);
   }
 
+  /**
+   * Locates the worker tools next to packaged app content or development classes.
+   *
+   * @return directory containing the three preview worker JARs
+   * @throws java.net.URISyntaxException if the tools directory operation fails
+   */
   private static Path toolsDirectory() throws java.net.URISyntaxException {
     Path launcherDirectory = Path.of(StandaloneOptions.class.getProtectionDomain().getCodeSource().getLocation().toURI())
         .getParent();
-    if (launcherDirectory.endsWith(Path.of("Contents", "app"))) {
+    if (launcherDirectory.endsWith("app")) {
       Path bundleTools = launcherDirectory.resolveSibling("tools");
       if (Files.isDirectory(bundleTools)) return bundleTools;
     }

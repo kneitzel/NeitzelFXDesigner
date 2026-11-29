@@ -1,3 +1,4 @@
+/** Declares the application loaded by the target worker for the Spring DI integration fixture. */
 module fixture.spring.app {
   requires fx;
   requires jakarta.annotation;

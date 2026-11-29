@@ -9,12 +9,24 @@ import javax.tools.StandardLocation;
 
 /** Generates accessors from the same Model description packaged for discovery. */
 final class ViewModelGenerator {
+  /** Env used by view model generator. */
   private final ProcessingEnvironment env;
+  /** Models retained for view model generator. */
   private final Map<String, ModelMetadata> models;
+  /** Types retained for view model generator. */
   private final Map<String, TypeElement> types;
+  /** Pkg used by view model generator. */
   private final String pkg;
+  /** Names retained for view model generator. */
   private final Map<String, String> names = new TreeMap<>();
 
+  /**
+   * Initializes view model generator with env, models and types.
+   *
+   * @param env processing environment
+   * @param models models
+   * @param types types
+   */
   ViewModelGenerator(
       ProcessingEnvironment env,
       Map<String, ModelMetadata> models,
@@ -27,6 +39,13 @@ final class ViewModelGenerator {
       throw new IllegalArgumentException("Invalid generated package: " + pkg);
   }
 
+  /**
+   * Tests whether the compiler considers the two types assignable.
+   *
+   * @param name name used for lookup or display
+   * @param parent parent
+   * @return whether the assignable condition holds
+   */
   private boolean assignable(String name, String parent) {
     var a = env.getElementUtils().getTypeElement(name.replace('$', '.'));
     var b = env.getElementUtils().getTypeElement(parent);
@@ -37,6 +56,12 @@ final class ViewModelGenerator {
                 env.getTypeUtils().erasure(a.asType()), env.getTypeUtils().erasure(b.asType()));
   }
 
+  /**
+   * Extracts the simple name used in the generated declaration.
+   *
+   * @param name name used for lookup or display
+   * @return whether the simple condition holds
+   */
   private boolean simple(String name) {
     var t = env.getElementUtils().getTypeElement(name.replace('$', '.'));
     return t == null
@@ -49,6 +74,12 @@ final class ViewModelGenerator {
         || assignable(name, "java.time.temporal.TemporalAmount");
   }
 
+  /**
+   * Formats a compiler type for use in generated Java source.
+   *
+   * @param binary binary
+   * @return Java type result
+   */
   private String javaType(String binary) {
     if (!binary.startsWith("[")) return binary.replace('$', '.');
     String c = binary.substring(1);
@@ -68,6 +99,12 @@ final class ViewModelGenerator {
         + "[]";
   }
 
+  /**
+   * Builds an expression for the generated attribute's value.
+   *
+   * @param p property used by value
+   * @return value result
+   */
   private String value(ModelMetadata.Property p) {
     if (names.containsKey(p.type())) return names.get(p.type());
     if (assignable(p.type(), "java.util.Collection") && !p.elementType().isEmpty())
@@ -75,6 +112,12 @@ final class ViewModelGenerator {
     return javaType(p.type());
   }
 
+  /**
+   * Identifies a property type with a specialized JavaFX representation.
+   *
+   * @param type declared type or category
+   * @return specialized result
+   */
   private String specialized(String type) {
     return switch (type) {
       case "java.lang.String" -> "String";
@@ -87,6 +130,12 @@ final class ViewModelGenerator {
     };
   }
 
+  /**
+   * Resolves a primitive type to its boxed representation.
+   *
+   * @param type declared type or category
+   * @return boxed result
+   */
   private String boxed(String type) {
     return switch (type) {
       case "byte" -> "java.lang.Byte";
@@ -96,6 +145,12 @@ final class ViewModelGenerator {
     };
   }
 
+  /**
+   * Selects a JavaFX property representation for the model attribute.
+   *
+   * @param p property used by property
+   * @return property addressed on the selected object
+   */
   private String property(ModelMetadata.Property p) {
     String scalar = specialized(p.type());
     return scalar.isEmpty()
@@ -103,6 +158,12 @@ final class ViewModelGenerator {
         : "javafx.beans.property." + scalar + "Property";
   }
 
+  /**
+   * Determines which model declaration the processor should generate for.
+   *
+   * @param name name used for lookup or display
+   * @return selected model result
+   */
   private String selectedModel(String name) {
     var type = env.getElementUtils().getTypeElement(name.replace('$', '.'));
     if (type == null)
@@ -110,6 +171,11 @@ final class ViewModelGenerator {
     return env.getElementUtils().getBinaryName(type).toString();
   }
 
+  /**
+   * Writes the typed view-model source for the selected model.
+   *
+   * @throws Exception if generate cannot complete
+   */
   void generate() throws Exception {
     var required = new HashSet<String>();
     var queue = new ArrayDeque<String>();

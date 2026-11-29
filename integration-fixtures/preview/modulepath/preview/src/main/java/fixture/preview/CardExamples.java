@@ -4,11 +4,23 @@ import de.neitzel.fxdesigner.preview.*;
 import de.neitzel.injection.ApplicationContext;
 import fixture.model.Address;
 
+/** Supplies sample preview sessions for the card component. */
 public class CardExamples implements PreviewProvider<Address, ApplicationContext> {
+  /**
+   * Identifies the model type accepted by this preview contract.
+   *
+   * @return declared model type
+   */
   public Class<Address> modelType() {
     return Address.class;
   }
 
+  /**
+   * Opens the requested fixture view or preview session.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return opened preview session
+   */
   public PreviewSession<Address, ApplicationContext> open(String id) {
     var model = new Address();
     model.setStreet("Independent Card sample");

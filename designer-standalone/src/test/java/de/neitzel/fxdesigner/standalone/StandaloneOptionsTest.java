@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Verifies standalone options behavior. */
 class StandaloneOptionsTest {
+  /** Verifies that standalone options supports project arguments and optional document. */
   @Test
   void supportsProjectArgumentsAndOptionalDocument() {
     var options =
@@ -24,6 +26,7 @@ class StandaloneOptionsTest {
     assertNull(StandaloneOptions.parse(List.of("--configuration", "project/config.json")).settings());
   }
 
+  /** Verifies that standalone options rejects ambiguous and incomplete arguments. */
   @Test
   void rejectsAmbiguousAndIncompleteArguments() {
     for (var args :

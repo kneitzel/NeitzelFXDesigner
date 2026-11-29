@@ -8,8 +8,16 @@ import java.util.*;
  * Metadata payload format 1. Properties escaping preserves arbitrary labels without class loading.
  */
 public final class PreviewMessages {
+  /** Prevents instantiation of the static preview messages helpers. */
   private PreviewMessages() {}
 
+  /**
+   * Encodes named message fields using the escaping rules of Java properties.
+   *
+   * @param values values forming the operation's input
+   * @return encode (byte)
+   * @throws IOException if reading or writing the required data fails
+   */
   public static byte[] encode(Map<String, String> values) throws IOException {
     var p = new Properties();
     p.putAll(values);
@@ -20,6 +28,13 @@ public final class PreviewMessages {
     return bytes;
   }
 
+  /**
+   * Parses the named fields transported in a metadata message payload.
+   *
+   * @param bytes bytes
+   * @return decoded lookup table
+   * @throws IOException if reading or writing the required data fails
+   */
   public static Map<String, String> decode(byte[] bytes) throws IOException {
     if (bytes.length > WireProtocol.MAX_METADATA) throw new IOException("Metadata too large");
     var p =

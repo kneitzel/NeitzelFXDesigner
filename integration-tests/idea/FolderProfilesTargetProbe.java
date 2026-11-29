@@ -16,13 +16,24 @@ import javafx.stage.Window;
 
 /** Checks rendered folder rows and the ordinary modal profile dialogs in the preview worker. */
 public final class FolderProfilesTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param directory filesystem directory used by this operation
+   */
   public static void premain(String directory) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Checks.run(Path.of(directory)));
   }
 
+  /** Exercises  in the running IntelliJ host. */
   private static final class Checks {
+    /**
+     * Executes the folder profiles scenario against the prepared fixture.
+     *
+     * @param dir working directory
+     */
     private static void run(Path dir) {
       try {
         var stage = previewStage();
@@ -55,6 +66,12 @@ public final class FolderProfilesTargetProbe {
       }
     }
 
+    /**
+     * Finds the open dialog used by the scenario.
+     *
+     * @param title title shown to the user
+     * @return dialog (dialog pane)
+     */
     private static DialogPane dialog(String title) {
       return Window.getWindows().stream()
           .filter(javafx.stage.Stage.class::isInstance)
@@ -65,6 +82,12 @@ public final class FolderProfilesTargetProbe {
           .orElse(null);
     }
 
+    /**
+     * Applies an edit to the control under test.
+     *
+     * @param d dialog pane used by change
+     * @return change (button)
+     */
     private static Button change(DialogPane d) {
       return (Button)
           d.lookupButton(
@@ -74,6 +97,12 @@ public final class FolderProfilesTargetProbe {
                   .orElseThrow());
     }
 
+    /**
+     * Changes the selection state of the requested fixture control.
+     *
+     * @param grid grid
+     * @param header text shown above the column
+     */
     private static void toggle(Node grid, String header) {
       var menu = (MenuButton) grid.lookup(".data-grid-column-menu");
       menu.show();
@@ -88,6 +117,14 @@ public final class FolderProfilesTargetProbe {
       menu.hide();
     }
 
+    /**
+     * Checks {@code New session inherited previous profile} and {@code Save availability}.
+     *
+     * @param root root from which the search begins
+     * @param attempt attempt
+     * @return profile names affecting reactor contents
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String profiles(Parent root, String attempt) throws Exception {
       var grid = fx(() -> root.lookup("#grid"));
       var profiles = fx(() -> (ComboBox<String>) root.lookup("#folder-view-profile"));
@@ -190,6 +227,13 @@ public final class FolderProfilesTargetProbe {
       return "Saved Prüfprofil, hid and restored Dateityp, deleted own profile after confirmation.";
     }
 
+    /**
+     * Locates the grid cell used by this verification.
+     *
+     * @param grid grid
+     * @param text text to read or replace
+     * @return cell (label)
+     */
     private static Label cell(Node grid, String text) {
       return grid.lookupAll(".label").stream()
           .filter(Label.class::isInstance)
@@ -199,6 +243,13 @@ public final class FolderProfilesTargetProbe {
           .orElseThrow(() -> new AssertionError(text));
     }
 
+    /**
+     * Locates the row whose values are checked.
+     *
+     * @param grid grid
+     * @param file file read or updated by the operation
+     * @return row to inspect or edit
+     */
     private static List<Label> row(Node grid, String file) {
       return cell(grid, file).getParent().getChildrenUnmodifiable().stream()
           .filter(Label.class::isInstance)
@@ -206,12 +257,25 @@ public final class FolderProfilesTargetProbe {
           .toList();
     }
 
+    /**
+     * Creates the date value used in the fixture.
+     *
+     * @param day day
+     * @return date result
+     */
     private static String date(String day) {
       return DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
           .withZone(ZoneId.systemDefault())
           .format(Instant.parse(day + "T11:00:00Z"));
     }
 
+    /**
+     * Collects the cells referenced by the grid check.
+     *
+     * @param grid grid
+     * @param file file read or updated by the operation
+     * @param expected expected value for the check
+     */
     private static void cells(Node grid, String file, String... expected) {
       var labels = row(grid, file);
       var actual = labels.stream().limit(10).map(Label::getText).toList();
@@ -223,6 +287,15 @@ public final class FolderProfilesTargetProbe {
           "Profile widths: " + labels.get(4).getPrefWidth() + ", " + labels.get(5).getPrefWidth());
     }
 
+    /**
+     * Checks {@code Mail date sort order} and {@code Missing profile mapping}.
+     *
+     * @param root root from which the search begins
+     * @param attempt attempt
+     * @param dir working directory
+     * @return metadata obtained without constructing application objects
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String metadata(Parent root, String attempt, Path dir) throws Exception {
       var grid = fx(() -> root.lookup("#grid"));
       var profiles = fx(() -> (ComboBox<String>) root.lookup("#folder-view-profile"));

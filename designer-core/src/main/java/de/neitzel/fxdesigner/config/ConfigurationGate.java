@@ -6,17 +6,38 @@ import java.util.concurrent.*;
 
 /** Shared tooling gate. Failing setup reports diagnostics but never mutates host document state. */
 public final class ConfigurationGate {
+  /**
+   * Ready for configuration gate carrying context, build and target.
+   *
+   * @param context designer configuration context
+   * @param build build or captured build identity used by the operation
+   * @param target destination of the operation
+   */
   public record Ready(
       String context,
       HostServices.RuntimeInstallation build,
       HostServices.RuntimeInstallation target) {}
 
+  /** Adapter providing document, navigation and diagnostic services. */
   private final HostServices host;
 
+  /**
+   * Initializes configuration gate with host.
+   *
+   * @param host adapter providing document, navigation and diagnostic services
+   */
   public ConfigurationGate(HostServices host) {
     this.host = Objects.requireNonNull(host);
   }
 
+  /**
+   * Resolves the chosen context and the two runtime roles before enabling designer operations.
+   *
+   * @param catalog catalog
+   * @param name name used for lookup or display
+   * @param capabilities features advertised for negotiation
+   * @return check (completion stage)
+   */
   public CompletionStage<Ready> check(
       ContextCatalog catalog, String name, Set<String> capabilities) {
     try {
@@ -48,6 +69,11 @@ public final class ConfigurationGate {
     }
   }
 
+  /**
+   * Publishes setup problems through the host's diagnostic service.
+   *
+   * @param e original failure used by report
+   */
   private void report(Throwable e) {
     while (e instanceof CompletionException && e.getCause() != null) e = e.getCause();
     host.diagnostics()

@@ -13,23 +13,48 @@ import javax.imageio.ImageIO;
 
 /** Acts on the actual controls in the interactive Archiver worker. */
 public final class ManagementReadersTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param dir working directory
+   */
   public static void premain(String dir) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Worker.run(Path.of(dir)));
   }
 
+  /** Fixture worker used to exercise management readers target probe. */
   private static final class Worker {
+    /**
+     * Runs the supplied operation on the JavaFX application thread.
+     *
+     * @param <T> type of value produced or consumed
+     * @param action operation to execute on the required thread
+     * @return FX result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static <T> T fx(Callable<T> action) throws Exception {
       var task = new FutureTask<>(action);
       Platform.runLater(task);
       return task.get(10, TimeUnit.SECONDS);
     }
 
+    /**
+     * Raises an assertion error with the supplied explanation when the condition fails.
+     *
+     * @param value value supplied to the operation
+     * @param message message delivered to the caller
+     */
     private static void require(boolean value, String message) {
       if (!value) throw new AssertionError(message);
     }
 
+    /**
+     * Executes the management readers scenario against the prepared fixture.
+     *
+     * @param dir working directory
+     */
     private static void run(Path dir) {
       try {
         Stage stage = null;
@@ -104,6 +129,12 @@ public final class ManagementReadersTargetProbe {
       }
     }
 
+    /**
+     * Checks playback behavior in the live media reader.
+     *
+     * @param root root from which the search begins
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void verifyPlayback(Node root) throws Exception {
       // Begin on the last slide so one advance also exercises automatic wraparound.
       fx(
@@ -132,18 +163,48 @@ public final class ManagementReadersTargetProbe {
           "Advanced during pause");
     }
 
+    /**
+     * Creates or finds the button used for the indicated action.
+     *
+     * @param root root from which the search begins
+     * @param id identifier used to locate the requested entry
+     * @return button result
+     */
     private static Button button(Node root, String id) {
       return (Button) Objects.requireNonNull(root.lookup("#" + id), id);
     }
 
+    /**
+     * Reads or locates the label displayed by the fixture.
+     *
+     * @param root root from which the search begins
+     * @param id identifier used to locate the requested entry
+     * @return label shown to the user
+     */
     private static String label(Node root, String id) {
       return ((Label) root.lookup("#" + id)).getText();
     }
 
+    /**
+     * Checks the enabled state of the action on the live control.
+     *
+     * @param root root from which the search begins
+     * @param id identifier used to locate the requested entry
+     * @param expected expected flag for the verification
+     */
     private static void enabled(Node root, String id, boolean expected) {
       require(!button(root, id).isDisabled() == expected, id + " enabled=" + expected);
     }
 
+    /**
+     * Inspects account controls in the live management view.
+     *
+     * @param root root from which the search begins
+     * @param attempt attempt
+     * @param dir working directory
+     * @return accounts result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String accounts(Node root, String attempt, Path dir) throws Exception {
       var list = (ListView<?>) root.lookup("#accounts");
       require(
@@ -199,6 +260,15 @@ public final class ManagementReadersTargetProbe {
           + " Löschlauf und Widerruf geprüft";
     }
 
+    /**
+     * Checks {@code Files without selection} and {@code Folder file list}.
+     *
+     * @param root root from which the search begins
+     * @param attempt attempt
+     * @param dir working directory
+     * @return trash result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String trash(Node root, String attempt, Path dir) throws Exception {
       var items = (TableView<?>) root.lookup("#trash-items");
       var files = (TableView<?>) root.lookup("#trash-files");
@@ -259,6 +329,15 @@ public final class ManagementReadersTargetProbe {
           + " Ordner geleert";
     }
 
+    /**
+     * Checks {@code Saved accessible text / VIEW graphic} and {@code Page entry}.
+     *
+     * @param root root from which the search begins
+     * @param attempt attempt
+     * @param dir working directory
+     * @return reader result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String reader(Node root, String attempt, Path dir) throws Exception {
       if (attempt.equals("attachment")) {
         var pick = (ComboBox<?>) root.lookup("#example-attachments");
@@ -374,6 +453,13 @@ public final class ManagementReadersTargetProbe {
       };
     }
 
+    /**
+     * Captures the live scene as image evidence.
+     *
+     * @param node node being inspected or manipulated
+     * @param path filesystem path used for worker
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void image(Node node, Path path) throws Exception {
       var img = node.snapshot(null, null);
       int w = (int) img.getWidth(), h = (int) img.getHeight();

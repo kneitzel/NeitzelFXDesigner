@@ -11,6 +11,11 @@ import javafx.stage.Window;
  * Test-only agent. Exercise the actual scene when the plugin opens its interactive target window.
  */
 public final class ArchiveTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param directory filesystem directory used by this operation
+   */
   public static void premain(String directory) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain ")) {
@@ -21,7 +26,13 @@ public final class ArchiveTargetProbe {
     }
   }
 
+  /** Observes  in the running IntelliJ host. */
   private static class Probe {
+    /**
+     * Waits for the target and collects evidence from its live controls.
+     *
+     * @param directory filesystem directory used by this operation
+     */
     static void observe(Path directory) {
       try {
         while (true) {
@@ -43,6 +54,15 @@ public final class ArchiveTargetProbe {
       }
     }
 
+    /**
+     * Exercises the archive scenario and checks its observable results.
+     *
+     * @param state state
+     * @param expected expected value for the check
+     * @param commands commands
+     * @param trash trash
+     * @param evidence evidence
+     */
     static void verify(
         String state,
         String expected,
@@ -60,6 +80,13 @@ public final class ArchiveTargetProbe {
       evidence.append(state).append(" · enabled ").append(active).append("\n");
     }
 
+    /**
+     * Inspects the running fixture and records the observed state.
+     *
+     * @param directory filesystem directory used by this operation
+     * @return whether the inspect condition holds
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static boolean inspect(Path directory) throws Exception {
       var stage =
           Window.getWindows().stream()

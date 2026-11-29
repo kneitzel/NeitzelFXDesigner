@@ -7,12 +7,26 @@ import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import javafx.scene.Parent;
 
-/** Resolves the appropriate loader signature in the captured application's FX runtime. */
+/**
+ * Resolves the appropriate loader signature in the captured application's FX runtime.
+ *
+ * @param contract contract
+ * @param legacy whether legacy applies
+ */
 record PreviewViewLoader(Class<?> contract, boolean legacy) {
+  /** Contract identifier {@code de.neitzel.fx.view.ViewDependencies}. */
   private static final String CONTRACT = "de.neitzel.fx.view.ViewDependencies";
+  /** View object identifier {@code de.neitzel.fx.view.ViewObject}. */
   private static final String VIEW_OBJECT = "de.neitzel.fx.view.ViewObject";
+  /** Legacy context identifier {@code de.neitzel.injection.ApplicationContext}. */
   private static final String LEGACY_CONTEXT = "de.neitzel.injection.ApplicationContext";
 
+  /**
+   * Selects a loader compatible with the application's FX runtime and context.
+   *
+   * @param context designer configuration context
+   * @return for context (preview view loader)
+   */
   static PreviewViewLoader forContext(Object context) {
     for (Class<?> type = context.getClass(); type != null; type = type.getSuperclass()) {
       if (LEGACY_CONTEXT.equals(type.getName())) return new PreviewViewLoader(type, true);
@@ -35,6 +49,17 @@ record PreviewViewLoader(Class<?> contract, boolean legacy) {
     return new PreviewViewLoader(contract, false);
   }
 
+  /**
+   * Loads the requested view through the selected target runtime contract.
+   *
+   * @param resource resource name or location to resolve
+   * @param component application component used in the view
+   * @param model application model exposed to the view
+   * @param context designer configuration context
+   * @param models models
+   * @return loaded loaded view
+   * @throws Throwable if the invoked operation fails
+   */
   LoadedView load(
       URL resource, Class<? extends Parent> component, Object model, Object context,
       ViewModelContext models) throws Throwable {
@@ -62,6 +87,12 @@ record PreviewViewLoader(Class<?> contract, boolean legacy) {
     }
   }
 
+  /**
+   * Describes a loader contract absent from the target runtime.
+   *
+   * @param failure failure reported by the operation
+   * @return whether the missing contract condition holds
+   */
   static boolean missingContract(Throwable failure) {
     if (!(failure instanceof ClassNotFoundException || failure instanceof NoClassDefFoundError)
         || failure.getMessage() == null) return false;
@@ -69,6 +100,12 @@ record PreviewViewLoader(Class<?> contract, boolean legacy) {
     return name.equals(CONTRACT) || name.equals(VIEW_OBJECT);
   }
 
+  /**
+   * Describes a required target capability that is unavailable.
+   *
+   * @param cause cause
+   * @return missing capability (preview failure)
+   */
   static PreviewFailure missingCapability(Throwable cause) {
     return new PreviewFailure(
         PreviewFailure.Code.CONTEXT_TYPE,

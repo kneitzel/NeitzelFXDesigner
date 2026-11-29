@@ -2,22 +2,54 @@ package de.neitzel.fxdesigner.contracts;
 
 import java.util.*;
 
-/** One named undo transaction. All UTF-16 ranges address the same expected revision. */
+/**
+ * One named undo transaction. All UTF-16 ranges address the same expected revision.
+ *
+ * @param expectedRevision draft revision required before applying the change
+ * @param name name used for lookup or display
+ * @param replacements replacements in declaration order
+ */
 public record EditBatch(long expectedRevision, String name, List<Replacement> replacements) {
+  /**
+   * Replacement for edit batch carrying start, end and text.
+   *
+   * @param start inclusive UTF-16 source offset
+   * @param end exclusive UTF-16 source offset
+   * @param text text to read or replace
+   */
   public record Replacement(int start, int end, String text) {
+    /**
+     * Creates replacement from start, end and text.
+     *
+     * @param start inclusive UTF-16 source offset
+     * @param end exclusive UTF-16 source offset
+     * @param text text to read or replace
+     */
     public Replacement {
       if (start < 0 || end < start) throw new IllegalArgumentException("Invalid range");
       Objects.requireNonNull(text);
     }
   }
 
+  /**
+   * Creates edit batch from expected revision, name and replacements.
+   *
+   * @param expectedRevision draft revision required before applying the change
+   * @param name name used for lookup or display
+   * @param replacements replacements in declaration order
+   */
   public EditBatch {
     if (expectedRevision < 0) throw new IllegalArgumentException("Negative revision");
     if (name == null || name.isBlank()) throw new IllegalArgumentException("Missing command name");
     replacements = List.copyOf(replacements);
   }
 
-  /** Validates every range before computing a result; never partially edits a host draft. */
+  /**
+   * Validates every range before computing a result; never partially edits a host draft.
+   *
+   * @param draft in-memory source before saving
+   * @return apply to result
+   */
   public String applyTo(DocumentSnapshot draft) {
     if (!draft.writable()) throw new IllegalStateException("Document is read-only");
     if (draft.revision() != expectedRevision)

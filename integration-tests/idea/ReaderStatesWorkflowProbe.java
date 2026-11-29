@@ -7,7 +7,9 @@ import java.nio.file.Files;
 import javafx.embed.swing.SwingFXUtils;
 import javax.imageio.ImageIO;
 
+/** Observes reader states workflow in the running IntelliJ host. */
 public final class ReaderStatesWorkflowProbe extends DeclarationWorkflowProbe {
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     this.project = project;

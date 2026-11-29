@@ -16,6 +16,16 @@ import lombok.RequiredArgsConstructor;
 @Service(Service.Level.PROJECT)
 @RequiredArgsConstructor
 public final class DiagnosticAnnotations {
+  /**
+   * Publication for diagnostic annotations carrying owner, file and document.
+   *
+   * @param owner object responsible for the associated state
+   * @param file IntelliJ virtual file backing the editor
+   * @param document IDE document or parsed source used by this operation
+   * @param stamp stamp
+   * @param diagnostics problems available for display or navigation
+   * @param apply apply
+   */
   record Publication(
       String owner,
       VirtualFile file,
@@ -24,13 +34,30 @@ public final class DiagnosticAnnotations {
       List<Diagnostic> diagnostics,
       Consumer<QuickFix> apply) {}
 
+  /** Owners retained for diagnostic annotations. */
   private final Map<String, Publication> owners = new ConcurrentHashMap<>();
+  /** Project owning the resources. */
   private final Project project;
 
+  /**
+   * Looks up the stored diagnostic publication for the requested file.
+   *
+   * @param project project owning the resources
+   * @return resulting diagnostic annotations
+   */
   static DiagnosticAnnotations get(Project project) {
     return project.getService(DiagnosticAnnotations.class);
   }
 
+  /**
+   * Replaces published diagnostics for the owning file and revision.
+   *
+   * @param owner object responsible for the associated state
+   * @param file IntelliJ virtual file backing the editor
+   * @param document IDE document or parsed source used by this operation
+   * @param diagnostics problems available for display or navigation
+   * @param apply apply
+   */
   void replace(
       String owner,
       VirtualFile file,
@@ -50,29 +77,58 @@ public final class DiagnosticAnnotations {
     restart(file);
   }
 
+  /**
+   * Withdraws annotations for the owning editor.
+   *
+   * @param owner object responsible for the associated state
+   */
   void clear(String owner) {
     var old = owners.remove(owner);
     if (old != null) restart(old.file());
   }
 
+  /**
+   * Requests that the IDE daemon re-evaluate the file's annotations.
+   *
+   * @param file IntelliJ virtual file backing the editor
+   */
   private void restart(VirtualFile file) {
     if (project.isDisposed() || !file.isValid()) return;
     var psi = PsiManager.getInstance(project).findFile(file);
     if (psi != null) DaemonCodeAnalyzer.getInstance(project).restart(psi);
   }
 
+  /**
+   * Checks that the publication still matches the IDE document revision.
+   *
+   * @param file file read or updated by the operation
+   * @return current (ordered entries)
+   */
   List<Publication> current(PsiFile file) {
     return owners.values().stream()
         .filter(p -> p.file().equals(file.getVirtualFile()) && current(p))
         .toList();
   }
 
+  /**
+   * Checks that the publication still matches the IDE document revision.
+   *
+   * @param p publication used by current
+   * @return whether the current condition holds
+   */
   boolean current(Publication p) {
     return owners.get(p.owner()) == p
         && p.file().isValid()
         && p.document().getModificationStamp() == p.stamp();
   }
 
+  /**
+   * Checks whether the published fix is still applicable to the current draft.
+   *
+   * @param p publication used by available
+   * @param fix quick fix
+   * @return whether the available condition holds
+   */
   boolean available(Publication p, QuickFix fix) {
     return current(p)
         && p.document().isWritable()

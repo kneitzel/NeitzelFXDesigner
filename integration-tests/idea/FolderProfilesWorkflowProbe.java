@@ -11,6 +11,7 @@ import javax.imageio.ImageIO;
 
 /** Saves profile bindings and column declarations in the registered FolderTab editor. */
 public final class FolderProfilesWorkflowProbe extends DeclarationWorkflowProbe {
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     this.project = project;

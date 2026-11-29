@@ -15,8 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/** Converts contact data between the editable model and its JSON storage representation. */
 final class ContactBookJsonCodec {
 
+    /** Mapper used by contact book JSON codec. */
     private final ObjectMapper mapper = new ObjectMapper(JsonFactory.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .build())
@@ -24,6 +26,13 @@ final class ContactBookJsonCodec {
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .enable(SerializationFeature.INDENT_OUTPUT);
 
+    /**
+     * Encodes the contact data for persistent storage.
+     *
+     * @param book contact book displayed or persisted
+     * @return formatted text
+     * @throws IOException if reading or writing the required data fails
+     */
     String encode(ContactBook book) throws IOException {
         Objects.requireNonNull(book, "book");
         List<ContactDocument> contacts = new ArrayList<>();
@@ -57,6 +66,13 @@ final class ContactBookJsonCodec {
         return mapper.writeValueAsString(new ContactBookDocument(contacts));
     }
 
+    /**
+     * Deserializes contact records and restores ownership links.
+     *
+     * @param json JSON
+     * @return decoded contact book
+     * @throws IOException if reading or writing the required data fails
+     */
     ContactBook decode(String json) throws IOException {
         ContactBookDocument document = mapper.readValue(json, ContactBookDocument.class);
         if (document == null || document.contacts() == null) {
@@ -99,6 +115,14 @@ final class ContactBookJsonCodec {
         return book;
     }
 
+    /**
+     * Rejects an absent field in a serialized contact document.
+     *
+     * @param value value supplied to the operation
+     * @param field field addressed by the declaration
+     * @return features the peer must provide
+     * @throws IOException if reading or writing the required data fails
+     */
     private static String required(String value, String field) throws IOException {
         if (value == null) {
             throw new IOException("Im JSON fehlt das Feld „" + field + "“.");
@@ -107,12 +131,34 @@ final class ContactBookJsonCodec {
     }
 }
 
+/**
+ * Contact book document representation carrying contacts.
+ *
+ * @param contacts ordered contacts in the current document
+ */
 record ContactBookDocument(List<ContactDocument> contacts) {
 }
 
+/**
+ * Contact document representation carrying name, phone numbers and addresses.
+ *
+ * @param name name used for lookup or display
+ * @param phoneNumbers ordered phone entries belonging to the contact
+ * @param addresses ordered postal addresses belonging to the contact
+ */
 record ContactDocument(String name, List<String> phoneNumbers, List<AddressDocument> addresses) {
 }
 
+/**
+ * Address document representation carrying street, house number and postal code.
+ *
+ * @param street street name as entered in the address editor
+ * @param houseNumber house number stored separately from the street
+ * @param postalCode postal code retained as text
+ * @param city city or locality in the postal address
+ * @param country country associated with the address or phone entry
+ * @param additionalInfo additional free-form address details
+ */
 record AddressDocument(String street, String houseNumber, String postalCode, String city,
                        String country, String additionalInfo) {
 }

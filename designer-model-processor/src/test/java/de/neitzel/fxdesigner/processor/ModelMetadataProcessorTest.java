@@ -9,9 +9,20 @@ import javax.tools.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies model metadata processor behavior. */
 class ModelMetadataProcessorTest {
+  /** Root from which the search begins. */
   @TempDir Path root;
 
+  /**
+   * Compiles the supplied fixture sources with the processor under test.
+   *
+   * @param source input source for the operation
+   * @param selected entry or state selected by the caller
+   * @param output destination for the operation's output
+   * @return whether the compile condition holds
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private boolean compile(String source, String selected, Path output) throws Exception {
     Files.createDirectories(output);
     Path file = root.resolve("Person.java");
@@ -31,6 +42,12 @@ class ModelMetadataProcessorTest {
     }
   }
 
+  /**
+   * Obtains the source text used for the current verification.
+   *
+   * @param property property addressed on the selected object
+   * @return input source for the operation
+   */
   private String source(String property) {
     return "package example; class Base { public int getRank(){throw new Error();} public void"
         + " setRank(int n){} } public class Person extends Base { static { if(true) throw"
@@ -45,6 +62,11 @@ class ModelMetadataProcessorTest {
         + " public void setHome(Person v){} }";
   }
 
+  /**
+   * Verifies that model metadata processor emits deterministic inherited and collection signatures without executing code.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void emitsDeterministicInheritedAndCollectionSignaturesWithoutExecutingCode() throws Exception {
     Path a = root.resolve("a"), b = root.resolve("b");
@@ -63,6 +85,11 @@ class ModelMetadataProcessorTest {
     }
   }
 
+  /**
+   * Verifies that fresh build removes old properties and deselected models.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void freshBuildRemovesOldPropertiesAndDeselectedModels() throws Exception {
     Path output = root.resolve("out");
@@ -85,6 +112,11 @@ class ModelMetadataProcessorTest {
     assertFalse(Files.exists(output.resolve(ModelMetadata.resource("example.Person"))));
   }
 
+  /**
+   * Verifies that dependent compilation does not duplicate model resources.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void dependentCompilationDoesNotDuplicateModelResources() throws Exception {
     Path main = root.resolve("main"), tests = root.resolve("tests");
@@ -113,6 +145,11 @@ class ModelMetadataProcessorTest {
     assertFalse(Files.exists(tests.resolve(ModelMetadata.resource("example.Person"))));
   }
 
+  /**
+   * Verifies that missing selection fails the build.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void missingSelectionFailsTheBuild() throws Exception {
     assertFalse(compile(source("Name"), "example.Missing", root.resolve("out")));

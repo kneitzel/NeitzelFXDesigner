@@ -10,20 +10,48 @@ import java.util.*;
 import java.util.concurrent.CancellationException;
 import java.util.regex.Pattern;
 
-/** Proposed shared configuration and optional provider templates, before any project files change. */
+/**
+ * Proposed shared configuration and optional provider templates, before any project files change.
+ *
+ * @param configuration shared project configuration
+ * @param json JSON
+ * @param scaffold scaffold
+ */
 public record ConfigurationDraft(Path configuration, String json, Map<Path, String> scaffold) {
+  /** Java type used by configuration draft. */
   private static final Pattern JAVA_TYPE = Pattern.compile("[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)+");
+  /** Scaffold provider identifier {@code designer.preview.DesignerPreviewProvider}. */
   private static final String SCAFFOLD_PROVIDER = "designer.preview.DesignerPreviewProvider";
 
+  /**
+   * Creates configuration draft from configuration, JSON and scaffold.
+   *
+   * @param configuration shared project configuration
+   * @param json JSON
+   * @param scaffold scaffold
+   */
   public ConfigurationDraft {
     scaffold = Map.copyOf(scaffold);
   }
 
+  /** Review contract for configuration draft. */
   @FunctionalInterface
   public interface Review {
+    /**
+     * Asks the host to review the proposed configuration before publication.
+     *
+     * @param proposal proposal
+     * @return whether the confirm condition holds
+     * @throws Exception if confirm cannot complete
+     */
     boolean confirm(ConfigurationDraft proposal) throws Exception;
   }
 
+  /**
+   * Formats the proposed changes for the host's confirmation dialog.
+   *
+   * @return formatted text
+   */
   public String reviewText() {
     if (scaffold.isEmpty()) return configuration + "\n\n" + json;
     return configuration + "\n\n" + json
@@ -31,6 +59,12 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
         + "\n\nComplete the provider with sample data and services before using the preview. The Maven POM stays as it is.";
   }
 
+  /**
+   * Writes the approved scaffolding and configuration for a new project.
+   *
+   * @return publish (filesystem path)
+   * @throws IOException if reading or writing the required data fails
+   */
   Path publish() throws IOException {
     if (Files.exists(configuration)) return configuration;
     Path root = configuration.getParent();
@@ -40,8 +74,25 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
     return configuration;
   }
 
+  /**
+   * Provider for configuration draft carrying module, test and profiles.
+   *
+   * @param module Maven or Java module selected for the operation
+   * @param test whether test applies
+   * @param profiles profile names affecting reactor contents
+   * @param type declared type or category
+   */
   private record Provider(MavenDraftInputs.Module module, boolean test, List<String> profiles, String type) {}
 
+  /**
+   * Inspects the reactor for candidate application resources and preview providers.
+   *
+   * @param document source document involved in the operation
+   * @param workspace path to workspace
+   * @param choice choice
+   * @return discovered configuration draft
+   * @throws Exception if discover cannot complete
+   */
   public static ConfigurationDraft discover(Path document, Path workspace, ProjectSetup.Choice choice) throws Exception {
     Path file = document.toRealPath();
     var reactor = MavenDraftInputs.read(file, workspace);
@@ -123,6 +174,14 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
     return new ConfigurationDraft(reactor.root().resolve(ProjectSetup.CONFIGURATION), json, scaffold);
   }
 
+  /**
+   * Adds the profiles needed to include the selected FXML resources.
+   *
+   * @param selected entry or state selected by the caller
+   * @param alternatives alternatives in declaration order
+   * @param choice choice
+   * @throws Exception if add resource profiles cannot complete
+   */
   private static void addResourceProfiles(Set<String> selected, List<List<String>> alternatives,
       ProjectSetup.Choice choice) throws Exception {
     var options = new TreeMap<String, Set<String>>();
@@ -135,6 +194,15 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
     if (!options.isEmpty()) selected.addAll(options.get(select(choice, "Maven profiles for the FXML resource", options.keySet())));
   }
 
+  /**
+   * Locates preview examples associated with the opened view.
+   *
+   * @param reactor effective Maven reactor for this selection
+   * @param application application
+   * @param resource resource name or location to resolve
+   * @return examples for (lookup table)
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Map<Provider, Set<String>> examplesFor(MavenDraftInputs.Reactor reactor,
       MavenDraftInputs.Module application, String resource) throws IOException {
     var examples = new LinkedHashMap<Provider, Set<String>>();
@@ -163,6 +231,15 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
     return examples;
   }
 
+  /**
+   * Selects a setup candidate or delegates an ambiguous choice to the host.
+   *
+   * @param choice choice
+   * @param question question
+   * @param candidates candidates
+   * @return selected text
+   * @throws Exception if select cannot complete
+   */
   private static String select(ProjectSetup.Choice choice, String question, Collection<String> candidates)
       throws Exception {
     if (candidates.size() == 1) return candidates.iterator().next();
@@ -172,11 +249,27 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
     return answer.strip();
   }
 
+  /**
+   * Expresses a path relative to the project root for portable configuration.
+   *
+   * @param base base location or type for the resolution
+   * @param path filesystem path used for configuration draft
+   * @return relative result
+   */
   private static String relative(Path base, Path path) {
     String relative = base.relativize(path).toString().replace(java.io.File.separatorChar, '/');
     return relative.isEmpty() ? "." : relative;
   }
 
+  /**
+   * Produces source for a proposed provider before the user approves writing it.
+   *
+   * @param application path to application
+   * @param document source document involved in the operation
+   * @param resource resource name or location to resolve
+   * @return provider scaffold (lookup table)
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Map<Path, String> providerScaffold(Path application, Path document, String resource) throws IOException {
     var model = Pattern.compile("<\\?neitzel-model\\s+([^?\\s]+)\\s*\\?>").matcher(MavenDraftInputs.readText(document));
     String type = model.find() && JAVA_TYPE.matcher(model.group(1)).matches() ? model.group(1) : "java.lang.Object";

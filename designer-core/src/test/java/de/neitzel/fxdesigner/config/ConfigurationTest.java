@@ -11,23 +11,48 @@ import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies configuration behavior. */
 class ConfigurationTest {
+  /** Root from which the search begins. */
   @TempDir Path root;
+  /** JSON used by configuration test. */
   private final ObjectMapper json = new ObjectMapper();
 
+  /**
+   * Supplies a schema-valid project configuration to the fixture.
+   *
+   * @return valid (object node)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private ObjectNode valid() throws Exception {
     return (ObjectNode) json.readTree(ConfigurationHostContract.VALID);
   }
 
+  /**
+   * Constructs a configuration context for the selection tests.
+   *
+   * @param n object node used by context
+   * @return designer configuration context
+   */
   private ObjectNode context(ObjectNode n) {
     return (ObjectNode) n.path("contexts").path("desktop");
   }
 
+  /**
+   * Runs the fixture configuration through schema validation.
+   *
+   * @param n object node used by validate
+   */
   private void validate(ObjectNode n) {
     ConfigurationFiles.validate(
         n.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8), "configuration");
   }
 
+  /**
+   * Verifies that preview deadlines are bounded and ordered.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void previewDeadlinesAreBoundedAndOrdered() throws Exception {
     var n = valid();
@@ -45,6 +70,11 @@ class ConfigurationTest {
     assertThrows(IllegalArgumentException.class, () -> ConfigurationFiles.load(file));
   }
 
+  /**
+   * Verifies that packaged fixtures validate.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void packagedFixturesValidate() throws Exception {
     for (String name : List.of("classpath-module", "module-path-test")) {
@@ -55,6 +85,11 @@ class ConfigurationTest {
     }
   }
 
+  /**
+   * Verifies that strict schema rejects versions unknown fields missing conditional fields and duplicate keys.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void strictSchemaRejectsVersionsUnknownFieldsMissingConditionalFieldsAndDuplicateKeys()
       throws Exception {
@@ -93,6 +128,7 @@ class ConfigurationTest {
                 new byte[ConfigurationFiles.MAX_BYTES + 1], "configuration"));
   }
 
+  /** Verifies that empty null and over nested JSON fail as configuration errors. */
   @Test
   void emptyNullAndOverNestedJsonFailAsConfigurationErrors() {
     for (String value : List.of("", "null", "[".repeat(40) + "0" + "]".repeat(40)))
@@ -104,6 +140,11 @@ class ConfigurationTest {
         () -> new ContextCatalog.MavenModule(Path.of("relative"), List.of(), Set.of()));
   }
 
+  /**
+   * Verifies that select ambiguous remembered inherited and no match.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void selectAmbiguousRememberedInheritedAndNoMatch() throws Exception {
     var base = ConfigurationHostContract.fixture(root);
@@ -135,6 +176,11 @@ class ConfigurationTest {
         () -> catalog.select(view, Optional.of("removed"), Optional.empty()));
   }
 
+  /**
+   * Verifies that module paths must belong to effective reactor including symlink escapes.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void modulePathsMustBelongToEffectiveReactorIncludingSymlinkEscapes() throws Exception {
     var base = ConfigurationHostContract.fixture(root);
@@ -179,6 +225,11 @@ class ConfigurationTest {
     }
   }
 
+  /**
+   * Verifies that dependency source roots and preview module participate in matching.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void dependencySourceRootsAndPreviewModuleParticipateInMatching() throws Exception {
     var base = ConfigurationHostContract.fixture(root);
@@ -210,6 +261,11 @@ class ConfigurationTest {
         catalog.select(component, Optional.empty(), Optional.empty()).selected().orElseThrow());
   }
 
+  /**
+   * Verifies that profile specific reactor views and explicit module access are required.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void profileSpecificReactorViewsAndExplicitModuleAccessAreRequired() throws Exception {
     var base = ConfigurationHostContract.fixture(root);
@@ -248,6 +304,11 @@ class ConfigurationTest {
                 Map.of("desktop", new ContextCatalog.ReactorView(List.of("preview"), modules))));
   }
 
+  /**
+   * Verifies that local mappings verify installations roles and preserve remembered choice.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void localMappingsVerifyInstallationsRolesAndPreserveRememberedChoice() throws Exception {
     Files.writeString(root.resolve("neitzel-fx-designer.json"), ConfigurationHostContract.VALID);
@@ -292,6 +353,11 @@ class ConfigurationTest {
     assertThrows(ConfigurationException.class, () -> LocalSettings.load(local));
   }
 
+  /**
+   * Verifies that gate reports capabilities and runtime requirements separately without fallback.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void gateReportsCapabilitiesAndRuntimeRequirementsSeparatelyWithoutFallback() throws Exception {
     var catalog = ConfigurationHostContract.fixture(root);

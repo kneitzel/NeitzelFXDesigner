@@ -17,40 +17,80 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 public final class PreviewWorker implements AutoCloseable {
+  /** Overlay used by preview worker. */
   private final DraftOverlay overlay;
+  /** Process used by preview worker. */
   private Process process;
+  /** Socket used by preview worker. */
   private Socket socket;
+  /** Server used by preview worker. */
   private ServerSocket server;
+  /** Protocol used by preview worker. */
   private ProtocolSession protocol;
+  /** Whether closed applies. */
   private volatile boolean closed;
 
+  /**
+   * Checks whether this worker can continue to serve preview requests.
+   *
+   * @return whether the healthy condition holds
+   */
   public synchronized boolean healthy() {
     return !closed && (process == null || process.isAlive());
   }
 
+  /**
+   * Returns the operating-system process ID of the target.
+   *
+   * @return operating-system process identifier
+   */
   public synchronized long pid() {
     return process == null ? -1 : process.pid();
   }
 
+  /**
+   * Exposes the worker's process termination to the host.
+   *
+   * @return exited (completion stage)
+   */
   public synchronized CompletionStage<Process> exited() {
     if (process == null)
       return CompletableFuture.failedFuture(new IllegalStateException("Worker not started"));
     return process.onExit();
   }
 
+  /**
+   * Maps the draft URI to its target-side resource name.
+   *
+   * @param document source document involved in the operation
+   * @return resource name or location to resolve
+   */
   public String resource(java.net.URI document) {
     return overlay.resource(document);
   }
 
+  /**
+   * Identifies the configured application context served by this worker.
+   *
+   * @return designer configuration context
+   * @throws Exception if context cannot complete
+   */
   public DesignerConfiguration.Context context() throws Exception {
     return new com.fasterxml.jackson.databind.ObjectMapper()
         .readValue(
             overlay.snapshot().details().get("contextSpec"), DesignerConfiguration.Context.class);
   }
 
+  /** Whether started applies. */
   private boolean started;
 
-  /** Called only by the serialized session executor; close remains independently callable. */
+  /**
+   * Called only by the serialized session executor; close remains independently callable.
+   *
+   * @param tools worker tool artifacts supplied to the target JVM
+   * @param log consumer
+   * @throws Exception if ensure started cannot complete
+   */
   public void ensureStarted(List<Path> tools, Consumer<String> log) throws Exception {
     if (!started) {
       start(tools, log);
@@ -60,6 +100,13 @@ public final class PreviewWorker implements AutoCloseable {
       throw new IOException("Target worker exited; Retry starts a fresh session");
   }
 
+  /**
+   * Starts the isolated process and completes the authenticated handshake.
+   *
+   * @param tools worker tool artifacts supplied to the target JVM
+   * @param log consumer
+   * @throws Exception if start cannot complete
+   */
   public void start(List<Path> tools, Consumer<String> log) throws Exception {
     var snapshot = overlay.snapshot();
     var config = context();
@@ -130,10 +177,22 @@ public final class PreviewWorker implements AutoCloseable {
     server.close();
   }
 
+  /**
+   * Waits for the worker's completion.
+   *
+   * @param paths candidate paths to resolve
+   * @return join result
+   */
   private static String join(Collection<Path> paths) {
     return String.join(File.pathSeparator, paths.stream().map(Path::toString).toList());
   }
 
+  /**
+   * Consumes child-process output so that the target can continue writing.
+   *
+   * @param input input
+   * @param log consumer
+   */
   private static void drain(InputStream input, Consumer<String> log) {
     Thread.ofVirtual()
         .start(
@@ -147,6 +206,18 @@ public final class PreviewWorker implements AutoCloseable {
             });
   }
 
+  /**
+   * Sends one correlated request and reads the corresponding reply.
+   *
+   * @param operation requested protocol operation
+   * @param revisions document revisions represented by the inputs
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   * @param payload payload
+   * @param timeout timeout
+   * @return request being handled
+   * @throws Exception if request cannot complete
+   */
   public Packet request(
       Operation operation,
       Map<String, Long> revisions,
@@ -179,6 +250,7 @@ public final class PreviewWorker implements AutoCloseable {
     return result;
   }
 
+  /** {@inheritDoc} */
   @Override
   public void close() {
     Process child;
@@ -212,6 +284,7 @@ public final class PreviewWorker implements AutoCloseable {
     else releaseOverlay();
   }
 
+  /** Releases the draft runtime retained for the target process. */
   private void releaseOverlay() {
     try {
       overlay.close();

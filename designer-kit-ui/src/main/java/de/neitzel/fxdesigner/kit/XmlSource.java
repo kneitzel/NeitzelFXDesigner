@@ -7,8 +7,28 @@ import java.util.regex.*;
 
 /** Lexical ranges for an already securely parsed XML document; never serializes untouched XML. */
 final class XmlSource {
+  /**
+   * Attribute for XML source carrying start, end and value start.
+   *
+   * @param start inclusive UTF-16 source offset
+   * @param end exclusive UTF-16 source offset
+   * @param valueStart first character in the attribute value
+   * @param valueEnd position following the attribute value
+   * @param quote quote
+   */
   record Attribute(int start, int end, int valueStart, int valueEnd, char quote) {}
 
+  /**
+   * Tag for XML source carrying start, insert and open end.
+   *
+   * @param start inclusive UTF-16 source offset
+   * @param insert source offset for insertion
+   * @param openEnd open end
+   * @param closeStart close start
+   * @param end exclusive UTF-16 source offset
+   * @param selfClosing whether self closing applies
+   * @param attributes declared attributes available for inspection
+   */
   record Tag(
       int start,
       int insert,
@@ -18,11 +38,20 @@ final class XmlSource {
       boolean selfClosing,
       Map<String, Attribute> attributes) {}
 
+  /** Attribute used by XML source. */
   private static final Pattern ATTRIBUTE =
       Pattern.compile("([^\\s=<>/]+)\\s*=\\s*(['\"])(.*?)\\2", Pattern.DOTALL);
+  /** Text to read or replace. */
   final String text;
+  /** Tags retained for XML source. */
   final List<Tag> tags = new ArrayList<>();
 
+  /**
+   * Initializes XML source with text.
+   *
+   * @param text text to read or replace
+   * @throws IOException if reading or writing the required data fails
+   */
   XmlSource(String text) throws IOException {
     this.text = text;
     int i = 0;
@@ -81,6 +110,13 @@ final class XmlSource {
     if (!stack.isEmpty()) throw new IOException("Unclosed XML element");
   }
 
+  /**
+   * Reads lexical ranges of attributes in an opening tag.
+   *
+   * @param index zero-based position in the selection
+   * @param values values forming the operation's input
+   * @return declared attributes available for inspection
+   */
   List<Replacement> attributes(int index, Map<String, String> values) {
     var tag = tags.get(index);
     var result = new ArrayList<Replacement>();
@@ -107,6 +143,13 @@ final class XmlSource {
     return result;
   }
 
+  /**
+   * Escapes text for insertion into XML.
+   *
+   * @param value value supplied to the operation
+   * @param quote quote
+   * @return formatted text
+   */
   static String escape(String value, char quote) {
     return value
         .replace("&", "&amp;")
@@ -117,6 +160,12 @@ final class XmlSource {
         .replace("\t", "&#9;");
   }
 
+  /**
+   * Applies lexical replacements to the original source text.
+   *
+   * @param edits ordered source replacements for one host undo command
+   * @return resulting text
+   */
   String apply(List<Replacement> edits) {
     var sorted = new ArrayList<>(edits);
     sorted.sort(Comparator.comparingInt(Replacement::start).reversed());

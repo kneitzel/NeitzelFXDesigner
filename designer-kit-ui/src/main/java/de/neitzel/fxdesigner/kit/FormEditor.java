@@ -8,22 +8,46 @@ import javafx.scene.layout.*;
 
 /** Source-backed palette and inspector, also addresses items inside target-only controls. */
 final class FormEditor extends VBox {
+  /** Combo box for palette ({@code form-palette}). */
   private final ComboBox<String> palette = combo("form-palette");
+  /** Combo box for destination ({@code form-destination}). */
   private final ComboBox<FormDocument.Slot> destination = combo("form-destination");
+  /** Label used to display destination info. */
   private final Label destinationInfo = new Label();
+  /** Spinner used to edit position. */
   private final Spinner<Integer> position = new Spinner<>(0, 0, 0);
+  /** Combo box for entry or state selected by the caller ({@code form-control}). */
   private final ComboBox<FormDocument.Item> selected = combo("form-control");
+  /** Combo box for field addressed by the declaration ({@code form-property}). */
   private final ComboBox<FormDocument.Field> field = combo("form-property");
+  /** Combo box for viewers ({@code form-viewer-reference}). */
   private final ComboBox<String> viewers = combo("form-viewer-reference");
+  /** Combo box for handlers ({@code form-event-handlers}). */
   private final ComboBox<String> handlers = combo("form-event-handlers");
+  /** Verified handlers retained for form editor. */
   private Optional<List<String>> verifiedHandlers = Optional.empty();
+  /** Text area used to display value. */
   private final TextArea value = new TextArea();
+  /** Label used to display details. */
+  /** Label used to display message. */
   private final Label details = new Label(), message = new Label();
+  /** Submit used by form editor. */
   private final Consumer<FormDocument.Edit> submit;
+  /** Form used by form editor. */
   private FormDocument form;
+  /** Text to read or replace. */
+  /** Pending ID used by form editor. */
   private String text = "", pendingId = "";
+  /** Whether loading applies. */
   private boolean loading;
 
+  /**
+   * Initializes form editor with submit.
+   *
+   * @param submit submit
+   * @param selectCanvas select canvas
+   * @param bind bind
+   */
   FormEditor(
       Consumer<FormDocument.Edit> submit,
       Consumer<Integer> selectCanvas,
@@ -140,22 +164,47 @@ final class FormEditor extends VBox {
             message);
   }
 
+  /**
+   * Lays out a labelled row in the form inspector.
+   *
+   * @param nodes nodes
+   * @return row to inspect or edit
+   */
   private static FlowPane row(Node... nodes) {
     return new FlowPane(6, 4, nodes);
   }
 
+  /**
+   * Creates the named choice control used by the form inspector.
+   *
+   * @param <T> type of value produced or consumed
+   * @param id identifier used to locate the requested entry
+   * @return combo (combo box)
+   */
   private static <T> ComboBox<T> combo(String id) {
     var c = new ComboBox<T>();
     c.setId(id);
     return c;
   }
 
+  /**
+   * Creates or finds the button used for the indicated action.
+   *
+   * @param label label shown to the user
+   * @param action operation to execute on the required thread
+   * @return button result
+   */
   private static Button button(String label, Runnable action) {
     var b = new Button(label);
     b.setOnAction(e -> action.run());
     return b;
   }
 
+  /**
+   * Submits the selected form operation and reports its outcome.
+   *
+   * @param change change
+   */
   private void perform(Supplier<FormDocument.Edit> change) {
     try {
       var edit = change.get();
@@ -168,6 +217,7 @@ final class FormEditor extends VBox {
     }
   }
 
+  /** Selects the form property used to reference a viewer. */
   void selectViewerField() {
     field.getItems().stream()
         .filter(property -> property.type().equals(FormDocument.VIEWER_REFERENCE))
@@ -175,6 +225,11 @@ final class FormEditor extends VBox {
         .ifPresent(field::setValue);
   }
 
+  /**
+   * Makes the entry at the given index the current selection.
+   *
+   * @param index zero-based position in the selection
+   */
   void selectIndex(Integer index) {
     if (form == null || index == null || loading) return;
     form.items.stream()
@@ -186,6 +241,7 @@ final class FormEditor extends VBox {
             });
   }
 
+  /** Updates the position. An absent value is stored as an empty string. */
   private void setPosition() {
     var slot = destination.getValue();
     String hint = form == null ? "" : form.destinationInfo(slot);
@@ -196,6 +252,7 @@ final class FormEditor extends VBox {
     position.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, size, size));
   }
 
+  /** Synchronizes the editor fields with the selected source declaration. */
   private void updateFields() {
     var item = selected.getValue();
     var previous = field.getValue();
@@ -205,6 +262,11 @@ final class FormEditor extends VBox {
     showValue();
   }
 
+  /**
+   * Refreshes available event-handler methods from target metadata.
+   *
+   * @param names names
+   */
   void eventHandlers(Optional<List<String>> names) {
     verifiedHandlers = names;
     handlers.getItems().setAll(names.orElse(List.of()));
@@ -212,10 +274,16 @@ final class FormEditor extends VBox {
     if (eventSelected()) showHandlerStatus();
   }
 
+  /**
+   * Responds to selection of an event in the inspector.
+   *
+   * @return whether the event selected condition holds
+   */
   private boolean eventSelected() {
     return field.getValue() != null && field.getValue().type().equals("Event handler");
   }
 
+  /** Displays the result of checking a handler signature. */
   private void showHandlerStatus() {
     details.setText(
         verifiedHandlers.isEmpty()
@@ -223,6 +291,7 @@ final class FormEditor extends VBox {
             : "ActionEvent · methods from the compiled controller");
   }
 
+  /** Displays the current property value for the selected form item. */
   private void showValue() {
     handlers.setVisible(eventSelected());
     handlers.getSelectionModel().clearSelection();
@@ -260,6 +329,13 @@ final class FormEditor extends VBox {
     value.setText(current);
   }
 
+  /**
+   * Loads controls and editable form properties from a source revision.
+   *
+   * @param source FXML source containing the declaration
+   * @param writable whether a value can be written through the declared property
+   * @return loaded text
+   */
   String load(String source, boolean writable) {
     setDisable(!writable);
     if (source.equals(text)) return "";

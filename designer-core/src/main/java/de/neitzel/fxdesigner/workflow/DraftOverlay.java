@@ -9,12 +9,24 @@ import java.util.zip.*;
 
 /** Private runtime copies, retaining their immutable snapshot lease until the worker exits. */
 public final class DraftOverlay implements AutoCloseable {
+  /** Lease used by draft overlay. */
   private final SnapshotStore.Lease lease;
+  /** Filesystem directory used by this operation. */
   private final Path directory;
+  /** Runtime used by the target application. */
   private final List<Path> runtime = new ArrayList<>();
+  /** Resource names retained for draft overlay. */
   private final Map<java.net.URI, String> resourceNames = new HashMap<>();
+  /** Document revisions represented by the inputs. */
   private final Map<String, Long> revisions = new TreeMap<>();
 
+  /**
+   * Initializes draft overlay with lease.
+   *
+   * @param lease lease
+   * @param drafts in-memory revisions to use in place of files on disk
+   * @throws Exception if <init> cannot complete
+   */
   public DraftOverlay(SnapshotStore.Lease lease, List<DocumentSnapshot> drafts) throws Exception {
     this.lease = lease;
     directory = Files.createTempDirectory("neitzel-preview-");
@@ -110,6 +122,13 @@ public final class DraftOverlay implements AutoCloseable {
     }
   }
 
+  /**
+   * Copies the worker tool artifacts into the overlay's private runtime.
+   *
+   * @param tools worker tool artifacts supplied to the target JVM
+   * @return copy tools (ordered entries)
+   * @throws Exception if copy tools cannot complete
+   */
   public List<Path> copyTools(List<Path> tools) throws Exception {
     var result = new ArrayList<Path>();
     int index = 0;
@@ -134,22 +153,48 @@ public final class DraftOverlay implements AutoCloseable {
     return List.copyOf(result);
   }
 
+  /**
+   * Maps an edited document to its resource name in the private runtime.
+   *
+   * @param document source document involved in the operation
+   * @return resource name or location to resolve
+   */
   public String resource(java.net.URI document) {
     return Objects.requireNonNull(resourceNames.get(document), "Document is not captured");
   }
 
+  /**
+   * Exposes the runtime entries assembled for the draft overlay.
+   *
+   * @return runtime used by the target application
+   */
   public List<Path> runtime() {
     return List.copyOf(runtime);
   }
 
+  /**
+   * Identifies the source revisions represented by this overlay.
+   *
+   * @return document revisions represented by the inputs
+   */
   public Map<String, Long> revisions() {
     return Map.copyOf(revisions);
   }
 
+  /**
+   * Identifies the build snapshot retained by this overlay.
+   *
+   * @return captured state used by this operation
+   */
   public SnapshotStore.Snapshot snapshot() {
     return lease.snapshot();
   }
 
+  /**
+   * Releases resources owned by this instance.
+   *
+   * @throws IOException if reading or writing the required data fails
+   */
   public void close() throws IOException {
     try {
       try (var paths = Files.walk(directory)) {

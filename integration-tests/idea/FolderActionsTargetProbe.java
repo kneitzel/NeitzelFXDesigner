@@ -13,19 +13,40 @@ import javax.imageio.ImageIO;
 
 /** Acts on the actual controls in the interactive Archiver worker. */
 public final class FolderActionsTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param dir working directory
+   */
   public static void premain(String dir) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Worker.run(Path.of(dir)));
   }
 
+  /** Fixture worker used to exercise folder actions target probe. */
   static final class Worker {
+    /**
+     * Runs the supplied operation on the JavaFX application thread.
+     *
+     * @param <T> type of value produced or consumed
+     * @param action operation to execute on the required thread
+     * @return FX result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static <T> T fx(Callable<T> action) throws Exception {
       var task = new FutureTask<>(action);
       Platform.runLater(task);
       return task.get(10, TimeUnit.SECONDS);
     }
 
+    /**
+     * Waits for the observed condition within the test's deadline.
+     *
+     * @param description description
+     * @param test test
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void await(String description, Callable<Boolean> test) throws Exception {
       long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(22);
       while (System.nanoTime() < end) {
@@ -35,10 +56,22 @@ public final class FolderActionsTargetProbe {
       throw new AssertionError(description);
     }
 
+    /**
+     * Raises an assertion error with the supplied explanation when the condition fails.
+     *
+     * @param value value supplied to the operation
+     * @param message message delivered to the caller
+     */
     static void require(boolean value, String message) {
       if (!value) throw new AssertionError(message);
     }
 
+    /**
+     * Locates the JavaFX window displaying the target preview.
+     *
+     * @return preview stage (stage)
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static Stage previewStage() throws Exception {
       Stage stage = null;
       while (stage == null) {
@@ -64,6 +97,11 @@ public final class FolderActionsTargetProbe {
       return stage;
     }
 
+    /**
+     * Checks {@code Saved text field properties} and {@code onAction did not add tag}.
+     *
+     * @param dir working directory
+     */
     private static void run(Path dir) {
       try {
         Stage shown = previewStage();
@@ -110,18 +148,47 @@ public final class FolderActionsTargetProbe {
       }
     }
 
+    /**
+     * Reads rows from the live table or grid.
+     *
+     * @param grid grid
+     * @return rows in presentation order
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static List<?> rows(Node grid) throws Exception {
       return (List<?>) grid.getClass().getMethod("getItems").invoke(grid);
     }
 
+    /**
+     * Obtains the requested property from the live target object.
+     *
+     * @param row row to inspect or edit
+     * @param name name used for lookup or display
+     * @return attr result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static String attr(Object row, String name) throws Exception {
       return (String) row.getClass().getMethod(name).invoke(row);
     }
 
+    /**
+     * Selects the requested entry in the live control.
+     *
+     * @param grid grid
+     * @param keys keys in declaration order
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void select(Node grid, List<String> keys) throws Exception {
       grid.getClass().getMethod("selectKeys", Collection.class).invoke(grid, keys);
     }
 
+    /**
+     * Invokes the action that moves the selected item to its destination.
+     *
+     * @param grid grid
+     * @param file file read or updated by the operation
+     * @return move (menu item)
+     */
     static MenuItem move(Node grid, String file) {
       Node anchor =
           grid.lookupAll(".label").stream()
@@ -144,11 +211,26 @@ public final class FolderActionsTargetProbe {
           .orElseThrow();
     }
 
+    /**
+     * Checks whether the expected control is visible in the running scene.
+     *
+     * @param grid grid
+     * @param column column to inspect or edit
+     * @return whether the visible condition holds
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static boolean visible(Node grid, String column) throws Exception {
       return (boolean)
           grid.getClass().getMethod("isColumnVisible", String.class).invoke(grid, column);
     }
 
+    /**
+     * Checks {@code Empty selection enabled actions} and {@code Single selection blocked}.
+     *
+     * @param dir working directory
+     * @param root root from which the search begins
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @SuppressWarnings("unchecked")
     private static void checkFolder(Path dir, Parent root) throws Exception {
       Node grid = fx(() -> root.lookup("#grid"));
@@ -287,6 +369,13 @@ public final class FolderActionsTargetProbe {
               + " Dateityp; Kurzansicht restored hidden Dateityp.");
     }
 
+    /**
+     * Captures the live scene as image evidence.
+     *
+     * @param node node being inspected or manipulated
+     * @param path filesystem path used for worker
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void image(Node node, Path path) throws Exception {
       var img = node.snapshot(null, null);
       int w = (int) img.getWidth(), h = (int) img.getHeight();

@@ -8,13 +8,29 @@ import java.util.*;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Test;
 
+/** Verifies view generation behavior. */
 class ViewGenerationTest {
+  /**
+   * Defines a generated field with the requested inclusion and control options.
+   *
+   * @param path location or property path to resolve
+   * @param control control referenced by the declaration
+   * @param component application component used in the view
+   * @param columns ordered column declarations
+   * @param include whether include applies
+   * @return field addressed by the declaration
+   */
   private Field field(
       String path, Control control, String component, List<Column> columns, boolean include) {
     return new Field(
         path, "Name & <quoted> \"😀\"", control, "both", "", component, columns, include);
   }
 
+  /**
+   * Verifies that view generation emits ordered unique bindings sections and escaped labels.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void emitsOrderedUniqueBindingsSectionsAndEscapedLabels() throws Exception {
     var fields =
@@ -40,6 +56,7 @@ class ViewGenerationTest {
     assertEquals(xml, ViewGeneration.generate("sample.Person", "", fields));
   }
 
+  /** Verifies that omission bypasses unresolved fields but included fields must be configured. */
   @Test
   void omissionBypassesUnresolvedFieldsButIncludedFieldsMustBeConfigured() {
     var missing = field("home", Control.Component, "", List.of(), true);
@@ -57,6 +74,7 @@ class ViewGenerationTest {
     assertThrows(IllegalArgumentException.class, () -> ViewGeneration.xml("bad\u0000"));
   }
 
+  /** Verifies that table columns keep explicit order and validate width. */
   @Test
   void tableColumnsKeepExplicitOrderAndValidateWidth() {
     String xml =
@@ -88,6 +106,7 @@ class ViewGenerationTest {
                         true))));
   }
 
+  /** Verifies that proposals use shared metadata and exclude nested paths and runtime messages. */
   @Test
   void proposalsUseSharedMetadataAndExcludeNestedPathsAndRuntimeMessages() {
     var metadata =

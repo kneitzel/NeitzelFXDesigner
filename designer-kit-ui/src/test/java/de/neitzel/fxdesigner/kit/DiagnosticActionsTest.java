@@ -9,7 +9,9 @@ import java.net.URI;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies diagnostic actions behavior. */
 class DiagnosticActionsTest {
+  /** XML used by diagnostic actions test. */
   private static final String XML =
       "<?neitzel-model app.Person?>\r\n"
           + "<?import de.neitzel.fx.view.*?><VBox"
@@ -18,10 +20,23 @@ class DiagnosticActionsTest {
           + " extra='keep'/><!-- after --></BindingList></fx:define><Label fx:id='name'"
           + " text='bad'/></VBox>";
 
+  /**
+   * Creates the immutable revision used for the test.
+   *
+   * @param text text to read or replace
+   * @param writable whether a value can be written through the declared property
+   * @return captured state used by this operation
+   */
   private DocumentSnapshot snapshot(String text, boolean writable) {
     return new DocumentSnapshot(URI.create("file:/View.fxml"), 7, text, writable, true);
   }
 
+  /**
+   * Obtains the binding direction used by the test.
+   *
+   * @param d document snapshot used by direction
+   * @return direction in which the binding propagates values
+   */
   private Diagnostic direction(DocumentSnapshot d) {
     return FxmlDiagnostics.local(d).stream()
         .filter(p -> p.message().startsWith("Invalid or missing direction:"))
@@ -29,10 +44,18 @@ class DiagnosticActionsTest {
         .orElseThrow();
   }
 
+  /**
+   * Applies the fixture's lexical source replacements.
+   *
+   * @param d document snapshot used by apply
+   * @param fix quick fix
+   * @return resulting text
+   */
   private String apply(DocumentSnapshot d, QuickFix fix) {
     return new EditBatch(d.revision(), fix.label(), fix.edits()).applyTo(d);
   }
 
+  /** Verifies that direction choices are explicit and change only the attribute value. */
   @Test
   void directionChoicesAreExplicitAndChangeOnlyTheAttributeValue() {
     var d = snapshot(XML, true);
@@ -47,6 +70,7 @@ class DiagnosticActionsTest {
     }
   }
 
+  /** Verifies that missing and empty direction keep source and highlight an actual range. */
   @Test
   void missingAndEmptyDirectionKeepSourceAndHighlightAnActualRange() {
     for (String text :
@@ -63,6 +87,7 @@ class DiagnosticActionsTest {
     }
   }
 
+  /** Verifies that duplicate removal preserves first declaration and surrounding comments. */
   @Test
   void duplicateRemovalPreservesFirstDeclarationAndSurroundingComments() {
     String declaration = "<ComputedBinding control='name' property='text' method='#name'/>";
@@ -78,6 +103,7 @@ class DiagnosticActionsTest {
     assertEquals(text.replace(declaration, ""), apply(d, p.fixes().getFirst()));
   }
 
+  /** Verifies that target fixes require known simple declarations and never remove controls. */
   @Test
   void targetFixesRequireKnownSimpleDeclarationsAndNeverRemoveControls() {
     var p = new Problem("name", "text", "ERROR", "unknown path");
@@ -98,6 +124,7 @@ class DiagnosticActionsTest {
             .isEmpty());
   }
 
+  /** Verifies that read only and stale source cannot apply fixes. */
   @Test
   void readOnlyAndStaleSourceCannotApplyFixes() {
     assertTrue(direction(snapshot(XML, false)).fixes().isEmpty());

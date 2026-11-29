@@ -9,11 +9,20 @@ import java.time.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies protocol behavior. */
 class ProtocolTest {
+  /** Token used by protocol test. */
   private static final String TOKEN = "a".repeat(64);
+  /** Caps retained for protocol test. */
   private static final Set<String> CAPS = Set.of("discover-v1", "render-rgba-v1");
+  /** Now used by protocol test. */
   private static final Instant NOW = Instant.parse("2026-11-12T00:00:00Z");
 
+  /**
+   * Creates the worker greeting used by the handshake checks.
+   *
+   * @return hello result
+   */
   private Hello hello() {
     return new Hello(
         "session",
@@ -26,12 +35,25 @@ class ProtocolTest {
         Set.of());
   }
 
+  /**
+   * Creates a host session with the test token and capabilities.
+   *
+   * @return session associated with this operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private ProtocolSession session() throws Exception {
     var s = new ProtocolSession("session", 42, TOKEN, CAPS, Set.of());
     s.authenticate(InetAddress.getLoopbackAddress(), hello());
     return s;
   }
 
+  /**
+   * Creates a render request with the fixture's session identity.
+   *
+   * @param s protocol session used by render
+   * @return resulting packet
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private Packet render(ProtocolSession s) throws Exception {
     return s.request(
         Operation.RENDER,
@@ -45,6 +67,12 @@ class ProtocolTest {
         Duration.ofSeconds(5));
   }
 
+  /**
+   * Builds a reply correlated with the fixture request.
+   *
+   * @param request request being handled
+   * @return reply to the pending operation
+   */
   private Packet response(Packet request) {
     return new Packet(
         Kind.RESULT,
@@ -53,6 +81,11 @@ class ProtocolTest {
         request.operation() == Operation.RENDER ? new byte[16] : "{}".getBytes());
   }
 
+  /**
+   * Verifies that fixed wire fixture matches documented network byte order.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void fixedWireFixtureMatchesDocumentedNetworkByteOrder() throws Exception {
     byte[] fixture;
@@ -73,6 +106,11 @@ class ProtocolTest {
     assertArrayEquals(fixture, out.toByteArray());
   }
 
+  /**
+   * Verifies that welcome is explicit and contains no credentials.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void welcomeIsExplicitAndContainsNoCredentials() throws Exception {
     var welcome = session().welcome();
@@ -83,6 +121,11 @@ class ProtocolTest {
     assertFalse(welcome.toString().contains(TOKEN));
   }
 
+  /**
+   * Verifies that exact payload limits are usable.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void exactPayloadLimitsAreUsable() throws Exception {
     var image =
@@ -105,6 +148,11 @@ class ProtocolTest {
                 new byte[MAX_METADATA]));
   }
 
+  /**
+   * Verifies that handshake and image round trip through fragmented frames.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void handshakeAndImageRoundTripThroughFragmentedFrames() throws Exception {
     var out = new ByteArrayOutputStream();
@@ -125,6 +173,11 @@ class ProtocolTest {
     assertThrows(EOFException.class, () -> FrameCodec.read(fragmented));
   }
 
+  /**
+   * Verifies that length is rejected before reading or allocating payload.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void lengthIsRejectedBeforeReadingOrAllocatingPayload() throws Exception {
     for (int length : new int[] {-1, 0, 4, MAX_FRAME + 1, Integer.MAX_VALUE}) {
@@ -149,6 +202,11 @@ class ProtocolTest {
     assertThrows(IOException.class, () -> FrameCodec.read(new ByteArrayInputStream(bytes)));
   }
 
+  /**
+   * Verifies that strict field validation rejects bad dimensions encoding and trailing bytes.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void strictFieldValidationRejectsBadDimensionsEncodingAndTrailingBytes() throws Exception {
     assertThrows(
@@ -180,6 +238,11 @@ class ProtocolTest {
     assertThrows(IOException.class, () -> FrameCodec.read(new ByteArrayInputStream(extra)));
   }
 
+  /**
+   * Verifies that authentication requires loopback token session and expected worker and cannot retry.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void authenticationRequiresLoopbackTokenSessionAndExpectedWorkerAndCannotRetry()
       throws Exception {
@@ -211,6 +274,11 @@ class ProtocolTest {
     assertNotEquals(ProtocolSession.newToken(), ProtocolSession.newToken());
   }
 
+  /**
+   * Verifies that versions and capabilities gate discovery and rendering independently.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void versionsAndCapabilitiesGateDiscoveryAndRenderingIndependently() throws Exception {
     var h = hello();
@@ -286,6 +354,11 @@ class ProtocolTest {
             .size());
   }
 
+  /**
+   * Verifies that required rendering cannot negotiate an incompatible preview family.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void requiredRenderingCannotNegotiateAnIncompatiblePreviewFamily() throws Exception {
     var h = hello();
@@ -306,6 +379,11 @@ class ProtocolTest {
                     Set.of())));
   }
 
+  /**
+   * Verifies that results must match every identity and are accepted only once.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void resultsMustMatchEveryIdentityAndAreAcceptedOnlyOnce() throws Exception {
     var s = session();
@@ -329,6 +407,11 @@ class ProtocolTest {
     assertFalse(s.accept(response(request), NOW));
   }
 
+  /**
+   * Verifies that cancel timeout error and disconnect retire requests.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void cancelTimeoutErrorAndDisconnectRetireRequests() throws Exception {
     var s = session();
@@ -352,6 +435,11 @@ class ProtocolTest {
     assertThrows(IllegalStateException.class, () -> render(s));
   }
 
+  /**
+   * Verifies that pending requests and timeouts are bounded.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void pendingRequestsAndTimeoutsAreBounded() throws Exception {
     var s = session();

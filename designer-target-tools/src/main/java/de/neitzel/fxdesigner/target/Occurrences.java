@@ -7,21 +7,44 @@ import javafx.scene.*;
  * Target-only attached declaration keys and snapshot-local identities; CSS IDs remain untouched.
  */
 public final class Occurrences {
+  /** Key identifier {@code de.neitzel.fxdesigner.declaration}. */
   private static final String KEY = "de.neitzel.fxdesigner.declaration";
 
+  /**
+   * Updates the key.
+   *
+   * @param node node being inspected or manipulated
+   * @param value new key value
+   */
   public static void setKey(Node node, String value) {
     node.getProperties().put(KEY, value);
   }
 
+  /**
+   * Returns lookup key.
+   *
+   * @param node node being inspected or manipulated
+   * @return lookup key
+   */
   public static String getKey(Node node) {
     return (String) node.getProperties().get(KEY);
   }
 
+  /** Monotonic sequence used to distinguish requests. */
   private int sequence;
+  /** Models retained for occurrences. */
   private final IdentityHashMap<Node, Object> models = new IdentityHashMap<>();
+  /** Identities retained for occurrences. */
   private final IdentityHashMap<Node, String> identities = new IdentityHashMap<>();
+  /** Nodes retained for occurrences. */
   private final Map<String, Node> nodes = new LinkedHashMap<>();
 
+  /**
+   * Associates target nodes with locating keys for this render snapshot.
+   *
+   * @param node node being inspected or manipulated
+   * @return identify result
+   */
   public String identify(Node node) {
     Object model = null;
     try {
@@ -43,6 +66,13 @@ public final class Occurrences {
         });
   }
 
+  /**
+   * Resolves a captured identity to its target node.
+   *
+   * @param root root from which the search begins
+   * @param key lookup key
+   * @return resolved node
+   */
   public Node resolve(Parent root, String key) {
     var all = new ArrayList<Node>();
     collect(root, all);
@@ -59,6 +89,12 @@ public final class Occurrences {
     return matches.getFirst();
   }
 
+  /**
+   * Reads the occurrence identities associated with the current render.
+   *
+   * @param root root from which the search begins
+   * @return catalog (lookup table)
+   */
   public Map<String, String> catalog(Parent root) {
     var all = new ArrayList<Node>();
     collect(root, all);
@@ -79,6 +115,11 @@ public final class Occurrences {
     return data;
   }
 
+  /**
+   * Drops occurrence identities whose nodes are no longer present.
+   *
+   * @param all ordered entries
+   */
   private void prune(List<Node> all) {
     var live = Collections.newSetFromMap(new IdentityHashMap<Node, Boolean>());
     live.addAll(all);
@@ -93,6 +134,12 @@ public final class Occurrences {
             });
   }
 
+  /**
+   * Traverses the target scene graph to collect eligible occurrences.
+   *
+   * @param node node being inspected or manipulated
+   * @param all ordered entries
+   */
   private static void collect(Node node, List<Node> all) {
     if (all.size() >= 10000) throw new IllegalStateException("Occurrence limit exceeded");
     all.add(node);

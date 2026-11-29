@@ -11,11 +11,21 @@ import java.util.jar.JarFile;
 
 /** Reads class headers before loading only Converter descendants, always without initialization. */
 final class ConverterDiscovery {
+  /** Class loader for the relevant runtime. */
   private final ClassLoader loader;
+  /** Indexed used by converter discovery. */
   private int indexed;
+  /** Names retained for converter discovery. */
   private final SortedSet<String> names = new TreeSet<>();
+  /** Hierarchy retained for converter discovery. */
   private final Map<String, List<String>> hierarchy = new HashMap<>();
 
+  /**
+   * Initializes converter discovery with loader.
+   *
+   * @param loader class loader for the relevant runtime
+   * @throws IOException if reading or writing the required data fails
+   */
   ConverterDiscovery(ClassLoader loader) throws IOException {
     this.loader = loader;
     var entries = new LinkedHashSet<String>();
@@ -48,12 +58,25 @@ final class ConverterDiscovery {
     if (names.size() > 256) throw new IOException("Too many Converter candidates");
   }
 
+  /**
+   * Checks whether a class header denotes a descendant of the converter contract.
+   *
+   * @param name name used for lookup or display
+   * @param visiting visiting in the selected set
+   * @return whether the descendant condition holds
+   */
   private boolean descendant(String name, Set<String> visiting) {
     if (name.equals(Converter.class.getName())) return true;
     if (!visiting.add(name)) return false;
     return hierarchy.getOrDefault(name, List.of()).stream().anyMatch(p -> descendant(p, visiting));
   }
 
+  /**
+   * Reads class metadata without initializing the application type.
+   *
+   * @param stream stream
+   * @throws IOException if reading or writing the required data fails
+   */
   private void header(InputStream stream) throws IOException {
     if (++indexed > 100000) throw new IOException("Converter class index exceeds limit");
     var in = new DataInputStream(new BufferedInputStream(stream));
@@ -84,14 +107,38 @@ final class ConverterDiscovery {
     hierarchy.putIfAbsent(name, parents);
   }
 
+  /**
+   * Resolves the binary name used to identify a converter.
+   *
+   * @param cp object
+   * @param index zero-based position in the selection
+   * @return name used for lookup or display
+   */
   private static String name(Object[] cp, int index) {
     return ((String) cp[(Integer) cp[index]]).replace('/', '.');
   }
 
+  /**
+   * Lists converter types discovered among the available class headers.
+   *
+   * @param model application model exposed to the view
+   * @param control control referenced by the declaration
+   * @param direction direction in which the binding propagates values
+   * @return candidates (ordered entries)
+   */
   List<BindingMetadata.Converter> candidates(Class<?> model, Class<?> control, String direction) {
     return names.stream().map(n -> check(n, model, control, direction)).toList();
   }
 
+  /**
+   * Fails the check when its condition is false.
+   *
+   * @param name name used for lookup or display
+   * @param model application model exposed to the view
+   * @param control control referenced by the declaration
+   * @param direction direction in which the binding propagates values
+   * @return check (converter)
+   */
   BindingMetadata.Converter check(String name, Class<?> model, Class<?> control, String direction) {
     try {
       Class<?> type = Class.forName(name, false, loader);
@@ -132,6 +179,14 @@ final class ConverterDiscovery {
     }
   }
 
+  /**
+   * Builds the compatibility result for the candidate converter.
+   *
+   * @param n text used by result
+   * @param s text used by result
+   * @param r text used by result
+   * @return result of the preceding operation
+   */
   private static BindingMetadata.Converter result(String n, String s, String r) {
     return new BindingMetadata.Converter(n, s, r);
   }

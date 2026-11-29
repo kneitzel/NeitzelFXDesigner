@@ -6,19 +6,43 @@ import javafx.scene.layout.*;
 
 /** Shared, explicitly binding-aware structural actions; clipboard owns immutable text only. */
 final class ReferenceEditor extends VBox {
+  /**
+   * Intent for reference editor carrying source, label and change.
+   *
+   * @param source FXML source containing the declaration
+   * @param label label shown to the user
+   * @param change change
+   * @param validate whether validate applies
+   */
   record Intent(String source, String label, ReferenceDocument.Change change, boolean validate) {}
 
+  /** Clipboard used by reference editor. */
   private static ReferenceDocument.Clip clipboard;
+  /** List view used to display nodes. */
   private final ListView<ReferenceDocument.Entry> nodes = new ListView<>();
+  /** Text field used to edit name. */
   private final TextField name = new TextField();
+  /** Label used to display status. */
   private final Label status = new Label();
+  /** Location or declaration from which the value was obtained. */
   private final String origin;
+  /** Edit used by reference editor. */
   private final Consumer<Intent> edit;
+  /** Source document involved in the operation. */
   private ReferenceDocument document;
+  /** Input source for the operation. */
   private String source = "";
+  /** Action status used by reference editor. */
   private String actionStatus = "";
+  /** Whether loading applies. */
   private boolean loading;
 
+  /**
+   * Initializes reference editor with origin and edit.
+   *
+   * @param origin location or declaration from which the value was obtained
+   * @param edit edit
+   */
   ReferenceEditor(String origin, Consumer<Intent> edit) {
     super(5);
     this.origin = origin;
@@ -82,18 +106,37 @@ final class ReferenceEditor extends VBox {
             status);
   }
 
+  /**
+   * Creates or finds the button used for the indicated action.
+   *
+   * @param text text to read or replace
+   * @param action operation to execute on the required thread
+   * @return button result
+   */
   private Button button(String text, Runnable action) {
     var b = new Button(text);
     b.setOnAction(e -> action.run());
     return b;
   }
 
+  /**
+   * Reads the reference entry chosen in the inspector.
+   *
+   * @return entry or state selected by the caller
+   */
   private int selected() {
     var n = nodes.getSelectionModel().getSelectedItem();
     if (n == null) throw new IllegalArgumentException("Select a source object");
     return n.index();
   }
 
+  /**
+   * Commits the reviewed reference-aware structural edit.
+   *
+   * @param label label shown to the user
+   * @param validate whether validate applies
+   * @param action operation to execute on the required thread
+   */
   private void apply(
       String label,
       boolean validate,
@@ -110,6 +153,11 @@ final class ReferenceEditor extends VBox {
     }
   }
 
+  /**
+   * Makes the entry at the given index the current selection.
+   *
+   * @param index zero-based position in the selection
+   */
   void selectIndex(Integer index) {
     if (index != null)
       nodes.getItems().stream()
@@ -118,6 +166,12 @@ final class ReferenceEditor extends VBox {
           .ifPresent(e -> nodes.getSelectionModel().select(e));
   }
 
+  /**
+   * Reloads the reference index from the current source.
+   *
+   * @param text text to read or replace
+   * @param writable whether a value can be written through the declared property
+   */
   void load(String text, boolean writable) {
     setDisable(!writable);
     if (source.equals(text)) return;
@@ -147,6 +201,11 @@ final class ReferenceEditor extends VBox {
     }
   }
 
+  /**
+   * Displays the reason a structural edit could not be applied.
+   *
+   * @param message message delivered to the caller
+   */
   void error(String message) {
     status.setText(message);
   }

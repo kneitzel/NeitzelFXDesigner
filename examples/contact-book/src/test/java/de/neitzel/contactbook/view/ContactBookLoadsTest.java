@@ -21,9 +21,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Verifies contact book loads behavior. */
 @FxTest
 class ContactBookLoadsTest {
 
+    /**
+     * Verifies that real views bind names and detach the previous selection.
+     *
+     * @param fx FX fixture used by real views bind names and detach the previous selection
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void realViewsBindNamesAndDetachThePreviousSelection(FxFixture fx) throws Exception {
         ContactBook book = ContactBookApp.sample();
@@ -57,6 +64,12 @@ class ContactBookLoadsTest {
         });
     }
 
+    /**
+     * Verifies that users can add select rename and delete contacts.
+     *
+     * @param fx FX fixture used by users can add select rename and delete contacts
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void usersCanAddSelectRenameAndDeleteContacts(FxFixture fx) throws Exception {
         ContactBook book = ContactBookApp.sample();
@@ -83,6 +96,14 @@ class ContactBookLoadsTest {
         assertTrue(deleteButton(view).isDisabled());
     }
 
+    /**
+     * Loads the view or test fixture for the current scenario.
+     *
+     * @param fx FX fixture used by load
+     * @param book contact book displayed or persisted
+     * @return loaded loaded view
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static LoadedView load(FxFixture fx, ContactBook book) throws Exception {
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         context.getComponent(ContactBookStorage.class).useSnapshot();
@@ -95,6 +116,13 @@ class ContactBookLoadsTest {
         return view;
     }
 
+    /**
+     * Checks whether the loaded contact view exposes its name editor.
+     *
+     * @param fx FX fixture used by has name field
+     * @param view view being displayed or edited
+     * @return whether name field is present
+     */
     private static boolean hasNameField(FxFixture fx, LoadedView view) {
         try {
             return fx.call(() -> view.getRoot().lookup("#nameField") instanceof TextField);
@@ -103,18 +131,42 @@ class ContactBookLoadsTest {
         }
     }
 
+    /**
+     * Finds the contact list in the loaded scene.
+     *
+     * @param view view being displayed or edited
+     * @return list (list view)
+     */
     private static ListView<?> list(LoadedView view) {
         return (ListView<?>) view.getRoot().lookup("#contactList");
     }
 
+    /**
+     * Finds the text field bound to the contact name.
+     *
+     * @param view view being displayed or edited
+     * @return name field (text field)
+     */
     private static TextField nameField(LoadedView view) {
         return (TextField) view.getRoot().lookup("#nameField");
     }
 
+    /**
+     * Finds the action for adding a contact.
+     *
+     * @param view view being displayed or edited
+     * @return add button (button)
+     */
     private static Button addButton(LoadedView view) {
         return (Button) view.getRoot().lookup("#addContactButton");
     }
 
+    /**
+     * Finds the action for deleting the selected contact.
+     *
+     * @param view view being displayed or edited
+     * @return delete button (button)
+     */
     private static Button deleteButton(LoadedView view) {
         return (Button) view.getRoot().lookup("#deleteContactButton");
     }

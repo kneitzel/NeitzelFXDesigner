@@ -11,10 +11,19 @@ import java.util.*;
  * Network byte order length-prefix, fixed magic, strict bounded fields. No object deserialization.
  */
 public final class FrameCodec {
+  /** Wire signature checked before any frame fields are decoded. */
   private static final int MAGIC = 0x4e465831;
 
+  /** Prevents instantiation of the static frame codec helpers. */
   private FrameCodec() {}
 
+  /**
+   * Writes a length-prefixed protocol frame in network byte order.
+   *
+   * @param stream stream
+   * @param message message delivered to the caller
+   * @throws IOException if reading or writing the required data fails
+   */
   public static void write(OutputStream stream, Message message) throws IOException {
     var bytes = new ByteArrayOutputStream();
     var out = new DataOutputStream(bytes);
@@ -63,7 +72,13 @@ public final class FrameCodec {
     target.flush();
   }
 
-  /** EOF/truncation is a transport failure. Length is checked before allocating the frame. */
+  /**
+   * EOF/truncation is a transport failure. Length is checked before allocating the frame.
+   *
+   * @param stream stream
+   * @return decoded message
+   * @throws IOException if reading or writing the required data fails
+   */
   public static Message read(InputStream stream) throws IOException {
     var source = new DataInputStream(stream);
     int size = source.readInt();
@@ -128,12 +143,27 @@ public final class FrameCodec {
     }
   }
 
+  /**
+   * Reads a bounded count before allocating or iterating over frame content.
+   *
+   * @param in input from which fields are read
+   * @param maximum largest accepted count or value
+   * @return number of entries to process
+   * @throws IOException if reading or writing the required data fails
+   */
   private static int count(DataInputStream in, int maximum) throws IOException {
     int n = in.readInt();
     if (n < 0 || n > maximum) throw new IOException("Field exceeds limit");
     return n;
   }
 
+  /**
+   * Transfers a length-delimited UTF-8 string in the wire format.
+   *
+   * @param out destination for encoded data
+   * @param value value supplied to the operation
+   * @throws IOException if reading or writing the required data fails
+   */
   private static void text(DataOutputStream out, String value) throws IOException {
     if (value.length() > MAX_TEXT) throw new IOException("Text exceeds limit");
     byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
@@ -142,6 +172,13 @@ public final class FrameCodec {
     out.write(bytes);
   }
 
+  /**
+   * Transfers a length-delimited UTF-8 string in the wire format.
+   *
+   * @param in input from which fields are read
+   * @return text to read or replace
+   * @throws IOException if reading or writing the required data fails
+   */
   private static String text(DataInputStream in) throws IOException {
     int n = count(in, MAX_TEXT);
     byte[] b = in.readNBytes(n);
@@ -157,21 +194,49 @@ public final class FrameCodec {
     }
   }
 
+  /**
+   * Transfers the major and minor version components of the wire contract.
+   *
+   * @param out destination for encoded data
+   * @param v version used by version
+   * @throws IOException if reading or writing the required data fails
+   */
   private static void version(DataOutputStream out, Version v) throws IOException {
     out.writeInt(v.major());
     out.writeInt(v.minor());
   }
 
+  /**
+   * Transfers the major and minor version components of the wire contract.
+   *
+   * @param in input from which fields are read
+   * @return version result
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Version version(DataInputStream in) throws IOException {
     return new Version(in.readInt(), in.readInt());
   }
 
+  /**
+   * Transfers a bounded sequence of strings as a count followed by its elements.
+   *
+   * @param out destination for encoded data
+   * @param values values forming the operation's input
+   * @throws IOException if reading or writing the required data fails
+   */
   private static void strings(DataOutputStream out, Set<String> values) throws IOException {
     if (values.size() > 128) throw new IOException("Too many capabilities");
     out.writeInt(values.size());
     for (String v : new TreeSet<>(values)) text(out, v);
   }
 
+  /**
+   * Transfers a bounded sequence of strings as a count followed by its elements.
+   *
+   * @param in input from which fields are read
+   * @return strings (distinct entries)
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Set<String> strings(DataInputStream in) throws IOException {
     int count = count(in, 128);
     var s = new HashSet<String>();

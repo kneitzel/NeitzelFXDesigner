@@ -16,17 +16,44 @@ import org.w3c.dom.*;
 
 /** Signature/resource-only Repeat checks. Never invokes an application accessor or constructor. */
 final class RepeatDiscovery {
+  /** Class loader for the relevant runtime. */
   private final ClassLoader loader;
+  /** Collections retained for repeat discovery. */
   private final Map<String, RepeatOption> collections = new TreeMap<>();
+  /** Controls retained for repeat discovery. */
   private final Map<String, Class<?>> controls;
+  /** Ids retained for repeat discovery. */
   private final Set<String> ids;
+  /** Whether incomplete applies. */
   private final boolean incomplete;
+  /** Non collections retained for repeat discovery. */
   private final Set<String> nonCollections = new HashSet<>();
+  /** Application components selected for the view. */
   private final Map<String, ComponentInfo> components = new TreeMap<>();
+  /** Names retained for repeat discovery. */
   private final SortedSet<String> names = new TreeSet<>();
 
+  /**
+   * Component info for repeat discovery carrying model, property and declared.
+   *
+   * @param model application model exposed to the view
+   * @param property property addressed on the selected object
+   * @param declared declared
+   * @param error cause or diagnostic describing the failure
+   */
   private record ComponentInfo(Class<?> model, Class<?> property, String declared, String error) {}
 
+  /**
+   * Initializes repeat discovery with loader, incomplete and controls.
+   *
+   * @param loader class loader for the relevant runtime
+   * @param attributes declared attributes available for inspection
+   * @param owner object responsible for the associated state
+   * @param incomplete whether incomplete applies
+   * @param controls controls
+   * @param ids distinct entries
+   * @throws Exception if <init> cannot complete
+   */
   RepeatDiscovery(
       ClassLoader loader,
       List<Attribute> attributes,
@@ -86,14 +113,31 @@ final class RepeatDiscovery {
     indexResources();
   }
 
+  /**
+   * Resolves a class through the target runtime for signature inspection.
+   *
+   * @param name name used for lookup or display
+   * @return loaded declared Java type
+   * @throws ClassNotFoundException if the target type cannot be resolved
+   */
   private Class<?> load(String name) throws ClassNotFoundException {
     return Class.forName(name, false, loader);
   }
 
+  /**
+   * Collects list-valued attributes available to repeat bindings.
+   *
+   * @return collections (ordered entries)
+   */
   List<RepeatOption> collections() {
     return List.copyOf(collections.values());
   }
 
+  /**
+   * Collects target containers eligible to receive repeated children.
+   *
+   * @return panes (ordered entries)
+   */
   List<RepeatOption> panes() {
     return ids.stream()
         .sorted()
@@ -115,15 +159,33 @@ final class RepeatDiscovery {
         .toList();
   }
 
+  /**
+   * Collects model types available to a repeated component.
+   *
+   * @param type declared type or category
+   * @return model candidates (ordered entries)
+   */
   List<RepeatOption> modelCandidates(String type) {
     var source = new RepeatOption("", type, "COMPATIBLE", "Nested Model type");
     return names.stream().map(n -> component(n, source)).toList();
   }
 
+  /**
+   * Collects candidates compatible with a repeat declaration.
+   *
+   * @param path location or property path to resolve
+   * @return candidates (ordered entries)
+   */
   List<RepeatOption> candidates(String path) {
     return names.stream().map(n -> component(n, path)).toList();
   }
 
+  /**
+   * Checks a declared property for repeatable collection content.
+   *
+   * @param path location or property path to resolve
+   * @return collection bound to the repeated content
+   */
   RepeatOption collection(String path) {
     if (nonCollections.contains(path))
       return new RepeatOption(path, "?", "INCOMPATIBLE", "Repeat requires a collection: " + path);
@@ -137,10 +199,24 @@ final class RepeatDiscovery {
             incomplete ? "Collection path unresolved" : "No discoverable collection: " + path);
   }
 
+  /**
+   * Checks the component model type against a repeated element.
+   *
+   * @param name name used for lookup or display
+   * @param path location or property path to resolve
+   * @return application component used in the view
+   */
   RepeatOption component(String name, String path) {
     return component(name, collection(path));
   }
 
+  /**
+   * Checks the component model type against a repeated element.
+   *
+   * @param name name used for lookup or display
+   * @param source input source for the operation
+   * @return application component used in the view
+   */
   RepeatOption component(String name, RepeatOption source) {
     ComponentInfo info = components.computeIfAbsent(name, this::readComponent);
     if (info.error() != null)
@@ -182,6 +258,14 @@ final class RepeatDiscovery {
             : "Collection or Component Model type is unresolved");
   }
 
+  /**
+   * Checks repeat source, pane and component compatibility.
+   *
+   * @param pane designer surface used by the operation
+   * @param path location or property path to resolve
+   * @param component application component used in the view
+   * @return validate (ordered entries)
+   */
   List<Problem> validate(String pane, String path, String component) {
     var problems = new ArrayList<Problem>();
     if (!ids.contains(pane))
@@ -209,6 +293,12 @@ final class RepeatDiscovery {
     return problems;
   }
 
+  /**
+   * Reads the FXML declaration that describes a component.
+   *
+   * @param name name used for lookup or display
+   * @return read component (component info)
+   */
   private ComponentInfo readComponent(String name) {
     String declared = "?";
     try {
@@ -255,6 +345,13 @@ final class RepeatDiscovery {
     }
   }
 
+  /**
+   * Resolves a component resource through the target class loader.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @return resource name or location to resolve
+   * @throws Exception if resource cannot complete
+   */
   static Document resource(Class<?> type) throws Exception {
     var resource = type.getResource(type.getSimpleName() + ".fxml");
     if (resource == null)
@@ -266,6 +363,11 @@ final class RepeatDiscovery {
     }
   }
 
+  /**
+   * Builds the index of component declarations on the target runtime.
+   *
+   * @throws IOException if reading or writing the required data fails
+   */
   private void indexResources() throws IOException {
     var entries = new LinkedHashSet<String>();
     for (String key : List.of("java.class.path", "jdk.module.path"))
@@ -294,6 +396,12 @@ final class RepeatDiscovery {
     }
   }
 
+  /**
+   * Indexes a component resource without instantiating its controller.
+   *
+   * @param resource resource name or location to resolve
+   * @throws IOException if reading or writing the required data fails
+   */
   private void index(String resource) throws IOException {
     if (resource.startsWith("META-INF/")) return;
     String name = resource.substring(0, resource.length() - 5).replace('/', '.');
@@ -305,20 +413,48 @@ final class RepeatDiscovery {
     }
   }
 
+  /**
+   * Parameterized for repeat discovery carrying raw and arguments.
+   *
+   * @param raw type
+   * @param arguments arguments
+   */
   private record Parameterized(Type raw, Type[] arguments) implements ParameterizedType {
+    /**
+     * Returns the raw type represented by the parameterized signature.
+     *
+     * @return raw
+     */
     public Type getRawType() {
       return raw;
     }
 
+    /**
+     * Returns the substituted generic type arguments.
+     *
+     * @return actual type arguments
+     */
     public Type[] getActualTypeArguments() {
       return arguments.clone();
     }
 
+    /**
+     * Returns the enclosing type for this signature.
+     *
+     * @return no value for this implementation
+     */
     public Type getOwnerType() {
       return null;
     }
   }
 
+  /**
+   * Applies the accumulated type-variable substitutions.
+   *
+   * @param t type used by substitute
+   * @param vars vars
+   * @return substitute (type)
+   */
   private static Type substitute(Type t, Map<TypeVariable<?>, Type> vars) {
     if (t instanceof TypeVariable<?> v) return vars.getOrDefault(v, v);
     if (t instanceof ParameterizedType p)
@@ -330,6 +466,13 @@ final class RepeatDiscovery {
     return t;
   }
 
+  /**
+   * Resolves the generic argument needed for a repeated collection.
+   *
+   * @param type declared type or category
+   * @param target destination of the operation
+   * @return argument (type)
+   */
   private static Type argument(Type type, Class<?> target) {
     if (type == null) return null;
     Class<?> raw;
@@ -350,6 +493,12 @@ final class RepeatDiscovery {
         : argument(substitute(raw.getGenericSuperclass(), vars), target);
   }
 
+  /**
+   * Resolves the element type of a declared collection signature.
+   *
+   * @param t type used by element
+   * @return element being inspected
+   */
   private static String element(Type t) {
     if (t instanceof Class<?> c) return c.getName();
     if (t instanceof WildcardType w

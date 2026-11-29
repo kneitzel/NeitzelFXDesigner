@@ -9,19 +9,25 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 
+/** FXML component for editing a postal address belonging to a contact. */
 @Singleton
 public class AddressEditor extends VBox {
 
+    /** Application model exposed to the view. */
     private final ObjectProperty<Object> model = new SimpleObjectProperty<>(this, "model");
 
+    /** Button used to control remove address button. */
     @FXML
     private Button removeAddressButton;
 
+    /** Address used by address editor. */
     private Address address;
 
+    /** Creates an empty address editor. */
     public AddressEditor() {
     }
 
+    /** Completes setup after the FXML loader has injected the controls. */
     @FXML
     public void initialize() {
         removeAddressButton.setVisible(false);
@@ -32,18 +38,34 @@ public class AddressEditor extends VBox {
         });
     }
 
+    /**
+     * Exposes the observable model property for JavaFX bindings.
+     *
+     * @return application model exposed to the view
+     */
     public ObjectProperty<Object> modelProperty() {
         return model;
     }
 
+    /**
+     * Returns current value of the model property.
+     *
+     * @return current value of the model property
+     */
     public Object getModel() {
         return model.get();
     }
 
+    /**
+     * Updates the model.
+     *
+     * @param model application model exposed to the view
+     */
     public void setModel(Object model) {
         this.model.set(model);
     }
 
+    /** Removes the address from its owning contact. */
     @FXML
     public void removeAddress() {
         Contact owner = address == null ? null : address.owner();
@@ -52,6 +74,7 @@ public class AddressEditor extends VBox {
         }
     }
 
+    /** Updates the remove action to match the address's current ownership. */
     private void updateRemoveButton() {
         boolean canRemove = address != null && address.owner() != null;
         removeAddressButton.setVisible(canRemove);

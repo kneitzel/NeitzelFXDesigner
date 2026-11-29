@@ -11,6 +11,11 @@ import java.util.concurrent.*;
 
 /** Same real build/socket/draft contract as standalone, using actual IDE Documents and commands. */
 public final class ConnectedWorkflowTest extends BasePlatformTestCase {
+  /**
+   * Verifies that classpath and module path.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testClasspathAndModulePath() throws Exception {
     String fixtures = System.getProperty("designer.workflow.fixtures");
     if (fixtures == null) return;

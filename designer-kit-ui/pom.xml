@@ -11,9 +11,25 @@
     <module.java.release>25</module.java.release>
 
     <!-- Dependency versions -->
+    <javafx.host.version>27.0.1.1</javafx.host.version>
     <scenebuilder.kit.version>26.0.0</scenebuilder.kit.version>
   </properties>
   <dependencies>
+    <dependency>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-fxml</artifactId>
+        <version>${javafx.host.version}</version>
+    </dependency>
+    <dependency>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-swing</artifactId>
+        <version>${javafx.host.version}</version>
+    </dependency>
+    <dependency>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-web</artifactId>
+        <version>${javafx.host.version}</version>
+    </dependency>
     <dependency>
       <groupId>de.neitzel.fxdesigner</groupId>
       <artifactId>designer-core</artifactId>

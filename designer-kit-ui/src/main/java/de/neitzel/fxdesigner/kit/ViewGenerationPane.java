@@ -16,35 +16,81 @@ import javafx.scene.layout.*;
 
 /** One review workflow shared by both hosts; application types stay in target workers. */
 public final class ViewGenerationPane extends VBox implements AutoCloseable {
+  /** Adapter providing document, navigation and diagnostic services. */
   private final HostServices host;
+  /** Location or declaration from which the value was obtained. */
   private final Path origin;
+  /** Workflow used by view generation pane. */
   private final DesignerWorkflow workflow;
+  /** Text field for application model exposed to the view ({@code generate-model}). */
+  /** Text field for controller associated with the view ({@code generate-controller}). */
+  /** Text field for destination ({@code generate-file}). */
+  /** Text field for label shown to the user ({@code generate-label}). */
   private final TextField model = text("generate-model", "Fully qualified Model"),
       controller = text("generate-controller", "Optional existing Controller"),
       destination = text("generate-file", "New sibling filename.fxml"),
       label = text("generate-label", "Label");
+  /** List view used to display fields. */
   private final ListView<Field> fields = new ListView<>();
+  /** Check box for include ({@code Include Attribute}). */
   private final CheckBox include = new CheckBox("Include Attribute");
+  /** Combo box used to edit control. */
   private final ComboBox<Control> control = new ComboBox<>();
+  /** Combo box used to edit direction. */
+  /** Combo box used to edit component. */
+  /** Combo box used to edit converter. */
   private final ComboBox<String> direction = new ComboBox<>(),
       component = new ComboBox<>(),
       converter = new ComboBox<>();
+  /** Text area used to display columns. */
+  /** Text area used to display preview. */
+  /** Text area used to display choices. */
   private final TextArea columns = new TextArea(),
       preview = new TextArea(),
       choices = new TextArea();
+  /** Layout preview used by view generation pane. */
   private final GridPane layoutPreview = new GridPane();
+  /** Label used to display status. */
   private final Label status =
       new Label("Load a Model from the current successful build, choose fields, then review.");
+  /** Button for create ({@code Create reviewed View}). */
   private final Button create = new Button("Create reviewed View");
+  /** Changes used by view generation pane. */
   private final AutoCloseable changes;
+  /** Whether loading applies. */
+  /** Whether closed applies. */
   private boolean loading, closed;
+  /** Version used by view generation pane. */
   private long version;
+  /** Reviewed used by view generation pane. */
   private Review reviewed;
 
+  /**
+   * Review for view generation pane carrying text, filename and build.
+   *
+   * @param text text to read or replace
+   * @param filename filename
+   * @param build build or captured build identity used by the operation
+   * @param revision document revision against which the operation is applied
+   * @param version version
+   */
   private record Review(String text, String filename, String build, long revision, long version) {}
 
+  /**
+   * Checked review for view generation pane carrying review and metadata.
+   *
+   * @param review review
+   * @param metadata metadata obtained without constructing application objects
+   */
   private record CheckedReview(Review review, BindingMetadata metadata) {}
 
+  /**
+   * Creates a named text entry field with a prompt for the user.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param prompt prompt
+   * @return text to read or replace
+   */
   private static TextField text(String id, String prompt) {
     var field = new TextField();
     field.setId(id);
@@ -52,12 +98,24 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     return field;
   }
 
+  /**
+   * Creates or finds the button used for the indicated action.
+   *
+   * @param name name used for lookup or display
+   * @param action operation to execute on the required thread
+   * @return button result
+   */
   private static Button button(String name, Runnable action) {
     var b = new Button(name);
     b.setOnAction(e -> action.run());
     return b;
   }
 
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param task callback for task
+   */
   private void fx(Runnable task) {
     Platform.runLater(
         () -> {
@@ -65,11 +123,17 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
         });
   }
 
+  /**
+   * Displays a generation failure in the review pane.
+   *
+   * @param error cause or diagnostic describing the failure
+   */
   private void fail(Throwable error) {
     while (error.getCause() != null) error = error.getCause();
     status.setText("Generation: " + error.getMessage());
   }
 
+  /** Discards a proposal based on stale discovery or source state. */
   private void invalidate() {
     if (loading) return;
     version++;
@@ -78,6 +142,14 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     status.setText("Choices changed; review again before creating a file.");
   }
 
+  /**
+   * Initializes view generation pane with host and origin.
+   *
+   * @param host adapter providing document, navigation and diagnostic services
+   * @param launch launch
+   * @param origin location or declaration from which the value was obtained
+   * @throws Exception if <init> cannot complete
+   */
   public ViewGenerationPane(HostServices host, HostLaunch launch, Path origin) throws Exception {
     super(6);
     this.host = host;
@@ -191,16 +263,29 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
                     }));
   }
 
+  /**
+   * Captures the inputs used to review a generation request.
+   *
+   * @return captured state used by this operation
+   */
   private CompletionStage<DocumentSnapshot> snapshot() {
     return host.documents()
         .open(origin.toUri())
         .thenCompose(d -> d.snapshot().whenComplete((s, e) -> d.close()));
   }
 
+  /**
+   * Returns the current proposed field configuration.
+   *
+   * @param base base location or type for the resolution
+   * @param xml FXML source to inspect or edit
+   * @return proposed (document snapshot)
+   */
   private static DocumentSnapshot proposed(DocumentSnapshot base, String xml) {
     return new DocumentSnapshot(base.document(), base.revision(), xml, true, true);
   }
 
+  /** Prepares editing controls for the proposed view fields. */
   private void configureEditors() {
     var c = control.getValue();
     boolean collection = c == Control.Repeat || c == Control.Table;
@@ -210,6 +295,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     columns.setDisable(c != Control.Table);
   }
 
+  /** Navigates to the selected component through host services. */
   private void openComponent() {
     workflow
         .componentSource(component.getEditor().getText().trim())
@@ -220,6 +306,11 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
             });
   }
 
+  /**
+   * Displays the generated view proposal in the review pane.
+   *
+   * @param f field
+   */
   private void show(Field f) {
     if (loading || f == null) return;
     loading = true;
@@ -242,6 +333,11 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     }
   }
 
+  /**
+   * Reads the ordered columns selected for a generated table.
+   *
+   * @return ordered column declarations
+   */
   private List<Column> columns() {
     return columns
         .getText()
@@ -258,6 +354,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
         .toList();
   }
 
+  /** Applies a change to the proposed field configuration. */
   private void edit() {
     if (loading) return;
     int index = fields.getSelectionModel().getSelectedIndex();
@@ -283,6 +380,11 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     invalidate();
   }
 
+  /**
+   * Moves a selected field within the proposed order.
+   *
+   * @param delta delta
+   */
   private void move(int delta) {
     int from = fields.getSelectionModel().getSelectedIndex(), to = from + delta;
     if (from < 0 || to < 0 || to >= fields.getItems().size()) return;
@@ -291,6 +393,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     invalidate();
   }
 
+  /** Requests the application metadata required for generating a view. */
   private void discover() {
     try {
       String seed = ViewGeneration.seed(model.getText().trim(), controller.getText().trim());
@@ -323,6 +426,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     }
   }
 
+  /** Populates the available generation choices from discovery metadata. */
   private void choices() {
     int index = fields.getSelectionModel().getSelectedIndex();
     if (index < 0) return;
@@ -406,6 +510,11 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
                     }));
   }
 
+  /**
+   * Derives the filename for the generated view.
+   *
+   * @return filename result
+   */
   private String filename() {
     String name = destination.getText().trim();
     if (!name.matches("[A-Za-z_][A-Za-z0-9_.-]*\\.fxml"))
@@ -413,6 +522,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     return name;
   }
 
+  /** Builds the proposed FXML for user review. */
   private void review() {
     reviewed = null;
     create.setDisable(true);
@@ -510,6 +620,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
     }
   }
 
+  /** Writes the approved FXML through the host document service. */
   private void create() {
     var accepted = reviewed;
     if (accepted == null || accepted.version() != version) return;
@@ -564,6 +675,7 @@ public final class ViewGenerationPane extends VBox implements AutoCloseable {
                     }));
   }
 
+  /** Releases resources owned by this instance. */
   public void close() {
     closed = true;
     workflow.close();

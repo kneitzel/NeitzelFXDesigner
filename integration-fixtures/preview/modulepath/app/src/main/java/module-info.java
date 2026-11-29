@@ -1,3 +1,4 @@
+/** Declares the application loaded by the target worker for the module-path integration fixture. */
 module fixture.app {
   requires fx;
 

@@ -12,7 +12,14 @@ import javafx.stage.Stage;
 
 import static de.neitzel.fxdesigner.kit.SpringPreviewHostChecks.fx;
 
+/** Exercises spring preview host in the running integration scenario. */
 public final class SpringPreviewHostSmoke {
+  /**
+   * Runs the spring preview host smoke integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     var launch = HostLaunch.load(Path.of(args[0]));
     Platform.startup(() -> Platform.setImplicitExit(false));
@@ -30,6 +37,17 @@ public final class SpringPreviewHostSmoke {
     }
   }
 
+  /**
+   * Exercises the spring preview host scenario and checks its observable results.
+   *
+   * @param host adapter providing document, navigation and diagnostic services
+   * @param launch launch
+   * @param file file read or updated by the operation
+   * @param label label shown to the user
+   * @param book contact book displayed or persisted
+   * @param output destination for the operation's output
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void verify(StandaloneHost host, HostLaunch launch, Path file, String label, boolean book, Path output)
       throws Exception {
     var stage = fx(Stage::new);

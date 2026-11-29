@@ -10,11 +10,23 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
+/** Exercises kit workflow in the running integration scenario. */
 public final class KitWorkflowSmoke {
+  /** Designer surface used by the operation. */
   static DesignerPane pane;
+  /** JavaFX top-level window. */
   static Stage stage;
+  /** Fallback used by kit workflow smoke. */
   static de.neitzel.fxdesigner.kit.SourceOnlyPane fallback;
 
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return FX result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static <T> T fx(Callable<T> action) throws Exception {
     var result = new CompletableFuture<T>();
     Platform.runLater(
@@ -28,6 +40,12 @@ public final class KitWorkflowSmoke {
     return result.get(15, TimeUnit.SECONDS);
   }
 
+  /**
+   * Activates the requested control.
+   *
+   * @param label label shown to the user
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static void click(String label) throws Exception {
     fx(
         () -> {
@@ -41,6 +59,13 @@ public final class KitWorkflowSmoke {
         });
   }
 
+  /**
+   * Waits for the requested text to appear in the running host.
+   *
+   * @param doc document session
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static void waitText(de.neitzel.fxdesigner.host.DocumentSession doc, String text)
       throws Exception {
     long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
@@ -51,6 +76,12 @@ public final class KitWorkflowSmoke {
     throw new AssertionError("Document did not reach " + text);
   }
 
+  /**
+   * Runs the kit workflow smoke integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     var started = new CountDownLatch(1);
     Platform.startup(started::countDown);

@@ -12,17 +12,29 @@ import javafx.application.Platform;
 
 /** Target-only entry point. Stdin is the reserved owner channel, never application input. */
 public final class WorkerMain {
+  /** Preview used by worker main. */
   private static volatile TargetPreview preview;
+  /** Whether FX applies. */
   private static volatile boolean fx;
+  /** Lifecycle used by worker main. */
   private static final Object lifecycle = new Object();
+  /** Stopping used by worker main. */
   private static final java.util.concurrent.atomic.AtomicBoolean stopping =
       new java.util.concurrent.atomic.AtomicBoolean();
 
+  /**
+   * Writes a protocol packet to the host connection.
+   *
+   * @param socket socket
+   * @param message message delivered to the caller
+   * @throws IOException if reading or writing the required data fails
+   */
   private static synchronized void send(Socket socket, Message message) throws IOException {
     FrameCodec.write(socket.getOutputStream(), message);
     socket.getOutputStream().flush();
   }
 
+  /** Shuts down the worker process and its retained preview resources. */
   private static void terminate() {
     try {
       ProcessHandle.current().descendants().forEach(ProcessHandle::destroyForcibly);
@@ -31,6 +43,7 @@ public final class WorkerMain {
     }
   }
 
+  /** Stops worker processing and releases resources before exit. */
   private static void stop() {
     if (!stopping.compareAndSet(false, true)) return;
     // Independent of FX responsiveness and of arbitrary application cleanup callbacks.
@@ -65,6 +78,12 @@ public final class WorkerMain {
         });
   }
 
+  /**
+   * Starts the target worker, authenticates to the host and dispatches preview requests.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if main cannot complete
+   */
   public static void main(String[] args) throws Exception {
     var owner = new DataInputStream(System.in);
     String token = owner.readUTF();
@@ -245,6 +264,15 @@ public final class WorkerMain {
     }
   }
 
+  /**
+   * Constructs the reply packet for a successful worker operation.
+   *
+   * @param ready ready
+   * @param p packet used by response
+   * @param data data
+   * @return reply to the pending operation
+   * @throws Exception if response cannot complete
+   */
   private static byte[] response(TargetPreview ready, Packet p, Map<String, String> data)
       throws Exception {
     return switch (p.operation()) {
@@ -269,6 +297,13 @@ public final class WorkerMain {
     };
   }
 
+  /**
+   * Constructs a protocol error correlated with the incoming request.
+   *
+   * @param socket socket
+   * @param p packet used by error
+   * @param error cause or diagnostic describing the failure
+   */
   private static void error(Socket socket, Packet p, Throwable error) {
     try {
       var description = new StringBuilder();

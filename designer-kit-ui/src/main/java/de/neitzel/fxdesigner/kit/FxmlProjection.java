@@ -12,7 +12,9 @@ import org.w3c.dom.*;
  * Bounded scalar/layout projection. Original XML owns bindings, controllers and unknown metadata.
  */
 public final class FxmlProjection {
+  /** FX identifier {@code http://javafx.com/fxml/1}. */
   private static final String FX = "http://javafx.com/fxml/1";
+  /** Editable retained for FXML projection. */
   private static final Set<String> EDITABLE =
       Set.of(
           "caption",
@@ -55,27 +57,53 @@ public final class FxmlProjection {
           "scaleY",
           "style",
           "wrapText");
+  /** Original used by FXML projection. */
   private final Document original;
+  /** Input source for the operation. */
   private final XmlSource source;
+  /** Source nodes retained for FXML projection. */
   private final Map<String, Integer> sourceNodes = new LinkedHashMap<>();
+  /** Source elements retained for FXML projection. */
   private final Map<String, Element> sourceElements = new LinkedHashMap<>();
+  /** Synthetic retained for FXML projection. */
   private final Set<String> synthetic = new HashSet<>();
+  /** Baseline used by FXML projection. */
   private Document baseline;
+  /** Repeated retained for FXML projection. */
   private final Map<String, String> repeated = new LinkedHashMap<>();
 
+  /**
+   * Lists application types available for navigation from the form.
+   *
+   * @return navigation types (lookup table)
+   */
   public Map<String, String> navigationTypes() {
     var result = new LinkedHashMap<>(components);
     result.putAll(repeated);
     return Map.copyOf(result);
   }
 
+  /** Application components selected for the view. */
   private final Map<String, String> components = new LinkedHashMap<>();
 
+  /**
+   * Creates FXML projection from text.
+   *
+   * @param text text to read or replace
+   * @throws Exception if <init> cannot complete
+   */
   public FxmlProjection(String text) throws Exception {
     original = parse(text);
     source = new XmlSource(text);
   }
 
+  /**
+   * Reads FXML into a bounded projection suitable for the host designer.
+   *
+   * @param text text to read or replace
+   * @return parsed document
+   * @throws Exception if parse cannot complete
+   */
   static Document parse(String text) throws Exception {
     var f = DocumentBuilderFactory.newInstance();
     f.setNamespaceAware(true);
@@ -85,6 +113,13 @@ public final class FxmlProjection {
     return f.newDocumentBuilder().parse(new org.xml.sax.InputSource(new StringReader(text)));
   }
 
+  /**
+   * Produces the XML text for the current projection.
+   *
+   * @param d document used by XML
+   * @return FXML source to inspect or edit
+   * @throws Exception if XML cannot complete
+   */
   static String xml(Document d) throws Exception {
     var t = TransformerFactory.newInstance().newTransformer();
     var w = new StringWriter();
@@ -92,10 +127,22 @@ public final class FxmlProjection {
     return w.toString();
   }
 
+  /**
+   * Locates the corresponding element in the original document.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return source index result
+   */
   Integer sourceIndex(String id) {
     return sourceNodes.get(id);
   }
 
+  /**
+   * Maps a source element to its projection identifier.
+   *
+   * @param index zero-based position in the selection
+   * @return canvas ID result
+   */
   String canvasId(int index) {
     return sourceNodes.entrySet().stream()
         .filter(e -> e.getValue() == index)
@@ -104,10 +151,20 @@ public final class FxmlProjection {
         .orElse(null);
   }
 
+  /**
+   * Lists application components represented by placeholders.
+   *
+   * @return application components selected for the view
+   */
   public Map<String, String> components() {
     return Map.copyOf(components);
   }
 
+  /**
+   * Identifies components used within repeated rows.
+   *
+   * @return row components (distinct entries)
+   */
   public Set<String> rowComponents() {
     var result = new LinkedHashSet<String>();
     var nodes = original.getElementsByTagName("*");
@@ -118,6 +175,12 @@ public final class FxmlProjection {
     return Set.copyOf(result);
   }
 
+  /**
+   * Produces the bounded FXML representation that Scene Builder Kit can edit.
+   *
+   * @return project owning the resources
+   * @throws Exception if project cannot complete
+   */
   public String project() throws Exception {
     components.clear();
     repeated.clear();
@@ -262,6 +325,14 @@ public final class FxmlProjection {
     return xml(d);
   }
 
+  /**
+   * Explains a type import that prevents projecting a node.
+   *
+   * @param index zero-based position in the selection
+   * @param tag tag
+   * @param message message delivered to the caller
+   * @return import error (io exception)
+   */
   private IOException importError(int index, String tag, String message) {
     int offset = source.tags.get(index).start();
     int line = 1 + (int) source.text.substring(0, offset).chars().filter(c -> c == '\n').count();
@@ -277,6 +348,13 @@ public final class FxmlProjection {
             + ". Use one explicit import for this type.");
   }
 
+  /**
+   * Locates the original source element by its projection index.
+   *
+   * @param d document used by indexed
+   * @return indexed (lookup table)
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Map<String, Element> indexed(Document d) throws IOException {
     var result = new LinkedHashMap<String, Element>();
 
@@ -290,6 +368,12 @@ public final class FxmlProjection {
     return result;
   }
 
+  /**
+   * Records the source structure used to validate projection edits.
+   *
+   * @param document IDE document or parsed source used by this operation
+   * @return structure (ordered entries)
+   */
   private static java.util.List<String> structure(Document document) {
     var result = new java.util.ArrayList<String>();
     var objects = new IdentityHashMap<Node, Integer>();
@@ -330,6 +414,12 @@ public final class FxmlProjection {
     return result;
   }
 
+  /**
+   * Collects object declarations in document order.
+   *
+   * @param document IDE document or parsed source used by this operation
+   * @return object elements (ordered entries)
+   */
   private static List<Element> objectElements(Document document) {
     var result = new ArrayList<Element>();
     var all = document.getElementsByTagName("*");
@@ -338,16 +428,36 @@ public final class FxmlProjection {
     return result;
   }
 
+  /**
+   * Distinguishes object declarations from property containers in FXML.
+   *
+   * @param e XML element used by is object
+   * @return whether object applies
+   */
   private static boolean isObject(Element e) {
     String tag = e.getTagName();
     return !FX.equals(e.getNamespaceURI())
         && Character.isUpperCase(tag.charAt(tag.lastIndexOf('.') + 1));
   }
 
+  /**
+   * Translates supported projection edits back to original source ranges.
+   *
+   * @param projected projected
+   * @return restore result
+   * @throws Exception if restore cannot complete
+   */
   public String restore(String projected) throws Exception {
     return source.apply(edits(projected));
   }
 
+  /**
+   * Computes source replacements for supported changes in the projected form.
+   *
+   * @param projected projected
+   * @return ordered source replacements for one host undo command
+   * @throws Exception if edits cannot complete
+   */
   public java.util.List<de.neitzel.fxdesigner.contracts.EditBatch.Replacement> edits(
       String projected) throws Exception {
     var changed = parse(projected);
@@ -436,6 +546,12 @@ public final class FxmlProjection {
     return List.copyOf(result);
   }
 
+  /**
+   * Retains the source attributes of a projected component.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return component attributes (lookup table)
+   */
   public Map<String, String> componentAttributes(String id) {
     var values = new TreeMap<String, String>();
     if (!components.containsKey(id)) return values;
@@ -448,6 +564,15 @@ public final class FxmlProjection {
     return values;
   }
 
+  /**
+   * Checks whether an attribute belongs to a component declaration.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param name name used for lookup or display
+   * @param value value supplied to the operation
+   * @return component attribute (ordered entries)
+   * @throws IOException if reading or writing the required data fails
+   */
   public List<de.neitzel.fxdesigner.contracts.EditBatch.Replacement> componentAttribute(
       String id, String name, String value) throws IOException {
     if (!componentAttributes(id).containsKey(name))
@@ -456,6 +581,11 @@ public final class FxmlProjection {
     return source.attributes(sourceNodes.get(id), Collections.singletonMap(name, value));
   }
 
+  /**
+   * Produces target-preview FXML from the source representation.
+   *
+   * @return preview text result
+   */
   public String previewText() {
     var edits = new ArrayList<de.neitzel.fxdesigner.contracts.EditBatch.Replacement>();
     for (String id : components.keySet()) {

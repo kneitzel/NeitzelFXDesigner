@@ -6,8 +6,21 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 
-/** Resolves JavaFX accessor signatures without constructing a controller or control. */
+/**
+ * Resolves JavaFX accessor signatures without constructing a controller or control.
+ *
+ * @param value value supplied to the operation
+ * @param listElement list element
+ */
 record GenericPropertyType(Class<?> value, Class<?> listElement) {
+  /**
+   * Collects the generic substitutions visible on a control type.
+   *
+   * @param controller controller associated with the view
+   * @param id identifier used to locate the requested entry
+   * @param control control referenced by the declaration
+   * @return control bindings (lookup table)
+   */
   static Map<TypeVariable<?>, Type> controlBindings(
       Class<?> controller, String id, Class<?> control) {
     for (Class<?> declaring = controller;
@@ -29,6 +42,14 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
     return Map.of();
   }
 
+  /**
+   * Resolves the value type of a JavaFX property accessor.
+   *
+   * @param receiver receiver
+   * @param accessor accessor
+   * @param fields fields
+   * @return resulting generic property type
+   */
   static GenericPropertyType of(
       Class<?> receiver, Method accessor, Map<TypeVariable<?>, Type> fields) {
     var scope = bindings(receiver, accessor.getDeclaringClass(), fields);
@@ -44,16 +65,36 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
     return new GenericPropertyType(raw, element);
   }
 
+  /**
+   * Extracts the raw class from a reflective type.
+   *
+   * @param type declared type or category
+   * @return raw (declared Java type)
+   */
   private static Class<?> raw(Type type) {
     if (type instanceof ParameterizedType p) return (Class<?>) p.getRawType();
     return type instanceof Class<?> c ? c : null;
   }
 
+  /**
+   * Resolves type variables under the concrete controller and control type bindings.
+   *
+   * @param type declared type or category
+   * @param scope scope
+   * @return resolved type
+   */
   private static Type resolve(Type type, Map<TypeVariable<?>, Type> scope) {
     while (type instanceof TypeVariable<?> v && scope.containsKey(v)) type = scope.get(v);
     return type;
   }
 
+  /**
+   * Maps declared type parameters to the actual type arguments.
+   *
+   * @param type declared type or category
+   * @param scope scope
+   * @return bind arguments (lookup table)
+   */
   private static Map<TypeVariable<?>, Type> bindArguments(
       Type type, Map<TypeVariable<?>, Type> scope) {
     if (!(type instanceof ParameterizedType p)) return scope;
@@ -70,6 +111,14 @@ record GenericPropertyType(Class<?> value, Class<?> listElement) {
     return result;
   }
 
+  /**
+   * Collects type-variable substitutions from the concrete inheritance hierarchy.
+   *
+   * @param type declared type or category
+   * @param target destination of the operation
+   * @param scope scope
+   * @return bindings (lookup table)
+   */
   private static Map<TypeVariable<?>, Type> bindings(
       Type type, Class<?> target, Map<TypeVariable<?>, Type> scope) {
     var raw = raw(type);

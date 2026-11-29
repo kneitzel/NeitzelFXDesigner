@@ -7,7 +7,9 @@ import java.net.URI;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies reference document behavior. */
 class ReferenceDocumentTest {
+  /** XML used by reference document test. */
   private static final String XML =
       "<?neitzel-model app.Person?>\r\n"
           + "<?import javafx.scene.layout.VBox?><?import javafx.scene.control.Label?><?import"
@@ -21,10 +23,25 @@ class ReferenceDocumentTest {
           + " f:id='child' text='literal child'/></VBox><Label f:id='other'"
           + " labelFor='$child'/></VBox>";
 
+  /**
+   * Finds the declaration's index in the parsed fixture.
+   *
+   * @param d reference document used by index
+   * @param id identifier used to locate the requested entry
+   * @return zero-based position in the selection
+   */
   private int index(ReferenceDocument d, String id) {
     return d.entries.stream().filter(e -> e.id().equals(id)).findFirst().orElseThrow().index();
   }
 
+  /**
+   * Applies the fixture's lexical source replacements.
+   *
+   * @param before before
+   * @param c change used by apply
+   * @return resulting text
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private String apply(String before, ReferenceDocument.Change c) throws Exception {
     String result =
         new EditBatch(4, "structure", c.edits())
@@ -33,6 +50,11 @@ class ReferenceDocumentTest {
     return result;
   }
 
+  /**
+   * Verifies that reference document renames target references without touching paths methods or literal text.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void renamesTargetReferencesWithoutTouchingPathsMethodsOrLiteralText() throws Exception {
     var d = new ReferenceDocument(XML);
@@ -49,6 +71,11 @@ class ReferenceDocumentTest {
     assertTrue(box.contains("method='#visible'"));
   }
 
+  /**
+   * Verifies that nested target rename retains whitespace and comments.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void nestedTargetRenameRetainsWhitespaceAndComments() throws Exception {
     String text =
@@ -61,6 +88,11 @@ class ReferenceDocumentTest {
         result.contains("<control>\r\n<!-- target --> newName  <!-- retained -->\r\n</control>"));
   }
 
+  /**
+   * Verifies that reference document deletes subtree and only its target bindings leaving other dependencies visible.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void deletesSubtreeAndOnlyItsTargetBindingsLeavingOtherDependenciesVisible() throws Exception {
     var d = new ReferenceDocument(XML);
@@ -76,6 +108,11 @@ class ReferenceDocumentTest {
         new ReferenceDocument(result).referenceErrors());
   }
 
+  /**
+   * Verifies that reference document copies whole subtree with fresh ids and exact binding payloads.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void copiesWholeSubtreeWithFreshIdsAndExactBindingPayloads() throws Exception {
     var d = new ReferenceDocument(XML);
@@ -96,6 +133,11 @@ class ReferenceDocumentTest {
     assertTrue(twice.contains("f:id='childCopy2'"));
   }
 
+  /**
+   * Verifies that reference document copies menu commands with fresh ids and tracks targets for destination validation.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void copiesMenuCommandsWithFreshIdsAndTracksTargetsForDestinationValidation() throws Exception {
     String text =
@@ -116,6 +158,11 @@ class ReferenceDocumentTest {
         () -> layout.paste(clip, index(layout, "box"), "destination"));
   }
 
+  /**
+   * Verifies that carries namespaces imports and reports destination context differences.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void carriesNamespacesImportsAndReportsDestinationContextDifferences() throws Exception {
     String source =
@@ -144,6 +191,11 @@ class ReferenceDocumentTest {
                 .count());
   }
 
+  /**
+   * Verifies that reference document updates simple FXML expressions and reference nodes and rejects complex ones.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void updatesSimpleFxmlExpressionsAndReferenceNodesAndRejectsComplexOnes() throws Exception {
     String text =
@@ -162,6 +214,11 @@ class ReferenceDocumentTest {
         IllegalArgumentException.class, () -> complex.rename(index(complex, "child"), "x"));
   }
 
+  /**
+   * Verifies that reference document rejects duplicate ids collisions roots unknown bindings and unsafe paste.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsDuplicateIdsCollisionsRootsUnknownBindingsAndUnsafePaste() throws Exception {
     var d = new ReferenceDocument(XML);
@@ -182,6 +239,11 @@ class ReferenceDocumentTest {
         () -> d.paste(d.copy(index(d, "box"), "one"), index(d, "other"), "one"));
   }
 
+  /**
+   * Verifies that copy remaps internal references and does not retarget external ones.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void copyRemapsInternalReferencesAndDoesNotRetargetExternalOnes() throws Exception {
     String text = XML.replace("text='literal child'", "text='literal child' labelFor='$box'");
@@ -191,6 +253,11 @@ class ReferenceDocumentTest {
     assertTrue(result.contains("labelFor='$child'"));
   }
 
+  /**
+   * Verifies that assigns ID to anonymous object without writing projection identity.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void assignsIdToAnonymousObjectWithoutWritingProjectionIdentity() throws Exception {
     var d =

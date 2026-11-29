@@ -12,6 +12,14 @@ import javafx.stage.*;
 
 /** External qualification agent; never included in the distributable application. */
 public final class PackageProbe {
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return FX result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static <T> T fx(Callable<T> action) throws Exception {
     var result = new CompletableFuture<T>();
     Platform.runLater(
@@ -25,6 +33,12 @@ public final class PackageProbe {
     return result.get(20, TimeUnit.SECONDS);
   }
 
+  /**
+   * Waits for the observed condition within the test's deadline.
+   *
+   * @param condition required condition
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static void await(Callable<Boolean> condition) throws Exception {
     long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(100);
     while (System.nanoTime() < until) {
@@ -34,6 +48,12 @@ public final class PackageProbe {
     throw new AssertionError("Packaged workflow condition timed out");
   }
 
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param ignored ignored
+   * @param instrumentation instrumentation
+   */
   public static void premain(String ignored, Instrumentation instrumentation) {
     Thread.ofPlatform()
         .daemon()
@@ -59,7 +79,7 @@ public final class PackageProbe {
                 String home = System.getProperty("java.home");
                 if (!home.contains("NeitzelFXDesigner.app/Contents/runtime"))
                   throw new AssertionError("External host JVM: " + home);
-                if (!System.getProperty("javafx.runtime.version").startsWith("26"))
+                if (!System.getProperty("javafx.runtime.version").split("\\+", 2)[0].equals("27.0.1.1"))
                   throw new AssertionError("Wrong JavaFX");
                 String patch =
                     Class.forName(

@@ -10,9 +10,16 @@ import java.util.concurrent.CancellationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies configuration draft behavior. */
 class ConfigurationDraftTest {
+  /** Project owning the resources. */
   @TempDir Path project;
 
+  /**
+   * Verifies that configuration draft finds the profile and test provider for the opened contact book view.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void findsTheProfileAndTestProviderForTheOpenedContactBookView() throws Exception {
     Path root = Path.of("../examples/contact-book").toRealPath();
@@ -28,6 +35,11 @@ class ConfigurationDraftTest {
     assertTrue(draft.scaffold().isEmpty());
   }
 
+  /**
+   * Verifies that configuration draft finds the Maven reactor and named spring preview module.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void findsTheMavenReactorAndNamedSpringPreviewModule() throws Exception {
     Path root = Path.of("../integration-fixtures/spring-di").toRealPath();
@@ -42,6 +54,11 @@ class ConfigurationDraftTest {
     assertEquals("fixture.spring.preview.BookExamples", context.preview().provider());
   }
 
+  /**
+   * Verifies that asks only about the different providers for the same view.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void asksOnlyAboutTheDifferentProvidersForTheSameView() throws Exception {
     Path fxml = simpleProject();
@@ -68,6 +85,11 @@ class ConfigurationDraftTest {
     assertFalse(Files.exists(draft.configuration()));
   }
 
+  /**
+   * Verifies that configuration draft includes the FXML resources profile and honours explicit classpath.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void includesTheFxmlResourcesProfileAndHonoursExplicitClasspath() throws Exception {
     Path fxml = Files.createDirectories(project.resolve("desktop/example")).resolve("View.fxml");
@@ -90,6 +112,11 @@ class ConfigurationDraftTest {
     assertEquals("classpath", context.launchMode());
   }
 
+  /**
+   * Verifies that configuration draft shows scaffold in review and writes nothing on either cancellation.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void showsScaffoldInReviewAndWritesNothingOnEitherCancellation() throws Exception {
     Path fxml = simpleProject();
@@ -121,6 +148,12 @@ class ConfigurationDraftTest {
     assertFalse(Files.exists(workspace.resolve("src/test")));
   }
 
+  /**
+   * Creates a minimal Maven application for setup discovery.
+   *
+   * @return simple project (filesystem path)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private Path simpleProject() throws Exception {
     Files.writeString(project.resolve("pom.xml"), "<project><artifactId>example-app</artifactId></project>");
     Path view = Files.createDirectories(project.resolve("src/main/resources/example")).resolve("View.fxml");
@@ -128,6 +161,12 @@ class ConfigurationDraftTest {
     return view;
   }
 
+  /**
+   * Builds local setup defaults pointing at the temporary fixture.
+   *
+   * @return defaults result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private ProjectSetup.Defaults defaults() throws Exception {
     assertTrue(Files.createFile(project.resolve("mvnw")).toFile().setExecutable(true));
     Path java = Files.createDirectory(project.resolve("jdk"));
@@ -140,6 +179,13 @@ class ConfigurationDraftTest {
     return new ProjectSetup.Defaults(tools, java, List.of());
   }
 
+  /**
+   * Fails when setup prompts for a choice that should be unambiguous.
+   *
+   * @param question question
+   * @param options available choices for the operation
+   * @return unexpected result
+   */
   private String unexpected(String question, List<String> options) {
     throw new AssertionError(question + " " + options);
   }

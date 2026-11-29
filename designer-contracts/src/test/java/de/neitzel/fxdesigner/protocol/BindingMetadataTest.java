@@ -7,7 +7,13 @@ import java.net.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies binding metadata behavior. */
 class BindingMetadataTest {
+  /**
+   * Verifies that metadata round trip and identity are bounded.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void metadataRoundTripAndIdentityAreBounded() throws Exception {
     var m =
@@ -51,6 +57,11 @@ class BindingMetadataTest {
     assertThrows(IllegalArgumentException.class, () -> BindingMetadata.decode(invalid));
   }
 
+  /**
+   * Verifies that negotiation requires metadata version.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void negotiationRequiresMetadataVersion() throws Exception {
     String token = ProtocolSession.newToken();

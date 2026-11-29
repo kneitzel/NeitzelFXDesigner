@@ -8,13 +8,27 @@ import javafx.scene.layout.*;
 
 /** Shared target discovery with explicit handoff to the binding editor. */
 final class BindingBrowser extends VBox {
+  /** Combo box used to edit paths. */
   final ComboBox<BindingMetadata.Attribute> paths = new ComboBox<>();
+  /** Combo box used to edit directions. */
   final ComboBox<String> directions = new ComboBox<>();
+  /** Table view used to select targets. */
   final TableView<BindingMetadata.Target> targets = new TableView<>();
+  /** List view used to display methods. */
   final ListView<BindingMetadata.Computed> methods = new ListView<>();
+  /**
+   * Label for current outcome or availability classification ({@code Build and Refresh, then discover binding targets.}).
+   */
   final Label status = new Label("Build and Refresh, then discover binding targets.");
+  /** Whether updating applies. */
   private boolean updating;
 
+  /**
+   * Creates binding browser from discover and create.
+   *
+   * @param discover discover
+   * @param create create
+   */
   BindingBrowser(BiConsumer<String, String> discover, Consumer<BindingDocument.Values> create) {
     setSpacing(5);
     paths.setId("binding-path");
@@ -69,10 +83,22 @@ final class BindingBrowser extends VBox {
             methods);
   }
 
+  /**
+   * Reads the property path selected in the discovery browser.
+   *
+   * @return location or property path to resolve
+   */
   private String path() {
     return paths.getValue() == null ? "" : paths.getValue().path();
   }
 
+  /**
+   * Creates a discovery table column with the supplied value extractor.
+   *
+   * @param name name used for lookup or display
+   * @param value value supplied to the operation
+   * @param width horizontal extent in logical pixels
+   */
   private void column(String name, Function<BindingMetadata.Target, String> value, int width) {
     var c = new TableColumn<BindingMetadata.Target, String>(name);
     c.setCellValueFactory(v -> new ReadOnlyStringWrapper(value.apply(v.getValue())));
@@ -80,6 +106,11 @@ final class BindingBrowser extends VBox {
     targets.getColumns().add(c);
   }
 
+  /**
+   * Clears discovery choices associated with the previous source.
+   *
+   * @param message message delivered to the caller
+   */
   void invalidate(String message) {
     updating = true;
     try {
@@ -93,6 +124,12 @@ final class BindingBrowser extends VBox {
     }
   }
 
+  /**
+   * Presents the discovered paths and targets for the current context.
+   *
+   * @param metadata metadata obtained without constructing application objects
+   * @param provenance provenance
+   */
   void show(BindingMetadata metadata, String provenance) {
     updating = true;
     try {

@@ -6,21 +6,39 @@ import fixture.components.*;
 import fixture.model.Person;
 import java.util.concurrent.*;
 
+/** Registers fixture data used by the target-side preview provider. */
 public final class Examples implements PreviewProvider<Person, ApplicationContext> {
   static {
     System.setProperty("fixture.provider.initialized", "true");
   }
 
+  /** Person used by examples. */
   public static Person person;
+  /** Designer configuration context. */
   public static ApplicationContext context;
+  /** Service used by examples. */
   public static Greeting service;
+  /** Pending used by examples. */
   public static volatile CompletableFuture<Void> pending;
+  /** Closes used by examples. */
   public static int closes;
 
+  /**
+   * Identifies the model type accepted by this preview contract.
+   *
+   * @return declared model type
+   */
   public Class<Person> modelType() {
     return Person.class;
   }
 
+  /**
+   * Opens the requested fixture view or preview session.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return opened preview session
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public PreviewSession<Person, ApplicationContext> open(String id) throws Exception {
     if (!javafx.application.Platform.isFxApplicationThread())
       throw new AssertionError("Provider not on FX");

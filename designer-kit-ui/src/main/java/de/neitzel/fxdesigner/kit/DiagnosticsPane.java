@@ -10,11 +10,21 @@ import javafx.scene.layout.VBox;
 
 /** One shared, navigable diagnostic list for both hosts. */
 final class DiagnosticsPane extends VBox {
+  /** List view used to display problems. */
   private final ListView<Diagnostic> problems = new ListView<>();
+  /** Combo box used to edit fixes. */
   private final ComboBox<QuickFix> fixes = new ComboBox<>();
+  /** Apply used by diagnostics pane. */
   private Consumer<QuickFix> apply = f -> {};
+  /** Label for state ({@code Target validation not run}). */
   private final Label state = new Label("Target validation not run");
 
+  /**
+   * Creates diagnostics pane from validate and navigate.
+   *
+   * @param validate callback for validate
+   * @param navigate navigate
+   */
   DiagnosticsPane(Runnable validate, Consumer<Diagnostic> navigate) {
     super(5);
     problems.setId("diagnostics-list");
@@ -75,10 +85,23 @@ final class DiagnosticsPane extends VBox {
     getChildren().addAll(new javafx.scene.layout.HBox(6, check, go, fixes, fix), state, problems);
   }
 
+  /**
+   * Displays the current navigable diagnostics.
+   *
+   * @param diagnostics problems available for display or navigation
+   * @param context designer configuration context
+   */
   void show(List<Diagnostic> diagnostics, String context) {
     show(diagnostics, context, f -> {});
   }
 
+  /**
+   * Displays the current navigable diagnostics.
+   *
+   * @param diagnostics problems available for display or navigation
+   * @param context designer configuration context
+   * @param action operation to execute
+   */
   void show(List<Diagnostic> diagnostics, String context, Consumer<QuickFix> action) {
     apply = action;
     fixes.getSelectionModel().clearSelection();

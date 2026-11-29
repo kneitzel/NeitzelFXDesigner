@@ -9,6 +9,12 @@ import org.xml.sax.SAXParseException;
 
 /** Maps shared validation evidence to the authoritative FXML, never to the Kit projection. */
 final class FxmlDiagnostics {
+  /**
+   * Collects errors discoverable directly from the document source.
+   *
+   * @param source input source for the operation
+   * @return local (ordered entries)
+   */
   static List<Diagnostic> local(DocumentSnapshot source) {
     var messages = new LinkedHashSet<String>();
     int offset = 0;
@@ -33,6 +39,13 @@ final class FxmlDiagnostics {
     return List.copyOf(located);
   }
 
+  /**
+   * Locates the source element corresponding to the diagnostic target.
+   *
+   * @param source input source for the operation
+   * @param problems validation problems found during discovery
+   * @return destination of the operation
+   */
   static List<Diagnostic> target(DocumentSnapshot source, List<Problem> problems) {
     var result = new LinkedHashSet<Diagnostic>();
     try {
@@ -73,6 +86,13 @@ final class FxmlDiagnostics {
     return List.copyOf(result);
   }
 
+  /**
+   * Locates the property declaration associated with a diagnostic.
+   *
+   * @param e XML element used by property
+   * @param name name used for lookup or display
+   * @return property addressed on the selected object
+   */
   private static String property(Element e, String name) {
     if (e.hasAttribute(name)) return e.getAttribute(name);
     for (var n = e.getFirstChild(); n != null; n = n.getNextSibling())
@@ -81,6 +101,16 @@ final class FxmlDiagnostics {
     return "";
   }
 
+  /**
+   * Creates a diagnostic referencing a location in the original FXML.
+   *
+   * @param source input source for the operation
+   * @param operation requested protocol operation
+   * @param severity diagnostic importance shown by the host
+   * @param message message delivered to the caller
+   * @param offset position within the source text
+   * @return diagnostic result
+   */
   private static Diagnostic diagnostic(
       DocumentSnapshot source, String operation, String severity, String message, int offset) {
     return new Diagnostic(
@@ -92,6 +122,14 @@ final class FxmlDiagnostics {
         List.of());
   }
 
+  /**
+   * Maps the diagnostic location to a source offset.
+   *
+   * @param text text to read or replace
+   * @param line line
+   * @param column column to inspect or edit
+   * @return position within the source text
+   */
   static int offset(String text, int line, int column) {
     int at = 0;
     for (int n = 0; n < line && at < text.length(); n++) {

@@ -7,7 +7,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies host services behavior. */
 class HostServicesTest {
+  /** Verifies that scopes are independent and close in reverse order. */
   @Test
   void scopesAreIndependentAndCloseInReverseOrder() {
     var seen = new ArrayList<Integer>();
@@ -23,6 +25,7 @@ class HostServicesTest {
     assertEquals(List.of(2, 1, 3), seen);
   }
 
+  /** Verifies that cleanup continues after failure and late resources close. */
   @Test
   void cleanupContinuesAfterFailureAndLateResourcesClose() {
     var scope = new SessionScope();
@@ -38,6 +41,7 @@ class HostServicesTest {
     assertEquals(List.of(1, 2), seen);
   }
 
+  /** Verifies that runtime roles never fall back. */
   @Test
   void runtimeRolesNeverFallBack() {
     var runtime = new HostServices.RuntimeInstallation(Path.of("/explicit"), 21);
@@ -51,6 +55,11 @@ class HostServicesTest {
         () -> r.resolve("java", HostServices.RuntimeRole.BUILD).toCompletableFuture().join());
   }
 
+  /**
+   * Verifies that build captures both streams and cancellation.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void buildCapturesBothStreamsAndCancellation() throws Exception {
     String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
@@ -84,7 +93,14 @@ class HostServicesTest {
     assertTrue(pending.completion().toCompletableFuture().get(10, TimeUnit.SECONDS).cancelled());
   }
 
+  /** Fixture child used to exercise host services test. */
   public static class Child {
+    /**
+     * Runs the host services test integration scenario.
+     *
+     * @param args arguments passed by the launcher
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     public static void main(String[] args) throws Exception {
       if (args.length > 0) Thread.sleep(30000);
       System.out.println("normal output");

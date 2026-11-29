@@ -7,17 +7,40 @@ import java.net.URI;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies form document behavior. */
 class FormDocumentTest {
+  /** Input source for the operation. */
   private String source = "<?import javafx.scene.layout.GridPane?>\n<GridPane/>";
 
+  /**
+   * Parses the fixture FXML for source-backed operations.
+   *
+   * @return doc (form document)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private FormDocument doc() throws Exception {
     return new FormDocument(source);
   }
 
+  /**
+   * Locates the named entry in the displayed menu or control.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return item selected in the current hierarchy
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private FormDocument.Item item(String id) throws Exception {
     return doc().items.stream().filter(i -> i.id().equals(id)).findFirst().orElseThrow();
   }
 
+  /**
+   * Locates the destination slot in the test form.
+   *
+   * @param owner object responsible for the associated state
+   * @param property property addressed on the selected object
+   * @return slot result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private FormDocument.Slot slot(String owner, String property) throws Exception {
     return doc().slots.stream()
         .filter(s -> s.owner().id().equals(owner) && s.property().equals(property))
@@ -25,6 +48,12 @@ class FormDocumentTest {
         .orElseThrow();
   }
 
+  /**
+   * Applies the requested change to the current source revision.
+   *
+   * @param edit edit
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void apply(FormDocument.Edit edit) throws Exception {
     source =
         new EditBatch(1, "form", edit.changes())
@@ -32,11 +61,27 @@ class FormDocumentTest {
     doc();
   }
 
+  /**
+   * Adds the item used in the current editing scenario.
+   *
+   * @param type declared type or category
+   * @param owner object responsible for the associated state
+   * @param property property addressed on the selected object
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void add(String type, String owner, String property) throws Exception {
     var target = slot(owner, property);
     apply(doc().add(type, target, doc().size(target)));
   }
 
+  /**
+   * Assigns the supplied value to the fixture control or declaration.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param name name used for lookup or display
+   * @param value new  value
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void set(String id, String name, String value) throws Exception {
     var doc = doc();
     var item = item(id);
@@ -45,6 +90,11 @@ class FormDocumentTest {
     apply(doc.set(item, field, value == null ? "" : value, value == null));
   }
 
+  /**
+   * Verifies that single slots respect references and default tab content.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void singleSlotsRespectReferencesAndDefaultTabContent() throws Exception {
     source =
@@ -67,6 +117,11 @@ class FormDocumentTest {
     add("Label", "first", "content");
   }
 
+  /**
+   * Verifies that empty grid and named lists keep references and reject cycles.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void emptyGridAndNamedListsKeepReferencesAndRejectCycles() throws Exception {
     assertEquals(
@@ -109,6 +164,11 @@ class FormDocumentTest {
         IllegalArgumentException.class, () -> doc().add("Label", slot("", "children"), 999));
   }
 
+  /**
+   * Verifies that properties validate reset and round trip.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void propertiesValidateResetAndRoundTrip() throws Exception {
     add("NonNegativeIntegerSpinner", "", "children");
@@ -148,6 +208,11 @@ class FormDocumentTest {
     assertThrows(IllegalArgumentException.class, () -> set("autoCompleteTextField", "width", "20"));
   }
 
+  /**
+   * Verifies that native save between palette selection and apply.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void nativeSaveBetweenPaletteSelectionAndApply() throws Exception {
     source = source.replace("<GridPane/>", "<GridPane>  \n</GridPane>");
@@ -163,6 +228,11 @@ class FormDocumentTest {
         () -> FormDocument.forCurrentText(edit, saved.replace("GridPane", "VBox")));
   }
 
+  /**
+   * Verifies that implicit toolbar children stay in one list.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void implicitToolbarChildrenStayInOneList() throws Exception {
     source =
@@ -173,6 +243,11 @@ class FormDocumentTest {
     assertFalse(source.contains("<items>"));
   }
 
+  /**
+   * Verifies that media reference checks type and declaration order and preserves html binding.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void mediaReferenceChecksTypeAndDeclarationOrderAndPreservesHtmlBinding() throws Exception {
     source =

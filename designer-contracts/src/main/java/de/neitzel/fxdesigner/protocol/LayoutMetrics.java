@@ -2,7 +2,19 @@ package de.neitzel.fxdesigner.protocol;
 
 import java.util.Map;
 
-/** Logical target pixels; finite Double.MAX_VALUE represents an unbounded maximum. */
+/**
+ * Logical target pixels; finite Double.MAX_VALUE represents an unbounded maximum.
+ *
+ * @param occurrence identity of a rendered node within one preview
+ * @param minWidth minimum horizontal extent in logical pixels
+ * @param prefWidth preferred horizontal extent in logical pixels
+ * @param maxWidth maximum horizontal extent in logical pixels
+ * @param minHeight minimum vertical extent in logical pixels
+ * @param prefHeight preferred vertical extent in logical pixels
+ * @param maxHeight maximum vertical extent in logical pixels
+ * @param baseline baseline
+ * @param bias bias
+ */
 public record LayoutMetrics(
     String occurrence,
     double minWidth,
@@ -13,6 +25,19 @@ public record LayoutMetrics(
     double maxHeight,
     double baseline,
     String bias) {
+  /**
+   * Creates layout metrics from occurrence, min width and pref width.
+   *
+   * @param occurrence identity of a rendered node within one preview
+   * @param minWidth minimum horizontal extent in logical pixels
+   * @param prefWidth preferred horizontal extent in logical pixels
+   * @param maxWidth maximum horizontal extent in logical pixels
+   * @param minHeight minimum vertical extent in logical pixels
+   * @param prefHeight preferred vertical extent in logical pixels
+   * @param maxHeight maximum vertical extent in logical pixels
+   * @param baseline baseline
+   * @param bias bias
+   */
   public LayoutMetrics {
     if (occurrence == null || occurrence.isBlank() || occurrence.length() > 4096)
       throw new IllegalArgumentException("Invalid occurrence");
@@ -24,6 +49,11 @@ public record LayoutMetrics(
       throw new IllegalArgumentException("Invalid content bias");
   }
 
+  /**
+   * Exports the occurrence identifier and logical pixel measurements as wire fields.
+   *
+   * @return encode (lookup table)
+   */
   public Map<String, String> encode() {
     return Map.of(
         "occurrence",
@@ -46,6 +76,12 @@ public record LayoutMetrics(
         bias);
   }
 
+  /**
+   * Reads measured minimum, preferred and maximum dimensions for one rendered occurrence.
+   *
+   * @param m lookup table used by decode
+   * @return decoded layout metrics
+   */
   public static LayoutMetrics decode(Map<String, String> m) {
     return new LayoutMetrics(
         m.get("occurrence"),
@@ -59,6 +95,13 @@ public record LayoutMetrics(
         m.get("bias"));
   }
 
+  /**
+   * Reads a required numeric dimension from the metadata map.
+   *
+   * @param m lookup table used by number
+   * @param key field name in the wire metadata
+   * @return number (measurement)
+   */
   private static double number(Map<String, String> m, String key) {
     return Double.parseDouble(m.get(key));
   }

@@ -13,23 +13,51 @@ import java.util.*;
  * Host-side authentication/negotiation and bounded request correlation, independent of sockets/UI.
  */
 public final class ProtocolSession implements AutoCloseable {
+  /** Allowed state values for protocol session. */
   private enum State {
+    /** The worker has not completed the handshake. */
     NEW,
+    /** The session or result can be used by the caller. */
     READY,
+    /** The session has been terminated. */
     CLOSED
   }
 
+  /** State used by protocol session. */
   private State state = State.NEW;
+  /** Session associated with this operation. */
+  /** Secret shared with the launched worker for session authentication. */
   private final String session, token;
+  /** Operating-system process ID of the target worker. */
   private final long workerPid;
+  /** Features the implementation can provide. */
+  /** Features the peer must provide. */
   private final Set<String> supported, required;
+  /** Protocol operations admitted by negotiation. */
   private Set<Operation> operations = Set.of();
 
+  /**
+   * Pending for protocol session carrying request and deadline.
+   *
+   * @param request request being handled
+   * @param deadline instant after which the operation times out
+   */
   private record Pending(Packet request, Instant deadline) {}
 
+  /** Pending retained for protocol session. */
   private final Map<String, Pending> pending = new HashMap<>();
+  /** Monotonic sequence used to distinguish requests. */
   private long sequence;
 
+  /**
+   * Initializes protocol session with session, worker PID and token.
+   *
+   * @param session session associated with this operation
+   * @param workerPid operating-system process ID of the target worker
+   * @param token secret shared with the launched worker for session authentication
+   * @param supported features the implementation can provide
+   * @param required features the peer must provide
+   */
   public ProtocolSession(
       String session, long workerPid, String token, Set<String> supported, Set<String> required) {
     if (session == null
@@ -45,12 +73,24 @@ public final class ProtocolSession implements AutoCloseable {
     this.required = Set.copyOf(required);
   }
 
+  /**
+   * Creates a fresh secret for authenticating an individual worker process.
+   *
+   * @return resulting text
+   */
   public static String newToken() {
     byte[] bytes = new byte[32];
     new SecureRandom().nextBytes(bytes);
     return HexFormat.of().formatHex(bytes);
   }
 
+  /**
+   * Validates the worker handshake and selects mutually supported protocol capabilities.
+   *
+   * @param peer peer
+   * @param hello hello
+   * @return authenticate (distinct entries)
+   */
   public synchronized Set<Operation> authenticate(InetAddress peer, Hello hello) {
     if (state != State.NEW) throw new IllegalStateException("Handshake already consumed");
     state = State.CLOSED;
@@ -99,11 +139,30 @@ public final class ProtocolSession implements AutoCloseable {
     return operations;
   }
 
+  /**
+   * Builds the host handshake response with the negotiated operations.
+   *
+   * @return welcome result
+   */
   public synchronized Welcome welcome() {
     ready();
     return new Welcome(session, new Version(1, 0), operations);
   }
 
+  /**
+   * Registers an outgoing request so that a later reply can be correlated with its deadline.
+   *
+   * @param operation requested protocol operation
+   * @param context designer configuration context
+   * @param snapshot captured state used by this operation
+   * @param revisions document revisions represented by the inputs
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   * @param payload payload
+   * @param now instant
+   * @param timeout timeout
+   * @return request being handled
+   */
   public synchronized Packet request(
       Operation operation,
       String context,
@@ -132,7 +191,13 @@ public final class ProtocolSession implements AutoCloseable {
     return packet;
   }
 
-  /** False means stale/unrelated/mismatched; such results must not mutate the UI. */
+  /**
+   * False means stale/unrelated/mismatched; such results must not mutate the UI.
+   *
+   * @param result result of the preceding operation
+   * @param now instant
+   * @return whether the accept condition holds
+   */
   public synchronized boolean accept(Packet result, Instant now) {
     ready();
     expire(now);
@@ -145,6 +210,12 @@ public final class ProtocolSession implements AutoCloseable {
     return true;
   }
 
+  /**
+   * Cancels a pending request by its correlation identity.
+   *
+   * @param request request being handled
+   * @return matching packet, when available
+   */
   public synchronized Optional<Packet> cancel(String request) {
     ready();
     var p = pending.remove(request);
@@ -157,6 +228,8 @@ public final class ProtocolSession implements AutoCloseable {
   /**
    * On any render input/size/snapshot change the caller cancels the superseded request before
    * issuing another.
+   * @param now instant
+   * @return expire (ordered entries)
    */
   public synchronized List<Packet> expire(Instant now) {
     var cancelled = new ArrayList<Packet>();
@@ -172,11 +245,13 @@ public final class ProtocolSession implements AutoCloseable {
     return List.copyOf(cancelled);
   }
 
+  /** Checks whether the peer has completed session negotiation. */
   private void ready() {
     if (state != State.READY)
       throw new IllegalStateException("Session not authenticated or closed");
   }
 
+  /** Ends negotiation and discards outstanding correlations. */
   public synchronized void close() {
     state = State.CLOSED;
     pending.clear();

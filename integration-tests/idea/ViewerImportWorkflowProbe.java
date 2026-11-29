@@ -8,9 +8,12 @@ import javafx.embed.swing.SwingFXUtils;
 import javafx.scene.control.*;
 import javax.imageio.ImageIO;
 
+/** Observes viewer import workflow in the running IntelliJ host. */
 public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
+  /** Html binding identifier {@code control=\"article\" property=\"html\" path=\"html\"}. */
   private static final String HTML_BINDING = "control=\"article\" property=\"html\" path=\"html\"";
 
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     this.project = project;
@@ -70,6 +73,14 @@ public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
     Files.writeString(output.resolve("SUCCESS.txt"), Files.readString(output.resolve("steps.txt")));
   }
 
+  /**
+   * Inserts a new declaration through the designer.
+   *
+   * @param type declared type or category
+   * @param id identifier used to locate the requested entry
+   * @param position position
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void insert(String type, String id, int position) throws Exception {
     choose("form-palette", type);
     choose("form-destination", "HBox #mediaToolbar / children");
@@ -83,6 +94,13 @@ public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
     edited(before, "fx:id=\"" + id + "\"");
   }
 
+  /**
+   * Selects the viewer or other target addressed by the editor action.
+   *
+   * @param button button
+   * @param current current
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void target(String button, String current) throws Exception {
     choose("form-control", "HtmlMediaButton #" + button);
     choose("form-property", "viewer");
@@ -97,6 +115,12 @@ public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
         });
   }
 
+  /**
+   * Checks that the invalid viewer-reference edit is rejected.
+   *
+   * @param invalid invalid
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void assertRejected(String invalid) throws Exception {
     String before = source();
     fx(
@@ -112,6 +136,12 @@ public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
     step("Rejected " + invalid + " · " + diagnostic);
   }
 
+  /**
+   * Changes the referenced viewer through the form inspector.
+   *
+   * @param target destination of the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void changeReference(String target) throws Exception {
     choose("form-viewer-reference", target);
     String before = source();
@@ -120,6 +150,11 @@ public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
     step("Viewer inspector · " + target);
   }
 
+  /**
+   * Renames the viewer and checks the affected references.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void renameViewer() throws Exception {
     controls(false);
     fx(

@@ -11,21 +11,42 @@ import javafx.stage.*;
 
 /** Operates the document tabs' ordinary context menus in the interactive Archiver worker. */
 public final class DockRulesTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param directory filesystem directory used by this operation
+   */
   public static void premain(String directory) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Worker.run(Path.of(directory)));
   }
 
+  /** Fixture worker used to exercise dock rules target probe. */
   private static final class Worker {
+    /** Invoice identifier {@code Rechnung.html}. */
+    /** Delivery identifier {@code Lieferschein.html}. */
     private static final String INVOICE = "Rechnung.html", DELIVERY = "Lieferschein.html";
 
+    /**
+     * Runs the supplied operation on the JavaFX application thread.
+     *
+     * @param <T> type of value produced or consumed
+     * @param action operation to execute on the required thread
+     * @return FX result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static <T> T fx(Callable<T> action) throws Exception {
       var task = new FutureTask<>(action);
       Platform.runLater(task);
       return task.get(10, TimeUnit.SECONDS);
     }
 
+    /**
+     * Executes the dock rules scenario against the prepared fixture.
+     *
+     * @param dir working directory
+     */
     static void run(Path dir) {
       try {
         Stage stage = null;
@@ -94,6 +115,12 @@ public final class DockRulesTargetProbe {
       }
     }
 
+    /**
+     * Waits for the observed condition within the test's deadline.
+     *
+     * @param test test
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void await(Callable<Boolean> test) throws Exception {
       long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
       while (System.nanoTime() < end) {
@@ -103,6 +130,14 @@ public final class DockRulesTargetProbe {
       throw new AssertionError("Preview state did not settle");
     }
 
+    /**
+     * Changes the size of the fixture window before measuring its contents.
+     *
+     * @param stage JavaFX top-level window
+     * @param width horizontal extent in logical pixels
+     * @param height vertical extent in logical pixels
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void resize(Stage stage, int width, int height) throws Exception {
       fx(
           () -> {
@@ -122,15 +157,32 @@ public final class DockRulesTargetProbe {
           });
     }
 
+    /**
+     * Checks the observed layout of the previewed dock tree.
+     *
+     * @param root root from which the search begins
+     */
     static void layout(Parent root) {
       root.applyCss();
       root.layout();
     }
 
+    /**
+     * Raises an assertion error with the supplied explanation when the condition fails.
+     *
+     * @param ok whether ok applies
+     * @param reason human-readable explanation of the outcome
+     */
     static void require(boolean ok, String reason) {
       if (!ok) throw new AssertionError(reason);
     }
 
+    /**
+     * Collects the currently displayed tabs.
+     *
+     * @param root root from which the search begins
+     * @return tabs (ordered entries)
+     */
     static List<Tab> tabs(Parent root) {
       return root.lookupAll(".dock-group").stream()
           .map(TabPane.class::cast)
@@ -138,16 +190,36 @@ public final class DockRulesTargetProbe {
           .toList();
     }
 
+    /**
+     * Finds the named tab in the running scene.
+     *
+     * @param root root from which the search begins
+     * @param name name used for lookup or display
+     * @return tab result
+     */
     static Tab tab(Parent root, String name) {
       return tabs(root).stream().filter(t -> name.equals(t.getText())).findFirst().orElseThrow();
     }
 
+    /**
+     * Opens or retrieves the menu of the selected control.
+     *
+     * @param tab tab
+     * @return menu (context menu)
+     */
     static ContextMenu menu(Tab tab) {
       var m = tab.getContextMenu();
       m.show(tab.getTabPane(), Side.TOP, 0, 0);
       return m;
     }
 
+    /**
+     * Locates the named entry in the displayed menu or control.
+     *
+     * @param items items in declaration order
+     * @param labels labels
+     * @return item selected in the current hierarchy
+     */
     static MenuItem item(List<MenuItem> items, String... labels) {
       return items.stream()
           .filter(
@@ -168,6 +240,14 @@ public final class DockRulesTargetProbe {
                           + items.stream().map(MenuItem::getText).toList()));
     }
 
+    /**
+     * Checks {@code Initial document group} and {@code Effective minima}.
+     *
+     * @param root root from which the search begins
+     * @param horizontal whether horizontal applies
+     * @param large whether large applies
+     * @return check rules result
+     */
     static String checkRules(Parent root, boolean horizontal, boolean large) {
       var delivery = tab(root, DELIVERY);
       var group = delivery.getTabPane();
@@ -216,6 +296,15 @@ public final class DockRulesTargetProbe {
           + allowed.getText();
     }
 
+    /**
+     * Checks {@code Split child below minimum} and {@code Split did not inherit minima}.
+     *
+     * @param root root from which the search begins
+     * @param horizontal whether horizontal applies
+     * @param dir working directory
+     * @return inspect split result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static String inspectSplit(Parent root, boolean horizontal, Path dir) throws Exception {
       layout(root);
       var first = tab(root, INVOICE).getTabPane();
@@ -245,6 +334,13 @@ public final class DockRulesTargetProbe {
           + Math.round(b.getHeight());
     }
 
+    /**
+     * Invokes the action that moves the selected item to its destination.
+     *
+     * @param root root from which the search begins
+     * @param document source document involved in the operation
+     * @param destination destination
+     */
     static void move(Parent root, String document, String destination) {
       var m = menu(tab(root, document));
       var targets = ((Menu) item(m.getItems(), "Move to", "Verschieben nach")).getItems();
@@ -254,6 +350,15 @@ public final class DockRulesTargetProbe {
       m.hide();
     }
 
+    /**
+     * Checks {@code details destination gone} and {@code Return to persistent group}.
+     *
+     * @param root root from which the search begins
+     * @param persistent whether persistent applies
+     * @param dir working directory
+     * @return verify empty result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static String verifyEmpty(Parent root, boolean persistent, Path dir) throws Exception {
       layout(root);
       var m = menu(tab(root, DELIVERY));
@@ -282,6 +387,13 @@ public final class DockRulesTargetProbe {
           : "persistent=false · messages nach dem letzten Tab aus Layout und Zielmenü entfernt";
     }
 
+    /**
+     * Checks {@code Effective defaults} and {@code Original sample content}.
+     *
+     * @param root root from which the search begins
+     * @return defaults result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static String defaults(Parent root) throws Exception {
       var pane = root.lookup("#dockPane");
       var layout = pane.getClass().getMethod("getInitialLayout").invoke(pane);
@@ -306,6 +418,13 @@ public final class DockRulesTargetProbe {
       return "Defaults 80 × 80, true, ALL · Musterrechnung.pdf und Belegnummer RE-2026-042";
     }
 
+    /**
+     * Captures the live scene as image evidence.
+     *
+     * @param root root from which the search begins
+     * @param file file read or updated by the operation
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void image(Parent root, Path file) throws Exception {
       var image = root.snapshot(null, null);
       var pixels =

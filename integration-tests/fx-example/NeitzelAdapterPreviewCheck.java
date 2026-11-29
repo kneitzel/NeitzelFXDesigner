@@ -18,6 +18,12 @@ import javafx.stage.Stage;
 
 /** Exercises actual Person Desk preview providers against the split FX artifacts. */
 public final class NeitzelAdapterPreviewCheck {
+  /**
+   * Runs the neitzel adapter preview check integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     var loader = NeitzelAdapterPreviewCheck.class.getClassLoader();
     String scenario = args[0];
@@ -63,6 +69,11 @@ public final class NeitzelAdapterPreviewCheck {
     }
   }
 
+  /**
+   * Supplies the application model for the adapter preview check.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void application() throws Exception {
     var check = new FutureTask<Void>(() -> {
       var window = new Stage();
@@ -85,9 +96,21 @@ public final class NeitzelAdapterPreviewCheck {
     }
   }
 
+  /** Fixture legacy provider used to exercise neitzel adapter preview check. */
   public static final class LegacyProvider implements PreviewProvider<Person, ApplicationContext> {
+    /**
+     * Identifies the model type accepted by this preview contract.
+     *
+     * @return declared model type
+     */
     public Class<Person> modelType() { return Person.class; }
 
+    /**
+     * Opens the requested fixture view or preview session.
+     *
+     * @param example example
+     * @return opened preview session
+     */
     public PreviewSession<Person, ApplicationContext> open(String example) {
       var person = DeskApp.sample();
       var context = DeskApp.dependencies(person).context();

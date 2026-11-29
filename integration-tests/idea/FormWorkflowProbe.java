@@ -15,9 +15,16 @@ import javafx.scene.image.*;
 
 /** Shared actions on the real form inspector in the registered editor. */
 abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
+  /** Designer surface used by the operation. */
   DesignerPane pane;
+  /** File read or updated by the operation. */
   VirtualFile file;
 
+  /**
+   * Starts the verification when IntelliJ opens the fixture project.
+   *
+   * @param project project owning the resources
+   */
   public void runActivity(Project project) {
     if (!started.compareAndSet(false, true)) return;
     ApplicationManager.getApplication()
@@ -47,6 +54,12 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
             });
   }
 
+  /**
+   * Records a completed verification step in the evidence directory.
+   *
+   * @param message message delivered to the caller
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void step(String message) throws Exception {
     Files.writeString(
         output.resolve("steps.txt"),
@@ -55,10 +68,22 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
         StandardOpenOption.APPEND);
   }
 
+  /**
+   * Obtains the source text used for the current verification.
+   *
+   * @return input source for the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   String source() throws Exception {
     return edt(() -> FileDocumentManager.getInstance().getDocument(file).getText());
   }
 
+  /**
+   * Checks the controls exposed by the edited form.
+   *
+   * @param expanded whether expanded applies
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void controls(boolean expanded) throws Exception {
     fx(
         () -> {
@@ -76,6 +101,13 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
         });
   }
 
+  /**
+   * Selects the requested inspector option.
+   *
+   * @param selector selector
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void choose(String selector, String text) throws Exception {
     fx(
         () -> {
@@ -97,6 +129,13 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
         });
   }
 
+  /**
+   * Checks the resulting state after a source edit.
+   *
+   * @param before before
+   * @param expected expected value for the check
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void edited(String before, String expected) throws Exception {
     await(
         () -> {
@@ -119,6 +158,14 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
     fx(pane::flush).toCompletableFuture().get(10, java.util.concurrent.TimeUnit.SECONDS);
   }
 
+  /**
+   * Assigns the supplied value to the fixture control or declaration.
+   *
+   * @param name name used for lookup or display
+   * @param value new  value
+   * @param expected expected value for the check
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void set(String name, String value, String expected) throws Exception {
     choose("form-property", name);
     fx(
@@ -131,6 +178,12 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
     edited(before, expected);
   }
 
+  /**
+   * Waits until the target has produced the requested verification evidence.
+   *
+   * @param name name used for lookup or display
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void awaitTarget(String name) throws Exception {
     await(
         () -> {
@@ -140,6 +193,14 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
         });
   }
 
+  /**
+   * Checks the commands available through the edited form.
+   *
+   * @param control control referenced by the declaration
+   * @param path location or property path to resolve
+   * @param count number of entries to process
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void commands(String control, String path, int count) throws Exception {
     fx(
         () -> {
@@ -173,5 +234,11 @@ abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
         });
   }
 
+  /**
+   * Exercises the form scenario and checks its observable results.
+   *
+   * @param project project owning the resources
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   abstract void verify(Project project) throws Exception;
 }

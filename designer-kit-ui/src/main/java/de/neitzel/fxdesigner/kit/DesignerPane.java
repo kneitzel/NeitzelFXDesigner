@@ -24,32 +24,57 @@ import javafx.util.Duration;
 
 /** One shared Kit UI. Both hosts own the authoritative DocumentSession and native history. */
 public final class DesignerPane extends BorderPane implements AutoCloseable {
+  /** Adapter providing document, navigation and diagnostic services. */
   private final HostServices host;
+  /** Launch used by designer pane. */
   private final HostLaunch launch;
+  /** File read or updated by the operation. */
   private final Path file;
+  /** Kit used by designer pane. */
   private final KitView kit;
+  /** Label for current outcome or availability classification ({@code Opening document}). */
   private final Label status = new Label("Opening document");
+  /** Input source for the operation. */
   private final DiagnosticTextArea source = new DiagnosticTextArea();
+  /** Text area used to display output. */
   private final TextArea output = new TextArea();
+  /** Combo box used to edit examples. */
   private final ComboBox<DesignerWorkflow.Example> examples = new ComboBox<>();
+  /** Split pane used to control design. */
   private final SplitPane design;
+  /** Content used by designer pane. */
   private final ContentPanelController content;
 
+  /**
+   * Returns content.
+   *
+   * @return content
+   */
   public ContentPanelController content() {
     return content;
   }
 
+  /** Grid dock editor used by designer pane. */
   private GridDockEditor gridDockEditor;
+  /** Form editor used by designer pane. */
   private FormEditor formEditor;
+  /** Whole image used by designer pane. */
   private final ImageView wholeImage = new ImageView();
+  /** Spinner used to edit preview width. */
   private final Spinner<Integer> previewWidth = new Spinner<>(120, 1600, 760, 40);
+  /** Spinner used to edit preview height. */
   private final Spinner<Integer> previewHeight = new Spinner<>(100, 1200, 520, 40);
+  /** Label for preview state ({@code Build and Refresh, then select an example.}). */
   private final Label previewState = new Label("Build and Refresh, then select an example.");
+  /** Whether show whole applies. */
   private boolean showWhole;
 
+  /** Component inspector used by designer pane. */
   private final VBox componentInspector = new VBox(8);
+  /** Component properties used by designer pane. */
   private final TitledPane componentProperties;
 
+  /** Resolves the component selected in the current projection. */
   private void componentSelection() {
     componentInspector.getChildren().clear();
     var hit = kit.editor().getSelection().getHitItem();
@@ -105,19 +130,39 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             });
   }
 
+  /** Poll used by designer pane. */
   private final Timeline poll;
+  /** Typing used by designer pane. */
+  /** Resize used by designer pane. */
   private final PauseTransition typing = new PauseTransition(Duration.millis(250)),
       resize = new PauseTransition(Duration.millis(350));
+  /** Submitted source used by designer pane. */
   private String submittedSource;
+  /** Pending visual retained for designer pane. */
   private List<EditBatch.Replacement> pendingVisual;
+  /** Pending base used by designer pane. */
   private String pendingBase;
 
+  /**
+   * Applies the requested change to the current source revision.
+   *
+   * @param text text to read or replace
+   * @param edits ordered source replacements for one host undo command
+   * @return resulting text
+   */
   private static String apply(String text, List<EditBatch.Replacement> edits) {
     return new EditBatch(0, "projection", edits)
         .applyTo(
             new DocumentSnapshot(java.net.URI.create("file:/projection"), 0, text, true, false));
   }
 
+  /**
+   * Computes a revision-relative replacement for two source texts.
+   *
+   * @param before before
+   * @param after after
+   * @return difference (ordered entries)
+   */
   private static List<EditBatch.Replacement> difference(String before, String after) {
     int start = 0, end = before.length(), last = after.length();
     while (start < end && start < last && before.charAt(start) == after.charAt(start)) start++;
@@ -130,6 +175,13 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         : List.of(new EditBatch.Replacement(start, end, after.substring(start, last)));
   }
 
+  /**
+   * Maps the selected projected object to its source representation.
+   *
+   * @param offset position within the source text
+   * @param edits ordered source replacements for one host undo command
+   * @return mapped result
+   */
   private static int mapped(int offset, List<EditBatch.Replacement> edits) {
     int delta = 0;
     var sorted = new ArrayList<>(edits);
@@ -143,51 +195,109 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     return offset + delta;
   }
 
+  /** Source document involved in the operation. */
   private DocumentSession document;
+  /** In-memory source before saving. */
   private DocumentSnapshot draft;
+  /** Projection used by designer pane. */
   private FxmlProjection projection;
+  /** Filesystem location of reactor root. */
   private final Path reactorRoot;
+  /** Workflow used by designer pane. */
   private DesignerWorkflow workflow;
+  /** Interactive workflow used by designer pane. */
   private DesignerWorkflow interactiveWorkflow;
+  /** Binding workflow used by designer pane. */
   private DesignerWorkflow bindingWorkflow;
+  /** View generation used by designer pane. */
   private ViewGenerationPane viewGeneration;
+  /** Binding browser used by designer pane. */
   private BindingBrowser bindingBrowser;
+  /** Binding editor used by designer pane. */
+  /** Computed editor used by designer pane. */
+  /** Repeat editor used by designer pane. */
+  /** Command editor used by designer pane. */
   private BindingEditor bindingEditor, computedEditor, repeatEditor, commandEditor;
+  /** Table editor used by designer pane. */
   private TableEditor tableEditor;
+  /** Reference editor used by designer pane. */
   private ReferenceEditor referenceEditor;
+  /** Diagnostics pane used by designer pane. */
   private DiagnosticsPane diagnosticsPane;
+  /** Diagnostics owner used by designer pane. */
   private final String diagnosticsOwner = java.util.UUID.randomUUID().toString();
+  /** Diagnostics revision used by designer pane. */
   private long diagnosticsRevision = -1;
+  /** Diagnostic generation used by designer pane. */
   private long diagnosticGeneration;
+  /** Split pane used to control source split. */
   private SplitPane sourceSplit;
+  /** Pending source offset used by designer pane. */
   private Integer pendingSourceOffset;
+  /** Pending reference validation used by designer pane. */
   private String pendingReferenceValidation;
+  /** Validated source used by designer pane. */
+  /** Validating source used by designer pane. */
   private String validatedSource, validatingSource;
+  /** Whether validation preview applies. */
   private boolean validationPreview;
+  /** Binding problems retained for designer pane. */
   private java.util.List<de.neitzel.fxdesigner.protocol.BindingMetadata.Problem> bindingProblems =
       java.util.List.of();
+  /** Tab used to control direct binding tab. */
   private Tab directBindingTab;
+  /** Binding request used by designer pane. */
   private long bindingRequest;
+  /** Whether interactive requested applies. */
+  /** Whether interactive restart applies. */
   private boolean interactiveRequested, interactiveRestart;
+  /** Interactive request used by designer pane. */
   private long interactiveRequest;
+  /** Draft changes used by designer pane. */
   private final java.util.concurrent.atomic.AtomicLong draftChanges =
       new java.util.concurrent.atomic.AtomicLong();
+  /** Label used to display interactive status. */
   private final Label interactiveStatus = new Label();
+  /** Saves used by designer pane. */
   private AutoCloseable saves;
 
+  /**
+   * Identifies the process displaying the interactive preview.
+   *
+   * @return process ID of the live preview worker
+   */
   public long interactivePid() {
     return interactiveWorkflow.renderingPid();
   }
 
+  /** Layout passes used by designer pane. */
   private int layoutPasses;
+  /** Whether loading applies. */
+  /** Whether closed applies. */
+  /** Whether pending applies. */
+  /** Whether last applies. */
+  /** Whether canvas commit queued applies. */
   private boolean loading, closed, pending, last, canvasCommitQueued;
+  /** Canvas generation used by designer pane. */
   private long canvasGeneration;
+  /** Render sequence used by designer pane. */
   private final java.util.concurrent.atomic.AtomicLong renderSequence =
       new java.util.concurrent.atomic.AtomicLong();
+  /** Changes used by designer pane. */
   private AutoCloseable changes;
+  /** Images retained for designer pane. */
   private final Map<String, Image> images = new HashMap<>();
+  /** Build run used by designer pane. */
   private BuildRefresh.Run buildRun;
 
+  /**
+   * Initializes designer pane with host, launch and file.
+   *
+   * @param host adapter providing document, navigation and diagnostic services
+   * @param launch launch
+   * @param file file read or updated by the operation
+   * @throws Exception if <init> cannot complete
+   */
   public DesignerPane(HostServices host, HostLaunch launch, Path file) throws Exception {
     this.host = host;
     this.launch = launch;
@@ -605,11 +715,25 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                     }));
   }
 
+  /**
+   * Configures the minimum width of the supplied designer control.
+   *
+   * @param panel panel
+   * @param width horizontal extent in logical pixels
+   * @return with minimum width (parent)
+   */
   private static Parent withMinimumWidth(Parent panel, double width) {
     if (panel instanceof Region region) region.setMinWidth(width);
     return panel;
   }
 
+  /**
+   * Creates or finds the button used for the indicated action.
+   *
+   * @param text text to read or replace
+   * @param action operation to execute on the required thread
+   * @return button result
+   */
   private Button button(String text, Runnable action) {
     var b = new Button(text);
     b.setOnAction(
@@ -623,6 +747,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     return b;
   }
 
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param action operation to execute on the required thread
+   */
   private void fx(Runnable action) {
     Platform.runLater(
         () -> {
@@ -630,6 +759,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Appends diagnostic or build output to the designer log.
+   *
+   * @param text text to read or replace
+   */
   private void log(String text) {
     fx(
         () -> {
@@ -638,6 +772,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Displays the outcome or error reported by the workflow.
+   *
+   * @param error cause or diagnostic describing the failure
+   */
   private void report(Throwable error) {
     host.diagnostics()
         .report(
@@ -653,6 +792,12 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     log(error.toString());
   }
 
+  /**
+   * Refreshes the editor after the document revision changes.
+   *
+   * @param value value supplied to the operation
+   * @param error cause or diagnostic describing the failure
+   */
   private void updated(DocumentSnapshot value, Throwable error) {
     fx(
         () -> {
@@ -708,6 +853,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Loads the selected document revision into the designer.
+   *
+   * @param value value supplied to the operation
+   */
   private void load(DocumentSnapshot value) {
     if (closed) return;
     // A newer host revision can have identical text (edit/revert or native reload).
@@ -817,6 +967,12 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     }
   }
 
+  /**
+   * Identifies the host placeholder used for target-only content.
+   *
+   * @param id identifier used to locate the requested entry
+   * @return proxy (snapshot region)
+   */
   private SnapshotRegion proxy(String id) {
     var object = new FXOMFxIdIndex(kit.editor().getFxomDocument()).lookup(id);
     return object instanceof FXOMInstance instance
@@ -825,6 +981,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         : null;
   }
 
+  /**
+   * Applies a form-editor change to the authoritative source.
+   *
+   * @param edit edit
+   */
   private void editForm(FormDocument.Edit edit) {
     flush()
         .whenComplete(
@@ -855,11 +1016,23 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                     }));
   }
 
+  /**
+   * Submits a source replacement to the host document session.
+   *
+   * @param text text to read or replace
+   * @param name name used for lookup or display
+   */
   private void replace(String text, String name) {
     if (draft == null || pending) return;
     submit(difference(draft.text(), text), name);
   }
 
+  /**
+   * Submits the selected edit to the document owner.
+   *
+   * @param edits ordered source replacements for one host undo command
+   * @param name name used for lookup or display
+   */
   private void submit(List<EditBatch.Replacement> edits, String name) {
     if (draft == null || pending || edits.isEmpty()) return;
     pending = true;
@@ -868,6 +1041,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     document.apply(new EditBatch(draft.revision(), name, edits)).whenComplete(this::updated);
   }
 
+  /** Commits edited source through the host document session. */
   private void commitSource() {
     if (draft != null && !pending && !source.getText().equals(draft.text())) {
       submittedSource = source.getText();
@@ -875,6 +1049,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     }
   }
 
+  /** Schedules propagation of a changed Kit canvas to the source draft. */
   private void canvasChanged() {
     if (loading || pending || closed || canvasCommitQueued) return;
     // Kit's corner-resize gesture pushes one job per dimension on the same FX event turn.
@@ -894,6 +1069,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /** Commits pending visual edits into the authoritative document. */
   private void flushCanvas() {
     if (!canvasCommitQueued) return;
     canvasCommitQueued = false;
@@ -909,6 +1085,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     }
   }
 
+  /**
+   * Runs an edit against the revision supplied by the document owner.
+   *
+   * @param action operation to execute on the required thread
+   */
   private void withDraft(Runnable action) {
     if (document == null) return;
     flushCanvas();
@@ -920,10 +1101,20 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     action.run();
   }
 
+  /**
+   * Moves the host document through its undo or redo history.
+   *
+   * @param redo whether redo applies
+   */
   private void history(boolean redo) {
     withDraft(() -> (redo ? document.redo() : document.undo()).whenComplete(this::updated));
   }
 
+  /**
+   * Discards binding metadata tied to an obsolete build or document.
+   *
+   * @param message message delivered to the caller
+   */
   private void invalidateBindings(String message) {
     bindingRequest++;
     host.diagnostics().clear(diagnosticsOwner);
@@ -942,6 +1133,12 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     tableEditor.invalidateDiscovery();
   }
 
+  /**
+   * Maps validation results to source locations and publishes them to the host.
+   *
+   * @param context designer configuration context
+   * @param target destination of the operation
+   */
   private void publishDiagnostics(String context, java.util.List<HostServices.Diagnostic> target) {
     if (closed || draft == null) return;
     var all = new java.util.LinkedHashSet<>(FxmlDiagnostics.local(draft));
@@ -958,6 +1155,14 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     host.diagnostics().replace(diagnosticsOwner, captured, label, diagnostics, apply);
   }
 
+  /**
+   * Submits the selected corrective edit as a single host command.
+   *
+   * @param captured captured
+   * @param generation generation used to discard obsolete asynchronous results
+   * @param diagnostics problems available for display or navigation
+   * @param fix quick fix
+   */
   private void applyDiagnosticFix(
       DocumentSnapshot captured,
       long generation,
@@ -979,6 +1184,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Explains why the target cannot validate the current draft.
+   *
+   * @param error cause or diagnostic describing the failure
+   */
   private void validationUnavailable(Throwable error) {
     publishDiagnostics(
         "Validation unavailable; results are not a clean bill of health",
@@ -990,6 +1200,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                 Optional.of(new HostServices.Location(draft.document(), 0)))));
   }
 
+  /**
+   * Opens the authoritative document at the diagnostic's source range.
+   *
+   * @param problem problem
+   */
   private void navigateDiagnostic(HostServices.Diagnostic problem) {
     long revision = diagnosticsRevision;
     withDraft(
@@ -1016,7 +1231,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
-  /** Select authoritative FXML source, preserving the host-owned draft and undo history. */
+  /**
+   * Select authoritative FXML source, preserving the host-owned draft and undo history.
+   *
+   * @param offset position within the source text
+   */
   public void showSource(int offset) {
     if (closed) return;
     if (draft == null) {
@@ -1028,6 +1247,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     source.requestFocus();
   }
 
+  /**
+   * Applies a structural FXML edit through the host's document history.
+   *
+   * @param intent intent
+   */
   private void editStructure(ReferenceEditor.Intent intent) {
     withDraft(
         () -> {
@@ -1048,7 +1272,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
-  /** Validate imported Command paths against the destination snapshot before the first write. */
+  /**
+   * Validate imported Command paths against the destination snapshot before the first write.
+   *
+   * @param intent intent
+   */
   private void validateCommandPaste(ReferenceEditor.Intent intent) {
     var original = draft;
     String proposed = apply(original.text(), intent.change().edits());
@@ -1100,6 +1328,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                     }));
   }
 
+  /**
+   * Applies the table inspector's intent to the source draft.
+   *
+   * @param intent intent
+   */
   private void editTable(TableEditor.Intent intent) {
     withDraft(
         () -> {
@@ -1114,6 +1347,12 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Exposes the shared Kit editor surface.
+   *
+   * @param kind category used to interpret the remaining data
+   * @return editor receiving the operation
+   */
   private BindingEditor editor(BindingDocument.Kind kind) {
     return new BindingEditor(
         kind,
@@ -1127,6 +1366,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         values -> validateBindings(kind == BindingDocument.Kind.COMMAND ? null : values, false));
   }
 
+  /**
+   * Applies an inspector binding intent to the source draft.
+   *
+   * @param intent intent
+   */
   private void editBinding(BindingEditor.Intent intent) {
     withDraft(
         () -> {
@@ -1157,6 +1401,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Checks whether the current validation state permits a binding preview.
+   *
+   * @return whether the binding preview allowed condition holds
+   */
   private boolean bindingPreviewAllowed() {
     try {
       var errors = new ArrayList<>(new BindingDocument(draft.text()).errors());
@@ -1176,6 +1425,12 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     return false;
   }
 
+  /**
+   * Requests target validation for the currently edited bindings.
+   *
+   * @param values values forming the operation's input
+   * @param preview whether preview applies
+   */
   private void validateBindings(BindingDocument.Values values, boolean preview) {
     withDraft(
         () -> {
@@ -1274,6 +1529,12 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Requests target metadata for the binding inspector.
+   *
+   * @param path location or property path to resolve
+   * @param direction direction in which the binding propagates values
+   */
   private void discoverBindings(String path, String direction) {
     withDraft(
         () -> {
@@ -1326,6 +1587,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Requests a build and refreshes the host when the outcome arrives.
+   *
+   * @param approvals approvals
+   */
   private void build(Map<java.net.URI, Long> approvals) {
     invalidateBindings("Build changed; discover bindings after Build and Refresh.");
     withDraft(
@@ -1376,6 +1642,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Loads the preview examples available from the target runtime.
+   *
+   * @param useLast whether use last applies
+   */
   public void discover(boolean useLast) {
     withDraft(
         () -> {
@@ -1418,11 +1689,17 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Removes the previous form preview from the designer.
+   *
+   * @param message message delivered to the caller
+   */
   private void clearFormPreview(String message) {
     wholeImage.setImage(null);
     previewState.setText(message);
   }
 
+  /** Schedules a render for the newly selected preview dimensions. */
   private void previewSizeChanged() {
     renderSequence.incrementAndGet();
     wholeImage.setImage(null);
@@ -1430,6 +1707,12 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     resize.playFromStart();
   }
 
+  /**
+   * Checks whether an edit requires the live target preview to restart.
+   *
+   * @param uri document resource identifier
+   * @return whether the affects interactive condition holds
+   */
   private boolean affectsInteractive(java.net.URI uri) {
     if (file.toUri().equals(uri) || Path.of(uri).equals(file)) return true;
     if (projection == null) return false;
@@ -1439,6 +1722,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         .anyMatch(type -> path.endsWith("/" + type.replace('.', '/') + ".fxml"));
   }
 
+  /** Requests target rendering for the current draft and size. */
   public void render() {
     withDraft(
         () -> {
@@ -1505,6 +1789,13 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
         });
   }
 
+  /**
+   * Requests separate target previews for component placeholders in the design surface.
+   *
+   * @param drafts in-memory revisions to use in place of files on disk
+   * @param example example
+   * @param ticket ticket
+   */
   private void renderComponents(List<DocumentSnapshot> drafts, String example, long ticket) {
     if (ticket != renderSequence.get() || closed) return;
     var nodes = new LinkedHashMap<String, DesignerWorkflow.Size>();
@@ -1653,6 +1944,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                     }));
   }
 
+  /** Navigates to the source of the selected component occurrence. */
   private void openComponent() {
     if (projection == null || projection.components().isEmpty()) return;
     var choice =
@@ -1668,6 +1960,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             });
   }
 
+  /** Navigates to the component used for an individual repeated row. */
   private void openRowComponent() {
     if (projection == null || projection.rowComponents().isEmpty()) {
       status.setText("No declared Row Component in this View");
@@ -1679,6 +1972,11 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     choice.showAndWait().ifPresent(this::navigateComponent);
   }
 
+  /**
+   * Opens the selected component definition through host navigation.
+   *
+   * @param type declared type or category
+   */
   private void navigateComponent(String type) {
     host.navigation()
         .componentSources(type)
@@ -1719,12 +2017,23 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                     }));
   }
 
+  /**
+   * Flushes pending source or canvas edits before further operations.
+   *
+   * @return flush (completion stage)
+   */
   public CompletionStage<Void> flush() {
     var result = new CompletableFuture<Void>();
     flushInto(result, System.nanoTime() + TimeUnit.SECONDS.toNanos(5));
     return result;
   }
 
+  /**
+   * Transfers pending editor content into the supplied document state.
+   *
+   * @param result result of the preceding operation
+   * @param deadline instant after which the operation times out
+   */
   private void flushInto(CompletableFuture<Void> result, long deadline) {
     flushCanvas();
     if (System.nanoTime() > deadline) {
@@ -1746,10 +2055,16 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     wait.play();
   }
 
+  /**
+   * Returns kit.
+   *
+   * @return kit
+   */
   public KitView kit() {
     return kit;
   }
 
+  /** Releases resources owned by this instance. */
   public void close() {
     if (closed) return;
     closed = true;

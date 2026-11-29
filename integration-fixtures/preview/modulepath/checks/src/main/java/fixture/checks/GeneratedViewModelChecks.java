@@ -10,7 +10,13 @@ import java.util.concurrent.*;
 import javafx.application.Platform;
 import javafx.scene.control.TextField;
 
+/** Exercises generated view model in the running integration scenario. */
 public final class GeneratedViewModelChecks {
+  /**
+   * Checks {@code Registry discovery default} and {@code Registry discovery initialized Model}.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void run() throws Exception {
     var loader = GeneratedViewModelChecks.class.getClassLoader();
     String xml;

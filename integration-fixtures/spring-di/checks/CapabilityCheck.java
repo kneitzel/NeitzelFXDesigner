@@ -13,6 +13,12 @@ import javafx.application.Platform;
 
 /** Runs against FX 1.0.6 without linking the newer adapter types in the launcher. */
 public final class CapabilityCheck {
+  /**
+   * Runs the capability check integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     Platform.startup(() -> Platform.setImplicitExit(false));
     try {
@@ -36,17 +42,49 @@ public final class CapabilityCheck {
   }
 
   // Linking this Provider itself needs the new interface, before opening any preview session.
+  /** Fixture provider used to exercise capability check. */
   public static final class Provider implements PreviewProvider<String, ViewDependencies>, ViewDependencies {
+    /**
+     * Identifies the model type accepted by this preview contract.
+     *
+     * @return declared model type
+     */
     public Class<String> modelType() { return String.class; }
 
+    /**
+     * Opens the requested fixture view or preview session.
+     *
+     * @param id identifier used to locate the requested entry
+     * @return opened preview session
+     */
     public PreviewSession<String, ViewDependencies> open(String id) {
       throw new AssertionError("Provider unexpectedly loaded with the old FX runtime");
     }
 
+    /**
+     * Returns {@code false} for this implementation.
+     *
+     * @param type Java class whose declared signatures are inspected
+     * @return {@code false} for this implementation
+     */
     public boolean isComponent(Class<?> type) { return false; }
 
+    /**
+     * Resolves the requested service through the preview context.
+     *
+     * @param <T> type of value produced or consumed
+     * @param type Java class whose declared signatures are inspected
+     * @return matching value, when available
+     */
     public <T> Optional<T> findService(Class<T> type) { return Optional.empty(); }
 
+    /**
+     * Creates the requested view object through the fixture's context.
+     *
+     * @param <T> type of value produced or consumed
+     * @param type Java class whose declared signatures are inspected
+     * @return create view object (view object)
+     */
     public <T> ViewObject<T> createViewObject(Class<T> type) {
       throw new UnsupportedOperationException();
     }

@@ -10,14 +10,26 @@ import javafx.scene.control.*;
 import javafx.stage.Window;
 import javafx.stage.WindowEvent;
 
+/** Observes viewer import target in the running IntelliJ host. */
 public final class ViewerImportTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param dir working directory
+   */
   public static void premain(String dir) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Check.verify(Path.of(dir)));
   }
 
+  /** Fixture check used to exercise viewer import target probe. */
   private static final class Check {
+    /**
+     * Exercises the viewer import scenario and checks its observable results.
+     *
+     * @param dir working directory
+     */
     static void verify(Path dir) {
       try {
         var stage = previewStage();
@@ -51,10 +63,27 @@ public final class ViewerImportTargetProbe {
       }
     }
 
+    /**
+     * Invokes the requested property accessor on the live target object.
+     *
+     * @param viewer viewer
+     * @param getter getter
+     * @return decoded object
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static Object read(Node viewer, String getter) throws Exception {
       return viewer.getClass().getMethod(getter).invoke(viewer);
     }
 
+    /**
+     * Checks {@code Viewer has external media} and {@code Reload tooltip}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @param scenario scenario
+     * @return media result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String media(Parent root, Path dir, String scenario) throws Exception {
       var requests = fx(() -> (Label) root.lookup("#example-media-requests"));
       var existing = fx(() -> (Button) root.lookup("#external-media-load"));
@@ -146,6 +175,11 @@ public final class ViewerImportTargetProbe {
               : " · Selected viewer tooltip, permission and availability changed independently.");
     }
 
+    /**
+     * Locates the dialog displayed by the viewer import action.
+     *
+     * @return import dialog (dialog pane)
+     */
     private static DialogPane importDialog() {
       return Window.getWindows().stream()
           .filter(Window::isShowing)
@@ -159,6 +193,14 @@ public final class ViewerImportTargetProbe {
           .orElseThrow();
     }
 
+    /**
+     * Checks {@code Valid draft} and {@code Dialog and editable draft survive}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return retry result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String retry(Parent root, Path dir) throws Exception {
       var pane =
           fx(
@@ -241,6 +283,14 @@ public final class ViewerImportTargetProbe {
           + " Belege/Wiederholung.md [Abnahme, Test].";
     }
 
+    /**
+     * Checks {@code Fresh archive has only the original collision} and {@code Accepted a free name}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return collision result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String collision(Parent root, Path dir) throws Exception {
       return fx(
           () -> {

@@ -9,12 +9,21 @@ import java.nio.file.*;
 import java.util.concurrent.*;
 
 /**
- * Qualified exclusive JavaFX 26 setup. Never initializes Glass when bundled embedding is enabled.
+ * Qualified exclusive JavaFX 27 setup. Never initializes Glass when bundled embedding is enabled.
  */
 final class ToolkitGate {
+  /** Whether initialized applies. */
   private static boolean initialized;
+  /** Whether revoked applies. */
   private static volatile boolean revoked;
 
+  /**
+   * Rejects incompatible IDE embedding before initializing the JavaFX toolkit.
+   *
+   * @param project project owning the resources
+   * @param file IntelliJ virtual file backing the editor
+   * @throws Exception if check cannot complete
+   */
   static synchronized void check(Project project, VirtualFile file) throws Exception {
     if (revoked) throw new IllegalStateException("JavaFX configuration changed; restart IntelliJ");
     if (!ApplicationInfo.getInstance().getBuild().asString().endsWith("263.7307.200"))
@@ -64,6 +73,11 @@ final class ToolkitGate {
     initialized = true;
   }
 
+  /**
+   * Checks compatibility with the supported IDE toolkit configuration.
+   *
+   * @return whether the allowed condition holds
+   */
   static boolean allowed() {
     return !revoked && !Registry.is("embed.scene.builder");
   }

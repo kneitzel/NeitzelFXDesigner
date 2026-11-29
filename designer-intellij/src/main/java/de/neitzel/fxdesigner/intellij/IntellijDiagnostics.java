@@ -17,17 +17,27 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class IntellijDiagnostics
     implements HostServices.Diagnostics, ProblemsProvider, AutoCloseable {
+  /** Project owning the resources. */
   @Getter(onMethod_ = @Override)
   private final Project project;
+  /** Destination for the operation's output. */
   private final HostServices.Diagnostics output;
+  /** Owned retained for IntelliJ diagnostics. */
   private final Map<String, List<Problem>> owned = new HashMap<>(); // EDT only
+  /** Whether closed applies. */
   private volatile boolean closed;
 
+  /** {@inheritDoc} */
   @Override
   public void report(HostServices.Diagnostic d) {
     output.report(d);
   }
 
+  /**
+   * Runs the supplied operation on the IntelliJ event dispatch thread.
+   *
+   * @param action operation to execute on the required thread
+   */
   private void edt(Runnable action) {
     ApplicationManager.getApplication()
         .invokeLater(
@@ -36,6 +46,7 @@ final class IntellijDiagnostics
             });
   }
 
+  /** {@inheritDoc} */
   @Override
   public void replace(
       String owner,
@@ -45,6 +56,7 @@ final class IntellijDiagnostics
     replace(owner, source, context, diagnostics, fix -> {});
   }
 
+  /** {@inheritDoc} */
   @Override
   public void replace(
       String owner,
@@ -78,28 +90,47 @@ final class IntellijDiagnostics
         });
   }
 
+  /** {@inheritDoc} */
   @Override
   public void clear(String owner) {
     edt(() -> remove(owner));
   }
 
+  /**
+   * Withdraws diagnostics no longer owned by the editor.
+   *
+   * @param owner object responsible for the associated state
+   */
   private void remove(String owner) {
     DiagnosticAnnotations.get(project).clear(owner);
     var old = owned.remove(owner);
     if (old != null) old.forEach(ProblemsCollector.getInstance(project)::problemDisappeared);
   }
 
+  /** {@inheritDoc} */
   @Override
   public void close() {
     closed = true;
     edt(() -> new ArrayList<>(owned.keySet()).forEach(this::remove));
   }
 
+  /** {@inheritDoc} */
   @Override
   public void dispose() {
     close();
   }
 
+  /**
+   * Entry for IntelliJ diagnostics carrying provider, owner and file.
+   *
+   * @param provider preview provider selected for the application
+   * @param owner object responsible for the associated state
+   * @param file IntelliJ virtual file backing the editor
+   * @param line line
+   * @param column column to inspect or edit
+   * @param diagnostic diagnostic
+   * @param context designer configuration context
+   */
   private record Entry(
       ProblemsProvider provider,
       String owner,
@@ -109,41 +140,49 @@ final class IntellijDiagnostics
       HostServices.Diagnostic diagnostic,
       String context)
       implements FileProblem {
+    /** {@inheritDoc} */
     @Override
     public ProblemsProvider getProvider() {
       return provider;
     }
 
+    /** {@inheritDoc} */
     @Override
     public VirtualFile getFile() {
       return file;
     }
 
+    /** {@inheritDoc} */
     @Override
     public int getLine() {
       return line;
     }
 
+    /** {@inheritDoc} */
     @Override
     public int getColumn() {
       return column;
     }
 
+    /** {@inheritDoc} */
     @Override
     public String getText() {
       return diagnostic.severity() + ": " + diagnostic.message();
     }
 
+    /** {@inheritDoc} */
     @Override
     public String getGroup() {
       return "Neitzel FX Designer";
     }
 
+    /** {@inheritDoc} */
     @Override
     public String getDescription() {
       return diagnostic.operation() + " · " + context;
     }
 
+    /** {@inheritDoc} */
     @Override
     public javax.swing.Icon getIcon() {
       return switch (diagnostic.severity()) {

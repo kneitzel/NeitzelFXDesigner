@@ -15,9 +15,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+/** Verifies phone number preview provider behavior. */
 @FxTest
 class PhoneNumberPreviewProviderTest {
 
+    /**
+     * Verifies that each standalone phone preview has fresh model and context.
+     *
+     * @param fx FX fixture used by each standalone phone preview has fresh model and context
+     * @throws Exception if each standalone phone preview has fresh model and context cannot complete
+     */
     @Test
     void eachStandalonePhonePreviewHasFreshModelAndContext(FxFixture fx) throws Exception {
         PhoneNumberPreviewProvider provider = new PhoneNumberPreviewProvider();

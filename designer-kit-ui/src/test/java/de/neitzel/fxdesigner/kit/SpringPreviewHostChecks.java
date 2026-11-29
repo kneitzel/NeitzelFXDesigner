@@ -17,8 +17,18 @@ import javafx.scene.image.ImageView;
 
 /** Runs the same UI actions in the standalone and the registered IntelliJ editor. */
 public final class SpringPreviewHostChecks {
+  /** Prevents instantiation of the static spring preview host checks helpers. */
   private SpringPreviewHostChecks() {}
 
+  /**
+   * Exercises the spring preview host scenario and checks its observable results.
+   *
+   * @param pane designer surface used by the operation
+   * @param label label shown to the user
+   * @param book contact book displayed or persisted
+   * @param output destination for the operation's output
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void verify(DesignerPane pane, String label, boolean book, Path output) throws Exception {
     try {
       await(() -> pane.kit().editor().getFxomDocument() != null, "canvas");
@@ -64,11 +74,25 @@ public final class SpringPreviewHostChecks {
     }
   }
 
+  /**
+   * Checks whether a rendered node contains the expected label.
+   *
+   * @param pane designer surface used by the operation
+   * @param text text to read or replace
+   * @return whether label is present
+   */
   private static boolean hasLabel(DesignerPane pane, String text) {
     return pane.lookupAll(".label").stream().anyMatch(node ->
         node instanceof Label label && text.equals(label.getText()));
   }
 
+  /**
+   * Activates the requested control.
+   *
+   * @param pane designer surface used by the operation
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void click(DesignerPane pane, String text) throws Exception {
     fx(() -> {
       var button = pane.lookupAll(".button").stream()
@@ -80,6 +104,13 @@ public final class SpringPreviewHostChecks {
     });
   }
 
+  /**
+   * Waits for the observed condition within the test's deadline.
+   *
+   * @param condition required condition
+   * @param description description
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void await(Callable<Boolean> condition, String description) throws Exception {
     long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(100);
     while (System.nanoTime() < deadline) {
@@ -89,6 +120,14 @@ public final class SpringPreviewHostChecks {
     throw new AssertionError("Timed out waiting for " + description);
   }
 
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return FX result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static <T> T fx(Callable<T> action) throws Exception {
     var task = new FutureTask<T>(action);
     Platform.runLater(task);

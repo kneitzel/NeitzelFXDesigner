@@ -13,13 +13,24 @@ import javafx.stage.Window;
  * Measures the real Archiver controls in the interactive worker launched by the registered editor.
  */
 public final class GridDockTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param dir working directory
+   */
   public static void premain(String dir) {
     if (!System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain ")) return;
     Thread.ofPlatform().daemon().start(() -> Probe.observe(Path.of(dir)));
   }
 
+  /** Observes  in the running IntelliJ host. */
   private static final class Probe {
+    /**
+     * Waits for the target and collects evidence from its live controls.
+     *
+     * @param dir working directory
+     */
     private static void observe(Path dir) {
       try {
         while (true) {
@@ -41,6 +52,13 @@ public final class GridDockTargetProbe {
       }
     }
 
+    /**
+     * Inspects the running fixture and records the observed state.
+     *
+     * @param dir working directory
+     * @return whether the inspect condition holds
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static boolean inspect(Path dir) throws Exception {
       var windows = Window.getWindows().stream().filter(Window::isShowing).toList();
       if (windows.isEmpty() || !Files.exists(dir.resolve("attempt"))) return false;

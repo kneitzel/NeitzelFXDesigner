@@ -14,6 +14,7 @@ import javax.imageio.ImageIO;
 
 /** Configures the Archiver HTML viewer and both tag fields in the registered form inspector. */
 public final class SavedDocumentWorkflowProbe extends FormWorkflowProbe {
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     var path =
@@ -108,10 +109,24 @@ public final class SavedDocumentWorkflowProbe extends FormWorkflowProbe {
   }
 
   // IntelliJ can strip indentation from empty lines left by element removal on save.
+  /**
+   * Normalizes insignificant whitespace before comparing source texts.
+   *
+   * @param source input source for the operation
+   * @return normalized result
+   */
   private static String normalized(String source) {
     return source.replaceAll("(?m)^[ \t]+$", "");
   }
 
+  /**
+   * Checks the persisted binding in the reopened source.
+   *
+   * @param control control referenced by the declaration
+   * @param property property addressed on the selected object
+   * @param path location or property path to resolve
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void checkSavedBinding(String control, String property, String path) throws Exception {
     controls(true);
     choose("form-control", control);
@@ -128,6 +143,14 @@ public final class SavedDocumentWorkflowProbe extends FormWorkflowProbe {
                             .equals("view")));
   }
 
+  /**
+   * Creates a binding from the selected model attribute.
+   *
+   * @param path location or property path to resolve
+   * @param control control referenced by the declaration
+   * @param property property addressed on the selected object
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void bindFromModel(String path, String control, String property) throws Exception {
     fx(
         () -> {
@@ -199,6 +222,14 @@ public final class SavedDocumentWorkflowProbe extends FormWorkflowProbe {
         "Created " + control + "." + property + " from compatible source " + path + " toward view");
   }
 
+  /**
+   * Checks the rendered preview frame in the running editor.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param title title shown to the user
+   * @param accent accent
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void frame(String id, String title, int accent) throws Exception {
     await(
         () ->

@@ -48,3 +48,6 @@ mvn -B -ntp -Pdesigner-preview test
 ```
 
 Das Profil ergänzt die Vorschau-API mit `test`-Scope und registriert Provider mit frischen Models für Kontaktbuch, Telefon und Adresse. Die Kontaktbuch-Vorschau speichert ausschließlich in einem Snapshot der jeweiligen Session; sie liest oder schreibt niemals `~/.contact-book/contacts.json` und startet nach einem Vorschau-Neustart wieder mit den Beispieldaten. Das Profil ist nicht erforderlich, um die normale Anwendung zu kompilieren, zu testen oder zu starten.
+## Native application image
+
+Run `mvn clean package` from this directory using JDK 25.0.5.1 or a newer Java 25 maintenance update. The Maven package phase places ContactBook and its Java runtime under `target/app/`. Open `ContactBook.app` on macOS, `ContactBook/ContactBook.exe` on Windows or `ContactBook/bin/ContactBook` on Linux.

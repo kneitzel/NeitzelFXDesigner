@@ -9,31 +9,69 @@ import javafx.scene.layout.*;
 
 /** Shared Table and ordered Column form. Applying an intent is always a host document command. */
 final class TableEditor extends VBox {
+  /**
+   * Intent for table editor carrying source, label and edits.
+   *
+   * @param source FXML source containing the declaration
+   * @param label label shown to the user
+   * @param edits ordered source replacements for one host undo command
+   */
   record Intent(String source, String label, List<Replacement> edits) {}
 
+  /** List view used to display tables. */
   private final ListView<TableDocument.Table> tables = new ListView<>();
+  /** List view used to display columns. */
   private final ListView<TableDocument.Column> columns = new ListView<>();
+  /** Text field for collection bound to the repeated content ({@code collection}). */
+  /** Text field for row to inspect or edit ({@code row}). */
+  /** Text field for model attribute or XML attribute addressed by the operation ({@code attribute}). */
+  /** Text field for text shown above the column ({@code header}). */
+  /** Text field for horizontal extent in logical pixels ({@code width}). */
   private final TextField collection = field("collection"),
       row = field("row"),
       attribute = field("attribute"),
       header = field("header"),
       width = field("width");
+  /** Label used to display status. */
   private final Label status = new Label();
+  /** Edit used by table editor. */
   private final Consumer<Intent> edit;
+  /** Input source for the operation. */
   private String source = "";
+  /** Source document involved in the operation. */
   private TableDocument document;
+  /** Whether loading applies. */
+  /** Whether updating choices applies. */
   private boolean loading, updatingChoices;
+  /** Combo box used to edit collection choices. */
+  /** Combo box used to edit row choices. */
+  /** Combo box used to edit column choices. */
   private final ComboBox<BindingMetadata.RepeatOption> collectionChoices = new ComboBox<>(),
       rowChoices = new ComboBox<>(),
       columnChoices = new ComboBox<>();
+  /** Discover used by table editor. */
   private final Consumer<BindingDocument.Values> discover;
 
+  /**
+   * Collects the settings currently entered in the form.
+   *
+   * @return values forming the operation's input
+   */
   private BindingDocument.Values values() {
     return BindingDocument.Values.repeat("@table:" + table, row.getText(), collection.getText());
   }
 
+  /** Table used by table editor. */
+  /** Column to inspect or edit. */
   private Integer table, column;
 
+  /**
+   * Initializes table editor with edit and discover.
+   *
+   * @param edit edit
+   * @param navigate navigate
+   * @param discover discover
+   */
   TableEditor(
       Consumer<Intent> edit, Consumer<String> navigate, Consumer<BindingDocument.Values> discover) {
     super(5);
@@ -186,28 +224,57 @@ final class TableEditor extends VBox {
             status);
   }
 
+  /**
+   * Creates a named text field for a table or column attribute.
+   *
+   * @param name name used for lookup or display
+   * @return field addressed by the declaration
+   */
   private TextField field(String name) {
     var f = new TextField();
     f.setId("table-" + name);
     return f;
   }
 
+  /**
+   * Creates or finds the button used for the indicated action.
+   *
+   * @param text text to read or replace
+   * @param action operation to execute on the required thread
+   * @return button result
+   */
   private Button button(String text, Runnable action) {
     var b = new Button(text);
     b.setOnAction(e -> action.run());
     return b;
   }
 
+  /**
+   * Requires a selected table before editing its source.
+   *
+   * @return require table result
+   */
   private int requireTable() {
     if (table == null) throw new IllegalArgumentException("Select a Table");
     return table;
   }
 
+  /**
+   * Requires a selected column before editing its source.
+   *
+   * @return require column result
+   */
   private int requireColumn() {
     if (column == null) throw new IllegalArgumentException("Select a Column");
     return column;
   }
 
+  /**
+   * Submits the current table edit as a host document command.
+   *
+   * @param label label shown to the user
+   * @param operation requested protocol operation
+   */
   private void change(String label, java.util.concurrent.Callable<List<Replacement>> operation) {
     try {
       var edits = operation.call();
@@ -217,6 +284,11 @@ final class TableEditor extends VBox {
     }
   }
 
+  /**
+   * Selects a table or column in the inspector.
+   *
+   * @param value value supplied to the operation
+   */
   private void select(TableDocument.Table value) {
     table = value.index();
     collection.setText(value.collection());
@@ -233,6 +305,11 @@ final class TableEditor extends VBox {
     }
   }
 
+  /**
+   * Selects the control identified in the source.
+   *
+   * @param id identifier used to locate the requested entry
+   */
   void selectControl(String id) {
     if (id == null || id.isEmpty()) return;
     tables.getItems().stream()
@@ -241,6 +318,12 @@ final class TableEditor extends VBox {
         .ifPresent(t -> tables.getSelectionModel().select(t));
   }
 
+  /**
+   * Refreshes the table inspector from an FXML revision.
+   *
+   * @param text text to read or replace
+   * @param writable whether a value can be written through the declared property
+   */
   void load(String text, boolean writable) {
     setDisable(!writable);
     if (source.equals(text)) return;
@@ -286,6 +369,7 @@ final class TableEditor extends VBox {
     }
   }
 
+  /** Drops cached discovery results for the previous source or build. */
   void invalidateDiscovery() {
     updatingChoices = true;
     try {
@@ -300,6 +384,13 @@ final class TableEditor extends VBox {
             + " unverified.");
   }
 
+  /**
+   * Updates the inspector choices with target discovery results.
+   *
+   * @param metadata metadata obtained without constructing application objects
+   * @param requested requested
+   * @param provenance provenance
+   */
   void metadata(BindingMetadata metadata, BindingDocument.Values requested, String provenance) {
     var messages = new java.util.ArrayList<String>();
     if (document != null) messages.addAll(document.errors());
@@ -329,6 +420,11 @@ final class TableEditor extends VBox {
     }
   }
 
+  /**
+   * Shows why the table intent could not be applied.
+   *
+   * @param message message delivered to the caller
+   */
   void error(String message) {
     status.setText(message);
   }

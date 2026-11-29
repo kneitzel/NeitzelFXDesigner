@@ -8,18 +8,40 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 
+/** Exercises workflow in the running integration scenario. */
 public final class WorkflowSmoke {
+  /** Checks used by workflow smoke. */
   static int checks;
 
+  /**
+   * Fails the check when its condition is false.
+   *
+   * @param value value supplied to the operation
+   * @param message message delivered to the caller
+   */
   static void check(boolean value, String message) {
     if (!value) throw new AssertionError(message);
     checks++;
   }
 
+  /**
+   * Waits for the observed condition within the test's deadline.
+   *
+   * @param <T> type of value produced or consumed
+   * @param stage JavaFX top-level window
+   * @return await result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static <T> T await(CompletionStage<T> stage) throws Exception {
     return stage.toCompletableFuture().get(120, TimeUnit.SECONDS);
   }
 
+  /**
+   * Runs the workflow smoke integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     Path root = Path.of(args[0]), java = Path.of(args[1]), fixture = Path.of(args[2]);
     String mode = args[3];

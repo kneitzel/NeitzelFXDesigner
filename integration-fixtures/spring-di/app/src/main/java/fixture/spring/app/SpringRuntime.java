@@ -7,10 +7,17 @@ import java.util.regex.Pattern;
 
 /** Verifies the artifact isolation in both the fixture application and its preview process. */
 final class SpringRuntime {
+  /** Neitzel di used by spring runtime. */
   private static final Pattern NEITZEL_DI = Pattern.compile("(?:fx-injection|injection|reflections)-.*\\.jar");
 
+  /** Prevents instantiation of the static spring runtime helpers. */
   private SpringRuntime() {}
 
+  /**
+   * Checks that the Spring fixture runs without the Neitzel injection adapter.
+   *
+   * @param label label shown to the user
+   */
   static void requireNoNeitzelDi(String label) {
     var loader = Thread.currentThread().getContextClassLoader();
     for (String type : List.of("de.neitzel.injection.ApplicationContext", "org.reflections.Reflections")) {

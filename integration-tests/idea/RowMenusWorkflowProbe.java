@@ -12,6 +12,7 @@ import javax.imageio.ImageIO;
 
 /** Edit the production menu templates, then invoke them through their owning views. */
 public final class RowMenusWorkflowProbe extends DeclarationWorkflowProbe {
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     this.project = project;
@@ -77,6 +78,17 @@ public final class RowMenusWorkflowProbe extends DeclarationWorkflowProbe {
     Files.writeString(output.resolve("SUCCESS.txt"), Files.readString(output.resolve("steps.txt")));
   }
 
+  /**
+   * Opens or retrieves the menu of the selected control.
+   *
+   * @param name name used for lookup or display
+   * @param control control referenced by the declaration
+   * @param oldPath old path
+   * @param path location or property path to resolve
+   * @param label label shown to the user
+   * @param count number of entries to process
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void menu(
       String name, String control, String oldPath, String path, String label, int count)
       throws Exception {

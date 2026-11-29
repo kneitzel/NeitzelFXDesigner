@@ -27,12 +27,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Verifies contact book persistence behavior. */
 @FxTest
 class ContactBookPersistenceTest {
 
+    /** Filesystem directory used by this operation. */
     @TempDir
     Path directory;
 
+    /**
+     * Verifies that missing file starts empty and save then load restores the whole book.
+     *
+     * @param fx FX fixture used by missing file starts empty and save then load restores the whole book
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void missingFileStartsEmptyAndSaveThenLoadRestoresTheWholeBook(FxFixture fx) throws Exception {
         Path file = directory.resolve("contacts.json");
@@ -76,6 +84,12 @@ class ContactBookPersistenceTest {
         });
     }
 
+    /**
+     * Verifies that invalid load keeps the opened contact book unchanged.
+     *
+     * @param fx FX fixture used by invalid load keeps the opened contact book unchanged
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void invalidLoadKeepsTheOpenedContactBookUnchanged(FxFixture fx) throws Exception {
         Path file = directory.resolve("contacts.json");
@@ -95,6 +109,12 @@ class ContactBookPersistenceTest {
                 .contains("Kontaktbuch konnte nicht geladen werden"));
     }
 
+    /**
+     * Verifies that write failure is shown without replacing an existing target.
+     *
+     * @param fx FX fixture used by write failure is shown without replacing an existing target
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void writeFailureIsShownWithoutReplacingAnExistingTarget(FxFixture fx) throws Exception {
         Path file = directory.resolve("contacts.json");
@@ -112,6 +132,12 @@ class ContactBookPersistenceTest {
         assertEquals("untouched", Files.readString(marker, StandardCharsets.UTF_8));
     }
 
+    /**
+     * Verifies that invalid draft on another contact blocks saving until corrected.
+     *
+     * @param fx FX fixture used by invalid draft on another contact blocks saving until corrected
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void invalidDraftOnAnotherContactBlocksSavingUntilCorrected(FxFixture fx) throws Exception {
         Path file = directory.resolve("contacts.json");
@@ -144,6 +170,15 @@ class ContactBookPersistenceTest {
         assertTrue(fx.call(() -> label(view, "storageStatus").getText()).contains("Kontaktbuch gespeichert"));
     }
 
+    /**
+     * Loads the view or test fixture for the current scenario.
+     *
+     * @param fx FX fixture used by load
+     * @param book contact book displayed or persisted
+     * @param file file read or updated by the operation
+     * @return loaded loaded view
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private LoadedView load(FxFixture fx, ContactBook book, Path file) throws Exception {
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         context.getComponent(ContactBookStorage.class).useFile(file);
@@ -155,6 +190,13 @@ class ContactBookPersistenceTest {
         return view;
     }
 
+    /**
+     * Checks whether the loaded contact view exposes its name editor.
+     *
+     * @param fx FX fixture used by has name field
+     * @param view view being displayed or edited
+     * @return whether name field is present
+     */
     private static boolean hasNameField(FxFixture fx, LoadedView view) {
         try {
             return fx.call(() -> view.getRoot().lookup("#nameField") instanceof TextField);
@@ -163,6 +205,13 @@ class ContactBookPersistenceTest {
         }
     }
 
+    /**
+     * Counts the phone editors displayed for the contact.
+     *
+     * @param fx FX fixture used by phone editor count
+     * @param view view being displayed or edited
+     * @return phone editor count result
+     */
     private static int phoneEditorCount(FxFixture fx, LoadedView view) {
         try {
             return fx.call(() -> phoneEditors(view).size());
@@ -171,15 +220,34 @@ class ContactBookPersistenceTest {
         }
     }
 
+    /**
+     * Collects the phone editors displayed for the contact.
+     *
+     * @param view view being displayed or edited
+     * @return phone editors (ordered entries)
+     */
     private static List<PhoneNumberEditor> phoneEditors(LoadedView view) {
         VBox pane = (VBox) view.getRoot().lookup("#phonePane");
         return pane.getChildren().stream().map(PhoneNumberEditor.class::cast).toList();
     }
 
+    /**
+     * Finds the text field bound to the contact name.
+     *
+     * @param view view being displayed or edited
+     * @return name field (text field)
+     */
     private static TextField nameField(LoadedView view) {
         return (TextField) view.getRoot().lookup("#nameField");
     }
 
+    /**
+     * Reads or locates the label displayed by the fixture.
+     *
+     * @param view view being displayed or edited
+     * @param id identifier used to locate the requested entry
+     * @return label shown to the user
+     */
     private static javafx.scene.control.Label label(LoadedView view, String id) {
         return (javafx.scene.control.Label) view.getRoot().lookup("#" + id);
     }

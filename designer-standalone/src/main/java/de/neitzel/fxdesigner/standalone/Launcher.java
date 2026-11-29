@@ -2,6 +2,11 @@ package de.neitzel.fxdesigner.standalone;
 
 /** Plain entry point shared by the packaged launcher and development runs. */
 public final class Launcher {
+  /**
+   * Handles help, version and argument validation before launching the standalone JavaFX editor.
+   *
+   * @param args arguments passed by the launcher
+   */
   public static void main(String[] args) {
     if (args.length == 1 && args[0].equals("--help")) {
       System.out.println(StandaloneOptions.USAGE);

@@ -9,10 +9,24 @@ import javax.tools.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies view model generation behavior. */
 class ViewModelGenerationTest {
+  /** Root from which the search begins. */
   @TempDir Path root;
+  /** Problems available for display or navigation. */
   String diagnostics;
 
+  /**
+   * Compiles the supplied fixture sources with the processor under test.
+   *
+   * @param source input source for the operation
+   * @param custom custom
+   * @param lombok whether lombok applies
+   * @param reverse whether reverse applies
+   * @param extraOptions extra options
+   * @return whether the compile condition holds
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   boolean compile(
       String source, String custom, boolean lombok, boolean reverse, String... extraOptions)
       throws Exception {
@@ -67,6 +81,11 @@ class ViewModelGenerationTest {
     }
   }
 
+  /**
+   * Verifies that nested selections are normalized and unknown selections fail.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void nestedSelectionsAreNormalizedAndUnknownSelectionsFail() throws Exception {
     String source =
@@ -86,6 +105,11 @@ class ViewModelGenerationTest {
     assertTrue(diagnostics.contains("Selected ViewModel Model not found"), diagnostics);
   }
 
+  /**
+   * Verifies that clean compilation supports handwritten subclass and stored accessors.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void cleanCompilationSupportsHandwrittenSubclassAndStoredAccessors() throws Exception {
     assertTrue(
@@ -105,6 +129,11 @@ class ViewModelGenerationTest {
         Files.exists(root.resolve("out/META-INF/services/de.neitzel.fx.view.ViewModelRegistry")));
   }
 
+  /**
+   * Verifies that lombok accessors work in both processor orders.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void lombokAccessorsWorkInBothProcessorOrders() throws Exception {
     for (boolean reverse : List.of(false, true)) {
@@ -124,6 +153,11 @@ class ViewModelGenerationTest {
     }
   }
 
+  /**
+   * Verifies that reserved names and invalid custom defaults fail compilation.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void reservedNamesAndInvalidCustomDefaultsFailCompilation() throws Exception {
     assertFalse(
@@ -143,6 +177,11 @@ class ViewModelGenerationTest {
             false));
   }
 
+  /**
+   * Verifies that removed attributes break custom code without rewriting it.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void removedAttributesBreakCustomCodeWithoutRewritingIt() throws Exception {
     String custom =
@@ -169,6 +208,11 @@ class ViewModelGenerationTest {
     assertEquals(custom, Files.readString(root.resolve("src/Custom.java")));
   }
 
+  /**
+   * Verifies that writable narrowing and custom bean info are diagnosed.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void writableNarrowingAndCustomBeanInfoAreDiagnosed() throws Exception {
     Files.createDirectories(root.resolve("src"));

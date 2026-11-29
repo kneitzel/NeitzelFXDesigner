@@ -1,3 +1,4 @@
+/** Declares the checks of isolated preview loading for the module-path integration fixture. */
 module fixture.checks {
   requires fixture.app;
   requires fixture.preview;

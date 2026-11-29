@@ -1,6 +1,6 @@
 # Architecture, development and troubleshooting
 
-The host owns editing; the target owns application execution. The JavaFX 26 editor can preview an application running JavaFX 27.0.1 in its own process, with its own classes and native toolkit.
+The host owns editing; the target owns application execution. The JavaFX 27.0.1.1 editor can preview an application running JavaFX 27.0.1 in its own process, with its own classes and native toolkit.
 
 ```mermaid
 flowchart TD

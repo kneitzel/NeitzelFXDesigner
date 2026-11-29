@@ -6,26 +6,60 @@ import lombok.RequiredArgsConstructor;
 
 /** Pure, deterministic form proposals. Target discovery validates the resulting document. */
 public final class ViewGeneration {
+  /** Prevents instantiation of the static view generation helpers. */
   private ViewGeneration() {}
 
+  /** Allowed control values for view generation. */
   @RequiredArgsConstructor
   public enum Control {
+    /** Generates a {@code TextField} control for the selected model attribute. */
     TextField("text"),
+    /** Generates a {@code Label} control for the selected model attribute. */
     Label("text"),
+    /** Generates a {@code CheckBox} control for the selected model attribute. */
     CheckBox("selected"),
+    /** Generates a {@code ListView} control for the selected model attribute. */
     ListView("items"),
+    /** Generates a {@code Component} control for the selected model attribute. */
     Component("model"),
+    /** Generates a {@code Repeat} control for the selected model attribute. */
     Repeat(""),
+    /** Generates a {@code Table} control for the selected model attribute. */
     Table("");
+    /** Property addressed on the selected object. */
     private final String property;
 
+    /**
+     * Returns property addressed on the selected object.
+     *
+     * @return property addressed on the selected object
+     */
     public String property() {
       return property;
     }
   }
 
+  /**
+   * Column for view generation carrying attribute, header and width.
+   *
+   * @param attribute model attribute or XML attribute addressed by the operation
+   * @param header text shown above the column
+   * @param width declared width value as written in FXML
+   */
   public record Column(String attribute, String header, String width) {}
 
+  /**
+   * Field for view generation carrying path, label and control.
+   *
+   * @param path location or property path to resolve
+   * @param label label shown to the user
+   * @param control control referenced by the declaration
+   * @param direction direction in which the binding propagates values
+   * @param converter converter applied between model and control types
+   * @param component application component used in the view
+   * @param columns ordered column declarations
+   * @param included whether included applies
+   */
   public record Field(
       String path,
       String label,
@@ -35,16 +69,35 @@ public final class ViewGeneration {
       String component,
       List<Column> columns,
       boolean included) {
+    /**
+     * Creates field from path, label and control.
+     *
+     * @param path location or property path to resolve
+     * @param label label shown to the user
+     * @param control control referenced by the declaration
+     * @param direction direction in which the binding propagates values
+     * @param converter converter applied between model and control types
+     * @param component application component used in the view
+     * @param columns ordered column declarations
+     * @param included whether included applies
+     */
     public Field {
       columns = List.copyOf(columns);
     }
 
+    /** {@inheritDoc} */
     @Override
     public String toString() {
       return (included ? "✓ " : "– ") + path + " · " + control;
     }
   }
 
+  /**
+   * Proposes editor fields from discoverable model attributes.
+   *
+   * @param metadata metadata obtained without constructing application objects
+   * @return propose (ordered entries)
+   */
   public static List<Field> propose(BindingMetadata metadata) {
     return metadata.attributes().stream()
         .filter(
@@ -74,20 +127,45 @@ public final class ViewGeneration {
         .toList();
   }
 
+  /**
+   * Initializes a generated field using the discovery metadata.
+   *
+   * @param model application model exposed to the view
+   * @param controller controller associated with the view
+   * @return seed result
+   */
   public static String seed(String model, String controller) {
     return generate(model, controller, List.of());
   }
 
+  /**
+   * Derives an FXML identifier for a generated field.
+   *
+   * @param index zero-based position in the selection
+   * @return identifier used to locate the requested entry
+   */
   public static String id(int index) {
     return "field" + (index + 1);
   }
 
+  /**
+   * Chooses the generated control type for the selected attribute.
+   *
+   * @param value value supplied to the operation
+   * @return declared type or category
+   */
   private static String type(String value) {
     if (!value.matches("[A-Za-z_][\\w]*(\\.[A-Za-z_][\\w]*)+"))
       throw new IllegalArgumentException("Choose a fully qualified class: " + value);
     return value;
   }
 
+  /**
+   * Escapes text for insertion into the generated FXML.
+   *
+   * @param value value supplied to the operation
+   * @return FXML source to inspect or edit
+   */
   public static String xml(String value) {
     for (int c : value.codePoints().toArray()) {
       if ((c < 32 && c != '\n' && c != '\r' && c != '\t')
@@ -106,6 +184,14 @@ public final class ViewGeneration {
         .replace("\t", "&#9;");
   }
 
+  /**
+   * Produces the reviewed FXML using the selected fields and explicit order.
+   *
+   * @param model application model exposed to the view
+   * @param controller controller associated with the view
+   * @param fields fields in declaration order
+   * @return formatted FXML source
+   */
   public static String generate(String model, String controller, List<Field> fields) {
     type(model);
     if (!controller.isBlank()) type(controller);

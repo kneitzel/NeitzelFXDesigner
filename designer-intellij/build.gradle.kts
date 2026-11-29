@@ -29,7 +29,7 @@ dependencies {
     }
     // Maven platform profiles are not selected by Gradle: include the qualified macOS natives explicitly.
     listOf("base", "controls", "fxml", "graphics", "media", "swing", "web").forEach {
-        implementation("org.openjfx:javafx-$it:26:$fxPlatform")
+        implementation("org.openjfx:javafx-$it:27.0.1.1:$fxPlatform")
     }
     testImplementation("junit:junit:4.13.2")
     testImplementation("de.neitzel.fxdesigner:designer-core:0.1.2-SNAPSHOT:tests")

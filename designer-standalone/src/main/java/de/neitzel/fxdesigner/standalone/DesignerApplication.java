@@ -12,11 +12,16 @@ import javafx.stage.Stage;
 
 /** Standalone document windows and lifecycle, shared by development and packaged launch. */
 public final class DesignerApplication extends Application {
+  /** Launch used by designer application. */
   private HostLaunch launch;
+  /** Adapter providing document, navigation and diagnostic services. */
   private StandaloneHost host;
+  /** Windows used by designer application. */
   private int windows;
+  /** Editors retained for designer application. */
   private final java.util.Map<Path, Stage> editors = new java.util.HashMap<>();
 
+  /** {@inheritDoc} */
   @Override
   public void start(Stage stage) throws Exception {
     var options = StandaloneOptions.parse(getParameters().getRaw());
@@ -89,6 +94,13 @@ public final class DesignerApplication extends Application {
     }
   }
 
+  /**
+   * Requests the user's selection among the available project setup options.
+   *
+   * @param question question
+   * @param candidates candidates in declaration order
+   * @return setup choice result
+   */
   private static String setupChoice(String question, List<String> candidates) {
     var dialog = new javafx.scene.control.Dialog<String>();
     dialog.setTitle("Neitzel FX Designer setup");
@@ -104,6 +116,12 @@ public final class DesignerApplication extends Application {
     return dialog.showAndWait().orElse(null);
   }
 
+  /**
+   * Presents the proposed project setup for the user's approval.
+   *
+   * @param draft in-memory source before saving
+   * @return whether the review draft condition holds
+   */
   private static boolean reviewDraft(ConfigurationDraft draft) {
     var dialog = new javafx.scene.control.Dialog<javafx.scene.control.ButtonType>();
     dialog.setTitle("Set up Neitzel FX Designer");
@@ -118,6 +136,13 @@ public final class DesignerApplication extends Application {
     return dialog.showAndWait().filter(create::equals).isPresent();
   }
 
+  /**
+   * Opens the requested source or component in the standalone host.
+   *
+   * @param location source position available for navigation
+   * @param source input source for the operation
+   * @return navigate (completable future)
+   */
   private CompletableFuture<Void> navigate(
       de.neitzel.fxdesigner.host.HostServices.Location location, boolean source) {
     var result = new CompletableFuture<Void>();
@@ -136,6 +161,13 @@ public final class DesignerApplication extends Application {
     return result;
   }
 
+  /**
+   * Opens a selected FXML document using the project configuration.
+   *
+   * @param stage JavaFX top-level window
+   * @param file file read or updated by the operation
+   * @throws Exception if open cannot complete
+   */
   private void open(Stage stage, Path file) throws Exception {
     Path identity = file.toRealPath();
     var existing = editors.get(identity);
@@ -257,6 +289,11 @@ public final class DesignerApplication extends Application {
     stage.show();
   }
 
+  /**
+   * Runs the designer application entry point.
+   *
+   * @param args arguments passed by the launcher
+   */
   public static void main(String[] args) {
     launch(args);
   }

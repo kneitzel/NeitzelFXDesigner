@@ -33,9 +33,16 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Verifies phone number editor behavior. */
 @FxTest
 class PhoneNumberEditorTest {
 
+    /**
+     * Verifies that real details FXML repeats independent editors and normalizes national input.
+     *
+     * @param fx FX fixture used by real details FXML repeats independent editors and normalizes national input
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void realDetailsFxmlRepeatsIndependentEditorsAndNormalizesNationalInput(FxFixture fx) throws Exception {
         ContactBook book = ContactBookApp.sample();
@@ -74,6 +81,12 @@ class PhoneNumberEditorTest {
         });
     }
 
+    /**
+     * Verifies that invalid draft survives contact switch and can be corrected.
+     *
+     * @param fx FX fixture used by invalid draft survives contact switch and can be corrected
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void invalidDraftSurvivesContactSwitchAndCanBeCorrected(FxFixture fx) throws Exception {
         ContactBook book = ContactBookApp.sample();
@@ -112,6 +125,12 @@ class PhoneNumberEditorTest {
         });
     }
 
+    /**
+     * Verifies that an observed canonical value updates both controls without publishing an intermediate value.
+     *
+     * @param fx FX fixture used by an observed canonical value updates both controls without publishing an intermediate value
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void anObservedCanonicalValueUpdatesBothControlsWithoutPublishingAnIntermediateValue(FxFixture fx)
             throws Exception {
@@ -142,6 +161,12 @@ class PhoneNumberEditorTest {
         });
     }
 
+    /**
+     * Verifies that adding and removing a repeated phone keeps other rows independent.
+     *
+     * @param fx FX fixture used by adding and removing a repeated phone keeps other rows independent
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void addingAndRemovingARepeatedPhoneKeepsOtherRowsIndependent(FxFixture fx) throws Exception {
         ContactBook book = ContactBookApp.sample();
@@ -175,6 +200,12 @@ class PhoneNumberEditorTest {
         });
     }
 
+    /**
+     * Verifies that standalone editor shows the supported flagged country choices.
+     *
+     * @param fx FX fixture used by standalone editor shows the supported flagged country choices
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void standaloneEditorShowsTheSupportedFlaggedCountryChoices(FxFixture fx) throws Exception {
         PhoneNumber phone = new PhoneNumber("+49 301234567");
@@ -199,6 +230,12 @@ class PhoneNumberEditorTest {
         });
     }
 
+    /**
+     * Verifies that canonical value is not reformatted by removing its national prefix again.
+     *
+     * @param fx FX fixture used by canonical value is not reformatted by removing its national prefix again
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void canonicalValueIsNotReformattedByRemovingItsNationalPrefixAgain(FxFixture fx) throws Exception {
         PhoneNumber phone = new PhoneNumber("+49 03012345");
@@ -216,6 +253,14 @@ class PhoneNumberEditorTest {
         });
     }
 
+    /**
+     * Loads the view or test fixture for the current scenario.
+     *
+     * @param fx FX fixture used by load
+     * @param book contact book displayed or persisted
+     * @return loaded loaded view
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static LoadedView load(FxFixture fx, ContactBook book) throws Exception {
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         context.getComponent(ContactBookStorage.class).useSnapshot();
@@ -228,6 +273,13 @@ class PhoneNumberEditorTest {
         return view;
     }
 
+    /**
+     * Checks whether the requested phone editor is present.
+     *
+     * @param fx FX fixture used by has phone pane
+     * @param view view being displayed or edited
+     * @return whether phone pane is present
+     */
     private static boolean hasPhonePane(FxFixture fx, LoadedView view) {
         try {
             return fx.call(() -> view.getRoot().lookup("#phonePane") instanceof VBox);
@@ -236,39 +288,93 @@ class PhoneNumberEditorTest {
         }
     }
 
+    /**
+     * Locates the phone editor associated with the entry.
+     *
+     * @param view view being displayed or edited
+     * @return phone pane (v box)
+     */
     private static VBox phonePane(LoadedView view) {
         return (VBox) view.getRoot().lookup("#phonePane");
     }
 
+    /**
+     * Obtains the observable contacts used by the fixture.
+     *
+     * @param view view being displayed or edited
+     * @return ordered contacts in the current document
+     */
     private static ListView<?> contacts(LoadedView view) {
         return (ListView<?>) view.getRoot().lookup("#contactList");
     }
 
+    /**
+     * Finds the input for the national phone number.
+     *
+     * @param editor editor receiving the operation
+     * @return number field (text field)
+     */
     private static TextField numberField(PhoneNumberEditor editor) {
         return (TextField) editor.lookup("#nationalNumberField");
     }
 
+    /**
+     * Finds the country selector in the phone editor.
+     *
+     * @param editor editor receiving the operation
+     * @return country choice (combo box)
+     */
     @SuppressWarnings("unchecked")
     private static ComboBox<PhoneCountry> countryChoice(PhoneNumberEditor editor) {
         return (ComboBox<PhoneCountry>) editor.lookup("#countryChoice");
     }
 
+    /**
+     * Reads the country currently selected in the phone editor.
+     *
+     * @param editor editor receiving the operation
+     * @return selected country (phone country)
+     */
     private static PhoneCountry selectedCountry(PhoneNumberEditor editor) {
         return (PhoneCountry) countryChoice(editor).getValue();
     }
 
+    /**
+     * Finds the label displaying phone validation feedback.
+     *
+     * @param editor editor receiving the operation
+     * @return error label (label)
+     */
     private static Label errorLabel(PhoneNumberEditor editor) {
         return (Label) editor.lookup("#validationLabel");
     }
 
+    /**
+     * Reads the validation summary displayed for the edited contact.
+     *
+     * @param view view being displayed or edited
+     * @return summary (label)
+     */
     private static Label summary(LoadedView view) {
         return (Label) view.getRoot().lookup("#phoneValidationSummary");
     }
 
+    /**
+     * Finds the action for adding a phone entry.
+     *
+     * @param view view being displayed or edited
+     * @return add phone button (button)
+     */
     private static Button addPhoneButton(LoadedView view) {
         return (Button) view.getRoot().lookup("#addPhoneNumberButton");
     }
 
+    /**
+     * Finds the removal action associated with the current item.
+     *
+     * @param editor editor receiving the operation
+     * @return remove button (button)
+     */
     private static Button removeButton(PhoneNumberEditor editor) {
         return (Button) editor.lookup("#removePhoneNumberButton");
     }

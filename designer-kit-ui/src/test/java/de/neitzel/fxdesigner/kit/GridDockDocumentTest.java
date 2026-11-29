@@ -4,7 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
+/** Verifies grid dock document behavior. */
 class GridDockDocumentTest {
+  /**
+   * Verifies that column bounds include defaults resets and known parts of dynamic widths.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void columnBoundsIncludeDefaultsResetsAndKnownPartsOfDynamicWidths() throws Exception {
     var doc =
@@ -32,6 +38,11 @@ class GridDockDocumentTest {
     assertThrows(IllegalArgumentException.class, () -> dynamic.set(bound, "width", ""));
   }
 
+  /**
+   * Verifies that dock minima allow zero without changing grid column rules.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void dockMinimaAllowZeroWithoutChangingGridColumnRules() throws Exception {
     var source =
@@ -57,6 +68,11 @@ class GridDockDocumentTest {
         () -> grid.set(grid.xml.elements.getFirst(), "minimumWidth", "0"));
   }
 
+  /**
+   * Verifies that updating one group label retains references comments and nested entries.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void updatingOneGroupLabelRetainsReferencesCommentsAndNestedEntries() throws Exception {
     String source =
@@ -76,6 +92,11 @@ class GridDockDocumentTest {
     assertThrows(IllegalArgumentException.class, () -> doc.set(col, "fixedPosition", "2"));
   }
 
+  /**
+   * Verifies that path labels round trip without changing neighbouring map entries.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void pathLabelsRoundTripWithoutChangingNeighbouringMapEntries() throws Exception {
     String source =
@@ -99,6 +120,11 @@ class GridDockDocumentTest {
     }
   }
 
+  /**
+   * Verifies that deleting a pair preserves siblings and references.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void deletingAPairPreservesSiblingsAndReferences() throws Exception {
     String source =
@@ -117,6 +143,11 @@ class GridDockDocumentTest {
         IllegalArgumentException.class, () -> doc.groupLabel(col, "Post/Eingang", "", true));
   }
 
+  /**
+   * Verifies that implicit row attribute and grouping survive rename.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void implicitRowAttributeAndGroupingSurviveRename() throws Exception {
     var source =
@@ -140,6 +171,11 @@ class GridDockDocumentTest {
     assertEquals(source.replace("  <DataGridColumn id=\"age\"/>\n", ""), removed);
   }
 
+  /**
+   * Verifies that root dock projection and ambiguous import preserve original.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rootDockProjectionAndAmbiguousImportPreserveOriginal() throws Exception {
     String source =

@@ -12,7 +12,9 @@ import java.util.*;
  * Strict, bounded JSON input, validated against the packaged schemas; never resolves user $refs.
  */
 public final class ConfigurationFiles {
+  /** Maximum input size admitted for parsing. */
   public static final int MAX_BYTES = 1024 * 1024;
+  /** JSON used by configuration files. */
   private static final ObjectMapper JSON =
       new ObjectMapper(
               JsonFactory.builder()
@@ -25,8 +27,16 @@ public final class ConfigurationFiles {
                   .build())
           .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
+  /** Prevents instantiation of the static configuration files helpers. */
   private ConfigurationFiles() {}
 
+  /**
+   * Parses a bounded JSON document from the configured file.
+   *
+   * @param file file read or updated by the operation
+   * @param schema schema
+   * @return decoded JSON node
+   */
   public static JsonNode read(Path file, String schema) {
     try (var in = Files.newInputStream(file)) {
       byte[] bytes = in.readNBytes(MAX_BYTES + 1);
@@ -38,6 +48,13 @@ public final class ConfigurationFiles {
     }
   }
 
+  /**
+   * Checks the document against its packaged configuration schema.
+   *
+   * @param bytes bytes
+   * @param schema schema
+   * @return validate (JSON node)
+   */
   public static JsonNode validate(byte[] bytes, String schema) {
     if (bytes.length > MAX_BYTES)
       throw new ConfigurationException("CONFIG_SIZE", "Configuration exceeds 1 MiB");
@@ -64,20 +81,44 @@ public final class ConfigurationFiles {
     }
   }
 
+  /**
+   * Extracts a list of string entries from the validated JSON.
+   *
+   * @param node node being inspected or manipulated
+   * @return strings (ordered entries)
+   */
   static List<String> strings(JsonNode node) {
     var result = new ArrayList<String>();
     node.forEach(n -> result.add(n.asText()));
     return List.copyOf(result);
   }
 
+  /**
+   * Loads and validates the shared designer configuration.
+   *
+   * @param file file read or updated by the operation
+   * @return loaded designer configuration
+   */
   public static DesignerConfiguration load(Path file) {
     return model(read(file, "configuration"));
   }
 
+  /**
+   * Validates a proposed configuration before the host writes it.
+   *
+   * @param draft in-memory source before saving
+   * @return load draft (designer configuration)
+   */
   public static DesignerConfiguration loadDraft(byte[] draft) {
     return model(validate(draft, "configuration"));
   }
 
+  /**
+   * Converts validated configuration JSON into the shared configuration records.
+   *
+   * @param root root from which the search begins
+   * @return application model exposed to the view
+   */
   private static DesignerConfiguration model(JsonNode root) {
     var contexts = new TreeMap<String, Context>();
     root.get("contexts")

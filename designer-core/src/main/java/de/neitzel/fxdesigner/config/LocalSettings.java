@@ -8,14 +8,28 @@ import java.util.concurrent.*;
 
 /** Machine-local mappings. Probes JDK release metadata without executing application code. */
 public final class LocalSettings implements HostServices.Runtimes {
+  /** Homes retained for local settings. */
   private final Map<ConfiguredRuntimes.Key, Path> homes;
+  /** Remembered retained for local settings. */
   private final Map<String, String> remembered;
 
+  /**
+   * Initializes local settings with homes and remembered.
+   *
+   * @param homes homes
+   * @param remembered remembered
+   */
   private LocalSettings(Map<ConfiguredRuntimes.Key, Path> homes, Map<String, String> remembered) {
     this.homes = Map.copyOf(homes);
     this.remembered = Map.copyOf(remembered);
   }
 
+  /**
+   * Reads machine-local runtime mappings and remembered context choices.
+   *
+   * @param file file read or updated by the operation
+   * @return loaded local settings
+   */
   public static LocalSettings load(Path file) {
     var root = ConfigurationFiles.read(file, "local-settings");
     var homes = new HashMap<ConfiguredRuntimes.Key, Path>();
@@ -41,6 +55,12 @@ public final class LocalSettings implements HostServices.Runtimes {
     return new LocalSettings(homes, remembered);
   }
 
+  /**
+   * Looks up the machine-local context choice for the opened source.
+   *
+   * @param configuration shared project configuration
+   * @return matching text, when available
+   */
   public Optional<String> remembered(Path configuration) {
     try {
       return Optional.ofNullable(remembered.get(configuration.toRealPath().toUri().toString()));
@@ -49,7 +69,14 @@ public final class LocalSettings implements HostServices.Runtimes {
     }
   }
 
-  /** Atomically persist a choice locally; callers reload settings after this explicit action. */
+  /**
+   * Atomically persist a choice locally; callers reload settings after this explicit action.
+   *
+   * @param settingsFile path to settings file
+   * @param configuration shared project configuration
+   * @param context designer configuration context
+   * @throws IOException if reading or writing the required data fails
+   */
   public static void remember(Path settingsFile, Path configuration, String context)
       throws IOException {
     if (!context.matches("[A-Za-z_][A-Za-z0-9_.-]{0,127}"))
@@ -74,6 +101,13 @@ public final class LocalSettings implements HostServices.Runtimes {
     }
   }
 
+  /**
+   * Maps an explicitly configured runtime role to its local installation.
+   *
+   * @param name name used for lookup or display
+   * @param role purpose for which the runtime is selected
+   * @return resolved completion stage
+   */
   public CompletionStage<HostServices.RuntimeInstallation> resolve(
       String name, HostServices.RuntimeRole role) {
     return CompletableFuture.supplyAsync(
@@ -91,6 +125,13 @@ public final class LocalSettings implements HostServices.Runtimes {
         });
   }
 
+  /**
+   * Reads the installation's release metadata to determine its Java feature version.
+   *
+   * @param home path to home
+   * @return inspect JDK (runtime installation)
+   * @throws IOException if reading or writing the required data fails
+   */
   public static HostServices.RuntimeInstallation inspectJdk(Path home) throws IOException {
     home = home.toRealPath();
     String suffix = System.getProperty("os.name").startsWith("Windows") ? ".exe" : "";

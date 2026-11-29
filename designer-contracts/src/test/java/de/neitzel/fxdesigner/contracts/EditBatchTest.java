@@ -6,11 +6,20 @@ import java.net.URI;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies edit batch behavior. */
 class EditBatchTest {
+  /**
+   * Constructs the original document revision to which the test's ranges refer.
+   *
+   * @param r number used by draft
+   * @param writable whether a value can be written through the declared property
+   * @return in-memory source before saving
+   */
   private DocumentSnapshot draft(long r, boolean writable) {
     return new DocumentSnapshot(URI.create("file:/sample.fxml"), r, "abcdef", writable, false);
   }
 
+  /** Verifies that multiple ranges use original offsets. */
   @Test
   void multipleRangesUseOriginalOffsets() {
     var b =
@@ -21,6 +30,7 @@ class EditBatchTest {
     assertEquals("aLONGcd!", b.applyTo(draft(4, true)));
   }
 
+  /** Verifies that edit batch rejects stale read only and overlapping transactions. */
   @Test
   void rejectsStaleReadOnlyAndOverlappingTransactions() {
     var b = new EditBatch(3, "Change", List.of(new EditBatch.Replacement(0, 2, "x")));

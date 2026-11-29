@@ -8,7 +8,14 @@ import de.neitzel.fxdesigner.host.HostServices.*;
 import java.nio.file.*;
 import java.util.*;
 
+/** Verifies IntelliJ diagnostics behavior in the IntelliJ host. */
 public final class IntellijDiagnosticsTest extends BasePlatformTestCase {
+  /**
+   * Waits until the IDE publishes the expected diagnostic state.
+   *
+   * @param ready ready
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void until(java.util.function.BooleanSupplier ready) throws Exception {
     long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
     while (!ready.getAsBoolean() && System.nanoTime() < end) {
@@ -18,6 +25,11 @@ public final class IntellijDiagnosticsTest extends BasePlatformTestCase {
     assertTrue(ready.getAsBoolean());
   }
 
+  /**
+   * Verifies that test replacement isolation stale rejection and close.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testReplacementIsolationStaleRejectionAndClose() throws Exception {
     Path path = Files.createTempFile("designer-problems-", ".fxml");
     Files.writeString(path, "<VBox>\n<Label/>\n</VBox>");

@@ -13,7 +13,9 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javax.imageio.ImageIO;
 
+/** Observes folder actions workflow in the running IntelliJ host. */
 public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     checkForm(project, true);
@@ -21,6 +23,13 @@ public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
     Files.writeString(output.resolve("SUCCESS.txt"), Files.readString(output.resolve("steps.txt")));
   }
 
+  /**
+   * Opens the requested fixture view or preview session.
+   *
+   * @param project project owning the resources
+   * @param name name used for lookup or display
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void open(Project project, String name) throws Exception {
     var path =
         Path.of(project.getBasePath(), "src/main/resources/de/neitzel/archiver/ui", name + ".fxml");
@@ -29,6 +38,11 @@ public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
     fx(pane::flush).toCompletableFuture().get(10, TimeUnit.SECONDS);
   }
 
+  /**
+   * Writes the current draft through its document owner.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void save() throws Exception {
     var text = source();
     click(pane, "Save");
@@ -41,6 +55,13 @@ public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
                 .equals(text.lines().map(String::stripTrailing).toList()));
   }
 
+  /**
+   * Requests the fixture build and waits for the corresponding result.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param label label shown to the user
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void build(String id, String label) throws Exception {
     click(pane, "Form preview");
     click(pane, "Build and Refresh");
@@ -64,12 +85,26 @@ public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
                 }));
   }
 
+  /**
+   * Restores the fixture form to the baseline used by the next check.
+   *
+   * @param prop prop
+   * @param attribute model attribute or XML attribute addressed by the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void reset(String prop, String attribute) throws Exception {
     choose("form-property", prop);
     click(pane, "Reset property");
     await(() -> !source().contains(attribute));
   }
 
+  /**
+   * Checks the form controls and their actions against the fixture source.
+   *
+   * @param project project owning the resources
+   * @param details whether details applies
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void checkForm(Project project, boolean details) throws Exception {
     String name = details ? "DocumentDetails" : "FolderTab";
     String control = details ? "AutoCompleteTextField #input" : "ToolBarPane #find";
@@ -158,6 +193,12 @@ public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
     click(pane, "Stop preview");
   }
 
+  /**
+   * Saves the current scene as image evidence.
+   *
+   * @param name name used for lookup or display
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void screenshot(String name) throws Exception {
     fx(
         () -> {

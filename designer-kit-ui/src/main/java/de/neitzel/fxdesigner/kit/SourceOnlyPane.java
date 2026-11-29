@@ -11,12 +11,24 @@ import javafx.scene.layout.*;
 
 /** Source editing stays available when standalone configuration cannot enable the designer. */
 public final class SourceOnlyPane extends BorderPane implements AutoCloseable {
+  /** Text area used to display source. */
   private final TextArea source = new TextArea();
+  /** Label used to display status. */
   private final Label status = new Label();
+  /** Source document involved in the operation. */
   private DocumentSession document;
+  /** Baseline used by source only pane. */
   private DocumentSnapshot baseline;
+  /** Whether closed applies. */
   private boolean closed;
 
+  /**
+   * Creates source only pane from host, file and reason.
+   *
+   * @param host adapter providing document, navigation and diagnostic services
+   * @param file file read or updated by the operation
+   * @param reason human-readable explanation of the outcome
+   */
   public SourceOnlyPane(HostServices host, Path file, String reason) {
     setTop(new Label("Designer unavailable: " + reason + " — correct local setup and reopen"));
     setCenter(source);
@@ -55,6 +67,12 @@ public final class SourceOnlyPane extends BorderPane implements AutoCloseable {
                     }));
   }
 
+  /**
+   * Commits edits made while the visual designer is unavailable.
+   *
+   * @param save whether save applies
+   * @return resulting completion stage
+   */
   private CompletionStage<DocumentSnapshot> apply(boolean save) {
     if (document == null || baseline == null)
       return CompletableFuture.failedFuture(new IllegalStateException("Document not ready"));
@@ -73,14 +91,29 @@ public final class SourceOnlyPane extends BorderPane implements AutoCloseable {
     return result;
   }
 
+  /**
+   * Writes the current draft through its document owner.
+   *
+   * @return save (completion stage)
+   */
   public CompletionStage<Void> save() {
     return apply(true).thenApply(value -> null);
   }
 
+  /**
+   * Determines whether edits remain unsaved.
+   *
+   * @return whether the dirty condition holds
+   */
   public boolean dirty() {
     return baseline != null && (baseline.dirty() || !source.getText().equals(baseline.text()));
   }
 
+  /**
+   * Refreshes the source editor from the current document snapshot.
+   *
+   * @param result result of the preceding operation
+   */
   private void update(CompletionStage<DocumentSnapshot> result) {
     result.whenComplete(
         (value, error) ->
@@ -97,6 +130,7 @@ public final class SourceOnlyPane extends BorderPane implements AutoCloseable {
                 }));
   }
 
+  /** Releases resources owned by this instance. */
   public void close() {
     closed = true;
     if (document != null) document.close();

@@ -7,6 +7,12 @@ import java.util.*;
 
 /** Separate owner JVM for an actual abrupt-owner-death regression. */
 public final class WorkerOwnerProbe {
+  /**
+   * Runs the worker owner probe integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     Path root = Path.of(args[0]), fixture = Path.of(args[1]), pid = Path.of(args[2]);
     var store = new SnapshotStore(fixture.resolve(".neitzel-fx-designer/snapshots"));

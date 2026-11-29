@@ -15,9 +15,18 @@ import java.util.concurrent.*;
  * callbacks.
  */
 public final class IntellijHost implements AutoCloseable {
+  /** Scope used by IntelliJ host. */
   private final SessionScope scope = new SessionScope();
+  /** Services used by IntelliJ host. */
   private final HostServices services;
 
+  /**
+   * Creates IntelliJ host from project, runtimes and diagnostics.
+   *
+   * @param project project owning the resources
+   * @param runtimes configured runtime installations
+   * @param diagnostics problems available for display or navigation
+   */
   public IntellijHost(
       Project project, HostServices.Runtimes runtimes, HostServices.Diagnostics diagnostics) {
     var docs = scope.own(new IntellijDocuments(project));
@@ -140,10 +149,16 @@ public final class IntellijHost implements AutoCloseable {
     Disposer.register(project, this::close);
   }
 
+  /**
+   * Returns services.
+   *
+   * @return services
+   */
   public HostServices services() {
     return services;
   }
 
+  /** Releases resources owned by this instance. */
   public void close() {
     scope.close();
   }

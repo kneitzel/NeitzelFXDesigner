@@ -9,11 +9,24 @@ import java.util.Set;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
+/**
+ * Spring book context representation carrying spring and dependencies.
+ *
+ * @param spring spring
+ * @param dependencies dependencies
+ */
 public record SpringBookContext(AnnotationConfigApplicationContext spring, SpringViews dependencies)
     implements AutoCloseable {
+  /** View beans retained for spring book context. */
   private static final Map<Class<?>, String> VIEW_BEANS = Map.of(
       BookController.class, "bookController", EntryCard.class, "entryCard", EntryPanel.class, "entryPanel");
 
+  /**
+   * Opens the requested fixture view or preview session.
+   *
+   * @param serviceLabel service label
+   * @return opened spring book context
+   */
   public static SpringBookContext open(String serviceLabel) {
     SpringRuntime.requireNoNeitzelDi(serviceLabel);
     var spring = new AnnotationConfigApplicationContext();
@@ -31,15 +44,24 @@ public record SpringBookContext(AnnotationConfigApplicationContext spring, Sprin
     }
   }
 
+  /**
+   * Provides the service used by the Spring-backed view objects.
+   *
+   * @return service (fixture service)
+   */
   public FixtureService service() { return spring.getBean(FixtureService.class); }
 
+  /** {@inheritDoc} */
   @Override
   public void close() { spring.close(); }
 
+  /** Fixture name converter used to exercise spring book context. */
   public static final class NameConverter implements Converter {
+    /** {@inheritDoc} */
     @Override
     public Object toControlValue(Object value) { return "[" + value + "]"; }
 
+    /** {@inheritDoc} */
     @Override
     public Object toAttributeValue(Object value) { return value; }
   }

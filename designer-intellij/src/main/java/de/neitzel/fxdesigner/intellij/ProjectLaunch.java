@@ -21,8 +21,19 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Resolves local launch settings for the application that owns the opened FXML. */
 final class ProjectLaunch {
+  /** Setup locks retained for project launch. */
   private static final ConcurrentHashMap<Path, Object> SETUP_LOCKS = new ConcurrentHashMap<>();
 
+  /**
+   * Builds the launch configuration for the project's selected context.
+   *
+   * @param project project owning the resources
+   * @param file IntelliJ virtual file backing the editor
+   * @param choice choice
+   * @param review review
+   * @return loaded host launch
+   * @throws Exception if load cannot complete
+   */
   static HostLaunch load(Project project, VirtualFile file, ProjectSetup.Choice choice,
       ConfigurationDraft.Review review) throws Exception {
     var defaults = ReadAction.compute(() -> {
@@ -37,12 +48,35 @@ final class ProjectLaunch {
         System.getProperty("neitzel.designer.launch"), defaults, choice, review);
   }
 
+  /**
+   * Builds the launch configuration for the project's selected context.
+   *
+   * @param project project owning the resources
+   * @param document source document involved in the operation
+   * @param explicit explicit
+   * @param defaults defaults
+   * @param choice choice
+   * @return loaded host launch
+   * @throws Exception if load cannot complete
+   */
   static HostLaunch load(
       Path project, Path document, String explicit, ProjectSetup.Defaults defaults, ProjectSetup.Choice choice)
       throws Exception {
     return load(project, document, explicit, defaults, choice, draft -> false);
   }
 
+  /**
+   * Builds the launch configuration for the project's selected context.
+   *
+   * @param project project owning the resources
+   * @param document source document involved in the operation
+   * @param explicit explicit
+   * @param defaults defaults
+   * @param choice choice
+   * @param review review
+   * @return loaded host launch
+   * @throws Exception if load cannot complete
+   */
   static HostLaunch load(
       Path project, Path document, String explicit, ProjectSetup.Defaults defaults, ProjectSetup.Choice choice,
       ConfigurationDraft.Review review) throws Exception {
@@ -64,6 +98,13 @@ final class ProjectLaunch {
     }
   }
 
+  /**
+   * Finds the application project root associated with the opened file.
+   *
+   * @param project project owning the resources
+   * @param directory filesystem directory used by this operation
+   * @return application root (filesystem path)
+   */
   private static Path applicationRoot(Path project, Path directory) {
     for (Path candidate = directory; candidate != null && candidate.startsWith(project); candidate = candidate.getParent()) {
       if (Files.isRegularFile(candidate.resolve(ProjectSetup.CONFIGURATION))
@@ -72,10 +113,21 @@ final class ProjectLaunch {
     return project;
   }
 
+  /**
+   * Resolves the local Java installation for an IDE runtime.
+   *
+   * @param sdk sdk
+   * @return home (filesystem path)
+   */
   private static Path home(Sdk sdk) {
     return sdk == null || sdk.getHomePath() == null ? null : Path.of(sdk.getHomePath());
   }
 
+  /**
+   * Locates the worker JARs bundled outside the plugin host classpath.
+   *
+   * @return directory containing the three preview worker JARs
+   */
   private static Path toolsDirectory() {
     var plugin = PluginManagerCore.getPlugin(PluginId.getId("de.neitzel.fxdesigner"));
     return plugin == null ? null : plugin.getPluginPath().resolve("tools");

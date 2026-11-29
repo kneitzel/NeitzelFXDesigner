@@ -11,15 +11,23 @@ import org.apache.maven.project.MavenProject;
 /** Runs after package in Maven's process; no application class is loaded into a designer host. */
 @Mojo(name = "capture", requiresDependencyResolution = ResolutionScope.TEST, threadSafe = true)
 public final class CaptureMojo extends AbstractMojo {
+  /** Project owning the resources. */
   @Parameter(defaultValue = "${project}", readonly = true, required = true)
   private MavenProject project;
 
+  /** Session associated with this operation. */
   @Parameter(defaultValue = "${session}", readonly = true, required = true)
   private MavenSession session;
 
+  /** Filesystem directory used by this operation. */
   @Parameter(property = "designer.captureDir", required = true)
   private java.io.File directory;
 
+  /**
+   * Captures effective build and runtime inputs from the Maven session.
+   *
+   * @throws MojoExecutionException if the execute operation fails
+   */
   public void execute() throws MojoExecutionException {
     try {
       var proof = new Properties();
@@ -71,6 +79,13 @@ public final class CaptureMojo extends AbstractMojo {
     }
   }
 
+  /**
+   * Writes ordered values into the capture metadata.
+   *
+   * @param p properties used by list
+   * @param name name used for lookup or display
+   * @param values values forming the operation's input
+   */
   private static void list(Properties p, String name, List<String> values) {
     p.setProperty(name + ".count", Integer.toString(values.size()));
     for (int i = 0; i < values.size(); i++) p.setProperty(name + "." + i, values.get(i));

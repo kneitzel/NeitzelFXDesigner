@@ -17,9 +17,15 @@ import javafx.stage.Stage;
 import java.util.ArrayList;
 import java.util.List;
 
+/** JavaFX application that loads the contact list and its editors through NeitzelLib. */
 @Config(basePackage = "de.neitzel.contactbook")
 public class ContactBookApp extends Application {
 
+    /**
+     * Supplies the example contacts for the application.
+     *
+     * @return sample (contact book)
+     */
     public static ContactBook sample() {
         ContactBook book = new ContactBook();
         Contact ada = new Contact("Ada Lovelace");
@@ -36,6 +42,7 @@ public class ContactBookApp extends Application {
         return book;
     }
 
+    /** {@inheritDoc} */
     @Override
     public void start(Stage stage) {
         ApplicationContext services = new ApplicationContext(ContactBookApp.class);

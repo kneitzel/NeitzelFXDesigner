@@ -78,7 +78,7 @@ for run_number, mode in ((n, mode) for n in range(1, args.repeat + 1) for mode i
         (output / (mode + "-natives.txt")).write_text(natives)
         paths = sorted(set(re.findall(r"(/[^\r\n]*?libglass\.dylib)", natives)))
         expected = {}
-        for artifact in (Path.home() / ".m2/repository/org/openjfx").glob("*/26/*-mac*.jar"):
+        for artifact in (Path.home() / ".m2/repository/org/openjfx").glob("*/27.0.1.1/*-mac*.jar"):
             with zipfile.ZipFile(artifact) as jar:
                 for name in jar.namelist():
                     if name.endswith(".dylib"):
@@ -104,4 +104,4 @@ for run_number, mode in ((n, mode) for n in range(1, args.repeat + 1) for mode i
             pass
         await_worker_exit(workers)
         crashes.check()
-    print("PASS registered IntelliJ " + mode + f" run {run_number}: editor, exclusive JavaFX 26 natives and worker shutdown", flush=True)
+    print("PASS registered IntelliJ " + mode + f" run {run_number}: editor, exclusive JavaFX 27 natives and worker shutdown", flush=True)

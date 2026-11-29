@@ -10,17 +10,32 @@ import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import java.util.Optional;
 
+/** Filesystem backend that reads and publishes UTF-8 JSON contact documents. */
 public final class JsonContactBookStore implements ContactBookBackend {
 
+    /** File read or updated by the operation. */
     private final Path file;
+    /** Codec used by JSON contact book store. */
     private final ContactBookJsonCodec codec = new ContactBookJsonCodec();
+    /** File mover used by JSON contact book store. */
     private final AtomicFileMover fileMover;
 
+    /**
+     * Creates JSON contact book store from file.
+     *
+     * @param file file read or updated by the operation
+     */
     public JsonContactBookStore(Path file) {
         this(file, (source, target) -> Files.move(source, target,
                 StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING));
     }
 
+    /**
+     * Initializes JSON contact book store with file and file mover.
+     *
+     * @param file file read or updated by the operation
+     * @param fileMover file mover
+     */
     JsonContactBookStore(Path file, AtomicFileMover fileMover) {
         this.file = Objects.requireNonNull(file, "file").toAbsolutePath();
         if (this.file.getFileName() == null) {
@@ -29,6 +44,7 @@ public final class JsonContactBookStore implements ContactBookBackend {
         this.fileMover = Objects.requireNonNull(fileMover, "fileMover");
     }
 
+    /** {@inheritDoc} */
     @Override
     public Optional<ContactBook> load() throws IOException {
         if (Files.notExists(file)) {
@@ -37,6 +53,7 @@ public final class JsonContactBookStore implements ContactBookBackend {
         return Optional.of(codec.decode(Files.readString(file, StandardCharsets.UTF_8)));
     }
 
+    /** {@inheritDoc} */
     @Override
     public void save(ContactBook book) throws IOException {
         String json = codec.encode(book);
@@ -54,14 +71,23 @@ public final class JsonContactBookStore implements ContactBookBackend {
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public String description() {
         return file.toString();
     }
 }
 
+/** Publishes a prepared contact-book file at its final destination. */
 @FunctionalInterface
 interface AtomicFileMover {
 
+    /**
+     * Publishes the prepared document by moving it to the final path.
+     *
+     * @param source input source for the operation
+     * @param target destination of the operation
+     * @throws IOException if reading or writing the required data fails
+     */
     void move(Path source, Path target) throws IOException;
 }

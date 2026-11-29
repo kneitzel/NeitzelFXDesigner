@@ -6,21 +6,57 @@ import org.w3c.dom.*;
 
 /** Table/Column intents over the authoritative XML, never over Kit's projection. */
 final class TableDocument {
+  /**
+   * Table for table document carrying index, ID and collection.
+   *
+   * @param index zero-based position in the selection
+   * @param id identifier used to locate the requested entry
+   * @param collection collection bound to the repeated content
+   * @param row row to inspect or edit
+   * @param editable whether the source permits edits
+   */
   record Table(int index, String id, String collection, String row, boolean editable) {
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return formatted text
+     */
     public String toString() {
       return (id.isEmpty() ? "Table #" + index : id) + " ← " + collection;
     }
   }
 
+  /**
+   * Column for table document carrying index, attribute and header.
+   *
+   * @param index zero-based position in the selection
+   * @param attribute model attribute or XML attribute addressed by the operation
+   * @param header text shown above the column
+   * @param width declared width value as written in FXML
+   * @param editable whether the source permits edits
+   */
   record Column(int index, String attribute, String header, String width, boolean editable) {
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return formatted text
+     */
     public String toString() {
       return header + " (" + attribute + ")";
     }
   }
 
+  /** FXML source to inspect or edit. */
   final BindingDocument xml;
+  /** Tables retained for table document. */
   final List<Table> tables = new ArrayList<>();
 
+  /**
+   * Creates table document from text.
+   *
+   * @param text text to read or replace
+   * @throws Exception if <init> cannot complete
+   */
   TableDocument(String text) throws Exception {
     xml = new BindingDocument(text);
     for (int i = 0; i < xml.elements.size(); i++) {
@@ -36,10 +72,23 @@ final class TableDocument {
     }
   }
 
+  /**
+   * Finds the named table property element.
+   *
+   * @param e XML element used by property
+   * @param name name used for lookup or display
+   * @return whether the property condition holds
+   */
   private boolean property(Element e, String name) {
     return children(e).stream().anyMatch(c -> c.getTagName().equals(name));
   }
 
+  /**
+   * Collects direct child elements without rewriting their XML.
+   *
+   * @param e XML element used by children
+   * @return children (ordered entries)
+   */
   private static List<Element> children(Element e) {
     var result = new ArrayList<Element>();
     for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling())
@@ -47,12 +96,24 @@ final class TableDocument {
     return result;
   }
 
+  /**
+   * Resolves the table at the selected source index.
+   *
+   * @param index zero-based position in the selection
+   * @return table (XML element)
+   */
   private Element table(int index) {
     if (tables.stream().noneMatch(t -> t.index() == index))
       throw new IllegalArgumentException("Select a Table again");
     return xml.elements.get(index);
   }
 
+  /**
+   * Locates the XML property containing the table columns.
+   *
+   * @param index zero-based position in the selection
+   * @return columns container (XML element)
+   */
   private Element columnsContainer(int index) {
     var e = table(index);
     var wrappers = children(e).stream().filter(c -> c.getTagName().equals("columns")).toList();
@@ -62,6 +123,12 @@ final class TableDocument {
     return wrappers.isEmpty() ? e : wrappers.getFirst();
   }
 
+  /**
+   * Lists the table's column declarations in source order.
+   *
+   * @param index zero-based position in the selection
+   * @return ordered column declarations
+   */
   List<Column> columns(int index) {
     return children(columnsContainer(index)).stream()
         .filter(e -> xml.named(e, "Column"))
@@ -76,12 +143,27 @@ final class TableDocument {
         .toList();
   }
 
+  /**
+   * Computes source edits for the selected table settings.
+   *
+   * @param index zero-based position in the selection
+   * @param collection collection bound to the repeated content
+   * @param row row to inspect or edit
+   * @return configure (ordered entries)
+   */
   List<Replacement> configure(int index, String collection, String row) {
     if (!tables.stream().filter(t -> t.index() == index).findFirst().orElseThrow().editable())
       throw new IllegalArgumentException("Nested Table properties must be edited in Source");
     return attributes(index, Map.of("collection", collection, "row", row));
   }
 
+  /**
+   * Inserts a table declaration in the selected binding container.
+   *
+   * @param collection collection bound to the repeated content
+   * @param row row to inspect or edit
+   * @return new ordered entries
+   */
   List<Replacement> create(String collection, String row) {
     var root = xml.document.getDocumentElement();
     String name = root.getTagName();
@@ -121,12 +203,29 @@ final class TableDocument {
     return List.of(xml.append(parent, node, ""));
   }
 
+  /**
+   * Removes a table and bindings owned by that table.
+   *
+   * @param index zero-based position in the selection
+   * @return remove table (ordered entries)
+   * @throws Exception if remove table cannot complete
+   */
   List<Replacement> removeTable(int index) throws Exception {
     if (table(index) == xml.document.getDocumentElement())
       throw new IllegalArgumentException("A root Table cannot be removed; edit in Source");
     return new ReferenceDocument(xml.text).delete(index).edits();
   }
 
+  /**
+   * Writes only the edited portions of a column declaration.
+   *
+   * @param table table
+   * @param index zero-based position in the selection
+   * @param attribute model attribute or XML attribute addressed by the operation
+   * @param header text shown above the column
+   * @param width declared width value as written in FXML
+   * @return write column (ordered entries)
+   */
   List<Replacement> writeColumn(
       int table, Integer index, String attribute, String header, String width) {
     if (index != null) {
@@ -152,12 +251,27 @@ final class TableDocument {
             ""));
   }
 
+  /**
+   * Computes the source replacement that removes a column.
+   *
+   * @param table table
+   * @param index zero-based position in the selection
+   * @return remove column (ordered entries)
+   */
   List<Replacement> removeColumn(int table, int index) {
     if (columns(table).stream().noneMatch(c -> c.index() == index))
       throw new IllegalArgumentException("Select a Column again");
     return remove(index);
   }
 
+  /**
+   * Reorders one column by moving its lexical XML range.
+   *
+   * @param table table
+   * @param index zero-based position in the selection
+   * @param delta delta
+   * @return move column (ordered entries)
+   */
   List<Replacement> moveColumn(int table, int index, int delta) {
     var columns = columns(table);
     int from = -1;
@@ -172,11 +286,24 @@ final class TableDocument {
         new Replacement(b.start(), b.end(), xml.text.substring(a.start(), a.end())));
   }
 
+  /**
+   * Computes the range for removing the selected declaration.
+   *
+   * @param index zero-based position in the selection
+   * @return remove (ordered entries)
+   */
   private List<Replacement> remove(int index) {
     var t = xml.source.tags.get(index);
     return List.of(new Replacement(t.start(), t.end(), ""));
   }
 
+  /**
+   * Collects the supported attributes of a table or column declaration.
+   *
+   * @param index zero-based position in the selection
+   * @param values values forming the operation's input
+   * @return declared attributes available for inspection
+   */
   private List<Replacement> attributes(int index, Map<String, String> values) {
     var changed = new LinkedHashMap<String, String>();
     var e = xml.elements.get(index);
@@ -187,15 +314,32 @@ final class TableDocument {
     return xml.source.attributes(index, changed);
   }
 
+  /**
+   * Escapes text for insertion into XML.
+   *
+   * @param v text to escape
+   * @return formatted text
+   */
   private static String escape(String v) {
     return XmlSource.escape(v, '"');
   }
 
+  /**
+   * Checks that a dotted attribute path contains valid Java identifiers.
+   *
+   * @param v text used for path
+   * @return whether the path condition holds
+   */
   private static boolean path(String v) {
     return v.matches(
         "[\\p{javaJavaIdentifierStart}][\\p{javaJavaIdentifierPart}]*(\\.[\\p{javaJavaIdentifierStart}][\\p{javaJavaIdentifierPart}]*)*");
   }
 
+  /**
+   * Collects structural problems that prevent a table edit.
+   *
+   * @return errors (ordered entries)
+   */
   List<String> errors() {
     var errors = new ArrayList<String>();
     for (var t : tables) {

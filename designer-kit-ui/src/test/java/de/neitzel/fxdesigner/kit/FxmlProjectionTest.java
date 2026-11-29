@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
+/** Verifies FXML projection behavior. */
 class FxmlProjectionTest {
+  /** XML used by FXML projection test. */
   private static final String XML =
       """
       <?neitzel-model app.Person?>
@@ -17,6 +19,11 @@ class FxmlProjectionTest {
       </VBox>
       """;
 
+  /**
+   * Verifies that FXML projection patches only supported attributes and preserves original metadata.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void patchesOnlySupportedAttributesAndPreservesOriginalMetadata() throws Exception {
     var projection = new FxmlProjection(XML);
@@ -34,6 +41,11 @@ class FxmlProjectionTest {
     assertTrue(restored.contains("neitzel-model"));
   }
 
+  /**
+   * Verifies that FXML projection edits the status bar beside an attached margin without changing its XML.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void editsTheStatusBarBesideAnAttachedMarginWithoutChangingItsXml() throws Exception {
     String source = """
@@ -54,6 +66,11 @@ class FxmlProjectionTest {
     assertEquals(source, projection.restore(projected));
   }
 
+  /**
+   * Verifies that FXML projection rejects external entities and executable FXML.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsExternalEntitiesAndExecutableFXML() throws Exception {
     assertThrows(
@@ -68,6 +85,11 @@ class FxmlProjectionTest {
                 .project());
   }
 
+  /**
+   * Verifies that FXML projection rejects structural edits and supports unnamed components.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsStructuralEditsAndSupportsUnnamedComponents() throws Exception {
     var projection = new FxmlProjection(XML);
@@ -81,6 +103,11 @@ class FxmlProjectionTest {
     assertTrue(anonymous.previewText().contains("fx:id=\"__designer_"));
   }
 
+  /**
+   * Verifies that kit identifier rename updates known bindings in one source transaction.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void kitIdentifierRenameUpdatesKnownBindingsInOneSourceTransaction() throws Exception {
     String text =
@@ -96,6 +123,11 @@ class FxmlProjectionTest {
         projection.restore(projected.replace("fx:id=\"card\"", "fx:id=\"renamed\"")));
   }
 
+  /**
+   * Verifies that FXML projection preserves every unchanged character and uses attribute ranges.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void preservesEveryUnchangedCharacterAndUsesAttributeRanges() throws Exception {
     String text = XML.replace("caption=\"before\"", "caption = 'a &amp; b'").replace("\n", "\r\n");
@@ -111,6 +143,11 @@ class FxmlProjectionTest {
         p.restore(view.replace("caption=\"a &amp; b\"", "caption=\"after\"")));
   }
 
+  /**
+   * Verifies that projects fully qualified nested and anonymous components.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void projectsFullyQualifiedNestedAndAnonymousComponents() throws Exception {
     String text =
@@ -127,6 +164,11 @@ class FxmlProjectionTest {
     assertEquals(text, p.restore(view));
   }
 
+  /**
+   * Verifies that FX root and unnamed standard controls keep original declarations.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void fxRootAndUnnamedStandardControlsKeepOriginalDeclarations() throws Exception {
     String text =
@@ -139,6 +181,11 @@ class FxmlProjectionTest {
         p.restore(p.project().replace("text=\"before\"", "text=\"after\"")));
   }
 
+  /**
+   * Verifies that source property edits escape quotes without touching unknown content.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void sourcePropertyEditsEscapeQuotesWithoutTouchingUnknownContent() throws Exception {
     var p = new FxmlProjection(XML);
@@ -148,6 +195,11 @@ class FxmlProjectionTest {
     assertEquals("a&quot;&lt;&amp;&#10;", changes.getFirst().text());
   }
 
+  /**
+   * Verifies that FXML projection preserves alternate prefixes comments cdata and quoted delimiters.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void preservesAlternatePrefixesCommentsCdataAndQuotedDelimiters() throws Exception {
     String text =
@@ -162,6 +214,11 @@ class FxmlProjectionTest {
         p.restore(projected.replace("caption=\"a &gt; b\"", "caption=\"changed\"")));
   }
 
+  /**
+   * Verifies that FXML projection rejects property reparenting instead of silently saving it.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsPropertyReparentingInsteadOfSilentlySavingIt() throws Exception {
     var p =
@@ -176,6 +233,11 @@ class FxmlProjectionTest {
         () -> p.restore(projected.replace("<left>", "<right>").replace("</left>", "</right>")));
   }
 
+  /**
+   * Verifies that FXML projection adds an attached constraint import without reserializing the document.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void addsAnAttachedConstraintImportWithoutReserializingTheDocument() throws Exception {
     String text =

@@ -7,7 +7,13 @@ import de.neitzel.fxdesigner.host.*;
 import java.nio.file.*;
 import java.util.*;
 
+/** Verifies configuration integration behavior in the IntelliJ host. */
 public final class ConfigurationIntegrationTest extends BasePlatformTestCase {
+  /**
+   * Verifies that test configuration failure keeps real IDE document editable.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testConfigurationFailureKeepsRealIdeDocumentEditable() throws Exception {
     Path root = Files.createTempDirectory("designer-config-").toRealPath();
     VfsRootAccess.allowRootAccess(getTestRootDisposable(), root.toString());

@@ -5,7 +5,13 @@ import de.neitzel.fxdesigner.contracts.*;
 import java.nio.file.*;
 import java.util.*;
 
+/** Verifies IntelliJ documents behavior in the IntelliJ host. */
 public final class IntellijDocumentsTest extends BasePlatformTestCase {
+  /**
+   * Verifies that test create never overwrites and supports native history.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testCreateNeverOverwritesAndSupportsNativeHistory() throws Exception {
     Path folder = Files.createTempDirectory("designer-create-");
     com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess.allowRootAccess(
@@ -31,7 +37,9 @@ public final class IntellijDocumentsTest extends BasePlatformTestCase {
     }
   }
 
-  /** Keeps real VFS writes queued until its per-file flush executes them. */
+  /** Keeps real VFS writes queued until its per-file flush executes them.
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testSaveWaitsForQueuedVfsWrites() throws Exception {
     var fs = com.intellij.openapi.vfs.LocalFileSystem.getInstance();
     var executorField = fs.getClass().getDeclaredField("ioTasksExecutor");
@@ -121,6 +129,11 @@ public final class IntellijDocumentsTest extends BasePlatformTestCase {
     }
   }
 
+  /**
+   * Verifies that test native document transaction undo and independent handles.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testNativeDocumentTransactionUndoAndIndependentHandles() throws Exception {
     Path file = Files.createTempFile("designer-document-", ".fxml");
     Files.writeString(file, "abcdef");
@@ -161,6 +174,11 @@ public final class IntellijDocumentsTest extends BasePlatformTestCase {
     }
   }
 
+  /**
+   * Verifies that test external changes do not lose draft.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testExternalChangesDoNotLoseDraft() throws Exception {
     Path file = Files.createTempFile("designer-conflict-", ".fxml");
     Files.writeString(file, "old");
@@ -187,6 +205,11 @@ public final class IntellijDocumentsTest extends BasePlatformTestCase {
     }
   }
 
+  /**
+   * Verifies that test keeps native document opened through alias.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testKeepsNativeDocumentOpenedThroughAlias() throws Exception {
     Path directory = Files.createTempDirectory("designer-alias-");
     Path real = directory.resolve("real");
@@ -225,6 +248,11 @@ public final class IntellijDocumentsTest extends BasePlatformTestCase {
     }
   }
 
+  /**
+   * Verifies that test clean external reload and range caret preservation.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testCleanExternalReloadAndRangeCaretPreservation() throws Exception {
     Path file = Files.createTempFile("designer-reload-", ".fxml");
     Files.writeString(file, "prefix value suffix");

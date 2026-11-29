@@ -7,6 +7,15 @@ import javafx.scene.text.Text;
 
 /** Shared real-control mouse event assertions; native device checks are separate. */
 public final class TextSelectionChecks {
+  /**
+   * Dispatches the mouse gesture used by the UI check.
+   *
+   * @param t text input control used by mouse
+   * @param type declared type or category
+   * @param count number of entries to process
+   * @param index zero-based position in the selection
+   * @param down whether down applies
+   */
   static void mouse(
       TextInputControl t,
       javafx.event.EventType<MouseEvent> type,
@@ -43,11 +52,24 @@ public final class TextSelectionChecks {
             new PickResult(t, point.getX(), point.getY())));
   }
 
+  /**
+   * Activates the requested control.
+   *
+   * @param t text input control used by click
+   * @param count number of entries to process
+   * @param index zero-based position in the selection
+   */
   static void click(TextInputControl t, int count, int index) {
     mouse(t, MouseEvent.MOUSE_PRESSED, count, index, true);
     mouse(t, MouseEvent.MOUSE_RELEASED, count, index, false);
   }
 
+  /**
+   * Executes the text selection scenario against the prepared fixture.
+   *
+   * @param t text input control used by run
+   * @param result result of the preceding operation
+   */
   public static void run(TextInputControl t, StringBuilder result) {
     t.requestFocus();
     t.positionCaret(t.getLength());

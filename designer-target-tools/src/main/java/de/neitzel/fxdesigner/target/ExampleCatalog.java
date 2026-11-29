@@ -7,10 +7,19 @@ import java.util.*;
 
 /** Reads only bounded metadata resources, never ServiceLoader providers or application classes. */
 public final class ExampleCatalog {
+  /** Resource identifier {@code META-INF/neitzel-fx-designer/examples.properties}. */
   public static final String RESOURCE = "META-INF/neitzel-fx-designer/examples.properties";
 
+  /** Prevents instantiation of the static example catalog helpers. */
   private ExampleCatalog() {}
 
+  /**
+   * Collects preview examples from bounded classpath metadata resources.
+   *
+   * @param loader class loader for the relevant runtime
+   * @return discovered ordered entries
+   * @throws IOException if reading or writing the required data fails
+   */
   public static List<ExampleDescriptor> discover(ClassLoader loader) throws IOException {
     var examples = new TreeMap<String, ExampleDescriptor>();
     var resources = loader.getResources(RESOURCE);
@@ -25,6 +34,13 @@ public final class ExampleCatalog {
     return List.copyOf(examples.values());
   }
 
+  /**
+   * Reads and validates the metadata resource describing preview examples.
+   *
+   * @param resource resource name or location to resolve
+   * @return decoded ordered entries
+   * @throws IOException if reading or writing the required data fails
+   */
   public static List<ExampleDescriptor> read(URL resource) throws IOException {
     var p =
         new Properties() {

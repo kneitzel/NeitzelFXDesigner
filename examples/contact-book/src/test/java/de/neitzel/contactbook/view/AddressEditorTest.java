@@ -24,9 +24,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Verifies address editor behavior. */
 @FxTest
 class AddressEditorTest {
 
+    /**
+     * Verifies that real component displays and writes every address field as text.
+     *
+     * @param fx FX fixture used by real component displays and writes every address field as text
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void realComponentDisplaysAndWritesEveryAddressFieldAsText(FxFixture fx) throws Exception {
         ContactBook book = ContactBookApp.sample();
@@ -61,6 +68,12 @@ class AddressEditorTest {
         });
     }
 
+    /**
+     * Verifies that address rows can be added removed individually and detach after removal.
+     *
+     * @param fx FX fixture used by address rows can be added removed individually and detach after removal
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void addressRowsCanBeAddedRemovedIndividuallyAndDetachAfterRemoval(FxFixture fx) throws Exception {
         ContactBook book = ContactBookApp.sample();
@@ -97,6 +110,12 @@ class AddressEditorTest {
         });
     }
 
+    /**
+     * Verifies that selecting another contact loads its addresses and detaches the previous view.
+     *
+     * @param fx FX fixture used by selecting another contact loads its addresses and detaches the previous view
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void selectingAnotherContactLoadsItsAddressesAndDetachesThePreviousView(FxFixture fx) throws Exception {
         ContactBook book = ContactBookApp.sample();
@@ -117,6 +136,14 @@ class AddressEditorTest {
         });
     }
 
+    /**
+     * Loads the view or test fixture for the current scenario.
+     *
+     * @param fx FX fixture used by load
+     * @param book contact book displayed or persisted
+     * @return loaded loaded view
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static LoadedView load(FxFixture fx, ContactBook book) throws Exception {
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         context.getComponent(ContactBookStorage.class).useSnapshot();
@@ -129,6 +156,13 @@ class AddressEditorTest {
         return view;
     }
 
+    /**
+     * Collects the address editors attached to the current view.
+     *
+     * @param fx FX fixture used by address editors
+     * @param view view being displayed or edited
+     * @return address editors (ordered entries)
+     */
     private static List<AddressEditor> addressEditors(FxFixture fx, LoadedView view) {
         try {
             return fx.call(() -> addressEditors(view));
@@ -137,15 +171,34 @@ class AddressEditorTest {
         }
     }
 
+    /**
+     * Collects the address editors attached to the current view.
+     *
+     * @param view view being displayed or edited
+     * @return address editors (ordered entries)
+     */
     private static List<AddressEditor> addressEditors(LoadedView view) {
         VBox pane = (VBox) view.getRoot().lookup("#addressPane");
         return pane.getChildren().stream().map(AddressEditor.class::cast).toList();
     }
 
+    /**
+     * Finds the named input or member used by the fixture.
+     *
+     * @param editor editor receiving the operation
+     * @param id identifier used to locate the requested entry
+     * @return field addressed by the declaration
+     */
     private static TextField field(AddressEditor editor, String id) {
         return (TextField) editor.lookup("#" + id);
     }
 
+    /**
+     * Finds the action for adding an address to the selected contact.
+     *
+     * @param view view being displayed or edited
+     * @return add address button (button)
+     */
     private static Button addAddressButton(LoadedView view) {
         return (Button) view.getRoot().lookup("#addAddressButton");
     }

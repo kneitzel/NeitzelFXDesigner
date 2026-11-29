@@ -1,5 +1,6 @@
 package fixture.components;
 
+/** Fixture component exposing badge and caption values for binding discovery. */
 @jakarta.inject.Singleton
 @de.neitzel.fx.view.ViewModelClass(BadgeViewModel.class)
 public class BadgeCard extends javafx.scene.layout.VBox {
@@ -7,13 +8,24 @@ public class BadgeCard extends javafx.scene.layout.VBox {
     System.setProperty("fixture.badgecard.initialized", "yes");
   }
 
+  /** Application model exposed to the view. */
   private final javafx.beans.property.ObjectProperty<Object> model =
       new javafx.beans.property.SimpleObjectProperty<>();
 
+  /**
+   * Exposes the observable model property for JavaFX bindings.
+   *
+   * @return application model exposed to the view
+   */
   public javafx.beans.property.ObjectProperty<Object> modelProperty() {
     return model;
   }
 
+  /**
+   * Supplies the computed caption exposed by the fixture.
+   *
+   * @return caption result
+   */
   public String caption() {
     throw new AssertionError("Metadata must not invoke Component method");
   }

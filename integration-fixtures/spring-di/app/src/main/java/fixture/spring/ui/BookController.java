@@ -6,26 +6,41 @@ import jakarta.inject.Inject;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 
+/** FXML controller supplied by the Spring fixture's application context. */
 public final class BookController {
+  /** Service used by book controller. */
   private final FixtureService service;
 
+  /** Text field used to edit book name. */
   @FXML
   private TextField bookName;
 
+  /**
+   * Initializes book controller with service.
+   *
+   * @param service service
+   */
   @Inject
   public BookController(FixtureService service) {
     this.service = service;
     service.created(this);
   }
 
+  /** Completes setup after the FXML loader has injected the controls. */
   @FXML
   private void initialize() {
     bookName.setPromptText(service.label());
     bookName.setUserData(this);
   }
 
+  /**
+   * Returns service.
+   *
+   * @return service
+   */
   public FixtureService service() { return service; }
 
+  /** Releases resources owned by the editor. */
   @PreDestroy
   public void dispose() { service.release(this); }
 }

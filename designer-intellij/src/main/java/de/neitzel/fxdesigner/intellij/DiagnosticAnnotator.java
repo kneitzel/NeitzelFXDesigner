@@ -10,6 +10,7 @@ import de.neitzel.fxdesigner.host.HostServices.*;
 
 /** Native XML error highlighting and Alt+Enter actions from shared diagnostics. */
 public final class DiagnosticAnnotator implements Annotator {
+  /** {@inheritDoc} */
   @Override
   public void annotate(PsiElement element, AnnotationHolder holder) {
     if (!(element instanceof PsiFile file) || !file.getName().endsWith(".fxml")) return;
@@ -32,19 +33,29 @@ public final class DiagnosticAnnotator implements Annotator {
       }
   }
 
+  /**
+   * Fix for diagnostic annotator carrying store, publication and fix.
+   *
+   * @param store store
+   * @param publication publication
+   * @param fix quick fix
+   */
   private record Fix(
       DiagnosticAnnotations store, DiagnosticAnnotations.Publication publication, QuickFix fix)
       implements IntentionAction {
+    /** {@inheritDoc} */
     @Override
     public String getText() {
       return fix.label();
     }
 
+    /** {@inheritDoc} */
     @Override
     public String getFamilyName() {
       return "Neitzel FX Designer diagnostic fixes";
     }
 
+    /** {@inheritDoc} */
     @Override
     public boolean isAvailable(Project project, Editor editor, PsiFile file) {
       return !project.isDisposed()
@@ -53,11 +64,13 @@ public final class DiagnosticAnnotator implements Annotator {
           && store.available(publication, fix);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void invoke(Project project, Editor editor, PsiFile file) {
       if (isAvailable(project, editor, file)) publication.apply().accept(fix);
     }
 
+    /** {@inheritDoc} */
     @Override
     public boolean startInWriteAction() {
       return false;

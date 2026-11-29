@@ -6,7 +6,13 @@ import java.io.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies model metadata behavior. */
 class ModelMetadataTest {
+  /**
+   * Verifies that deterministic round trip and schema validation.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void deterministicRoundTripAndSchemaValidation() throws Exception {
     var m =

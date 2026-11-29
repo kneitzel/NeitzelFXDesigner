@@ -8,6 +8,9 @@
   </parent>
   <artifactId>designer-standalone</artifactId>
   <properties>
+    <jpackage.app.version>1.0</jpackage.app.version>
+    <jpackage.skip>false</jpackage.skip>
+    <maven.antrun.plugin>3.2.0</maven.antrun.plugin>
     <module.java.release>25</module.java.release>
   </properties>
   <dependencies>
@@ -63,118 +66,101 @@
           </execution>
         </executions>
       </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>${maven.antrun.plugin}</version>
+        <dependencies>
+          <!-- Order the worker reactor modules before packaging without adding them to the host classpath. -->
+          <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>designer-target-tools</artifactId>
+            <version>${project.version}</version>
+          </dependency>
+        </dependencies>
+        <executions>
+          <execution>
+            <id>package-app-image</id>
+            <phase>package</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <skip>${jpackage.skip}</skip>
+              <target>
+                <property name="app.input" location="${project.build.directory}/jpackage-input"/>
+                <property name="app.tools" location="${project.build.directory}/jpackage-content/tools"/>
+                <property name="app.destination" location="${project.build.directory}/app"/>
+                <condition property="app.name" value="NeitzelFXDesigner.app" else="NeitzelFXDesigner"><os family="mac"/></condition>
+                <condition property="jpackage.command" value="jpackage.exe" else="jpackage"><os family="windows"/></condition>
+                <property name="app.bundle" location="${app.destination}/${app.name}"/>
+                <delete dir="${app.input}"/>
+                <delete dir="${app.tools}"/>
+                <delete dir="${app.bundle}"/>
+                <mkdir dir="${app.input}"/>
+                <copy file="${project.build.directory}/${project.build.finalName}.jar" todir="${app.input}"/>
+                <copy file="${project.basedir}/../THIRD-PARTY-NOTICES.md" todir="${app.input}"/>
+                <copy todir="${app.input}" flatten="true">
+                  <restrict>
+                    <path refid="maven.runtime.classpath"/>
+                    <name name="**/*.jar"/>
+                  </restrict>
+                </copy>
+                <!-- The manifest loads the patched Kit classes before the upstream Kit JAR. -->
+                <pathconvert property="app.classpath" pathsep=" ">
+                  <path>
+                    <fileset dir="${app.input}" includes="${project.build.finalName}.jar,designer-kit-ui-*.jar"/>
+                    <fileset dir="${app.input}" includes="*.jar" excludes="${project.build.finalName}.jar,designer-kit-ui-*.jar"/>
+                  </path>
+                  <mapper type="flatten"/>
+                </pathconvert>
+                <jar destfile="${app.input}/launcher.jar">
+                  <manifest>
+                    <attribute name="Main-Class" value="de.neitzel.fxdesigner.standalone.Launcher"/>
+                    <attribute name="Class-Path" value="${app.classpath}"/>
+                  </manifest>
+                </jar>
+                <!-- Stage worker JARs as additional content outside the launcher classpath. -->
+                <mkdir dir="${app.tools}"/>
+                <copy todir="${app.tools}" flatten="true">
+                  <restrict>
+                    <path refid="maven.plugin.classpath"/>
+                    <or>
+                      <name name="**/designer-target-tools-${project.version}.jar"/>
+                      <name name="**/designer-contracts-${project.version}.jar"/>
+                      <name name="**/designer-preview-api-${project.version}.jar"/>
+                    </or>
+                  </restrict>
+                </copy>
+                <fail message="Expected target tools, contracts and preview API in the app image">
+                  <condition>
+                    <not>
+                      <resourcecount count="3">
+                        <fileset dir="${app.tools}" includes="*.jar"/>
+                      </resourcecount>
+                    </not>
+                  </condition>
+                </fail>
+                <exec executable="${java.home}/bin/${jpackage.command}" failonerror="true">
+                  <arg line="--type app-image --name NeitzelFXDesigner --vendor Neitzel --main-jar launcher.jar"/>
+                  <arg value="--app-version"/>
+                  <arg value="${jpackage.app.version}"/>
+                  <arg value="--input"/>
+                  <arg value="${app.input}"/>
+                  <arg value="--app-content"/>
+                  <arg value="${app.tools}"/>
+                  <arg value="--add-modules"/>
+                  <arg value="java.se,jdk.unsupported,jdk.unsupported.desktop,jdk.xml.dom,jdk.crypto.ec,jdk.zipfs,jdk.localedata,jdk.management"/>
+                  <arg value="--jlink-options"/>
+                  <arg value="--strip-debug --no-header-files --no-man-pages"/>
+                  <arg value="--java-options"/>
+                  <arg value="--enable-native-access=ALL-UNNAMED"/>
+                  <arg value="--dest"/>
+                  <arg value="${app.destination}"/>
+                </exec>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
-  <profiles>
-    <profile>
-      <id>macos-app-image</id>
-      <activation>
-        <os><family>mac</family></os>
-      </activation>
-      <properties>
-        <jpackage.skip>false</jpackage.skip>
-        <jpackage.app.version>1.0</jpackage.app.version>
-
-        <!-- Plugin versions -->
-        <maven.antrun.plugin>3.2.0</maven.antrun.plugin>
-      </properties>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-antrun-plugin</artifactId>
-            <version>${maven.antrun.plugin}</version>
-            <dependencies>
-              <!-- Order the worker reactor modules before packaging without adding them to the host classpath. -->
-              <dependency>
-                <groupId>${project.groupId}</groupId>
-                <artifactId>designer-target-tools</artifactId>
-                <version>${project.version}</version>
-              </dependency>
-            </dependencies>
-            <executions>
-              <execution>
-                <id>package-app-image</id>
-                <phase>package</phase>
-                <goals><goal>run</goal></goals>
-                <configuration>
-                  <skip>${jpackage.skip}</skip>
-                  <target>
-                    <property name="app.input" location="${project.build.directory}/jpackage-input"/>
-                    <property name="app.tools" location="${project.build.directory}/jpackage-content/tools"/>
-                    <property name="app.destination" location="${project.build.directory}/app"/>
-                    <property name="app.bundle" location="${app.destination}/NeitzelFXDesigner.app"/>
-                    <delete dir="${app.input}"/>
-                    <delete dir="${app.tools}"/>
-                    <delete dir="${app.bundle}"/>
-                    <mkdir dir="${app.input}"/>
-                    <copy file="${project.build.directory}/${project.build.finalName}.jar" todir="${app.input}"/>
-                    <copy file="${project.basedir}/../THIRD-PARTY-NOTICES.md" todir="${app.input}"/>
-                    <copy todir="${app.input}" flatten="true">
-                      <restrict>
-                        <path refid="maven.runtime.classpath"/>
-                        <name name="**/*.jar"/>
-                      </restrict>
-                    </copy>
-                    <!-- The manifest loads the patched Kit classes before the upstream Kit JAR. -->
-                    <pathconvert property="app.classpath" pathsep=" ">
-                      <path>
-                        <fileset dir="${app.input}" includes="${project.build.finalName}.jar,designer-kit-ui-*.jar"/>
-                        <fileset dir="${app.input}" includes="*.jar" excludes="${project.build.finalName}.jar,designer-kit-ui-*.jar"/>
-                      </path>
-                      <mapper type="flatten"/>
-                    </pathconvert>
-                    <jar destfile="${app.input}/launcher.jar">
-                      <manifest>
-                        <attribute name="Main-Class" value="de.neitzel.fxdesigner.standalone.Launcher"/>
-                        <attribute name="Class-Path" value="${app.classpath}"/>
-                      </manifest>
-                    </jar>
-                    <!-- Stage worker JARs as additional content outside the launcher classpath. -->
-                    <mkdir dir="${app.tools}"/>
-                    <copy todir="${app.tools}" flatten="true">
-                      <restrict>
-                        <path refid="maven.plugin.classpath"/>
-                        <or>
-                          <name name="**/designer-target-tools-${project.version}.jar"/>
-                          <name name="**/designer-contracts-${project.version}.jar"/>
-                          <name name="**/designer-preview-api-${project.version}.jar"/>
-                        </or>
-                      </restrict>
-                    </copy>
-                    <fail message="Expected target tools, contracts and preview API in the app image">
-                      <condition>
-                        <not>
-                          <resourcecount count="3">
-                            <fileset dir="${app.tools}" includes="*.jar"/>
-                          </resourcecount>
-                        </not>
-                      </condition>
-                    </fail>
-                    <exec executable="${java.home}/bin/jpackage" failonerror="true">
-                      <arg line="--type app-image --name NeitzelFXDesigner --vendor Neitzel --main-jar launcher.jar"/>
-                      <arg value="--app-version"/>
-                      <arg value="${jpackage.app.version}"/>
-                      <arg value="--input"/>
-                      <arg value="${app.input}"/>
-                      <arg value="--app-content"/>
-                      <arg value="${app.tools}"/>
-                      <arg value="--add-modules"/>
-                      <arg value="java.se,jdk.unsupported,jdk.unsupported.desktop,jdk.xml.dom,jdk.crypto.ec,jdk.zipfs,jdk.localedata,jdk.management"/>
-                      <arg value="--jlink-options"/>
-                      <arg value="--strip-debug --no-header-files --no-man-pages"/>
-                      <arg value="--java-options"/>
-                      <arg value="--enable-native-access=ALL-UNNAMED"/>
-                      <arg value="--dest"/>
-                      <arg value="${app.destination}"/>
-                    </exec>
-                  </target>
-                </configuration>
-              </execution>
-            </executions>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-  </profiles>
 </project>

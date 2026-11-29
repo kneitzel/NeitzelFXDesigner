@@ -7,6 +7,16 @@ import javafx.scene.layout.*;
 
 /** View-wide declarations and an explicit, revision-bound edit form shared by both hosts. */
 final class BindingEditor extends VBox {
+  /**
+   * Intent for binding editor carrying kind, source and index.
+   *
+   * @param kind category used to interpret the remaining data
+   * @param source FXML source containing the declaration
+   * @param index zero-based position in the selection
+   * @param values values forming the operation's input
+   * @param remove whether remove applies
+   * @param replace whether replace applies
+   */
   record Intent(
       BindingDocument.Kind kind,
       String source,
@@ -15,7 +25,16 @@ final class BindingEditor extends VBox {
       boolean remove,
       boolean replace) {}
 
+  /** List view used to display bindings. */
   private final ListView<BindingDocument.Entry> bindings = new ListView<>();
+  /** Text field for control referenced by the declaration ({@code control}). */
+  /** Text field for property addressed on the selected object ({@code property}). */
+  /** Text field for location or property path to resolve ({@code path}). */
+  /** Text field for converter applied between model and control types ({@code converter}). */
+  /** Text field for method referenced by the declaration ({@code method}). */
+  /** Text field for designer surface used by the operation ({@code pane}). */
+  /** Text field for application component used in the view ({@code component}). */
+  /** Text field for collection bound to the repeated content ({@code collection}). */
   private final TextField control = field("control"),
       property = field("property"),
       path = field("path"),
@@ -24,25 +43,58 @@ final class BindingEditor extends VBox {
       pane = field("pane"),
       component = field("component"),
       collection = field("collection");
+  /** Combo box used to edit repeat collections. */
+  /** Combo box used to edit repeat components. */
+  /** Combo box used to edit repeat panes. */
   private final ComboBox<BindingMetadata.RepeatOption> repeatCollections = new ComboBox<>(),
       repeatComponents = new ComboBox<>(),
       repeatPanes = new ComboBox<>();
+  /** Combo box used to edit methods. */
   private final ComboBox<BindingMetadata.Computed> methods = new ComboBox<>();
+  /** Category used to interpret the remaining data. */
   private final BindingDocument.Kind kind;
+  /** Combo box used to edit converters. */
   private final ComboBox<BindingMetadata.Converter> converters = new ComboBox<>();
+  /** Button for inspect ({@code Find Converters / Validate}). */
   private final Button inspect = new Button("Find Converters / Validate");
+  /** Combo box used to edit command paths. */
+  /** Combo box used to edit command targets. */
   private final ComboBox<String> commandPaths = new ComboBox<>(), commandTargets = new ComboBox<>();
+  /** Combo box used to edit direction. */
   private final ComboBox<String> direction = new ComboBox<>();
+  /** Check box for replace ({@code Replace conflicting bindings}). */
   private final CheckBox replace = new CheckBox("Replace conflicting bindings");
+  /**
+   * Label for current outcome or availability classification ({@code Open a valid FXML document to edit bindings.}).
+   */
   private final Label status = new Label("Open a valid FXML document to edit bindings.");
+  /** Button for fresh ({@code New binding}). */
+  /** Button for apply ({@code Apply binding}). */
+  /** Button for remove ({@code Remove binding}). */
   private final Button fresh = new Button("New binding"),
       apply = new Button("Apply binding"),
       remove = new Button("Remove binding");
+  /** Input source for the operation. */
   private String source = "";
+  /** Entry or state selected by the caller. */
   private Integer selected;
+  /** Whether loading applies. */
+  /** Whether whether a value can be written through the declared property. */
+  /** Whether active applies. */
+  /** Whether following canvas applies. */
+  /** Whether updating choices applies. */
   private boolean loading, writable, active, followingCanvas, updatingChoices;
+  /** Navigate used by binding editor. */
   private final Consumer<String> navigate;
 
+  /**
+   * Initializes binding editor with kind and navigate.
+   *
+   * @param kind category used to interpret the remaining data
+   * @param edit edit
+   * @param navigate navigate
+   * @param discover discover
+   */
   BindingEditor(
       BindingDocument.Kind kind,
       Consumer<Intent> edit,
@@ -205,6 +257,12 @@ final class BindingEditor extends VBox {
     buttons();
   }
 
+  /**
+   * Creates a named text field used to enter a binding attribute.
+   *
+   * @param name name used for lookup or display
+   * @return field addressed by the declaration
+   */
   private static TextField field(String name) {
     var f = new TextField();
     f.setId(name);
@@ -212,6 +270,11 @@ final class BindingEditor extends VBox {
     return f;
   }
 
+  /**
+   * Collects the binding values entered in the form.
+   *
+   * @return values forming the operation's input
+   */
   private BindingDocument.Values values() {
     if (kind == BindingDocument.Kind.REPEAT)
       return BindingDocument.Values.repeat(
@@ -227,6 +290,11 @@ final class BindingEditor extends VBox {
         converter.getText().trim());
   }
 
+  /**
+   * Copies the selected declaration into the editable form.
+   *
+   * @param v values used by fill
+   */
   private void fill(BindingDocument.Values v) {
     control.setText(v.control());
     property.setText(v.property());
@@ -239,6 +307,11 @@ final class BindingEditor extends VBox {
     collection.setText(v.collection());
   }
 
+  /**
+   * Starts editing the selected control property.
+   *
+   * @param v values used by edit property
+   */
   void editProperty(BindingDocument.Values v) {
     var existing =
         bindings.getItems().stream()
@@ -251,6 +324,11 @@ final class BindingEditor extends VBox {
     else newBinding(v);
   }
 
+  /**
+   * Starts a form for a binding with no existing source declaration.
+   *
+   * @param v values used by new binding
+   */
   void newBinding(BindingDocument.Values v) {
     loading = true;
     bindings.getSelectionModel().clearSelection();
@@ -262,12 +340,19 @@ final class BindingEditor extends VBox {
     buttons();
   }
 
+  /** Arranges action buttons for the binding form. */
   private void buttons() {
     fresh.setDisable(!writable);
     apply.setDisable(!writable || !active);
     remove.setDisable(!writable || selected == null);
   }
 
+  /**
+   * Refreshes the binding form from the current FXML source.
+   *
+   * @param text text to read or replace
+   * @param editable whether the source permits edits
+   */
   void load(String text, boolean editable) {
     if (source.equals(text) && writable == editable) return;
     converters.getItems().clear();
@@ -300,6 +385,11 @@ final class BindingEditor extends VBox {
     }
   }
 
+  /**
+   * Selects the control identified in the source.
+   *
+   * @param id identifier used to locate the requested entry
+   */
   void selectControl(String id) {
     if (loading || id == null) return;
     var selected = bindings.getSelectionModel().getSelectedItem();
@@ -318,6 +408,13 @@ final class BindingEditor extends VBox {
             });
   }
 
+  /**
+   * Applies discovery results to the available binding choices.
+   *
+   * @param metadata metadata obtained without constructing application objects
+   * @param requested requested
+   * @param provenance provenance
+   */
   void metadata(BindingMetadata metadata, BindingDocument.Values requested, String provenance) {
     status.setText(
         provenance
@@ -383,6 +480,7 @@ final class BindingEditor extends VBox {
     }
   }
 
+  /** Drops cached discovery results for the previous source or build. */
   void invalidateDiscovery() {
     commandPaths.getItems().clear();
     commandTargets.getItems().clear();
@@ -396,6 +494,11 @@ final class BindingEditor extends VBox {
     }
   }
 
+  /**
+   * Displays a binding edit failure in the inspector.
+   *
+   * @param message message delivered to the caller
+   */
   void error(String message) {
     status.setText(message);
   }

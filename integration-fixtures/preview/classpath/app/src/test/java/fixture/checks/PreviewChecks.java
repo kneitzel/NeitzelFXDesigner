@@ -12,14 +12,30 @@ import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 
+/** Exercises preview in the running integration scenario. */
 public final class PreviewChecks {
+  /** Checks used by preview checks. */
   static int checks;
 
+  /**
+   * Fails the check when its condition is false.
+   *
+   * @param b flag used by check
+   * @param message message delivered to the caller
+   */
   static void check(boolean b, String message) {
     if (!b) throw new AssertionError(message);
     checks++;
   }
 
+  /**
+   * Runs the supplied operation on the JavaFX application thread.
+   *
+   * @param <T> type of value produced or consumed
+   * @param action operation to execute on the required thread
+   * @return FX result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   static <T> T fx(Callable<T> action) throws Exception {
     var result = new CompletableFuture<T>();
     Platform.runLater(
@@ -33,12 +49,24 @@ public final class PreviewChecks {
     return result.get(10, TimeUnit.SECONDS);
   }
 
+  /**
+   * Verifies or reports a failure of the target preview fixture.
+   *
+   * @param error cause or diagnostic describing the failure
+   * @return failure reported by the operation
+   */
   static PreviewFailure failure(Throwable error) {
     for (Throwable t = error; t != null; t = t.getCause())
       if (t instanceof PreviewFailure f) return f;
     throw new AssertionError("No structured preview diagnostic", error);
   }
 
+  /**
+   * Runs the preview checks integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     String mode = args[0];
     if (mode.equals("generated")) {

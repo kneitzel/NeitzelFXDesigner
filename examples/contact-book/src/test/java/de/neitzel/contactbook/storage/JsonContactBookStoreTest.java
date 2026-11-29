@@ -20,11 +20,18 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Verifies JSON contact book store behavior. */
 class JsonContactBookStoreTest {
 
+    /** Filesystem directory used by this operation. */
     @TempDir
     Path directory;
 
+    /**
+     * Verifies that saves and loads UTF-8 contact data without UI state.
+     *
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void savesAndLoadsUtf8ContactDataWithoutUiState() throws Exception {
         Path file = directory.resolve("contacts.json");
@@ -66,11 +73,21 @@ class JsonContactBookStoreTest {
                 loaded.getContacts().getFirst().getPhoneNumbers().getFirst().owner());
     }
 
+    /**
+     * Verifies that missing file is an empty result.
+     *
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void missingFileIsAnEmptyResult() throws Exception {
         assertTrue(new JsonContactBookStore(directory.resolve("missing.json")).load().isEmpty());
     }
 
+    /**
+     * Verifies that JSON contact book store rejects malformed unknown and non canonical phone data.
+     *
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void rejectsMalformedUnknownAndNonCanonicalPhoneData() throws Exception {
         JsonContactBookStore store = new JsonContactBookStore(directory.resolve("contacts.json"));
@@ -85,6 +102,11 @@ class JsonContactBookStoreTest {
         }
     }
 
+    /**
+     * Verifies that failed atomic replacement keeps the previous file intact.
+     *
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     @Test
     void failedAtomicReplacementKeepsThePreviousFileIntact() throws Exception {
         Path file = directory.resolve("contacts.json");
@@ -105,6 +127,12 @@ class JsonContactBookStoreTest {
         }
     }
 
+    /**
+     * Builds a contact document with one contact for persistence checks.
+     *
+     * @param name name used for lookup or display
+     * @return book with contact (contact book)
+     */
     private static ContactBook bookWithContact(String name) {
         ContactBook book = new ContactBook();
         book.setContacts(List.of(new Contact(name)));

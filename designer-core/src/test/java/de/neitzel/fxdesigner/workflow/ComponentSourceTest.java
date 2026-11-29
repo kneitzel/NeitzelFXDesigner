@@ -10,9 +10,16 @@ import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies component source behavior. */
 class ComponentSourceTest {
+  /** Root from which the search begins. */
   @TempDir Path root;
 
+  /**
+   * Verifies that jar source is read only persistent and unambiguous sources are preferred.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void jarSourceIsReadOnlyPersistentAndUnambiguousSourcesArePreferred() throws Exception {
     Path jar = root.resolve("components.jar");

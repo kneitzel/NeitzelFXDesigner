@@ -7,10 +7,19 @@ import java.util.*;
 
 /** Detects transient changes and overflow in addition to pre/post hashes and file attributes. */
 final class SourceWatch implements AutoCloseable {
+  /** Watch used by source watch. */
   private final WatchService watch;
+  /** Keys retained for source watch. */
   private final Map<WatchKey, Path> keys = new HashMap<>();
+  /** Root from which the search begins. */
   private final Path root;
 
+  /**
+   * Initializes source watch with root.
+   *
+   * @param root root from which the search begins
+   * @throws IOException if reading or writing the required data fails
+   */
   SourceWatch(Path root) throws IOException {
     this.root = root;
     watch = root.getFileSystem().newWatchService();
@@ -43,6 +52,11 @@ final class SourceWatch implements AutoCloseable {
     }
   }
 
+  /**
+   * Checks accumulated filesystem events for changes since capture started.
+   *
+   * @return whether the changed condition holds
+   */
   boolean changed() {
     boolean changed = false;
     for (WatchKey key; (key = watch.poll()) != null; ) {
@@ -58,6 +72,11 @@ final class SourceWatch implements AutoCloseable {
     return changed;
   }
 
+  /**
+   * Releases resources owned by this instance.
+   *
+   * @throws IOException if reading or writing the required data fails
+   */
   public void close() throws IOException {
     watch.close();
   }

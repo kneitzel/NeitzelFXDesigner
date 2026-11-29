@@ -12,13 +12,25 @@ import java.util.concurrent.atomic.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies build refresh behavior. */
 class BuildRefreshTest {
+  /** Root from which the search begins. */
   @TempDir Path root;
+  /** Filesystem location of config. */
   private Path config;
+  /** Starts used by build refresh test. */
   private final AtomicInteger starts = new AtomicInteger();
+  /** Failure reported by the operation. */
   private final AtomicBoolean failure = new AtomicBoolean();
+  /** During build used by build refresh test. */
   private Runnable duringBuild = () -> {};
 
+  /**
+   * Supplies the host services required by the build test.
+   *
+   * @param documents source documents involved in the operation
+   * @return adapter providing document, navigation and diagnostic services
+   */
   private HostServices host(FileDocuments documents) {
     var runtime =
         new HostServices.RuntimeInstallation(Path.of(System.getProperty("java.home")), 25);
@@ -73,6 +85,11 @@ class BuildRefreshTest {
         new SessionScope());
   }
 
+  /**
+   * Prepares the temporary project and build fixture.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @BeforeEach
   void setup() throws Exception {
     Files.writeString(root.resolve("pom.xml"), "<project/>");
@@ -90,10 +107,23 @@ class BuildRefreshTest {
     config = config.toRealPath();
   }
 
+  /**
+   * Constructs a build request for the temporary project.
+   *
+   * @return request being handled
+   */
   private BuildRefresh.Request request() {
     return new BuildRefresh.Request(config, "desktop", null);
   }
 
+  /**
+   * Requests the fixture build and waits for the corresponding result.
+   *
+   * @param refresh refresh
+   * @param approvals approvals
+   * @return build or captured build identity used by the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private BuildRefresh.Outcome build(BuildRefresh refresh, Map<java.net.URI, Long> approvals)
       throws Exception {
     return refresh
@@ -103,6 +133,11 @@ class BuildRefreshTest {
         .get(15, TimeUnit.SECONDS);
   }
 
+  /**
+   * Verifies that unsaved input requires exact approval and FXML draft does not force Java build.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void unsavedInputRequiresExactApprovalAndFxmlDraftDoesNotForceJavaBuild() throws Exception {
     try (var docs = new FileDocuments()) {
@@ -136,6 +171,11 @@ class BuildRefreshTest {
     }
   }
 
+  /**
+   * Verifies that failed build retains explicit last success and never falls back automatically.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void failedBuildRetainsExplicitLastSuccessAndNeverFallsBackAutomatically() throws Exception {
     try (var docs = new FileDocuments();
@@ -152,6 +192,11 @@ class BuildRefreshTest {
     }
   }
 
+  /**
+   * Verifies that input edit during build rejects activation even though build used isolated sources.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void inputEditDuringBuildRejectsActivationEvenThoughBuildUsedIsolatedSources() throws Exception {
     duringBuild =
@@ -170,6 +215,11 @@ class BuildRefreshTest {
     }
   }
 
+  /**
+   * Verifies that cancellation prevents publication.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void cancellationPreventsPublication() throws Exception {
     var entered = new CountDownLatch(1);

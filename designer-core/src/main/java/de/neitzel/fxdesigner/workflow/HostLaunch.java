@@ -5,11 +5,35 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 
-/** Explicit machine-local launch setup, independent of application configuration. */
+/**
+ * Explicit machine-local launch setup, independent of application configuration.
+ *
+ * @param configuration shared project configuration
+ * @param context designer configuration context
+ * @param maven path to Maven
+ * @param tools worker tool artifacts supplied to the target JVM
+ * @param runtimes configured runtime installations
+ */
 public record HostLaunch(
     Path configuration, String context, Path maven, List<Path> tools, LocalSettings runtimes) {
+  /**
+   * Launch files for host launch carrying configuration, context and Maven.
+   *
+   * @param configuration shared project configuration
+   * @param context designer configuration context
+   * @param maven path to Maven
+   * @param tools worker tool artifacts supplied to the target JVM
+   * @param settings machine-local runtime and tool settings
+   */
   record LaunchFiles(Path configuration, String context, Path maven, List<Path> tools, Path settings) {}
 
+  /**
+   * Reads the host launch settings and associated project configuration.
+   *
+   * @param file file read or updated by the operation
+   * @return loaded host launch
+   * @throws Exception if load cannot complete
+   */
   public static HostLaunch load(Path file) throws Exception {
     var launch = launchFiles(file);
     var contexts = de.neitzel.fxdesigner.config.ConfigurationFiles.load(launch.configuration()).contexts();
@@ -24,10 +48,24 @@ public record HostLaunch(
     return new HostLaunch(launch.configuration(), context, launch.maven(), launch.tools(), runtimes);
   }
 
+  /**
+   * Resolves the shared configuration named by a host launch file.
+   *
+   * @param file file read or updated by the operation
+   * @return configuration path (filesystem path)
+   * @throws IOException if reading or writing the required data fails
+   */
   public static Path configurationPath(Path file) throws IOException {
     return resolve(file.toAbsolutePath().getParent(), properties(file).getProperty("configuration"));
   }
 
+  /**
+   * Parses the named fields in the host launch settings.
+   *
+   * @param file file read or updated by the operation
+   * @return named values used to describe the declaration
+   * @throws IOException if reading or writing the required data fails
+   */
   private static Properties properties(Path file) throws IOException {
     var p = new Properties();
     try (var reader = Files.newBufferedReader(file)) {
@@ -36,6 +74,13 @@ public record HostLaunch(
     return p;
   }
 
+  /**
+   * Collects the launch inputs and resolves relative paths.
+   *
+   * @param file file read or updated by the operation
+   * @return launch files result
+   * @throws IOException if reading or writing the required data fails
+   */
   static LaunchFiles launchFiles(Path file) throws IOException {
     var p = properties(file);
     Path base = file.toAbsolutePath().getParent();
@@ -55,6 +100,13 @@ public record HostLaunch(
         resolve(base, p.getProperty("settings")));
   }
 
+  /**
+   * Resolves an input path relative to the owning launch file.
+   *
+   * @param base base location or type for the resolution
+   * @param value value supplied to the operation
+   * @return resolved filesystem path
+   */
   private static Path resolve(Path base, String value) {
     if (value == null || value.isBlank())
       throw new IllegalArgumentException("Incomplete local designer launch settings");

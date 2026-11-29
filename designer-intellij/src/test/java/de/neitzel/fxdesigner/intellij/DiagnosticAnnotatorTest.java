@@ -10,7 +10,9 @@ import de.neitzel.fxdesigner.contracts.EditBatch.Replacement;
 import de.neitzel.fxdesigner.host.HostServices.*;
 import java.util.*;
 
+/** Verifies diagnostic annotator behavior in the IntelliJ host. */
 public final class DiagnosticAnnotatorTest extends BasePlatformTestCase {
+  /** Verifies that test ranges actions and stale or closed evidence. */
   public void testRangesActionsAndStaleOrClosedEvidence() {
     var file = myFixture.configureByText("View.fxml", "<VBox direction='bad'/>");
     var document = myFixture.getEditor().getDocument();
@@ -49,6 +51,7 @@ public final class DiagnosticAnnotatorTest extends BasePlatformTestCase {
     assertFalse(action.isAvailable(getProject(), myFixture.getEditor(), file));
   }
 
+  /** Verifies that test identical owners and read only actions are independent. */
   public void testIdenticalOwnersAndReadOnlyActionsAreIndependent() {
     var file = myFixture.configureByText("Other.fxml", "<VBox/>");
     var document = myFixture.getEditor().getDocument();

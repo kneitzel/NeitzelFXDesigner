@@ -10,6 +10,12 @@ import java.util.concurrent.*;
 
 /** Real target processes: cancellation must not detach JavaFX beneath native callbacks. */
 public final class WorkerLifecycleSmoke {
+  /**
+   * Runs the worker lifecycle smoke integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     Path root = Path.of(args[0]), fixture = Path.of(args[1]);
     int count = args.length > 2 ? Integer.parseInt(args[2]) : 24;

@@ -7,7 +7,9 @@ import java.net.URI;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies table document behavior. */
 class TableDocumentTest {
+  /** Start used by table document test. */
   private static final String START =
       "<?neitzel-model app.Person?>\r\n"
           + "<?import de.neitzel.fx.view.*?><?import javafx.scene.layout.VBox?><VBox"
@@ -16,6 +18,14 @@ class TableDocumentTest {
           + " attribute='street' width='80' custom='keep'/><!-- between --><Column header='Number'"
           + " attribute='number'/></columns></Table><Label text='untouched'/></VBox>";
 
+  /**
+   * Applies the requested change to the current source revision.
+   *
+   * @param text text to read or replace
+   * @param edits ordered source replacements for one host undo command
+   * @return resulting text
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private String apply(String text, List<EditBatch.Replacement> edits) throws Exception {
     var result =
         new EditBatch(1, "Table edit", edits)
@@ -24,6 +34,11 @@ class TableDocumentTest {
     return result;
   }
 
+  /**
+   * Verifies that table document edits only changed ranges and removes optional width.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void editsOnlyChangedRangesAndRemovesOptionalWidth() throws Exception {
     var d = new TableDocument(START);
@@ -39,6 +54,11 @@ class TableDocumentTest {
         changed);
   }
 
+  /**
+   * Verifies that table document reorders exact elements without moving comments or row source.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void reordersExactElementsWithoutMovingCommentsOrRowSource() throws Exception {
     var d = new TableDocument(START);
@@ -54,6 +74,11 @@ class TableDocumentTest {
     assertTrue(d.moveColumn(t, c, -1).isEmpty());
   }
 
+  /**
+   * Verifies that table document creates and removes tables and columns in supported containers.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void createsAndRemovesTablesAndColumnsInSupportedContainers() throws Exception {
     for (String root :
@@ -75,6 +100,11 @@ class TableDocumentTest {
     }
   }
 
+  /**
+   * Verifies that removing table also removes its target bindings.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void removingTableAlsoRemovesItsTargetBindings() throws Exception {
     String declaration = "<DirectBinding control='t' property='visible' path='enabled'/>";
@@ -91,6 +121,11 @@ class TableDocumentTest {
     assertTrue(result.contains("<Label text='untouched'/>"));
   }
 
+  /**
+   * Verifies that table document preserves nested declarations and rejects ambiguous containers.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void preservesNestedDeclarationsAndRejectsAmbiguousContainers() throws Exception {
     String text =
@@ -113,6 +148,11 @@ class TableDocumentTest {
         () -> new TableDocument("<Label/>").create("visits", "app.Row"));
   }
 
+  /**
+   * Verifies that diagnoses invalid declarations without preventing edits.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void diagnosesInvalidDeclarationsWithoutPreventingEdits() throws Exception {
     for (String width : List.of("0", "-2", "NaN", "Infinity", "oops")) {
@@ -130,6 +170,11 @@ class TableDocumentTest {
     assertFalse(invalid.errors().isEmpty());
   }
 
+  /**
+   * Verifies that table document ignores unrelated imported names.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void ignoresUnrelatedImportedNames() throws Exception {
     assertTrue(new TableDocument("<?import app.Table?><VBox><Table/></VBox>").tables.isEmpty());

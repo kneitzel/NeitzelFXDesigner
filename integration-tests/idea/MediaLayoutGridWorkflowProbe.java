@@ -12,6 +12,12 @@ import javax.imageio.ImageIO;
 /** Edits original Archiver forms in the registered IntelliJ designer. */
 public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe {
 
+  /**
+   * Exercises the media layout grid scenario and checks its observable results.
+   *
+   * @param project project owning the resources
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void verify(Project project) throws Exception {
     this.project = project;
     open("HtmlDocument");
@@ -28,6 +34,15 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
     Files.writeString(output.resolve("SUCCESS.txt"), Files.readString(output.resolve("steps.txt")));
   }
 
+  /**
+   * Inserts a new declaration through the designer.
+   *
+   * @param type declared type or category
+   * @param slot slot
+   * @param position position
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void insert(String type, String slot, int position, String id) throws Exception {
     choose("form-palette", type);
     choose("form-destination", slot);
@@ -42,6 +57,14 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
     edited(before, "fx:id=\"" + id + "\"");
   }
 
+  /**
+   * Checks that the editor refuses the invalid change.
+   *
+   * @param type declared type or category
+   * @param slot slot
+   * @param reason human-readable explanation of the outcome
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void reject(String type, String slot, String reason) throws Exception {
     choose("form-palette", type);
     choose("form-destination", slot);
@@ -52,6 +75,13 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
       throw new AssertionError("Expected " + reason);
   }
 
+  /**
+   * Moves the host document through its undo or redo history.
+   *
+   * @param before before
+   * @param after after
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void history(String before, String after) throws Exception {
     click(pane, "Undo");
     await(() -> source().equals(before));
@@ -60,6 +90,12 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
     fx(pane::flush).toCompletableFuture().get();
   }
 
+  /**
+   * Locates the declarations edited during the workflow.
+   *
+   * @return declarations (ordered entries)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private List<String> declarations() throws Exception {
     return source()
         .lines()
@@ -72,6 +108,11 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
         .toList();
   }
 
+  /**
+   * Opens the detail view used by the scenario.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void details() throws Exception {
     open("DocumentDetails");
     controls(true);
@@ -94,6 +135,11 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
     interactive("details-invoice", "details");
   }
 
+  /**
+   * Opens the trash view used by the scenario.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void trash() throws Exception {
     open("TrashPane");
     controls(true);
@@ -105,6 +151,11 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
     interactive("trash-full", "trash");
   }
 
+  /**
+   * Locates the fixture window in the running host.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void window() throws Exception {
     open("ArchiveWindow");
     controls(true);
@@ -130,6 +181,11 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
     interactive("archive-window-media", "media");
   }
 
+  /**
+   * Measures the grid's column widths for comparison with the fixture.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void columnWidths() throws Exception {
     select("DataGridColumn", "path");
     for (var pair : List.of(List.of("minimumWidth", "300"), List.of("maximumWidth", "100"))) {
@@ -175,6 +231,11 @@ public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe
     applySetting("width", "230");
   }
 
+  /**
+   * Opens the folder view used by the scenario.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void folder() throws Exception {
     open("FolderTab");
     build("archive-folder");

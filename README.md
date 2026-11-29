@@ -58,7 +58,7 @@ Lombok on its runtime classpath.
 
 ## Run the minimal hosts
 
-On macOS, build the standalone app image with `./mvnw -pl designer-standalone -am package`. Open `designer-standalone/target/app/NeitzelFXDesigner.app` to run it with its bundled Java runtime. See [packaging and automated qualification](docs/standalone-distribution.md) for launcher options and the maintainer ZIP workflow. The commands below launch the development fixtures.
+Build the platform-native standalone app image with `./mvnw -pl designer-standalone -am package`. Open `designer-standalone/target/app/NeitzelFXDesigner.app` to run it with its bundled Java runtime. See [packaging and automated qualification](docs/standalone-distribution.md) for launcher options and the maintainer ZIP workflow. The commands below launch the development fixtures.
 
 After the full build, launch a disposable fixture with either command; add `--mode modulepath` for named modules:
 
@@ -67,7 +67,7 @@ python3 scripts/run-fixture-host.py standalone --java-home "$JAVA_HOME" --target
 python3 scripts/run-fixture-host.py intellij --java-home "$JAVA_HOME" --target-java-home "$TARGET_JAVA_HOME" --idea-home "$IDEA_HOME"
 ```
 
-The IntelliJ launcher isolates settings/plugins and disables bundled Scene Builder embedding while retaining JavaFX/FXML language support. Select **Neitzel Designer**, then **Build and Refresh**. Both hosts use JavaFX/Kit 26, with the fixture application running separately on Java 25 / JavaFX 27.0.1.
+The IntelliJ launcher isolates settings/plugins and disables bundled Scene Builder embedding while retaining JavaFX/FXML language support. Select **Neitzel Designer**, then **Build and Refresh**. Both hosts use JavaFX 27.0.1.1 and Kit 26, with the fixture application running separately on Java 25 / JavaFX 27.0.1.
 
 Qualify the registered editor and loaded JavaFX natives in real disposable IDE windows:
 

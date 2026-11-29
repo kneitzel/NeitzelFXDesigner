@@ -5,55 +5,119 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
+/** Verifies binding discovery behavior. */
 class BindingDiscoveryTest {
+  /** Postal address with separately editable street, postal code and locality. */
   public static class Address {
+    /**
+     * Returns street name as entered in the address editor.
+     *
+     * @return street name as entered in the address editor
+     */
     public String getStreet() {
       throw new AssertionError("Getter executed");
     }
 
+    /**
+     * Updates the street.
+     *
+     * @param s text used for set street
+     */
     public void setStreet(String s) {
       throw new AssertionError("Setter executed");
     }
   }
 
+  /** Fixture model used to exercise binding discovery test. */
   public static class Model {
     static {
       System.setProperty("discovery.model.initialized", "yes");
     }
 
+    /** Creates model. */
     public Model() {
       throw new AssertionError("Model constructed");
     }
 
+    /**
+     * Returns name used for lookup or display.
+     *
+     * @return name used for lookup or display
+     */
     public String getName() {
       throw new AssertionError("Getter executed");
     }
 
+    /**
+     * Updates the name.
+     *
+     * @param s text used for set name
+     */
     public void setName(String s) {}
 
+    /**
+     * Returns 0.
+     *
+     * @return 0
+     */
     public int getRank() {
       return 0;
     }
 
+    /**
+     * Updates the rank.
+     *
+     * @param n integer used by set rank
+     */
     public void setRank(int n) {}
 
+    /**
+     * Returns no value for this implementation.
+     *
+     * @return no value for this implementation
+     */
     public Address getHome() {
       return null;
     }
 
+    /**
+     * Updates the home.
+     *
+     * @param a address used by set home
+     */
     public void setHome(Address a) {}
 
+    /**
+     * Returns no value for this implementation.
+     *
+     * @return no value for this implementation
+     */
     public List<Address> getVisits() {
       return null;
     }
 
+    /**
+     * Updates the visits.
+     *
+     * @param a ordered entries used by set visits
+     */
     public void setVisits(List<Address> a) {}
 
+    /**
+     * Returns an empty string.
+     *
+     * @return an empty string
+     */
     public String getReadOnly() {
       return "";
     }
   }
 
+  /**
+   * Supplies the FXML input used for metadata discovery.
+   *
+   * @return view resource supplied to the loader
+   */
   private String fxml() {
     return "<?neitzel-model "
         + Model.class.getName()
@@ -61,6 +125,11 @@ class BindingDiscoveryTest {
         + " xmlns:fx=\"http://javafx.com/fxml/1\" fx:id=\"input\"/>";
   }
 
+  /**
+   * Verifies that discovers nested and collection signatures without application or toolkit initialization.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void discoversNestedAndCollectionSignaturesWithoutApplicationOrToolkitInitialization()
       throws Exception {
@@ -88,6 +157,11 @@ class BindingDiscoveryTest {
     assertThrows(IllegalStateException.class, () -> javafx.application.Platform.runLater(() -> {}));
   }
 
+  /**
+   * Verifies that binding discovery explains mismatches and requires explicit model.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void explainsMismatchesAndRequiresExplicitModel() throws Exception {
     var result = BindingDiscovery.inspect(fxml(), "rank", "view", getClass().getClassLoader());
@@ -112,19 +186,36 @@ class BindingDiscoveryTest {
         () -> BindingDiscovery.inspect(fxml(), "", "wrong", getClass().getClassLoader()));
   }
 
+  /** Fixture controller used to exercise binding discovery test. */
   @de.neitzel.fx.view.ViewModelClass(Commands.class)
   public static class Controller {}
 
+  /** Fixture commands used to exercise binding discovery test. */
   public static class Commands {
+    /**
+     * Creates commands from model.
+     *
+     * @param model application model exposed to the view
+     */
     public Commands(Model model) {
       throw new AssertionError("Discovery constructed the ViewModel");
     }
 
+    /**
+     * Returns open.
+     *
+     * @return open
+     */
     public de.neitzel.fx.view.Command getOpen() {
       throw new AssertionError("Discovery executed the Command getter");
     }
   }
 
+  /**
+   * Verifies that command discovery resolves targets and locates conflicts in either order.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void commandDiscoveryResolvesTargetsAndLocatesConflictsInEitherOrder() throws Exception {
     String command = "<CommandBinding control='menu' path='open'/>";
@@ -173,14 +264,30 @@ class BindingDiscoveryTest {
     }
   }
 
+  /** Fixture number model used to exercise binding discovery test. */
   public static class NumberModel {
+    /**
+     * Returns no value for this implementation.
+     *
+     * @return no value for this implementation
+     */
     public Number getAmount() {
       return null;
     }
 
+    /**
+     * Updates the amount.
+     *
+     * @param n number used by set amount
+     */
     public void setAmount(Number n) {}
   }
 
+  /**
+   * Verifies that compatibility depends on direction.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void compatibilityDependsOnDirection() throws Exception {
     String xml =

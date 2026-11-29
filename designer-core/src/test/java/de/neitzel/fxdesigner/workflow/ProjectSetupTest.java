@@ -10,9 +10,16 @@ import java.util.concurrent.CancellationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies project setup behavior. */
 class ProjectSetupTest {
+  /** Project owning the resources. */
   @TempDir Path project;
 
+  /**
+   * Verifies that project setup creates both files and recreates only the missing file.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void createsBothFilesAndRecreatesOnlyTheMissingFile() throws Exception {
     Path jdk = jdk("java25", 25);
@@ -37,6 +44,11 @@ class ProjectSetupTest {
     assertEquals(originalRuntimes, Files.readString(runtimes));
   }
 
+  /**
+   * Verifies that project setup chooses context by module and finds jdks for both roles.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void choosesContextByModuleAndFindsJdksForBothRoles() throws Exception {
     Path build = jdk("java97", 97);
@@ -51,6 +63,11 @@ class ProjectSetupTest {
     assertEquals(target, launch.runtimes().resolve("preview", RuntimeRole.TARGET).toCompletableFuture().get().javaHome());
   }
 
+  /**
+   * Verifies that asks for ambiguity and cancellation does not publish either file.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void asksForAmbiguityAndCancellationDoesNotPublishEitherFile() throws Exception {
     Path first = jdk("first-jdk", 97);
@@ -76,6 +93,13 @@ class ProjectSetupTest {
     assertEquals(second, launch.runtimes().resolve("preview", RuntimeRole.TARGET).toCompletableFuture().get().javaHome());
   }
 
+  /**
+   * Creates the files required for the setup scenario.
+   *
+   * @param contexts configured designer contexts
+   * @return prepare (filesystem path)
+   * @throws IOException if reading or writing the required data fails
+   */
   private Path prepare(String contexts) throws IOException {
     Files.writeString(project.resolve(ProjectSetup.CONFIGURATION),
         "{\"schemaVersion\":\"1.0\",\"contexts\":{" + contexts + "}}");
@@ -86,6 +110,14 @@ class ProjectSetupTest {
     return tools;
   }
 
+  /**
+   * Creates a fixture JDK layout with release metadata.
+   *
+   * @param name name used for lookup or display
+   * @param version version
+   * @return JDK (filesystem path)
+   * @throws IOException if reading or writing the required data fails
+   */
   private Path jdk(String name, int version) throws IOException {
     Path home = Files.createDirectory(project.resolve(name)).toRealPath();
     Path bin = Files.createDirectory(home.resolve("bin"));
@@ -95,11 +127,26 @@ class ProjectSetupTest {
     return home;
   }
 
+  /**
+   * Creates an executable fixture at the specified path.
+   *
+   * @param file file read or updated by the operation
+   * @throws IOException if reading or writing the required data fails
+   */
   private static void executable(Path file) throws IOException {
     Files.createFile(file);
     assertTrue(file.toFile().setExecutable(true));
   }
 
+  /**
+   * Builds a context declaration for the temporary project.
+   *
+   * @param name name used for lookup or display
+   * @param module Maven or Java module selected for the operation
+   * @param build build or captured build identity used by the operation
+   * @param preview preview
+   * @return designer configuration context
+   */
   private static String context(String name, String module, int build, int preview) {
     return """
         "%s": {"applicationModule":"%s","launchMode":"classpath",
@@ -108,6 +155,13 @@ class ProjectSetupTest {
         """.formatted(name, module, build, preview);
   }
 
+  /**
+   * Fails if setup asks for an unanticipated choice.
+   *
+   * @param question question
+   * @param candidates candidates in declaration order
+   * @return unexpected question result
+   */
   private String unexpectedQuestion(String question, List<String> candidates) {
     throw new AssertionError(question + ": " + candidates);
   }

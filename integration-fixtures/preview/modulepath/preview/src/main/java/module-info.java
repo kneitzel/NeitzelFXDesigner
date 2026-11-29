@@ -1,3 +1,4 @@
+/** Declares the preview providers loaded in the target JVM for the module-path integration fixture. */
 module fixture.preview {
   requires fixture.app;
   requires injection;

@@ -16,19 +16,40 @@ import org.w3c.dom.Document;
  * tab.
  */
 public final class DocumentTabsTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param dir working directory
+   */
   public static void premain(String dir) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Probe.run(Path.of(dir)));
   }
 
+  /** Observes  in the running IntelliJ host. */
   static final class Probe {
+    /**
+     * Runs the supplied operation on the JavaFX application thread.
+     *
+     * @param <T> type of value produced or consumed
+     * @param task task
+     * @return FX result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static <T> T fx(Callable<T> task) throws Exception {
       var future = new FutureTask<>(task);
       Platform.runLater(future);
       return future.get(10, TimeUnit.SECONDS);
     }
 
+    /**
+     * Waits for the observed condition within the test's deadline.
+     *
+     * @param description description
+     * @param check check
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void await(String description, Callable<Boolean> check) throws Exception {
       long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(45);
       while (System.nanoTime() < deadline) {
@@ -38,6 +59,11 @@ public final class DocumentTabsTargetProbe {
       throw new AssertionError(description);
     }
 
+    /**
+     * Executes the document tabs scenario against the prepared fixture.
+     *
+     * @param dir working directory
+     */
     private static void run(Path dir) {
       try {
         Stage stage = null;
@@ -93,6 +119,15 @@ public final class DocumentTabsTargetProbe {
       }
     }
 
+    /**
+     * Checks the controls displayed by the document detail view.
+     *
+     * @param dir working directory
+     * @param root root from which the search begins
+     * @param id identifier used to locate the requested entry
+     * @return check details result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String checkDetails(Path dir, Node root, String id) throws Exception {
       String assigned = id.equals("details-delivery") ? "Beleg geprüft" : "Beleg offen";
       String suggestion = id.equals("details-delivery") ? "Beleg offen" : "Beleg geprüft";
@@ -119,6 +154,13 @@ public final class DocumentTabsTargetProbe {
           + (readonly ? ", removal hidden" : busy ? ", removal disabled" : ", Be → " + suggestion);
     }
 
+    /**
+     * Checks the live preview window for the expected document tabs.
+     *
+     * @param dir working directory
+     * @param root root from which the search begins
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void checkWindow(Path dir, Node root) throws Exception {
       var group =
           fx(
@@ -181,6 +223,14 @@ public final class DocumentTabsTargetProbe {
       popup(input, "Beleg geprüft", dir.resolve("rechnung-tab-tags.png"));
     }
 
+    /**
+     * Selects the requested entry in the live control.
+     *
+     * @param group group that owns the item
+     * @param name name used for lookup or display
+     * @return selected node
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static Node select(TabPane group, String name) throws Exception {
       var tab =
           fx(
@@ -199,6 +249,14 @@ public final class DocumentTabsTargetProbe {
       return fx(tab::getContent);
     }
 
+    /**
+     * Checks HTML content rendered in the document preview.
+     *
+     * @param root root from which the search begins
+     * @param heading heading
+     * @param text text to read or replace
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void checkHtml(Node root, String heading, String text) throws Exception {
       await(
           heading,
@@ -214,10 +272,24 @@ public final class DocumentTabsTargetProbe {
           });
     }
 
+    /**
+     * Reads the suggestions offered by the active editor.
+     *
+     * @param field field addressed by the declaration
+     * @return suggestions (ordered entries)
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static List<?> suggestions(TextField field) throws Exception {
       return (List<?>) field.getClass().getMethod("getSuggestionsSource").invoke(field);
     }
 
+    /**
+     * Collects the tag chips currently shown by the editor.
+     *
+     * @param root root from which the search begins
+     * @return chips (lookup table)
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static Map<String, Node> chips(Node root) throws Exception {
       var named = new TreeMap<String, Node>();
       var pane = (javafx.scene.layout.FlowPane) root.lookup("#tags");
@@ -243,17 +315,40 @@ public final class DocumentTabsTargetProbe {
       return named;
     }
 
+    /**
+     * Checks that the expected tag chips are visible.
+     *
+     * @param root root from which the search begins
+     * @param expected expected value for the check
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static void requireChips(Node root, String... expected) throws Exception {
       var actual = chips(root).keySet();
       if (!actual.equals(Set.of(expected)))
         throw new AssertionError("Assigned tags " + actual + " vs " + Arrays.toString(expected));
     }
 
+    /**
+     * Finds the removal action associated with the current item.
+     *
+     * @param root root from which the search begins
+     * @param text text to read or replace
+     * @return remove button (button)
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     static Button removeButton(Node root, String text) throws Exception {
       return (Button)
           Objects.requireNonNull(chips(root).get(text), text).lookup(".tag-chip-remove");
     }
 
+    /**
+     * Finds the popup shown for the selected fixture control.
+     *
+     * @param field field addressed by the declaration
+     * @param suggestion suggestion
+     * @param file file read or updated by the operation
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void popup(TextField field, String suggestion, Path file) throws Exception {
       // Each interactive target is a separate macOS app. Keep focus acquisition and typing in
       // one FX event so an IDE activation between them cannot suppress the real popup.
@@ -322,6 +417,13 @@ public final class DocumentTabsTargetProbe {
                       + Window.getWindows()));
     }
 
+    /**
+     * Writes the current draft through its document owner.
+     *
+     * @param node node being inspected or manipulated
+     * @param file file read or updated by the operation
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void save(Node node, Path file) throws Exception {
       var image = node.snapshot(null, null);
       int width = (int) image.getWidth(), height = (int) image.getHeight();

@@ -14,6 +14,7 @@ import javax.imageio.ImageIO;
 
 /** Exercises generic discovery, persists two bindings, then drives the actual target views. */
 public final class ImportWorkflowProbe extends FormWorkflowProbe {
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     open(project, "ConnectionForm");
@@ -44,6 +45,13 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
     Files.writeString(output.resolve("SUCCESS.txt"), Files.readString(output.resolve("steps.txt")));
   }
 
+  /**
+   * Opens the requested fixture view or preview session.
+   *
+   * @param project project owning the resources
+   * @param form form
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void open(Project project, String form) throws Exception {
     var path =
         Path.of(project.getBasePath(), "src/main/resources/de/neitzel/archiver/ui", form + ".fxml");
@@ -92,6 +100,11 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
     step("Opened " + form + " with " + required);
   }
 
+  /**
+   * Invokes target discovery for the active application fixture.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void discover() throws Exception {
     fx(
         () -> {
@@ -140,6 +153,16 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
                 }));
   }
 
+  /**
+   * Selects the viewer or other target addressed by the editor action.
+   *
+   * @param path location or property path to resolve
+   * @param dir working directory
+   * @param id identifier used to locate the requested entry
+   * @param property property addressed on the selected object
+   * @param status current outcome or availability classification
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @SuppressWarnings("unchecked")
   private void target(String path, String dir, String id, String property, String status)
       throws Exception {
@@ -176,6 +199,17 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
     step(path + " -> " + id + "." + property + " (" + dir + ") " + status);
   }
 
+  /**
+   * Applies the import and reopens the saved source.
+   *
+   * @param project project owning the resources
+   * @param form form
+   * @param id identifier used to locate the requested entry
+   * @param prop prop
+   * @param path location or property path to resolve
+   * @param dir working directory
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void applyAndReopen(
       Project project, String form, String id, String prop, String path, String dir)
       throws Exception {
@@ -209,6 +243,13 @@ public final class ImportWorkflowProbe extends FormWorkflowProbe {
     step("Applied, saved and reopened " + declaration);
   }
 
+  /**
+   * Opens or inspects the target preview for the selected fixture.
+   *
+   * @param example example
+   * @param attempt attempt
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void preview(String example, String attempt) throws Exception {
     choose("preview-example", example);
     String label =

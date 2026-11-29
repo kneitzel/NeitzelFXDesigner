@@ -9,27 +9,55 @@ import org.w3c.dom.Element;
 
 /** Source-backed inspector for the two declarative structures hidden inside Kit proxies. */
 final class GridDockEditor extends VBox {
+  /** Tree view used to select tree. */
   private final TreeView<Element> tree = new TreeView<>();
+  /** Combo box used to edit setting. */
+  /** Combo box used to edit value. */
+  /** Combo box used to edit area. */
   private final ComboBox<String> setting = new ComboBox<>(),
       value = new ComboBox<>(),
       area = new ComboBox<>();
+  /** Combo box used to edit group key. */
   private final ComboBox<String> groupKey = new ComboBox<>();
+  /** Text field used to edit group text. */
   private final TextField groupText = new TextField();
+  /** Group fields used by grid dock editor. */
   private final FlowPane groupFields = new FlowPane(6, 4);
+  /** Label used to display setup hint. */
   private final Label setupHint =
       new Label(
           "Saved setups use the setup ID and version. Restoring an older version requires a"
               + " migration.");
+  /** Label used to display message. */
+  /** Label used to display signals. */
   private final Label message = new Label(),
       signals =
           new Label(
               "Selection outputs (read-only): selectedKey, selectedKeys, selectedElement,"
                   + " selectedElements");
+  /** Doc used by grid dock editor. */
   private GridDockDocument doc;
+  /** Submit used by grid dock editor. */
   private final Consumer<FormDocument.Edit> submit;
+  /** Binding used by grid dock editor. */
   private final Consumer<BindingDocument.Values> binding;
+  /** Button used to control apply. */
+  /** Button used to control bind. */
+  /** Button used to control add. */
+  /** Button used to control remove. */
+  /** Button used to control earlier. */
+  /** Button used to control later. */
+  /** Button used to control add area. */
+  /** Button used to control move area. */
+  /** Button used to control split. */
   private final Button apply, bind, add, remove, earlier, later, addArea, moveArea, split;
 
+  /**
+   * Initializes grid dock editor with submit and binding.
+   *
+   * @param submit submit
+   * @param binding binding
+   */
   GridDockEditor(Consumer<FormDocument.Edit> submit, Consumer<BindingDocument.Values> binding) {
     super(4);
     this.submit = submit;
@@ -129,17 +157,34 @@ final class GridDockEditor extends VBox {
     setting.valueProperty().addListener((o, a, b) -> showValue());
   }
 
+  /**
+   * Creates or finds the button used for the indicated action.
+   *
+   * @param text text to read or replace
+   * @param action operation to execute on the required thread
+   * @return button result
+   */
   private static Button button(String text, Runnable action) {
     var button = new Button(text);
     button.setOnAction(e -> action.run());
     return button;
   }
 
+  /**
+   * Returns the source declaration selected in the inspector.
+   *
+   * @return entry or state selected by the caller
+   */
   private Element selected() {
     var item = tree.getSelectionModel().getSelectedItem();
     return item == null ? null : item.getValue();
   }
 
+  /**
+   * Sends the selected inspector change to the document owner.
+   *
+   * @param action operation to execute
+   */
   private void edit(Supplier<List<Replacement>> action) {
     try {
       var edits = action.get();
@@ -150,6 +195,12 @@ final class GridDockEditor extends VBox {
     }
   }
 
+  /**
+   * Builds an inspector tree item from the source declaration.
+   *
+   * @param e XML element used by item
+   * @return item selected in the current hierarchy
+   */
   private TreeItem<Element> item(Element e) {
     var node = new TreeItem<>(e);
     node.setExpanded(true);
@@ -157,6 +208,12 @@ final class GridDockEditor extends VBox {
     return node;
   }
 
+  /**
+   * Refreshes the tree and available settings from the latest draft.
+   *
+   * @param text text to read or replace
+   * @param writable whether a value can be written through the declared property
+   */
   void load(String text, boolean writable) {
     var previous = selected();
     String label = previous == null ? "" : doc.label(previous);
@@ -197,11 +254,18 @@ final class GridDockEditor extends VBox {
     }
   }
 
+  /**
+   * Updates whether the relevant inspector controls are displayed.
+   *
+   * @param node node being inspected or manipulated
+   * @param flag whether flag applies
+   */
   private static void visible(javafx.scene.Node node, boolean flag) {
     node.setVisible(flag);
     node.setManaged(flag);
   }
 
+  /** Selects the matching declaration in the inspector tree. */
   private void select() {
     var e = selected();
     String type = e == null ? "" : doc.type(e);
@@ -222,6 +286,7 @@ final class GridDockEditor extends VBox {
     showValue();
   }
 
+  /** Displays the setting currently selected in the tree. */
   private void showValue() {
     String field = setting.getValue();
     var e = selected();

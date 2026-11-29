@@ -10,12 +10,26 @@ import org.w3c.dom.*;
 
 /** Table's bean-Attribute rules and declared Row positions; never executes application code. */
 final class TableDiscovery {
+  /** FX identifier {@code http://javafx.com/fxml/1}. */
+  /** P identifier {@code de.neitzel.fx.view.}. */
   private static final String FX = "http://javafx.com/fxml/1", P = "de.neitzel.fx.view.";
+  /** Class loader for the relevant runtime. */
   private final ClassLoader loader;
+  /** Repeats used by table discovery. */
   private final RepeatDiscovery repeats;
+  /** Application model exposed to the view. */
   private final Class<?> model;
+  /** Whether unknown owner applies. */
   private final boolean unknownOwner;
 
+  /**
+   * Initializes table discovery with loader, repeats and model.
+   *
+   * @param loader class loader for the relevant runtime
+   * @param repeats repeats
+   * @param model application model exposed to the view
+   * @param owner object responsible for the associated state
+   */
   TableDiscovery(
       ClassLoader loader, RepeatDiscovery repeats, Class<?> model, ControllerMetadata owner) {
     this.loader = loader;
@@ -27,12 +41,26 @@ final class TableDiscovery {
     unknownOwner = owner.unknownController || owner.viewModel == null;
   }
 
+  /**
+   * Resolves a row or model class through the target class loader.
+   *
+   * @param name name used for lookup or display
+   * @return loaded declared Java type
+   * @throws ClassNotFoundException if the target type cannot be resolved
+   */
   private Class<?> load(String name) throws ClassNotFoundException {
     return Class.forName(name, false, loader);
   }
 
   // Custom BeanInfo is executable. Absence of safe evidence must not be reported as
   // incompatibility.
+  /**
+   * Collects bean descriptors for the table model.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @return beans (ordered entries)
+   * @throws Exception if beans cannot complete
+   */
   private List<PropertyDescriptor> beans(Class<?> type) throws Exception {
     if (type == null || type == Object.class || type.isInterface())
       throw new IllegalArgumentException("Bean Attributes unavailable");
@@ -49,10 +77,22 @@ final class TableDiscovery {
         .toList();
   }
 
+  /**
+   * Determines whether the property supports write-back.
+   *
+   * @param p property descriptor used by writable
+   * @return whether the writable condition holds
+   */
   private static boolean writable(PropertyDescriptor p) {
     return p.getReadMethod() != null && p.getWriteMethod() != null;
   }
 
+  /**
+   * Resolves the generic argument of the declared collection type.
+   *
+   * @param t type used by argument
+   * @return argument (declared Java type)
+   */
   private static Class<?> argument(Type t) {
     if (!(t instanceof ParameterizedType p) || p.getActualTypeArguments().length != 1) return null;
     Type a = p.getActualTypeArguments()[0];
@@ -63,6 +103,12 @@ final class TableDiscovery {
     return null;
   }
 
+  /**
+   * Resolves a collection attribute that may supply table rows.
+   *
+   * @param path location or property path to resolve
+   * @return collection bound to the repeated content
+   */
   RepeatOption collection(String path) {
     if (unknownOwner)
       return option(path, "?", "UNVERIFIED", "Table Model behind ViewModel is unresolved");
@@ -91,6 +137,11 @@ final class TableDiscovery {
     }
   }
 
+  /**
+   * Lists candidate row collections on the selected model.
+   *
+   * @return collections (ordered entries)
+   */
   List<RepeatOption> collections() {
     var names = new TreeSet<String>();
     repeats.collections().forEach(c -> names.add(c.name()));
@@ -104,11 +155,23 @@ final class TableDiscovery {
     return names.stream().map(this::collection).toList();
   }
 
+  /**
+   * Discovers row types compatible with the selected collection.
+   *
+   * @param path location or property path to resolve
+   * @return rows in presentation order
+   */
   List<RepeatOption> rows(String path) {
     var source = collection(path);
     return repeats.candidates(path).stream().map(c -> repeats.component(c.name(), source)).toList();
   }
 
+  /**
+   * Classifies a type for table attribute discovery.
+   *
+   * @param type Java class whose declared signatures are inspected
+   * @return whether the simple condition holds
+   */
   private static boolean simple(Class<?> type) {
     return type == String.class
         || type == Boolean.class
@@ -121,6 +184,12 @@ final class TableDiscovery {
         || TemporalAmount.class.isAssignableFrom(type);
   }
 
+  /**
+   * Collects the column declarations of the selected table.
+   *
+   * @param path location or property path to resolve
+   * @return ordered column declarations
+   */
   List<RepeatOption> columns(String path) {
     var c = collection(path);
     if (c.type().equals("?")) return List.of();
@@ -145,6 +214,13 @@ final class TableDiscovery {
     }
   }
 
+  /**
+   * Inspects the declared attribute and settings of one column.
+   *
+   * @param path location or property path to resolve
+   * @param attribute model attribute or XML attribute addressed by the operation
+   * @return column to inspect or edit
+   */
   private RepeatOption column(String path, String attribute) {
     var c = collection(path);
     if (c.type().equals("?"))
@@ -169,6 +245,12 @@ final class TableDiscovery {
     }
   }
 
+  /**
+   * Checks the table, row and column declarations against target metadata.
+   *
+   * @param document IDE document or parsed source used by this operation
+   * @return validate (ordered entries)
+   */
   List<Problem> validate(Document document) {
     var result = new ArrayList<Problem>();
     var all = document.getElementsByTagName("*");
@@ -211,6 +293,14 @@ final class TableDiscovery {
     return result;
   }
 
+  /**
+   * Checks the declared alignment against supported column settings.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param row row to inspect or edit
+   * @param columns ordered column declarations
+   * @return alignment (problem)
+   */
   private Problem alignment(String id, String row, List<Element> columns) {
     String prefix = "Declared Column/Row alignment: ";
     try {
@@ -315,6 +405,14 @@ final class TableDiscovery {
     }
   }
 
+  /**
+   * Adds a compatible table choice to the discovery output.
+   *
+   * @param out destination for encoded data
+   * @param id identifier used to locate the requested entry
+   * @param property property addressed on the selected object
+   * @param v repeat option used by add
+   */
   private static void add(List<Problem> out, String id, String property, RepeatOption v) {
     if (!v.status().equals("COMPATIBLE"))
       out.add(
@@ -322,10 +420,25 @@ final class TableDiscovery {
               id, property, v.status().equals("INCOMPATIBLE") ? "ERROR" : "WARNING", v.reason()));
   }
 
+  /**
+   * Builds a metadata choice for a table declaration.
+   *
+   * @param name name used for lookup or display
+   * @param type declared type or category
+   * @param status current outcome or availability classification
+   * @param reason human-readable explanation of the outcome
+   * @return option (repeat option)
+   */
   private static RepeatOption option(String name, String type, String status, String reason) {
     return new RepeatOption(name, type, status, reason == null ? "Unavailable metadata" : reason);
   }
 
+  /**
+   * Selects child declarations from the table's FXML.
+   *
+   * @param e XML element used by children
+   * @return children (ordered entries)
+   */
   private static List<Element> children(Element e) {
     var out = new ArrayList<Element>();
     for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling())
@@ -333,6 +446,12 @@ final class TableDiscovery {
     return out;
   }
 
+  /**
+   * Resolves type imports used by the table declaration.
+   *
+   * @param d document used by imports
+   * @return imports (ordered entries)
+   */
   private static List<String> imports(Document d) {
     var out = new ArrayList<String>();
     for (Node n = d.getFirstChild(); n != null; n = n.getNextSibling())
@@ -341,6 +460,13 @@ final class TableDiscovery {
     return out;
   }
 
+  /**
+   * Tests the FXML element's declaration name.
+   *
+   * @param e XML element used by named
+   * @param name name used for lookup or display
+   * @return whether the named condition holds
+   */
   private static boolean named(Element e, String name) {
     if (e.getTagName().equals(P + name)) return true;
     var imports = imports(e.getOwnerDocument());

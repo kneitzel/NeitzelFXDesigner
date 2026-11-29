@@ -7,23 +7,40 @@ import java.util.Optional;
 import java.util.Set;
 import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 
+/**
+ * Spring views representation carrying beans, view beans and components.
+ *
+ * @param beans beans
+ * @param viewBeans view beans
+ * @param components application components selected for the view
+ */
 public record SpringViews(ConfigurableBeanFactory beans, Map<Class<?>, String> viewBeans,
                           Set<Class<?>> components) implements ViewDependencies {
+  /**
+   * Creates spring views from beans, view beans and components.
+   *
+   * @param beans beans
+   * @param viewBeans view beans
+   * @param components application components selected for the view
+   */
   public SpringViews {
     viewBeans = Map.copyOf(viewBeans);
     components = Set.copyOf(components);
   }
 
+  /** {@inheritDoc} */
   @Override
   public boolean isComponent(Class<?> type) {
     return components.contains(type);
   }
 
+  /** {@inheritDoc} */
   @Override
   public <T> Optional<T> findService(Class<T> type) {
     return Optional.ofNullable(beans.getBeanProvider(type).getIfAvailable());
   }
 
+  /** {@inheritDoc} */
   @Override
   public <T> ViewObject<T> createViewObject(Class<T> type) {
     String name = viewBeans.get(type);

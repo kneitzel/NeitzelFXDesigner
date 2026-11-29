@@ -8,9 +8,16 @@ import java.util.concurrent.atomic.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies snapshot store behavior. */
 class SnapshotStoreTest {
+  /** Root from which the search begins. */
   @TempDir Path root;
 
+  /**
+   * Verifies that snapshot store copies survive output replacement and leases prevent eviction across store instances.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void copiesSurviveOutputReplacementAndLeasesPreventEvictionAcrossStoreInstances()
       throws Exception {
@@ -31,6 +38,11 @@ class SnapshotStoreTest {
     }
   }
 
+  /**
+   * Verifies that failed capture does not replace last success and abandoned staging is recoverable.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void failedCaptureDoesNotReplaceLastSuccessAndAbandonedStagingIsRecoverable() throws Exception {
     Path jar = Files.writeString(root.resolve("lib.jar"), "dependency");
@@ -47,6 +59,11 @@ class SnapshotStoreTest {
     assertTrue(new SnapshotStore(root.resolve("store")).state("c").outdated());
   }
 
+  /**
+   * Verifies that mutation during capture and snapshot tampering are rejected.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void mutationDuringCaptureAndSnapshotTamperingAreRejected() throws Exception {
     Path output = Files.createDirectories(root.resolve("classes"));
@@ -79,6 +96,11 @@ class SnapshotStoreTest {
     assertThrows(java.io.IOException.class, () -> store.lease(snapshot.id()));
   }
 
+  /**
+   * Verifies that input isolation rejects symlinks and records additions and same content rewrites.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void inputIsolationRejectsSymlinksAndRecordsAdditionsAndSameContentRewrites() throws Exception {
     Path source = Files.createDirectories(root.resolve("source"));
@@ -93,7 +115,14 @@ class SnapshotStoreTest {
     assertThrows(java.io.IOException.class, () -> InputTree.scan(source));
   }
 
+  /** Fixture lease keeper used to exercise snapshot store test. */
   public static final class LeaseKeeper {
+    /**
+     * Runs the snapshot store test integration scenario.
+     *
+     * @param args arguments passed by the launcher
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     public static void main(String[] args) throws Exception {
       try (var lease = new SnapshotStore(Path.of(args[0])).lease(args[1])) {
         System.out.println("LEASED");
@@ -103,6 +132,11 @@ class SnapshotStoreTest {
     }
   }
 
+  /**
+   * Verifies that worker process lease survives another host and releases after owner death.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void workerProcessLeaseSurvivesAnotherHostAndReleasesAfterOwnerDeath() throws Exception {
     Path jar = Files.writeString(root.resolve("lib.jar"), "one");
@@ -143,6 +177,11 @@ class SnapshotStoreTest {
     }
   }
 
+  /**
+   * Verifies that target named source package is not confused with Maven output.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void targetNamedSourcePackageIsNotConfusedWithMavenOutput() throws Exception {
     Files.writeString(root.resolve("pom.xml"), "<project/>");
@@ -155,6 +194,11 @@ class SnapshotStoreTest {
     assertFalse(inputs.containsKey("target/classes/Old.class"));
   }
 
+  /**
+   * Verifies that old Maven capture without dependency proof is rejected.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void oldMavenCaptureWithoutDependencyProofIsRejected() throws Exception {
     Path metadata = Files.createDirectory(root.resolve("metadata"));

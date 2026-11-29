@@ -15,31 +15,82 @@ import java.util.concurrent.CancellationException;
 
 /** Creates missing machine-local setup from the checked-in project configuration. */
 public final class ProjectSetup {
+  /** Configuration identifier {@code neitzel-fx-designer.json}. */
   public static final String CONFIGURATION = "neitzel-fx-designer.json";
+  /** Filesystem location of host file. */
   public static final Path HOST_FILE = Path.of(".neitzel-fx-designer", "host.properties");
+  /** Tools version identifier {@code 0.1.2-SNAPSHOT}. */
   private static final String TOOLS_VERSION = "0.1.2-SNAPSHOT";
+  /** Tools Java used by project setup. */
   private static final int TOOLS_JAVA = 25;
 
+  /** Prevents instantiation of the static project setup helpers. */
   private ProjectSetup() {}
 
+  /**
+   * Defaults for project setup carrying tools directory, project JDK and known jdks.
+   *
+   * @param toolsDirectory directory containing the three preview worker JARs
+   * @param projectJdk path to project JDK
+   * @param knownJdks known jdks in declaration order
+   */
   public record Defaults(Path toolsDirectory, Path projectJdk, List<Path> knownJdks) {
+    /**
+     * Creates defaults from tools directory, project JDK and known jdks.
+     *
+     * @param toolsDirectory directory containing the three preview worker JARs
+     * @param projectJdk path to project JDK
+     * @param knownJdks known jdks in declaration order
+     */
     public Defaults {
       knownJdks = List.copyOf(knownJdks);
     }
   }
 
+  /** Choice contract for project setup. */
   @FunctionalInterface
   public interface Choice {
-    /** Returns the selected or entered value, or null if setup is cancelled. */
+    /**
+     * Returns the selected or entered value, or null if setup is cancelled.
+     *
+     * @param question question
+     * @param candidates candidates in declaration order
+     * @return ask result
+     * @throws Exception if ask cannot complete
+     */
     String ask(String question, List<String> candidates) throws Exception;
   }
 
+  /**
+   * Opens the selected project setup and supplies missing local settings.
+   *
+   * @param document source document involved in the operation
+   * @param hostFile path to host file
+   * @param configuration shared project configuration
+   * @param defaults defaults
+   * @param choice choice
+   * @return opened host launch
+   * @throws Exception if open cannot complete
+   */
   public static HostLaunch open(
       Path document, Path hostFile, Path configuration, Defaults defaults, Choice choice)
       throws Exception {
     return open(document, hostFile, configuration, defaults, choice, null);
   }
 
+  /**
+   * Constructs the setup draft for the selected application module and FXML document.
+   *
+   * @param document source document involved in the operation
+   * @param workspace path to workspace
+   * @param expected expected filesystem path for the verification
+   * @param existingHost path to existing host
+   * @param defaults defaults
+   * @param choice choice
+   * @param review review
+   * @return open draft (host launch)
+   * @throws Exception if open draft cannot complete
+   */
   public static HostLaunch openDraft(
       Path document, Path workspace, Path expected, Path existingHost, Defaults defaults,
       Choice choice, ConfigurationDraft.Review review) throws Exception {
@@ -57,6 +108,18 @@ public final class ProjectSetup {
     return open(document, host, configuration, defaults, choice, draft);
   }
 
+  /**
+   * Opens the selected project setup and supplies missing local settings.
+   *
+   * @param document source document involved in the operation
+   * @param hostFile path to host file
+   * @param configuration shared project configuration
+   * @param defaults defaults
+   * @param choice choice
+   * @param draft in-memory source before saving
+   * @return opened host launch
+   * @throws Exception if open cannot complete
+   */
   private static HostLaunch open(
       Path document, Path hostFile, Path configuration, Defaults defaults, Choice choice,
       ConfigurationDraft draft) throws Exception {
@@ -126,6 +189,16 @@ public final class ProjectSetup {
     return HostLaunch.load(hostFile);
   }
 
+  /**
+   * Resolves the matching context or requests an explicit choice when ambiguous.
+   *
+   * @param document source document involved in the operation
+   * @param reactor effective Maven reactor for this selection
+   * @param contexts configured designer contexts
+   * @param choice choice
+   * @return select context result
+   * @throws Exception if select context cannot complete
+   */
   private static String selectContext(
       Path document, Path reactor, Map<String, Context> contexts, Choice choice) throws Exception {
     Path file = document.toRealPath();
@@ -140,10 +213,26 @@ public final class ProjectSetup {
     return context;
   }
 
+  /**
+   * Checks whether the opened resource belongs to a configured module.
+   *
+   * @param document source document involved in the operation
+   * @param reactor effective Maven reactor for this selection
+   * @param module Maven or Java module selected for the operation
+   * @return whether the in module condition holds
+   */
   private static boolean inModule(Path document, Path reactor, String module) {
     return module != null && document.startsWith(reactor.resolve(module).normalize());
   }
 
+  /**
+   * Finds the project wrapper or configured Maven executable.
+   *
+   * @param reactor effective Maven reactor for this selection
+   * @param choice choice
+   * @return Maven (filesystem path)
+   * @throws Exception if Maven cannot complete
+   */
   private static Path maven(Path reactor, Choice choice) throws Exception {
     boolean windows = System.getProperty("os.name").startsWith("Windows");
     if (isExecutable(reactor.resolve(windows ? "mvnw.cmd" : "mvnw"))) return null;
@@ -163,16 +252,34 @@ public final class ProjectSetup {
     return selected;
   }
 
+  /**
+   * Checks whether the path identifies an executable file.
+   *
+   * @param file file read or updated by the operation
+   * @return whether executable applies
+   */
   private static boolean isExecutable(Path file) {
     return Files.isRegularFile(file) && Files.isExecutable(file);
   }
 
+  /**
+   * Searches executable directories for the requested command.
+   *
+   * @param executable executable
+   * @return on path (ordered entries)
+   */
   private static List<Path> onPath(String executable) {
     return Arrays.stream(System.getenv().getOrDefault("PATH", "").split(java.util.regex.Pattern.quote(File.pathSeparator)))
         .filter(s -> !s.isBlank()).map(Path::of).filter(Path::isAbsolute)
         .map(path -> path.resolve(executable)).filter(ProjectSetup::isExecutable).toList();
   }
 
+  /**
+   * Locates the target worker artifacts required by the launch.
+   *
+   * @param directory filesystem directory used by this operation
+   * @return worker tools (ordered entries)
+   */
   private static List<Path> workerTools(Path directory) {
     if (directory == null) return List.of();
     var paths = List.of("designer-target-tools", "designer-contracts", "designer-preview-api").stream()
@@ -180,6 +287,12 @@ public final class ProjectSetup {
     return paths.stream().allMatch(Files::isRegularFile) ? paths : List.of();
   }
 
+  /**
+   * Collects the installations offered for explicit build and target selection.
+   *
+   * @param defaults defaults
+   * @return available jdks (ordered entries)
+   */
   private static List<RuntimeInstallation> availableJdks(Defaults defaults) {
     var homes = new LinkedHashSet<>(defaults.knownJdks());
     if (defaults.projectJdk() != null) homes.add(defaults.projectJdk());
@@ -205,6 +318,12 @@ public final class ProjectSetup {
     return homes.stream().map(ProjectSetup::inspect).filter(Objects::nonNull).distinct().toList();
   }
 
+  /**
+   * Examines a candidate local JDK for use in a runtime role.
+   *
+   * @param path filesystem path used for project setup
+   * @return observed runtime installation
+   */
   private static RuntimeInstallation inspect(Path path) {
     if (path == null) return null;
     try {
@@ -214,6 +333,17 @@ public final class ProjectSetup {
     }
   }
 
+  /**
+   * Chooses a JDK for the requested role using the available local mappings.
+   *
+   * @param preferred path to preferred
+   * @param jdks jdks in declaration order
+   * @param title title shown to the user
+   * @param minimum minimum
+   * @param choice choice
+   * @return select JDK (filesystem path)
+   * @throws Exception if select JDK cannot complete
+   */
   private static Path selectJdk(Path preferred, List<RuntimeInstallation> jdks, String title, int minimum, Choice choice)
       throws Exception {
     var compatible = jdks.stream().filter(jdk -> jdk.javaFeature() >= minimum).toList();
@@ -233,12 +363,29 @@ public final class ProjectSetup {
     return jdk.javaHome();
   }
 
+  /**
+   * Obtains an explicit answer to an ambiguous setup choice.
+   *
+   * @param choice choice
+   * @param question question
+   * @param candidates candidates in declaration order
+   * @return answer result
+   * @throws Exception if answer cannot complete
+   */
   private static String answer(Choice choice, String question, List<String> candidates) throws Exception {
     String value = choice.ask(question, candidates);
     if (value == null || value.isBlank()) throw new CancellationException("Designer setup cancelled");
     return value.strip();
   }
 
+  /**
+   * Writes setup files that do not already exist.
+   *
+   * @param reactor effective Maven reactor for this selection
+   * @param file file read or updated by the operation
+   * @param content content
+   * @throws IOException if reading or writing the required data fails
+   */
   static void writeMissing(Path reactor, Path file, byte[] content) throws IOException {
     Path normalized = file.toAbsolutePath().normalize();
     Path existing = normalized.getParent();

@@ -8,13 +8,24 @@ import javafx.stage.Window;
 
 /** In the disposable target JVM, inspect the controls that the IDE actually launched. */
 public final class ConnectionTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param directory filesystem directory used by this operation
+   */
   public static void premain(String directory) {
     if (!System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain ")) return;
     Thread.ofPlatform().daemon().start(() -> Probe.observe(Path.of(directory)));
   }
 
+  /** Observes  in the running IntelliJ host. */
   private static final class Probe {
+    /**
+     * Waits for the target and collects evidence from its live controls.
+     *
+     * @param directory filesystem directory used by this operation
+     */
     private static void observe(Path directory) {
       try {
         while (true) {
@@ -36,8 +47,16 @@ public final class ConnectionTargetProbe {
       }
     }
 
+    /** Whether changed applies. */
     private static boolean changed;
 
+    /**
+     * Inspects the running fixture and records the observed state.
+     *
+     * @param directory filesystem directory used by this operation
+     * @return whether the inspect condition holds
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static boolean inspect(Path directory) throws Exception {
       var window =
           Window.getWindows().stream()

@@ -8,108 +8,223 @@ import javafx.beans.property.*;
 import javafx.scene.layout.HBox;
 import org.junit.jupiter.api.Test;
 
+/** Verifies table discovery behavior. */
 class TableDiscoveryTest {
+  /** Fixture item used to exercise table discovery test. */
   public static class Item {
     static {
       System.setProperty("table.item.initialized", "yes");
     }
 
+    /**
+     * Returns street name as entered in the address editor.
+     *
+     * @return street name as entered in the address editor
+     */
     public String getStreet() {
       throw new AssertionError();
     }
 
+    /**
+     * Updates the street.
+     *
+     * @param v text used for set street
+     */
     public void setStreet(String v) {}
 
+    /**
+     * Returns number.
+     *
+     * @return number
+     */
     public int getNumber() {
       throw new AssertionError();
     }
 
+    /**
+     * Updates the number.
+     *
+     * @param v integer used by set number
+     */
     public void setNumber(int v) {}
 
+    /**
+     * Returns nested.
+     *
+     * @return nested
+     */
     public Item getNested() {
       throw new AssertionError();
     }
 
+    /**
+     * Updates the nested.
+     *
+     * @param v item used by set nested
+     */
     public void setNested(Item v) {}
 
+    /**
+     * Returns letter.
+     *
+     * @return letter
+     */
     public char getLetter() {
       throw new AssertionError();
     }
 
+    /**
+     * Updates the letter.
+     *
+     * @param v char used by set letter
+     */
     public void setLetter(char v) {}
 
+    /**
+     * Returns whether modifications are prohibited.
+     *
+     * @return whether modifications are prohibited
+     */
     public String getReadOnly() {
       throw new AssertionError();
     }
   }
 
+  /** Fixture model used to exercise table discovery test. */
   public static class Model {
     static {
       System.setProperty("table.model.initialized", "yes");
     }
 
+    /**
+     * Returns items.
+     *
+     * @return items
+     */
     public List<Item> getItems() {
       throw new AssertionError();
     }
 
+    /**
+     * Updates the items.
+     *
+     * @param v ordered entries used by set items
+     */
     public void setItems(List<Item> v) {}
 
+    /**
+     * Returns raw.
+     *
+     * @return raw
+     */
     public List getRaw() {
       throw new AssertionError();
     }
 
+    /**
+     * Updates the raw.
+     *
+     * @param v ordered entries used by set raw
+     */
     public void setRaw(List v) {}
 
+    /**
+     * Returns name used for lookup or display.
+     *
+     * @return name used for lookup or display
+     */
     public String getName() {
       throw new AssertionError();
     }
 
+    /**
+     * Updates the name.
+     *
+     * @param v text used for set name
+     */
     public void setName(String v) {}
   }
 
+  /** Fixture table row used to exercise table discovery test. */
   public static class TableRow extends HBox {
     static {
       System.setProperty("table.row.initialized", "yes");
     }
 
+    /**
+     * Exposes the observable model property for JavaFX bindings.
+     *
+     * @return observable property for model
+     */
     public ObjectProperty<Item> modelProperty() {
       throw new AssertionError();
     }
   }
 
+  /** Fixture unknown row used to exercise table discovery test. */
   public static class UnknownRow extends HBox {
+    /**
+     * Exposes the observable model property for JavaFX bindings.
+     *
+     * @return observable property for model
+     */
     public ObjectProperty<Item> modelProperty() {
       throw new AssertionError();
     }
   }
 
+  /** Fixture duplicate row used to exercise table discovery test. */
   public static class DuplicateRow extends TableRow {}
 
+  /** Fixture bean model used to exercise table discovery test. */
   public static class BeanModel extends Model {}
 
+  /** Fixture bean model bean info used to exercise table discovery test. */
   public static class BeanModelBeanInfo extends java.beans.SimpleBeanInfo {
     static {
       System.setProperty("table.beaninfo.initialized", "yes");
     }
 
+    /** Creates bean model bean info. */
     public BeanModelBeanInfo() {
       throw new AssertionError("BeanInfo executed");
     }
   }
 
+  /** One source range replacement in the coordinate system of the original revision. */
   public static class Replacement {
+    /**
+     * Creates replacement from m.
+     *
+     * @param m model used by replacement
+     */
     public Replacement(Model m) {
       throw new AssertionError();
     }
 
+    /**
+     * Exposes the observable items property for JavaFX bindings.
+     *
+     * @return observable property for items
+     */
     public ListProperty<Item> itemsProperty() {
       throw new AssertionError();
     }
   }
 
+  /** Fixture controller used to exercise table discovery test. */
   @ViewModelClass(Replacement.class)
   public static class Controller {}
 
+  /**
+   * Supplies the XML declarations inspected by this test.
+   *
+   * @param path location or property path to resolve
+   * @param row row to inspect or edit
+   * @param cols cols
+   * @param controller controller associated with the view
+   * @return FXML source to inspect or edit
+   */
   private String xml(String path, String row, String cols, String controller) {
     return "<?neitzel-model "
         + Model.class.getName()
@@ -125,16 +240,37 @@ class TableDiscoveryTest {
         + "</columns></Table></VBox>";
   }
 
+  /**
+   * Constructs a column declaration for the table-discovery check.
+   *
+   * @param attr attr
+   * @return col result
+   */
   private String col(String attr) {
     return "<Column header='" + attr + "' attribute='" + attr + "'/>";
   }
 
+  /**
+   * Inspects the running fixture and records the observed state.
+   *
+   * @param path location or property path to resolve
+   * @param row row to inspect or edit
+   * @param cols cols
+   * @param controller controller associated with the view
+   * @return observed binding metadata
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private de.neitzel.fxdesigner.protocol.BindingMetadata inspect(
       String path, Class<?> row, String cols, String controller) throws Exception {
     return BindingDiscovery.inspect(
         xml(path, row.getName(), cols, controller), path, "view", getClass().getClassLoader());
   }
 
+  /**
+   * Verifies that discovers table types and declared alignment without initialization.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void discoversTableTypesAndDeclaredAlignmentWithoutInitialization() throws Exception {
     var m = inspect("items", TableRow.class, col("street") + col("number"), "");
@@ -156,6 +292,11 @@ class TableDiscoveryTest {
       assertNull(System.getProperty(key));
   }
 
+  /**
+   * Verifies that warns on reordered and unknown fields without changing XML.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void warnsOnReorderedAndUnknownFieldsWithoutChangingXml() throws Exception {
     var mismatch = inspect("items", TableRow.class, col("number") + col("street"), "");
@@ -168,6 +309,11 @@ class TableDiscoveryTest {
             .anyMatch(p -> p.property().equals("alignment") && p.message().contains("unverified")));
   }
 
+  /**
+   * Verifies that table discovery keeps custom bean info and duplicate field ids unverified.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void keepsCustomBeanInfoAndDuplicateFieldIdsUnverified() throws Exception {
     String text =
@@ -185,6 +331,11 @@ class TableDiscoveryTest {
                 p -> p.property().equals("alignment") && p.message().contains("unique fx:id")));
   }
 
+  /**
+   * Verifies that table discovery rejects missing complex read only and unsupported scalar attributes.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsMissingComplexReadOnlyAndUnsupportedScalarAttributes() throws Exception {
     for (String name : List.of("absent", "nested", "letter", "readOnly", "nested.street")) {
@@ -196,6 +347,11 @@ class TableDiscoveryTest {
     }
   }
 
+  /**
+   * Verifies that table needs bean metadata even when replacement has list property.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void tableNeedsBeanMetadataEvenWhenReplacementHasListProperty() throws Exception {
     var m = inspect("items", TableRow.class, col("street"), Controller.class.getName());
@@ -209,6 +365,11 @@ class TableDiscoveryTest {
           path);
   }
 
+  /**
+   * Verifies that table discovery rejects wrong row model and keeps unknown source syntax unverified.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsWrongRowModelAndKeepsUnknownSourceSyntaxUnverified() throws Exception {
     var wrong = inspect("items", RepeatDiscoveryTest.Wrong.class, col("street"), "");

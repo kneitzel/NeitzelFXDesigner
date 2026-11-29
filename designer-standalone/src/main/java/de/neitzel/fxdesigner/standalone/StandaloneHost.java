@@ -4,10 +4,20 @@ import de.neitzel.fxdesigner.host.*;
 
 /** Host composition with explicit native navigation, diagnostic and runtime integrations. */
 public final class StandaloneHost implements AutoCloseable {
+  /** Scope used by standalone host. */
   private final SessionScope scope = new SessionScope();
+  /** Source documents involved in the operation. */
   private final FileDocuments documents = scope.own(new FileDocuments());
+  /** Services used by standalone host. */
   private final HostServices services;
 
+  /**
+   * Creates standalone host from runtimes, navigation and diagnostics.
+   *
+   * @param runtimes configured runtime installations
+   * @param navigation navigation
+   * @param diagnostics problems available for display or navigation
+   */
   public StandaloneHost(
       HostServices.Runtimes runtimes,
       HostServices.Navigation navigation,
@@ -23,10 +33,16 @@ public final class StandaloneHost implements AutoCloseable {
             scope);
   }
 
+  /**
+   * Returns services.
+   *
+   * @return services
+   */
   public HostServices services() {
     return services;
   }
 
+  /** Releases resources owned by this instance. */
   public void close() {
     scope.close();
   }

@@ -7,12 +7,28 @@ import java.util.*;
 
 /** Reads machine-readable metadata emitted by the dedicated Maven plugin, never console parsing. */
 final class MavenCapture {
+  /**
+   * Result for Maven capture carrying runtime, reactor and coordinates.
+   *
+   * @param runtime runtime used by the target application
+   * @param reactor effective Maven reactor for this selection
+   * @param coordinates coordinates
+   * @param dependencyProof dependency proof
+   */
   record Result(
       List<Path> runtime,
       ContextCatalog.ReactorView reactor,
       Map<String, String> coordinates,
       Map<Path, String> dependencyProof) {}
 
+  /**
+   * Decodes the indexed entries in a Maven capture.
+   *
+   * @param p properties used by list
+   * @param key lookup key
+   * @return list (ordered entries)
+   * @throws IOException if reading or writing the required data fails
+   */
   static List<String> list(Properties p, String key) throws IOException {
     int count = Integer.parseInt(p.getProperty(key + ".count"));
     if (count < 0 || count > 100000) throw new IOException("Invalid metadata count");
@@ -22,6 +38,16 @@ final class MavenCapture {
     return values;
   }
 
+  /**
+   * Reads the captured runtime, coordinates and reactor description.
+   *
+   * @param directory filesystem directory used by this operation
+   * @param workspace path to workspace
+   * @param original path to original
+   * @param context designer configuration context
+   * @return decoded result
+   * @throws IOException if reading or writing the required data fails
+   */
   static Result read(
       Path directory, Path workspace, Path original, DesignerConfiguration.Context context)
       throws IOException {

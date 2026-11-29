@@ -8,82 +8,170 @@ import javafx.beans.property.*;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.Test;
 
+/** Verifies repeat discovery behavior. */
 class RepeatDiscoveryTest {
+  /** Fixture item used to exercise repeat discovery test. */
   public static class Item {}
 
+  /** Fixture model used to exercise repeat discovery test. */
   public static class Model {
     static {
       System.setProperty("repeat.model.initialized", "yes");
     }
 
+    /**
+     * Returns items.
+     *
+     * @return items
+     */
     public List<Item> getItems() {
       throw new AssertionError("getter");
     }
 
+    /**
+     * Updates the items.
+     *
+     * @param v ordered entries used by set items
+     */
     public void setItems(List<Item> v) {}
 
+    /**
+     * Returns raw.
+     *
+     * @return raw
+     */
     public List getRaw() {
       throw new AssertionError("getter");
     }
 
+    /**
+     * Updates the raw.
+     *
+     * @param v ordered entries used by set raw
+     */
     public void setRaw(List v) {}
 
+    /**
+     * Returns name used for lookup or display.
+     *
+     * @return name used for lookup or display
+     */
     public String getName() {
       throw new AssertionError("getter");
     }
 
+    /**
+     * Updates the name.
+     *
+     * @param v text used for set name
+     */
     public void setName(String v) {}
   }
 
+  /** One source range replacement in the coordinate system of the original revision. */
   public static class Replacement {
+    /**
+     * Creates replacement from m.
+     *
+     * @param m model used by replacement
+     */
     public Replacement(Model m) {
       throw new AssertionError("constructor");
     }
 
+    /**
+     * Exposes the observable items property for JavaFX bindings.
+     *
+     * @return observable property for items
+     */
     public ListProperty<Item> itemsProperty() {
       throw new AssertionError("accessor");
     }
 
+    /**
+     * Exposes the observable uncertain property for JavaFX bindings.
+     *
+     * @return observable property for uncertain
+     */
     public ObjectProperty<List<Item>> uncertainProperty() {
       throw new AssertionError("accessor");
     }
 
+    /**
+     * Exposes the observable name property for JavaFX bindings.
+     *
+     * @return observable property for name
+     */
     public ObjectProperty<String> nameProperty() {
       throw new AssertionError("accessor");
     }
   }
 
+  /** Fixture controller used to exercise repeat discovery test. */
   @ViewModelClass(Replacement.class)
   public static class Controller {}
 
+  /** Fixture good used to exercise repeat discovery test. */
   public static class Good extends VBox {
     static {
       System.setProperty("repeat.component.initialized", "yes");
     }
 
+    /**
+     * Exposes the observable model property for JavaFX bindings.
+     *
+     * @return observable property for model
+     */
     public ObjectProperty<Item> modelProperty() {
       throw new AssertionError("accessor");
     }
   }
 
+  /** Fixture wrong used to exercise repeat discovery test. */
   public static class Wrong extends VBox {
+    /**
+     * Exposes the observable model property for JavaFX bindings.
+     *
+     * @return observable property for model
+     */
     public ObjectProperty<Model> modelProperty() {
       throw new AssertionError("accessor");
     }
   }
 
+  /** Fixture unknown used to exercise repeat discovery test. */
   public static class Unknown extends VBox {
+    /**
+     * Exposes the observable model property for JavaFX bindings.
+     *
+     * @return observable property for model
+     */
     public ObjectProperty<Object> modelProperty() {
       throw new AssertionError("accessor");
     }
   }
 
+  /** Fixture read only used to exercise repeat discovery test. */
   public static class ReadOnly extends VBox {
+    /**
+     * Exposes the observable model property for JavaFX bindings.
+     *
+     * @return observable property for model
+     */
     public ReadOnlyObjectProperty<Item> modelProperty() {
       throw new AssertionError("accessor");
     }
   }
 
+  /**
+   * Supplies the XML declarations inspected by this test.
+   *
+   * @param collection collection bound to the repeated content
+   * @param component application component used in the view
+   * @param pane designer surface used by the operation
+   * @param controller controller associated with the view
+   * @return FXML source to inspect or edit
+   */
   private String xml(String collection, String component, String pane, String controller) {
     return "<?neitzel-model "
         + Model.class.getName()
@@ -101,12 +189,27 @@ class RepeatDiscoveryTest {
         + " fx:id='label'/></VBox>";
   }
 
+  /**
+   * Inspects the running fixture and records the observed state.
+   *
+   * @param path location or property path to resolve
+   * @param type Java class whose declared signatures are inspected
+   * @param pane designer surface used by the operation
+   * @param controller controller associated with the view
+   * @return observed binding metadata
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private de.neitzel.fxdesigner.protocol.BindingMetadata inspect(
       String path, Class<?> type, String pane, String controller) throws Exception {
     return BindingDiscovery.inspect(
         xml(path, type.getName(), pane, controller), path, "view", getClass().getClassLoader());
   }
 
+  /**
+   * Verifies that repeat discovery accepts declared types without initializing application code.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void acceptsDeclaredTypesWithoutInitializingApplicationCode() throws Exception {
     var m = inspect("items", Good.class, "rows", "");
@@ -125,6 +228,11 @@ class RepeatDiscoveryTest {
     assertNull(System.getProperty("repeat.component.initialized"));
   }
 
+  /**
+   * Verifies that repeat discovery rejects wrong model pane and missing collection.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsWrongModelPaneAndMissingCollection() throws Exception {
     assertTrue(
@@ -144,6 +252,11 @@ class RepeatDiscoveryTest {
             .anyMatch(p -> p.message().contains("modelProperty")));
   }
 
+  /**
+   * Verifies that repeat discovery keeps unknown element and component models unverified.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void keepsUnknownElementAndComponentModelsUnverified() throws Exception {
     for (var m :
@@ -156,6 +269,11 @@ class RepeatDiscoveryTest {
     }
   }
 
+  /**
+   * Verifies that discovers replacement observable collections and warns for plain list backing.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void discoversReplacementObservableCollectionsAndWarnsForPlainListBacking() throws Exception {
     var m = inspect("items", Good.class, "rows", Controller.class.getName());

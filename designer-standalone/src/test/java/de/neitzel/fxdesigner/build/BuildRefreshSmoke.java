@@ -8,19 +8,41 @@ import java.util.concurrent.*;
 
 /** Executed by check-bootstrap after the helper plugin and shared artifacts are installed. */
 public final class BuildRefreshSmoke {
+  /** Checks used by build refresh smoke. */
   private static int checks;
 
+  /**
+   * Fails the check when its condition is false.
+   *
+   * @param condition required condition
+   * @param message message delivered to the caller
+   */
   private static void check(boolean condition, String message) {
     if (!condition) throw new AssertionError(message);
     checks++;
   }
 
+  /**
+   * Writes the supplied temporary fixture data.
+   *
+   * @param root root from which the search begins
+   * @param name name used for lookup or display
+   * @param text text to read or replace
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void write(Path root, String name, String text) throws Exception {
     Path p = root.resolve(name);
     Files.createDirectories(p.getParent());
     Files.writeString(p, text);
   }
 
+  /**
+   * Runs the build fixture as a separate child process.
+   *
+   * @param name name used for lookup or display
+   * @param extra extra
+   * @return child result
+   */
   private static String child(String name, String extra) {
     return "<project><modelVersion>4.0.0</modelVersion><parent><groupId>fixture</groupId><artifactId>parent</artifactId><version>1</version></parent><artifactId>"
         + name
@@ -29,9 +51,16 @@ public final class BuildRefreshSmoke {
         + "</project>";
   }
 
+  /** Dep used by build refresh smoke. */
   private static final String DEP =
       "<dependencies><dependency><groupId>fixture</groupId><artifactId>dep</artifactId><version>1</version></dependency></dependencies>";
 
+  /**
+   * Runs the build refresh smoke integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void main(String[] args) throws Exception {
     Path repository = Path.of(args[0]).toRealPath(), javaHome = Path.of(args[1]).toRealPath();
     Path root = Files.createTempDirectory("designer-maven-smoke-").toRealPath();
@@ -176,6 +205,12 @@ public final class BuildRefreshSmoke {
     }
   }
 
+  /**
+   * Creates the configuration used by the build fixture.
+   *
+   * @param module Maven or Java module selected for the operation
+   * @return shared project configuration
+   */
   private static String configuration(boolean module) {
     return "{\"schemaVersion\":\"1.0\",\"contexts\":{\"desktop\":{\"applicationModule\":\"app\",\"mavenProfiles\":[\"designer-preview\"],\"launchMode\":\"classpath\",\"buildRuntime\":\"java\",\"targetRuntime\":\"java\",\"preview\":{\"sourceSet\":\""
         + (module ? "module" : "test")
@@ -184,6 +219,15 @@ public final class BuildRefreshSmoke {
         + "\"provider\":\"fixture.Preview\"}}}}";
   }
 
+  /**
+   * Executes the build refresh scenario against the prepared fixture.
+   *
+   * @param home path to home
+   * @param lease lease
+   * @param main main
+   * @return resulting text
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static String run(Path home, SnapshotStore.Lease lease, String main) throws Exception {
     String cp =
         String.join(

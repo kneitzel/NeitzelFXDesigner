@@ -16,23 +16,48 @@ import javax.imageio.ImageIO;
 
 /** Acts on the actual controls in the interactive Archiver worker. */
 public final class MediaLayoutGridTargetProbe {
+  /**
+   * Installs the observation hook before the instrumented application starts.
+   *
+   * @param dir working directory
+   */
   public static void premain(String dir) {
     if (System.getProperty("sun.java.command", "")
         .startsWith("de.neitzel.fxdesigner.target.WorkerMain "))
       Thread.ofPlatform().daemon().start(() -> Worker.run(Path.of(dir)));
   }
 
+  /** Fixture worker used to exercise media layout grid target probe. */
   private static final class Worker {
+    /**
+     * Runs the supplied operation on the JavaFX application thread.
+     *
+     * @param <T> type of value produced or consumed
+     * @param action operation to execute on the required thread
+     * @return FX result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static <T> T fx(Callable<T> action) throws Exception {
       var task = new FutureTask<>(action);
       Platform.runLater(task);
       return task.get(10, TimeUnit.SECONDS);
     }
 
+    /**
+     * Raises an assertion error with the supplied explanation when the condition fails.
+     *
+     * @param value value supplied to the operation
+     * @param message message delivered to the caller
+     */
     private static void require(boolean value, String message) {
       if (!value) throw new AssertionError(message);
     }
 
+    /**
+     * Executes the media layout grid scenario against the prepared fixture.
+     *
+     * @param dir working directory
+     */
     private static void run(Path dir) {
       try {
         Stage stage = null;
@@ -95,6 +120,12 @@ public final class MediaLayoutGridTargetProbe {
       }
     }
 
+    /**
+     * Checks {@code Offline tooltip}.
+     *
+     * @param root root from which the search begins
+     * @return offline result
+     */
     private static String offline(Node root) {
       var media = (Button) root.lookup("#external-media-load");
       require(
@@ -104,6 +135,14 @@ public final class MediaLayoutGridTargetProbe {
       return "Rechnung ohne Medien · gespeicherter Aktionsname, Tooltip und gesperrter Button";
     }
 
+    /**
+     * Checks {@code Tab order} and {@code Moved HBox}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return details result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String details(Parent root, Path dir) throws Exception {
       var tabs = (TabPane) root;
       require(
@@ -132,6 +171,14 @@ public final class MediaLayoutGridTargetProbe {
           + " TagChips wirksam";
     }
 
+    /**
+     * Checks {@code SplitPane order} and {@code Selected folder files}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return trash result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String trash(Parent root, Path dir) throws Exception {
       var split = (SplitPane) root.lookup(".split-pane");
       require(
@@ -149,6 +196,13 @@ public final class MediaLayoutGridTargetProbe {
           + " Ordner";
     }
 
+    /**
+     * Waits for the observed condition within the test's deadline.
+     *
+     * @param name name used for lookup or display
+     * @param test test
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void await(String name, Callable<Boolean> test) throws Exception {
       long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(14);
       while (System.nanoTime() < end) {
@@ -158,10 +212,26 @@ public final class MediaLayoutGridTargetProbe {
       throw new AssertionError(name);
     }
 
+    /**
+     * Reads the selected property on the target object.
+     *
+     * @param target destination of the operation
+     * @param method method referenced by the declaration
+     * @return resulting object
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static Object get(Object target, String method) throws Exception {
       return target.getClass().getMethod(method).invoke(target);
     }
 
+    /**
+     * Checks {@code BorderPane and docking} and {@code Request before grant}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return media result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String media(Parent root, Path dir) throws Exception {
       var group =
           fx(
@@ -259,6 +329,14 @@ public final class MediaLayoutGridTargetProbe {
           + " Ladesperre, erneutes Laden und tabbezogene Freigabe geprüft";
     }
 
+    /**
+     * Selects the requested entry in the live control.
+     *
+     * @param tabs tabs
+     * @param title title shown to the user
+     * @return selected node
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static Node select(TabPane tabs, String title) throws Exception {
       return fx(
           () -> {
@@ -274,6 +352,14 @@ public final class MediaLayoutGridTargetProbe {
           });
     }
 
+    /**
+     * Checks {@code Initial path column} and {@code Rendered path column width limits}.
+     *
+     * @param root root from which the search begins
+     * @param dir working directory
+     * @return grid result
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static String grid(Parent root, Path dir) throws Exception {
       Node grid = root.lookup("#grid");
       var setup = get(grid, "snapshotSetup");
@@ -371,6 +457,13 @@ public final class MediaLayoutGridTargetProbe {
           + " Index 1 · Posteingang sichtbar, Gruppenschlüssel Post";
     }
 
+    /**
+     * Captures the live scene as image evidence.
+     *
+     * @param node node being inspected or manipulated
+     * @param path filesystem path used for worker
+     * @throws Exception if the fixture cannot be prepared or executed
+     */
     private static void image(Node node, Path path) throws Exception {
       var img = node.snapshot(null, null);
       int w = (int) img.getWidth(), h = (int) img.getHeight();

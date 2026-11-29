@@ -22,34 +22,48 @@ import javafx.util.StringConverter;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/** FXML component that splits an international phone number into country and national input. */
 @Singleton
 public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseable {
 
+    /** Canonical number used by phone number editor. */
     private static final Pattern CANONICAL_NUMBER = Pattern.compile("\\+(\\d{1,3}) ([0-9]+)");
+    /** National number used by phone number editor. */
     private static final Pattern NATIONAL_NUMBER = Pattern.compile("[0-9\\s/().-]+");
 
+    /** Application model exposed to the view. */
     private final ObjectProperty<Object> model = new SimpleObjectProperty<>(this, "model");
 
+    /** Combo box used to edit country choice. */
     @FXML
     private ComboBox<PhoneCountry> countryChoice;
 
+    /** Text field used to edit national number field. */
     @FXML
     private TextField nationalNumberField;
 
+    /** Label used to display validation label. */
     @FXML
     private Label validationLabel;
 
+    /** Button used to control remove phone number button. */
     @FXML
     private Button removePhoneNumberButton;
 
+    /** Phone number used by phone number editor. */
     private PhoneNumber phoneNumber;
+    /** Value attribute used by phone number editor. */
     private Property<Object> valueAttribute;
+    /** Value listener used by phone number editor. */
     private ChangeListener<Object> valueListener;
+    /** Whether updating controls applies. */
     private boolean updatingControls;
 
+    /** Creates an empty phone number editor. */
     public PhoneNumberEditor() {
     }
 
+    /** Completes setup after the FXML loader has injected the controls. */
     @FXML
     public void initialize() {
         countryChoice.getItems().setAll(PhoneCountry.countries());
@@ -95,6 +109,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         removePhoneNumberButton.setManaged(false);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void setViewModel(ViewModel viewModel) {
         phoneNumber = (PhoneNumber) getModel();
@@ -112,18 +127,34 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         }
     }
 
+    /**
+     * Exposes the observable model property for JavaFX bindings.
+     *
+     * @return application model exposed to the view
+     */
     public ObjectProperty<Object> modelProperty() {
         return model;
     }
 
+    /**
+     * Returns current value of the model property.
+     *
+     * @return current value of the model property
+     */
     public Object getModel() {
         return model.get();
     }
 
+    /**
+     * Updates the model.
+     *
+     * @param model application model exposed to the view
+     */
     public void setModel(Object model) {
         this.model.set(model);
     }
 
+    /** Removes the current phone entry from its owning contact. */
     @FXML
     public void removePhoneNumber() {
         Contact owner = phoneNumber.owner();
@@ -132,6 +163,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public void close() {
         if (valueAttribute != null && valueListener != null) {
@@ -139,6 +171,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         }
     }
 
+    /** Restores the in-progress number and country selection in the controls. */
     private void showDraft() {
         PhoneCountry country = PhoneCountry.byIsoCode(phoneNumber.draftCountryCode())
                 .orElse(PhoneCountry.countries().getFirst());
@@ -155,6 +188,11 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         }
     }
 
+    /**
+     * Displays the stored phone value using the country and number controls.
+     *
+     * @param value value supplied to the operation
+     */
     private void showValue(String value) {
         Matcher matcher = value == null ? null : CANONICAL_NUMBER.matcher(value);
         if (matcher == null || !matcher.matches()) {
@@ -181,6 +219,7 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         phoneNumber.rememberDraft(country.isoCode(), national, "");
     }
 
+    /** Retains invalid draft text or stores a validated canonical number. */
     private void validateAndStore() {
         PhoneCountry country = countryChoice.getValue();
         if (country == null) {
@@ -195,6 +234,13 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         }
     }
 
+    /**
+     * Checks the selected country and the entered national number.
+     *
+     * @param country country associated with the address or phone entry
+     * @param input input
+     * @return validate (validation)
+     */
     private static Validation validate(PhoneCountry country, String input) {
         if (input == null || input.isBlank()) {
             return new Validation(null, "Bitte gib eine Telefonnummer ein.");
@@ -215,6 +261,13 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         return new Validation(digits, null);
     }
 
+    /**
+     * Explains why a number cannot be stored in canonical form.
+     *
+     * @param country country associated with the address or phone entry
+     * @param nationalNumber national number
+     * @return canonical number error result
+     */
     private static String canonicalNumberError(PhoneCountry country, String nationalNumber) {
         if (country.supportsCanonicalNationalNumber(nationalNumber)) {
             return null;
@@ -231,6 +284,13 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         return null;
     }
 
+    /**
+     * Updates the controls.
+     *
+     * @param country country associated with the address or phone entry
+     * @param national national
+     * @param error cause or diagnostic describing the failure
+     */
     private void setControls(PhoneCountry country, String national, String error) {
         updatingControls = true;
         try {
@@ -242,12 +302,19 @@ public class PhoneNumberEditor extends VBox implements HasViewModel, AutoCloseab
         }
     }
 
+    /** Updates the remove action according to entry ownership. */
     private void updateRemoveButton() {
         boolean canRemove = phoneNumber != null && phoneNumber.owner() != null;
         removePhoneNumberButton.setVisible(canRemove);
         removePhoneNumberButton.setManaged(canRemove);
     }
 
+    /**
+     * Validation for phone number editor carrying national number and error.
+     *
+     * @param nationalNumber national number
+     * @param error cause or diagnostic describing the failure
+     */
     private record Validation(String nationalNumber, String error) {
     }
 }

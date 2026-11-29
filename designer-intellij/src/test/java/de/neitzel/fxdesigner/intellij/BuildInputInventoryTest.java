@@ -7,7 +7,13 @@ import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import java.nio.file.*;
 
+/** Verifies build input inventory behavior in the IntelliJ host. */
 public final class BuildInputInventoryTest extends BasePlatformTestCase {
+  /**
+   * Verifies that test native Java draft inventory and autosave before explicit save.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public void testNativeJavaDraftInventoryAndAutosaveBeforeExplicitSave() throws Exception {
     Path file = Files.createTempFile("designer-build-input-", ".java").toRealPath();
     Files.writeString(file, "class Original {}");

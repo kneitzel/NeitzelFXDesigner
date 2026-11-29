@@ -11,11 +11,15 @@ import javax.imageio.ImageIO;
 
 /** Configures the same central group in three independently loaded preview sessions. */
 public final class DockRulesWorkflowProbe extends DeclarationWorkflowProbe {
+  /** Form identifier {@code ArchiveWindow}. */
   private static final String FORM = "ArchiveWindow";
+  /** Documents identifier {@code archive-window-documents}. */
   private static final String DOCUMENTS = "archive-window-documents";
+  /** Fields retained for dock rules workflow probe. */
   private static final List<String> FIELDS =
       List.of("minimumWidth", "minimumHeight", "persistent", "splitDirections");
 
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     this.project = project;
@@ -67,11 +71,22 @@ public final class DockRulesWorkflowProbe extends DeclarationWorkflowProbe {
     Files.writeString(output.resolve("SUCCESS.txt"), Files.readString(output.resolve("steps.txt")));
   }
 
+  /**
+   * Selects the group declaration used by the docking check.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void group() throws Exception {
     inspector(true);
     select("DockGroupDefinition", "messages");
   }
 
+  /**
+   * Checks the group settings after saving and reopening the file.
+   *
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void savedGroup(String value) throws Exception {
     String expected = source();
     reopen(FORM, expected);
@@ -83,6 +98,13 @@ public final class DockRulesWorkflowProbe extends DeclarationWorkflowProbe {
     step("Save / reopen · messages, details · " + value);
   }
 
+  /**
+   * Enters the requested setting through the inspector.
+   *
+   * @param field field addressed by the declaration
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void enter(String field, String value) throws Exception {
     choose("declaration-property", field);
     fx(
@@ -92,6 +114,13 @@ public final class DockRulesWorkflowProbe extends DeclarationWorkflowProbe {
         });
   }
 
+  /**
+   * Checks that the editor refuses the invalid change.
+   *
+   * @param field field addressed by the declaration
+   * @param value value supplied to the operation
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void reject(String field, String value) throws Exception {
     String before = source();
     enter(field, value);

@@ -8,11 +8,19 @@ import java.util.concurrent.*;
 
 /** Same behavioral contract executed with real standalone and IntelliJ document stores. */
 public final class ConfigurationHostContract {
+  /** Valid used by configuration host contract. */
   public static final String VALID =
       """
       {"schemaVersion":"1.0","contexts":{"desktop":{"applicationModule":".","launchMode":"classpath","buildRuntime":"build","targetRuntime":"target","preview":{"sourceSet":"test","provider":"fixtures.Examples"}}}}
       """;
 
+  /**
+   * Locates the configuration fixture used by the host contract.
+   *
+   * @param root root from which the search begins
+   * @return fixture (context catalog)
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static ContextCatalog fixture(Path root) throws Exception {
     Files.createDirectories(root.resolve("src"));
     Files.writeString(root.resolve("pom.xml"), "<project/>");
@@ -25,6 +33,13 @@ public final class ConfigurationHostContract {
         List.of(new ContextCatalog.MavenModule(root, List.of(root.resolve("src")), Set.of())));
   }
 
+  /**
+   * Runs the shared configuration-failure checks against the supplied host adapter.
+   *
+   * @param host adapter providing document, navigation and diagnostic services
+   * @param catalog catalog
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void exercise(HostServices host, ContextCatalog catalog) throws Exception {
     Path file = catalog.configuration().getParent().resolve("src/View.fxml");
     var document =

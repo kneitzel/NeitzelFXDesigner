@@ -4,9 +4,18 @@ import java.util.ArrayDeque;
 
 /** Session-local resource ownership, closed once in reverse acquisition order. */
 public final class SessionScope implements AutoCloseable {
+  /** Resources included in the current context. */
   private final ArrayDeque<AutoCloseable> resources = new ArrayDeque<>();
+  /** Whether closed applies. */
   private boolean closed;
 
+  /**
+   * Registers a resource for disposal in reverse acquisition order.
+   *
+   * @param <T> type of value produced or consumed
+   * @param resource resource name or location to resolve
+   * @return own result
+   */
   public synchronized <T extends AutoCloseable> T own(T resource) {
     if (closed) {
       try {
@@ -20,6 +29,7 @@ public final class SessionScope implements AutoCloseable {
     return resource;
   }
 
+  /** {@inheritDoc} */
   @Override
   public synchronized void close() {
     if (closed) return;

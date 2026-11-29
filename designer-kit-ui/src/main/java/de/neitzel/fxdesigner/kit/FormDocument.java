@@ -9,8 +9,11 @@ import org.w3c.dom.*;
  * Visual form operations use ranges from the current source so bindings keep their original text.
  */
 final class FormDocument {
+  /** Viewer reference identifier {@code HtmlViewer reference}. */
   static final String VIEWER_REFERENCE = "HtmlViewer reference";
+  /** Media button identifier {@code HtmlMediaButton}. */
   private static final String MEDIA_BUTTON = "HtmlMediaButton";
+  /** Types retained for form document. */
   static final Map<String, String> TYPES = new TreeMap<>();
 
   static {
@@ -29,25 +32,74 @@ final class FormDocument {
     register("de.neitzel.fx.docking", "DockPane");
   }
 
+  /**
+   * Registers each supported simple type name under its Java package.
+   *
+   * @param pkg pkg
+   * @param names names
+   */
   private static void register(String pkg, String names) {
     for (String name : names.split(" ")) TYPES.put(name, pkg + "." + name);
   }
 
+  /**
+   * Item for form document carrying index, type and ID.
+   *
+   * @param index zero-based position in the selection
+   * @param type declared type or category
+   * @param id identifier used to locate the requested entry
+   */
   record Item(int index, String type, String id) {
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return formatted text
+     */
     public String toString() {
       return type + (id.isEmpty() ? " [" + index + "]" : " #" + id);
     }
   }
 
+  /**
+   * Slot for form document carrying owner and property.
+   *
+   * @param owner object responsible for the associated state
+   * @param property property addressed on the selected object
+   */
   record Slot(Item owner, String property) {
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return formatted text
+     */
     public String toString() {
       return owner + " / " + property;
     }
   }
 
+  /**
+   * Edit for form document carrying source, changes and select ID.
+   *
+   * @param source FXML source containing the declaration
+   * @param changes changes in declaration order
+   * @param selectId select ID
+   */
   record Edit(String source, List<Replacement> changes, String selectId) {}
 
+  /**
+   * Field for form document carrying name, type and fallback.
+   *
+   * @param name name used for lookup or display
+   * @param type declared type or category
+   * @param fallback fallback
+   * @param editable whether the source permits edits
+   */
   record Field(String name, String type, String fallback, boolean editable) {
+    /**
+     * Determines which form properties can participate in bindings.
+     *
+     * @return whether the bindable condition holds
+     */
     boolean bindable() {
       return type.equals("ObservableList<String>")
           || editable
@@ -55,22 +107,45 @@ final class FormDocument {
               && Set.of("Integer", "String", "Boolean", "Number", "CSS", "Insets").contains(type);
     }
 
+    /**
+     * Formats this entry for display by the host.
+     *
+     * @return name used for lookup or display
+     */
     public String toString() {
       return name;
     }
   }
 
+  /** FXML source to inspect or edit. */
   private final BindingDocument xml;
+  /** Items retained for form document. */
   final List<Item> items = new ArrayList<>();
+  /** Slots retained for form document. */
   final List<Slot> slots = new ArrayList<>();
+  /** Imports retained for form document. */
   private final Map<String, String> imports = new HashMap<>();
+  /** Packages retained for form document. */
   private final Set<String> packages = new HashSet<>();
+  /** Ids retained for form document. */
+  /** Duplicate ids retained for form document. */
   private final Set<String> ids = new HashSet<>(), duplicateIds = new HashSet<>();
 
+  /**
+   * Creates form document from text.
+   *
+   * @param text text to read or replace
+   * @throws Exception if <init> cannot complete
+   */
   FormDocument(String text) throws Exception {
     this(new BindingDocument(text));
   }
 
+  /**
+   * Initializes form document with XML.
+   *
+   * @param xml FXML source to inspect or edit
+   */
   FormDocument(BindingDocument xml) {
     this.xml = xml;
     for (Node n = xml.document.getFirstChild(); n != null; n = n.getNextSibling()) {
@@ -95,6 +170,11 @@ final class FormDocument {
     }
   }
 
+  /**
+   * Lists controls supported by the source-backed form palette.
+   *
+   * @return palette (ordered entries)
+   */
   List<String> palette() {
     boolean mediaButtonInDocument = items.stream().anyMatch(i -> i.type().equals(MEDIA_BUTTON));
     return TYPES.keySet().stream()
@@ -107,6 +187,12 @@ final class FormDocument {
         .toList();
   }
 
+  /**
+   * Lists source IDs available as viewer-reference targets.
+   *
+   * @param item item selected in the current hierarchy
+   * @return viewer targets (ordered entries)
+   */
   List<String> viewerTargets(Item item) {
     var owner = element(item);
     return xml.elements.subList(0, item.index()).stream()
@@ -121,6 +207,12 @@ final class FormDocument {
         .toList();
   }
 
+  /**
+   * Tests whether the element declares a viewer supported by the form editor.
+   *
+   * @param e XML element used by is viewer
+   * @return whether viewer applies
+   */
   private boolean isViewer(Element e) {
     String tag =
         BindingDocument.FX.equals(e.getNamespaceURI()) && "root".equals(e.getLocalName())
@@ -129,6 +221,11 @@ final class FormDocument {
     return resolves(tag, TYPES.get("HtmlViewer"));
   }
 
+  /**
+   * Finds unresolved viewer references in the source.
+   *
+   * @return viewer reference errors (ordered entries)
+   */
   List<String> viewerReferenceErrors() {
     var errors = new ArrayList<String>();
     for (var item : items) {
@@ -140,21 +237,46 @@ final class FormDocument {
     return errors;
   }
 
+  /**
+   * Explains a viewer reference that cannot be resolved.
+   *
+   * @param value value supplied to the operation
+   * @return viewer reference error result
+   */
   private static String viewerReferenceError(String value) {
     return "HtmlMediaButton.viewer requires a unique HtmlViewer fx:id declared before the button: "
         + value;
   }
 
+  /**
+   * Checks resolution of a source tag against a known form type.
+   *
+   * @param tag tag
+   * @param type declared type or category
+   * @return whether the resolves condition holds
+   */
   private boolean resolves(String tag, String type) {
     if (tag.contains(".")) return tag.equals(type);
     if (imports.containsKey(tag)) return type.equals(imports.get(tag));
     return packages.contains(type.substring(0, type.lastIndexOf('.')));
   }
 
+  /**
+   * Extracts the unqualified type name of a form control.
+   *
+   * @param type declared type or category
+   * @return simple result
+   */
   private static String simple(String type) {
     return type.substring(type.lastIndexOf('.') + 1);
   }
 
+  /**
+   * Checks whether a declaration is located under an FXML definition.
+   *
+   * @param e XML element used by in definition
+   * @return whether the in definition condition holds
+   */
   private static boolean inDefinition(Element e) {
     for (Node n = e; n instanceof Element parent; n = n.getParentNode())
       if (BindingDocument.FX.equals(parent.getNamespaceURI())
@@ -162,6 +284,12 @@ final class FormDocument {
     return false;
   }
 
+  /**
+   * Identifies the list-valued child slots of a source element.
+   *
+   * @param type declared type or category
+   * @return child lists (ordered entries)
+   */
   private static List<String> childLists(String type) {
     return switch (type) {
       case "GridPane", "HBox", "VBox", "StackPane", "Pane", "AnchorPane", "FlowPane", "TilePane" ->
@@ -175,6 +303,12 @@ final class FormDocument {
     };
   }
 
+  /**
+   * Collects the child elements that form editable items.
+   *
+   * @param parent parent
+   * @return children (ordered entries)
+   */
   private static List<Element> children(Element parent) {
     var result = new ArrayList<Element>();
     for (Node n = parent.getFirstChild(); n != null; n = n.getNextSibling())
@@ -182,6 +316,13 @@ final class FormDocument {
     return result;
   }
 
+  /**
+   * Locates the declaration of an item's selected property.
+   *
+   * @param owner object responsible for the associated state
+   * @param name name used for lookup or display
+   * @return property addressed on the selected object
+   */
   private static Element property(Element owner, String name) {
     var matches = children(owner).stream().filter(e -> e.getTagName().equals(name)).toList();
     if (matches.size() > 1)
@@ -189,37 +330,80 @@ final class FormDocument {
     return matches.isEmpty() ? null : matches.getFirst();
   }
 
+  /**
+   * Locates the form item that owns a destination slot.
+   *
+   * @param slot slot
+   * @return object responsible for the associated state
+   */
   private Element owner(Slot slot) {
     if (slot == null || !slots.contains(slot))
       throw new IllegalArgumentException("Choose a destination child list.");
     return element(slot.owner());
   }
 
+  /**
+   * Resolves an indexed item back to its source element.
+   *
+   * @param item item selected in the current hierarchy
+   * @return element being inspected
+   */
   private Element element(Item item) {
     if (item == null || !items.contains(item))
       throw new IllegalArgumentException("Select a control in the form.");
     return xml.elements.get(item.index());
   }
 
+  /**
+   * Builds or locates the markup for the selected form item.
+   *
+   * @param e XML element used by tag
+   * @return tag result
+   */
   private XmlSource.Tag tag(Element e) {
     return xml.source.tags.get(xml.elements.indexOf(e));
   }
 
+  /**
+   * Extracts the source range belonging to the form element.
+   *
+   * @param e XML element used by fragment
+   * @return fragment result
+   */
   private String fragment(Element e) {
     var t = tag(e);
     return xml.text.substring(t.start(), t.end());
   }
 
+  /**
+   * Creates a revision-relative change for the selected form operation.
+   *
+   * @param edits ordered source replacements for one host undo command
+   * @param id identifier used to locate the requested entry
+   * @return edit result
+   */
   private Edit edit(List<Replacement> edits, String id) {
     return new Edit(xml.text, List.copyOf(edits), id);
   }
 
+  /**
+   * Allocates an identifier that does not collide with existing FXML IDs.
+   *
+   * @param type declared type or category
+   * @return fresh result
+   */
   private String fresh(String type) {
     String base = java.beans.Introspector.decapitalize(type), id = base;
     for (int suffix = 2; ids.contains(id); suffix++) id = base + suffix;
     return id;
   }
 
+  /**
+   * Resolves the namespace prefix used for FXML attributes.
+   *
+   * @param e XML element used by FX prefix
+   * @return FX prefix result
+   */
   private String fxPrefix(Element e) {
     String prefix = e.lookupPrefix(BindingDocument.FX);
     if (prefix != null) return prefix;
@@ -228,12 +412,25 @@ final class FormDocument {
     return prefix;
   }
 
+  /**
+   * Locates the namespace declaration required for new FXML attributes.
+   *
+   * @param e XML element used by namespace
+   * @param prefix prefix used when constructing or resolving names
+   * @return namespace result
+   */
   private String namespace(Element e, String prefix) {
     return e.lookupNamespaceURI(prefix) == null
         ? " xmlns:" + prefix + "=\"" + BindingDocument.FX + "\""
         : "";
   }
 
+  /**
+   * Lists the current contents of a destination slot.
+   *
+   * @param slot slot
+   * @return members (ordered entries)
+   */
   private List<Element> members(Slot slot) {
     Element host = owner(slot), list = property(host, slot.property());
     if (list == null
@@ -242,16 +439,34 @@ final class FormDocument {
     return children(list == null ? host : list).stream().filter(FormDocument::instance).toList();
   }
 
+  /**
+   * Checks which known form type is represented by the element.
+   *
+   * @param child child
+   * @return whether the instance condition holds
+   */
   private static boolean instance(Element child) {
     if (BindingDocument.FX.equals(child.getNamespaceURI()))
       return Set.of("include", "reference", "copy").contains(child.getLocalName());
     return Character.isUpperCase(simple(child.getTagName()).charAt(0));
   }
 
+  /**
+   * Determines whether the destination slot accepts a single child.
+   *
+   * @param slot slot
+   * @return whether the single condition holds
+   */
   private static boolean single(Slot slot) {
     return slot.property().equals("content") || slot.owner().type().equals("BorderPane");
   }
 
+  /**
+   * Describes the insertion destination and its accepted children.
+   *
+   * @param slot slot
+   * @return destination info result
+   */
   String destinationInfo(Slot slot) {
     if (slot == null || !single(slot)) return "";
     var host = owner(slot);
@@ -272,6 +487,13 @@ final class FormDocument {
     return "Single place · empty";
   }
 
+  /**
+   * Checks whether the destination slot accepts the candidate child.
+   *
+   * @param type declared type or category
+   * @param slot slot
+   * @param moving moving
+   */
   private void accept(String type, Slot slot, Element moving) {
     if (type.equals("ContextMenu"))
       throw new IllegalArgumentException("A ContextMenu belongs to its owning control.");
@@ -294,10 +516,24 @@ final class FormDocument {
       throw new IllegalArgumentException("Occupied: " + slot + ". " + destinationInfo(slot));
   }
 
+  /**
+   * Measures the number of items in the selected destination.
+   *
+   * @param slot slot
+   * @return requested extent or number of entries
+   */
   int size(Slot slot) {
     return members(slot).size();
   }
 
+  /**
+   * Creates the lexical edit for inserting content in a slot.
+   *
+   * @param slot slot
+   * @param position position
+   * @param snippet snippet
+   * @return source offset for insertion
+   */
   private Replacement insert(Slot slot, int position, String snippet) {
     var owner = owner(slot);
     var members = members(slot);
@@ -317,7 +553,13 @@ final class FormDocument {
     return xml.append(owner, snippet, "");
   }
 
-  /** A native autosave can strip trailing whitespace between selection and apply. */
+  /**
+   * A native autosave can strip trailing whitespace between selection and apply.
+   *
+   * @param edit edit
+   * @param current current
+   * @return for current text (ordered entries)
+   */
   static List<Replacement> forCurrentText(Edit edit, String current) {
     if (edit.source().equals(current)) return edit.changes();
     var normalized = new StringBuilder();
@@ -344,6 +586,14 @@ final class FormDocument {
         .toList();
   }
 
+  /**
+   * Builds the source replacements for adding a palette item.
+   *
+   * @param type declared type or category
+   * @param slot slot
+   * @param at at
+   * @return add (edit)
+   */
   Edit add(String type, Slot slot, int at) {
     var host = owner(slot);
     if (!palette().contains(type)) throw new IllegalArgumentException("Choose a palette control.");
@@ -404,6 +654,14 @@ final class FormDocument {
     return edit(edits, id);
   }
 
+  /**
+   * Computes a move while preserving the item's original XML.
+   *
+   * @param item item selected in the current hierarchy
+   * @param slot slot
+   * @param at at
+   * @return move (edit)
+   */
   Edit move(Item item, Slot slot, int at) {
     Element source = element(item), host = owner(slot);
     if (slots.stream().noneMatch(s -> members(s).contains(source)))
@@ -432,6 +690,12 @@ final class FormDocument {
         item.id());
   }
 
+  /**
+   * Lists editable fields for the specified component type.
+   *
+   * @param item item selected in the current hierarchy
+   * @return fields (ordered entries)
+   */
   List<Field> fields(Item item) {
     var e = element(item);
     var fields = new LinkedHashMap<String, Field>();
@@ -533,6 +797,13 @@ final class FormDocument {
     return withSourceFields(e, fields);
   }
 
+  /**
+   * Includes properties declared explicitly on the source element.
+   *
+   * @param e XML element used by with source fields
+   * @param fields fields
+   * @return with source fields (ordered entries)
+   */
   private static List<Field> withSourceFields(Element e, Map<String, Field> fields) {
     for (int i = 0; i < e.getAttributes().getLength(); i++) {
       var a = e.getAttributes().item(i);
@@ -542,10 +813,25 @@ final class FormDocument {
     return List.copyOf(fields.values());
   }
 
+  /**
+   * Registers an editable property and its default value.
+   *
+   * @param fields fields
+   * @param name name used for lookup or display
+   * @param type declared type or category
+   * @param fallback fallback
+   */
   private static void field(Map<String, Field> fields, String name, String type, String fallback) {
     fields.put(name, new Field(name, type, fallback, true));
   }
 
+  /**
+   * Reads the source value of the selected field.
+   *
+   * @param item item selected in the current hierarchy
+   * @param field field addressed by the declaration
+   * @return value result
+   */
   String value(Item item, Field field) {
     var e = element(item);
     if (e.hasAttribute(field.name())) return e.getAttribute(field.name());
@@ -566,6 +852,15 @@ final class FormDocument {
     return nested.getTextContent();
   }
 
+  /**
+   * Computes the source replacement for an edited form property.
+   *
+   * @param item item selected in the current hierarchy
+   * @param field field addressed by the declaration
+   * @param input input
+   * @param reset whether reset applies
+   * @return set (edit)
+   */
   Edit set(Item item, Field field, String input, boolean reset) {
     Element e = element(item);
     if (field == null || !fields(item).contains(field) || !field.editable())

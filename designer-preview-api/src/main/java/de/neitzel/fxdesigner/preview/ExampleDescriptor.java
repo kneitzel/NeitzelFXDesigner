@@ -1,7 +1,16 @@
 package de.neitzel.fxdesigner.preview;
 
 
-/** Resource-only metadata; reading this record must not initialize application classes. */
+/**
+ * Resource-only metadata; reading this record must not initialize application classes.
+ *
+ * @param id identifier used to locate the requested entry
+ * @param label label shown to the user
+ * @param modelType declared model type
+ * @param providerClass binary name of the class providing the preview session
+ * @param viewResource view resource
+ * @param componentPackage component package
+ */
 public record ExampleDescriptor(
     String id,
     String label,
@@ -9,6 +18,16 @@ public record ExampleDescriptor(
     String providerClass,
     String viewResource,
     String componentPackage) {
+  /**
+   * Creates example descriptor from ID, label and model type.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param label label shown to the user
+   * @param modelType declared model type
+   * @param providerClass binary name of the class providing the preview session
+   * @param viewResource view resource
+   * @param componentPackage component package
+   */
   public ExampleDescriptor {
     for (String s :
         new String[] {id, label, modelType, providerClass, viewResource, componentPackage})

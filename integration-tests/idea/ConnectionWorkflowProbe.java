@@ -15,6 +15,14 @@ import javax.imageio.ImageIO;
 
 /** Drives the registered editor against a disposable copy of the real Archiver connection form. */
 public final class ConnectionWorkflowProbe extends FormWorkflowProbe {
+  /**
+   * Adds the item used in the current editing scenario.
+   *
+   * @param type declared type or category
+   * @param destination destination
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void add(String type, String destination, String id) throws Exception {
     step("Inserting " + type + " as " + id);
     choose("form-palette", type);
@@ -44,6 +52,13 @@ public final class ConnectionWorkflowProbe extends FormWorkflowProbe {
     step("Inserted " + type + " into " + destination);
   }
 
+  /**
+   * Creates the binding exercised by the fixture.
+   *
+   * @param name name used for lookup or display
+   * @param path location or property path to resolve
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void bind(String name, String path) throws Exception {
     choose("form-property", name);
     click(pane, "Bind property");
@@ -64,10 +79,23 @@ public final class ConnectionWorkflowProbe extends FormWorkflowProbe {
     controls(true);
   }
 
+  /**
+   * Selects the named preview example.
+   *
+   * @param id identifier used to locate the requested entry
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void example(String id) throws Exception {
     choose("preview-example", "connection-" + id);
   }
 
+  /**
+   * Checks the rendered preview frame in the running editor.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param width horizontal extent in logical pixels
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private void frame(String id, int width) throws Exception {
     await(
         () ->
@@ -92,6 +120,7 @@ public final class ConnectionWorkflowProbe extends FormWorkflowProbe {
     step("In-editor " + id + " target frame " + width + " × 720");
   }
 
+  /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
     var path =

@@ -9,7 +9,14 @@ import javafx.application.Platform;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
+/** Exercises stage in the running integration scenario. */
 public final class StageChecks {
+  /**
+   * Checks {@code Missing non-convergence diagnostic} and {@code Component command}.
+   *
+   * @param mode mode
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void run(String mode) throws Exception {
     var started = new CountDownLatch(1);
     Platform.startup(

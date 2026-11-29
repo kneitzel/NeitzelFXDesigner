@@ -7,18 +7,43 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 
+/** Shared assertions for the interaction between a host document and the target worker. */
 public final class ConnectedWorkflowContract {
+  /** Checks used by connected workflow contract. */
   private int checks;
 
+  /**
+   * Fails the check when its condition is false.
+   *
+   * @param value value supplied to the operation
+   * @param message message delivered to the caller
+   */
   private void check(boolean value, String message) {
     if (!value) throw new AssertionError(message);
     checks++;
   }
 
+  /**
+   * Waits for the observed condition within the test's deadline.
+   *
+   * @param <T> type of value produced or consumed
+   * @param stage JavaFX top-level window
+   * @return await result
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static <T> T await(CompletionStage<T> stage) throws Exception {
     return stage.toCompletableFuture().get(120, TimeUnit.SECONDS);
   }
 
+  /**
+   * Checks {@code Discovery from snapshot} and {@code Nested Model path discovery}.
+   *
+   * @param host adapter providing document, navigation and diagnostic services
+   * @param root root from which the search begins
+   * @param fixture path to fixture
+   * @return resulting integer
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public int run(HostServices host, Path root, Path fixture) throws Exception {
     var tools =
         List.of(

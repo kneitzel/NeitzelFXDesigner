@@ -9,8 +9,11 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies example catalog behavior. */
 class ExampleCatalogTest {
+  /** Filesystem location of temp. */
   @TempDir Path temp;
+  /** Valid used by example catalog test. */
   private static final String VALID =
       """
       format=1
@@ -23,12 +26,24 @@ class ExampleCatalogTest {
       example.0.componentPackage=missing.components
       """;
 
+  /**
+   * Creates the metadata resource for the catalog test.
+   *
+   * @param text text to read or replace
+   * @return resource name or location to resolve
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   URL resource(String text) throws Exception {
     Path file = Files.createTempFile(temp, "catalog", ".properties");
     Files.writeString(file, text);
     return file.toUri().toURL();
   }
 
+  /**
+   * Verifies that example catalog reads metadata without loading classes.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void readsMetadataWithoutLoadingClasses() throws Exception {
     var examples = ExampleCatalog.read(resource(VALID));
@@ -36,6 +51,11 @@ class ExampleCatalogTest {
     assertThrows(UnsupportedOperationException.class, () -> examples.clear());
   }
 
+  /**
+   * Verifies that example catalog rejects unknown duplicate and missing fields.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsUnknownDuplicateAndMissingFields() throws Exception {
     for (String value :
@@ -48,6 +68,11 @@ class ExampleCatalogTest {
     }
   }
 
+  /**
+   * Verifies that example catalog rejects versions counts and unsafe resources.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsVersionsCountsAndUnsafeResources() throws Exception {
     for (String value :
@@ -61,6 +86,11 @@ class ExampleCatalogTest {
     }
   }
 
+  /**
+   * Verifies that example catalog rejects oversize and malformed UTF-8.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsOversizeAndMalformedUtf8() throws Exception {
     URL oversized = resource("x".repeat(1024 * 1024 + 1));
@@ -70,6 +100,11 @@ class ExampleCatalogTest {
     assertThrows(IOException.class, () -> ExampleCatalog.read(malformed.toUri().toURL()));
   }
 
+  /**
+   * Verifies that example catalog rejects duplicate ids across resources.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void rejectsDuplicateIdsAcrossResources() throws Exception {
     var urls = List.of(resource(VALID), resource(VALID));
@@ -83,6 +118,11 @@ class ExampleCatalogTest {
     assertThrows(IOException.class, () -> ExampleCatalog.discover(loader));
   }
 
+  /**
+   * Verifies that discovery is sorted and bounded.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void discoveryIsSortedAndBounded() throws Exception {
     var urls =

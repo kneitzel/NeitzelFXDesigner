@@ -9,9 +9,16 @@ import java.util.concurrent.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies file documents behavior. */
 class FileDocumentsTest {
+  /** Filesystem location of folder. */
   @TempDir Path folder;
 
+  /**
+   * Verifies that creation never overwrites and the new document has normal history.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void creationNeverOverwritesAndTheNewDocumentHasNormalHistory() throws Exception {
     var uri = folder.resolve("New.fxml").toUri();
@@ -30,6 +37,11 @@ class FileDocumentsTest {
     }
   }
 
+  /**
+   * Verifies that shared draft history survives closing one handle and undo never reuses revision.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void sharedDraftHistorySurvivesClosingOneHandleAndUndoNeverReusesRevision() throws Exception {
     Path file = folder.resolve("View.fxml");
@@ -68,6 +80,11 @@ class FileDocumentsTest {
     }
   }
 
+  /**
+   * Verifies that external change blocks save without losing draft.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void externalChangeBlocksSaveWithoutLosingDraft() throws Exception {
     Path file = folder.resolve("View.fxml");
@@ -86,6 +103,11 @@ class FileDocumentsTest {
     }
   }
 
+  /**
+   * Verifies that clean external changes reload and invalidate old transactions.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void cleanExternalChangesReloadAndInvalidateOldTransactions() throws Exception {
     Path file = folder.resolve("External.fxml");

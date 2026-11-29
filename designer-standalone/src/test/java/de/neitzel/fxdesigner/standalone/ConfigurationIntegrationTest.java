@@ -8,9 +8,16 @@ import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies configuration integration behavior. */
 class ConfigurationIntegrationTest {
+  /** Root from which the search begins. */
   @TempDir Path root;
 
+  /**
+   * Verifies that configuration failure keeps real standalone document editable.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void configurationFailureKeepsRealStandaloneDocumentEditable() throws Exception {
     var catalog = ConfigurationHostContract.fixture(root);

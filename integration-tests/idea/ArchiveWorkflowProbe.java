@@ -12,11 +12,19 @@ import java.nio.file.*;
 import java.util.concurrent.Callable;
 import javafx.scene.control.*;
 
+/** Observes archive workflow in the running IntelliJ host. */
 public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
+  /** Resource identifier {@code src/main/resources/de/neitzel/archiver/ui/ArchiveWindow.fxml}. */
   private static final String RESOURCE =
       "src/main/resources/de/neitzel/archiver/ui/ArchiveWindow.fxml";
+  /** Designer surface used by the operation. */
   private static DesignerPane pane;
 
+  /**
+   * Starts the verification when IntelliJ opens the fixture project.
+   *
+   * @param project project owning the resources
+   */
   public void runActivity(Project project) {
     if (!started.compareAndSet(false, true)) return;
     ApplicationManager.getApplication()
@@ -45,6 +53,12 @@ public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
             });
   }
 
+  /**
+   * Finds the named tab in the running scene.
+   *
+   * @param name name used for lookup or display
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void tab(String name) throws Exception {
     fx(
         () -> {
@@ -68,6 +82,13 @@ public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
         });
   }
 
+  /**
+   * Selects the requested entry in the live control.
+   *
+   * @param id identifier used to locate the requested entry
+   * @param prefix prefix used when constructing or resolving names
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void select(String id, String prefix) throws Exception {
     fx(
         () -> {
@@ -82,6 +103,12 @@ public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
         });
   }
 
+  /**
+   * Records a completed verification step in the evidence directory.
+   *
+   * @param message message delivered to the caller
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void step(String message) throws Exception {
     Files.writeString(
         output.resolve("steps.txt"),
@@ -90,6 +117,13 @@ public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
         StandardOpenOption.APPEND);
   }
 
+  /**
+   * Opens the live target preview for the selected example.
+   *
+   * @param run run
+   * @param expected expected value for the check
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void interactive(String run, String expected) throws Exception {
     Files.writeString(output.resolve("attempt"), run);
     click(pane, "Interactive preview");
@@ -105,6 +139,14 @@ public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
     step("Interactive " + run + ": " + Files.readString(result));
   }
 
+  /**
+   * Copies a source subtree across views and checks identifier and binding preservation.
+   *
+   * @param project project owning the resources
+   * @param original original
+   * @param other path to other
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void verifyCrossViewPaste(Project project, VirtualFile original, Path other)
       throws Exception {
     var destination = edt(() -> LocalFileSystem.getInstance().refreshAndFindFileByNioFile(other));
@@ -149,6 +191,12 @@ public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
     step("Cross-View paste rejected at missing Command getter before writing");
   }
 
+  /**
+   * Exercises the archive scenario and checks its observable results.
+   *
+   * @param project project owning the resources
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   private static void verify(Project project) throws Exception {
     var path = Path.of(project.getBasePath(), RESOURCE);
     var other = path.resolveSibling("ArchivePasteDestination.fxml");

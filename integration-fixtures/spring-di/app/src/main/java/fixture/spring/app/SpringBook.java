@@ -8,12 +8,21 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+/** Spring-backed preview application model. */
 public final class SpringBook extends Application {
+  /** Designer configuration context. */
   private SpringBookContext context;
+  /** Models used by spring book. */
   private final ViewModelContext models = new ViewModelContext();
 
+  /**
+   * Runs the spring book integration scenario.
+   *
+   * @param args arguments passed by the launcher
+   */
   public static void main(String[] args) { launch(args); }
 
+  /** {@inheritDoc} */
   @Override
   public void start(Stage stage) {
     context = SpringBookContext.open("Application service");
@@ -24,6 +33,7 @@ public final class SpringBook extends Application {
     stage.show();
   }
 
+  /** {@inheritDoc} */
   @Override
   public void stop() {
     try {

@@ -12,24 +12,59 @@ import org.xml.sax.SAXException;
 
 /** Reads the Maven declarations relevant to setup without building or loading application classes. */
 final class MavenDraftInputs {
+  /** Examples identifier {@code META-INF/neitzel-fx-designer/examples.properties}. */
   static final String EXAMPLES = "META-INF/neitzel-fx-designer/examples.properties";
+  /** Module name used by Maven draft inputs. */
   private static final Pattern MODULE_NAME =
       Pattern.compile("(?m)^\\s*(?:open\\s+)?module\\s+([\\w.$]+)\\s*\\{");
 
+  /**
+   * Module for Maven draft inputs carrying path, pom and profiles.
+   *
+   * @param path filesystem path used for Maven draft inputs
+   * @param pom XML element
+   * @param profiles profile names affecting reactor contents
+   */
   record Module(Path path, Element pom, List<String> profiles) {
+    /**
+     * Reads the Maven module or artifact name used in the draft.
+     *
+     * @return name used for lookup or display
+     */
     String name() { return text(pom, "artifactId"); }
+    /**
+     * Resolves the declared or inherited group identifier.
+     *
+     * @return group that owns the item
+     */
     String group() { return Optional.ofNullable(text(pom, "groupId")).orElse(text(pom, "parent", "groupId")); }
+    /**
+     * Checks whether the candidate module supplies application resources.
+     *
+     * @return whether the application condition holds
+     */
     boolean application() {
       return java.util.stream.Stream.concat(nodes(pom, "build", "plugins", "plugin").stream(),
           nodes(pom, "profiles", "profile").stream().flatMap(p -> nodes(p, "build", "plugins", "plugin").stream()))
           .anyMatch(plugin -> "javafx-maven-plugin".equals(text(plugin, "artifactId")));
     }
+    /**
+     * Checks declared Maven dependencies for the requested artifact.
+     *
+     * @param other other
+     * @return whether the depends on condition holds
+     */
     boolean dependsOn(Module other) {
       return nodes(pom, "dependencies", "dependency").stream()
           .anyMatch(dep -> Objects.equals(other.name(), text(dep, "artifactId"))
               && Objects.equals(other.group(), text(dep, "groupId")));
     }
 
+    /**
+     * Finds source-set resource directories containing project views.
+     *
+     * @return resources included in the current context
+     */
     List<Resources> resources() {
       var roots = new ArrayList<Resources>();
       roots.add(new Resources(path.resolve("src/main/resources"), false, profiles));
@@ -49,11 +84,22 @@ final class MavenDraftInputs {
       return roots.stream().distinct().toList();
     }
 
+    /**
+     * Finds the declared preview API dependency.
+     *
+     * @param scope scope
+     * @return whether the preview API condition holds
+     */
     private boolean previewApi(Element scope) {
       return nodes(scope, "dependencies", "dependency").stream()
           .anyMatch(dep -> "designer-preview-api".equals(text(dep, "artifactId")));
     }
 
+    /**
+     * Reads the Java feature version declared for application compilation.
+     *
+     * @return major Java version required or detected
+     */
     int javaFeature() {
       return java.util.stream.Stream.of(text(pom, "properties", "maven.compiler.release"),
               text(pom, "properties", "maven.compiler.target"), text(pom, "properties", "java.version"))
@@ -61,6 +107,12 @@ final class MavenDraftInputs {
           .mapToInt(Integer::parseInt).reduce(25, Math::max);
     }
 
+    /**
+     * Lists the launch arrangements supported by the prospective configuration.
+     *
+     * @param active active in the selected set
+     * @return launch modes (ordered entries)
+     */
     List<String> launchModes(Set<String> active) {
       var selected = nodes(pom, "profiles", "profile").stream()
           .filter(profile -> active.contains(text(profile, "id")))
@@ -70,6 +122,12 @@ final class MavenDraftInputs {
       return mode == null ? List.of() : List.of(mode);
     }
 
+    /**
+     * Identifies classpath or module-path operation for a Maven module.
+     *
+     * @param scope scope
+     * @return classpath or module-path launch arrangement
+     */
     private static String launchMode(Element scope) {
       String value = nodes(scope, "build", "plugins", "plugin").stream()
           .filter(plugin -> "javafx-maven-plugin".equals(text(plugin, "artifactId")))
@@ -82,6 +140,13 @@ final class MavenDraftInputs {
       };
     }
 
+    /**
+     * Collects resource roots declared by the selected Maven element.
+     *
+     * @param roots roots in declaration order
+     * @param scope scope
+     * @param active active in declaration order
+     */
     private void addResources(List<Resources> roots, Element scope, List<String> active) {
       for (var resource : nodes(scope, "build", "resources", "resource"))
         addResource(roots, text(resource, "directory"), false, active);
@@ -98,11 +163,25 @@ final class MavenDraftInputs {
       }
     }
 
+    /**
+     * Records a Maven resource directory in the prospective setup.
+     *
+     * @param roots roots in declaration order
+     * @param directory filesystem directory used by this operation
+     * @param test whether test applies
+     * @param active active in declaration order
+     */
     private void addResource(List<Resources> roots, String directory, boolean test, List<String> active) {
       Path resolved = resolve(path, directory);
       if (resolved != null) roots.add(new Resources(resolved, test, active));
     }
 
+    /**
+     * Reads the named module declared in the module descriptor.
+     *
+     * @return module name result
+     * @throws IOException if reading or writing the required data fails
+     */
     String moduleName() throws IOException {
       String source = text(pom, "build", "sourceDirectory");
       Path root = source == null ? path.resolve("src/main/java") : resolve(path, source);
@@ -114,10 +193,38 @@ final class MavenDraftInputs {
     }
   }
 
+  /**
+   * Resources for Maven draft inputs carrying directory, test and profiles.
+   *
+   * @param directory filesystem directory used by this operation
+   * @param test whether test applies
+   * @param profiles profile names affecting reactor contents
+   */
   record Resources(Path directory, boolean test, List<String> profiles) {}
+  /**
+   * Reactor for Maven draft inputs carrying root, owner and modules.
+   *
+   * @param root root from which the search begins
+   * @param owner object responsible for the associated state
+   * @param modules modules participating in the selected reactor
+   */
   record Reactor(Path root, Path owner, List<Module> modules) {}
+  /**
+   * Link for Maven draft inputs carrying path and profile.
+   *
+   * @param path filesystem path used for Maven draft inputs
+   * @param profile Maven profile selecting these inputs
+   */
   private record Link(Path path, String profile) {}
 
+  /**
+   * Reads the reactor and module declarations relevant to the chosen view.
+   *
+   * @param document source document involved in the operation
+   * @param boundary path to boundary
+   * @return decoded reactor
+   * @throws Exception if read cannot complete
+   */
   static Reactor read(Path document, Path boundary) throws Exception {
     Path directory = document.toRealPath().getParent();
     while (directory != null && inside(directory, boundary) && !Files.isRegularFile(directory.resolve("pom.xml")))
@@ -138,10 +245,27 @@ final class MavenDraftInputs {
     return new Reactor(root, owner, List.copyOf(modules));
   }
 
+  /**
+   * Checks whether a path belongs to a module.
+   *
+   * @param directory filesystem directory used by this operation
+   * @param boundary path to boundary
+   * @return whether the inside condition holds
+   */
   private static boolean inside(Path directory, Path boundary) {
     return boundary == null || directory.startsWith(boundary);
   }
 
+  /**
+   * Visits reactor modules and collects their declared inputs.
+   *
+   * @param root root from which the search begins
+   * @param directory filesystem directory used by this operation
+   * @param profiles profile names affecting reactor contents
+   * @param ancestors ancestors in the selected set
+   * @param modules modules participating in the selected reactor
+   * @throws Exception if collect cannot complete
+   */
   private static void collect(Path root, Path directory, List<String> profiles, Set<Path> ancestors, List<Module> modules)
       throws Exception {
     Path pom = directory.resolve("pom.xml");
@@ -155,6 +279,13 @@ final class MavenDraftInputs {
     ancestors.remove(directory);
   }
 
+  /**
+   * Finds Maven modules declared directly or through active profiles.
+   *
+   * @param base base location or type for the resolution
+   * @param pom XML element
+   * @return links (ordered entries)
+   */
   private static List<Link> links(Path base, Element pom) {
     var links = new ArrayList<Link>();
     for (Element module : nodes(pom, "modules", "module")) addLink(links, base, module, null);
@@ -164,11 +295,26 @@ final class MavenDraftInputs {
     return links.stream().distinct().toList();
   }
 
+  /**
+   * Records a module link together with the profile that enables it.
+   *
+   * @param links links in declaration order
+   * @param base base location or type for the resolution
+   * @param module Maven or Java module selected for the operation
+   * @param profile Maven profile selecting these inputs
+   */
   private static void addLink(List<Link> links, Path base, Element module, String profile) {
     Path path = resolve(base, module.getTextContent().strip());
     if (path != null) links.add(new Link(path, profile));
   }
 
+  /**
+   * Resolves a Maven-relative path against the declaring project.
+   *
+   * @param base base location or type for the resolution
+   * @param path location or property path to resolve
+   * @return resolved filesystem path
+   */
   private static Path resolve(Path base, String path) {
     if (path == null) return null;
     String expanded = path.replace("${project.basedir}", base.toString()).replace("${basedir}", base.toString());
@@ -176,6 +322,13 @@ final class MavenDraftInputs {
     return base.resolve(expanded).normalize();
   }
 
+  /**
+   * Associates an input with the profile required to activate it.
+   *
+   * @param profiles profile names affecting reactor contents
+   * @param profile Maven profile selecting these inputs
+   * @return with profile (ordered entries)
+   */
   private static List<String> withProfile(List<String> profiles, String profile) {
     if (profile == null || profiles.contains(profile)) return profiles;
     var selected = new ArrayList<>(profiles);
@@ -183,6 +336,13 @@ final class MavenDraftInputs {
     return List.copyOf(selected);
   }
 
+  /**
+   * Reads the project's POM as XML for setup discovery.
+   *
+   * @param pom filesystem path
+   * @return parsed XML element
+   * @throws Exception if parse cannot complete
+   */
   private static Element parse(Path pom) throws Exception {
     var factory = DocumentBuilderFactory.newInstance();
     factory.setNamespaceAware(true);
@@ -198,6 +358,13 @@ final class MavenDraftInputs {
     }
   }
 
+  /**
+   * Reads the text content of the selected POM element.
+   *
+   * @param file file read or updated by the operation
+   * @return read text result
+   * @throws IOException if reading or writing the required data fails
+   */
   static String readText(Path file) throws IOException {
     try (var input = Files.newInputStream(file)) {
       byte[] bytes = input.readNBytes(1024 * 1024 + 1);
@@ -206,11 +373,25 @@ final class MavenDraftInputs {
     }
   }
 
+  /**
+   * Extracts the named Maven value from its XML element.
+   *
+   * @param parent parent
+   * @param path location or property path to resolve
+   * @return text to read or replace
+   */
   private static String text(Element parent, String... path) {
     var matches = nodes(parent, path);
     return matches.isEmpty() ? null : matches.getFirst().getTextContent().strip();
   }
 
+  /**
+   * Selects the matching child elements in the Maven document.
+   *
+   * @param parent parent
+   * @param path location or property path to resolve
+   * @return nodes (ordered entries)
+   */
   private static List<Element> nodes(Element parent, String... path) {
     List<Element> current = List.of(parent);
     for (String part : path) {

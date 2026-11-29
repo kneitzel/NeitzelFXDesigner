@@ -4,8 +4,15 @@ import java.util.*;
 
 /** Draft wire 1.0 types. Product, metadata and preview versions are independent. */
 public final class WireProtocol {
+  /** Prevents instantiation of the static wire protocol helpers. */
   private WireProtocol() {}
 
+  /** Maximum encoded size of a protocol text field. */
+  /** Upper bound for encoded metadata. */
+  /** Maximum admitted image payload size. */
+  /** Largest wire frame accepted before allocating its payload. */
+  /** Maximum number of documents accepted in one request. */
+  /** Maximum outstanding requests admitted for one session. */
   public static final int MAX_TEXT = 4096,
       MAX_METADATA = 1024 * 1024,
       MAX_IMAGE = 16 * 1024 * 1024,
@@ -13,14 +20,39 @@ public final class WireProtocol {
       MAX_DOCUMENTS = 128,
       MAX_PENDING = 128;
 
+  /**
+   * Version for wire protocol carrying major and minor.
+   *
+   * @param major incompatible protocol version component
+   * @param minor compatible protocol version component
+   */
   public record Version(int major, int minor) {
+    /**
+     * Creates version from major and minor.
+     *
+     * @param major incompatible protocol version component
+     * @param minor compatible protocol version component
+     */
     public Version {
       if (major < 0 || minor < 0) throw new IllegalArgumentException("Negative version");
     }
   }
 
+  /** Message contract for wire protocol. */
   public sealed interface Message permits Hello, Welcome, Packet {}
 
+  /**
+   * Hello for wire protocol carrying session, worker PID and token.
+   *
+   * @param session session associated with this operation
+   * @param workerPid operating-system process ID of the target worker
+   * @param token secret shared with the launched worker for session authentication
+   * @param wire negotiated wire protocol version
+   * @param metadata metadata obtained without constructing application objects
+   * @param preview preview
+   * @param capabilities features advertised for negotiation
+   * @param required features the peer must provide
+   */
   public record Hello(
       String session,
       long workerPid,
@@ -31,6 +63,18 @@ public final class WireProtocol {
       Set<String> capabilities,
       Set<String> required)
       implements Message {
+    /**
+     * Creates hello from session, worker PID and token.
+     *
+     * @param session session associated with this operation
+     * @param workerPid operating-system process ID of the target worker
+     * @param token secret shared with the launched worker for session authentication
+     * @param wire negotiated wire protocol version
+     * @param metadata metadata obtained without constructing application objects
+     * @param preview preview
+     * @param capabilities features advertised for negotiation
+     * @param required features the peer must provide
+     */
     public Hello {
       Objects.requireNonNull(session);
       Objects.requireNonNull(token);
@@ -41,14 +85,29 @@ public final class WireProtocol {
       required = Set.copyOf(required);
     }
 
+    /** {@inheritDoc} */
     @Override
     public String toString() {
       return "Hello[session=" + session + ", workerPid=" + workerPid + ", credentials=<redacted>]";
     }
   }
 
+  /**
+   * Welcome for wire protocol carrying session, wire and operations.
+   *
+   * @param session session associated with this operation
+   * @param wire negotiated wire protocol version
+   * @param operations protocol operations admitted by negotiation
+   */
   public record Welcome(String session, Version wire, Set<Operation> operations)
       implements Message {
+    /**
+     * Creates welcome from session, wire and operations.
+     *
+     * @param session session associated with this operation
+     * @param wire negotiated wire protocol version
+     * @param operations protocol operations admitted by negotiation
+     */
     public Welcome {
       Objects.requireNonNull(session);
       Objects.requireNonNull(wire);
@@ -56,30 +115,59 @@ public final class WireProtocol {
     }
   }
 
+  /** Allowed kind values for wire protocol. */
   public enum Kind {
+    /** An operation sent to the worker. */
     REQUEST,
+    /** Successful completion of the correlated operation. */
     RESULT,
+    /** Failure of the correlated operation. */
     ERROR,
+    /** A request to cancel an outstanding operation. */
     CANCEL
   }
 
+  /** Allowed error code values for wire protocol. */
   public enum ErrorCode {
+    /** The received request fails protocol validation. */
     INVALID_REQUEST,
+    /** The application view or its dependencies could not be loaded. */
     LOAD_FAILED,
+    /** The operation exceeded its deadline. */
     TIMEOUT,
+    /** The operation was cancelled before completion. */
     CANCELLED,
+    /** An unexpected failure occurred in the worker. */
     INTERNAL_ERROR
   }
 
+  /** Allowed operation values for wire protocol. */
   public enum Operation {
+    /** Lists the preview examples available to the host. */
     DISCOVER,
+    /** Requests pixels for a target-rendered preview. */
     RENDER,
+    /** Requests the dimensions of a rendered occurrence. */
     MEASURE,
+    /** Requests the rendered node identities in a snapshot. */
     OCCURRENCES,
+    /** Requests an interactive target window. */
     INTERACTIVE,
+    /** Requests binding discovery or validation metadata. */
     BINDINGS
   }
 
+  /**
+   * Identity for wire protocol carrying session, request and context.
+   *
+   * @param session session associated with this operation
+   * @param request request being handled
+   * @param context designer configuration context
+   * @param snapshot captured state used by this operation
+   * @param revisions document revisions represented by the inputs
+   * @param width horizontal extent in logical pixels
+   * @param height vertical extent in logical pixels
+   */
   public record Identity(
       String session,
       String request,
@@ -88,6 +176,17 @@ public final class WireProtocol {
       Map<String, Long> revisions,
       int width,
       int height) {
+    /**
+     * Creates identity from session, request and context.
+     *
+     * @param session session associated with this operation
+     * @param request request being handled
+     * @param context designer configuration context
+     * @param snapshot captured state used by this operation
+     * @param revisions document revisions represented by the inputs
+     * @param width horizontal extent in logical pixels
+     * @param height vertical extent in logical pixels
+     */
     public Identity {
       for (String s : List.of(session, request, context, snapshot))
         if (s.isBlank() || s.length() > MAX_TEXT)
@@ -107,9 +206,21 @@ public final class WireProtocol {
   /**
    * RENDER RESULT payloads are raw RGBA8; other payloads are opaque UTF-8 metadata owned by later
    * adapters.
+   * @param kind category used to interpret the remaining data
+   * @param operation requested protocol operation
+   * @param identity identity used to correlate the requested operation
+   * @param payload payload
    */
   public record Packet(Kind kind, Operation operation, Identity identity, byte[] payload)
       implements Message {
+    /**
+     * Creates packet from kind, operation and identity.
+     *
+     * @param kind category used to interpret the remaining data
+     * @param operation requested protocol operation
+     * @param identity identity used to correlate the requested operation
+     * @param payload payload
+     */
     public Packet {
       Objects.requireNonNull(kind);
       Objects.requireNonNull(operation);
@@ -153,6 +264,7 @@ public final class WireProtocol {
       payload = payload.clone();
     }
 
+    /** {@inheritDoc} */
     @Override
     public byte[] payload() {
       return payload.clone();

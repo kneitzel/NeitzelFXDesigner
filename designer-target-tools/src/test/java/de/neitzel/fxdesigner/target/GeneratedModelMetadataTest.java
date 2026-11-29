@@ -9,27 +9,46 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/** Verifies generated model metadata behavior. */
 class GeneratedModelMetadataTest {
+  /** Root from which the search begins. */
   @TempDir Path root;
 
+  /** Fixture model used to exercise generated model metadata test. */
   public static class Model {
     static {
       System.setProperty("generated.model.initialized", "yes");
     }
 
+    /** Creates model. */
     public Model() {
       throw new AssertionError();
     }
 
+    /**
+     * Returns name used for lookup or display.
+     *
+     * @return name used for lookup or display
+     */
     public String getName() {
       throw new AssertionError();
     }
 
+    /**
+     * Updates the name.
+     *
+     * @param v text used for set name
+     */
     public void setName(String v) {
       throw new AssertionError();
     }
   }
 
+  /**
+   * Supplies the FXML input used for metadata discovery.
+   *
+   * @return view resource supplied to the loader
+   */
   String fxml() {
     return "<?neitzel-model "
         + Model.class.getName()
@@ -37,18 +56,35 @@ class GeneratedModelMetadataTest {
         + " xmlns:fx='http://javafx.com/fxml/1' fx:id='input'/>";
   }
 
+  /**
+   * Supplies the build-produced model metadata for this check.
+   *
+   * @return metadata obtained without constructing application objects
+   */
   ModelMetadata metadata() {
     return new ModelMetadata(
         Model.class.getName(),
         List.of(new ModelMetadata.Property("name", "java.lang.String", "", "getName", "setName")));
   }
 
+  /**
+   * Writes the supplied temporary fixture data.
+   *
+   * @param base base location or type for the resolution
+   * @param bytes bytes
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   void write(Path base, byte[] bytes) throws Exception {
     Path p = base.resolve(ModelMetadata.resource(Model.class.getName()));
     Files.createDirectories(p.getParent());
     Files.write(p, bytes);
   }
 
+  /**
+   * Verifies that generated and fallback have same authoring semantics without initialization.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void generatedAndFallbackHaveSameAuthoringSemanticsWithoutInitialization() throws Exception {
     var fallback = BindingDiscovery.inspect(fxml(), "name", "both", getClass().getClassLoader());
@@ -66,6 +102,11 @@ class GeneratedModelMetadataTest {
     }
   }
 
+  /**
+   * Verifies that stale malformed and duplicate metadata are errors not silent fallback.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   @Test
   void staleMalformedAndDuplicateMetadataAreErrorsNotSilentFallback() throws Exception {
     for (byte[] bytes :

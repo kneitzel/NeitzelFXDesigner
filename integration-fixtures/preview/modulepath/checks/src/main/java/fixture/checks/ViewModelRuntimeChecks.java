@@ -7,7 +7,13 @@ import java.util.concurrent.*;
 import javafx.application.Platform;
 import javafx.scene.control.*;
 
+/** Exercises view model runtime in the running integration scenario. */
 public final class ViewModelRuntimeChecks {
+  /**
+   * Checks {@code Custom property initial value} and {@code Custom property writeback}.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
   public static void run() throws Exception {
     var ready = new CountDownLatch(1);
     Platform.startup(
