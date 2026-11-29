@@ -416,7 +416,7 @@ public record HostServices(
      * @param request request being handled
      * @param output destination for the operation's output
      * @return inclusive starting position
-     * @throws java.io.IOException if the builds operation fails
+     * @throws java.io.IOException if the command cannot be started in the requested working directory
      */
     BuildRun start(BuildRequest request, Consumer<BuildOutput> output) throws java.io.IOException;
   }

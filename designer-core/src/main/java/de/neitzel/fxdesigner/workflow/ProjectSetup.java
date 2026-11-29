@@ -70,7 +70,7 @@ public final class ProjectSetup {
    * @param defaults local setup values offered when no explicit mapping exists
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @return opened host launch
-   * @throws Exception if the requested project setup operation fails
+   * @throws Exception if the project configuration cannot be resolved or required local setup cannot be established
    */
   public static HostLaunch open(
       Path document, Path hostFile, Path configuration, Defaults defaults, Choice choice)
@@ -89,7 +89,7 @@ public final class ProjectSetup {
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @param review host callback that obtains consent before writing proposed project files
    * @return the setup draft for the selected application module and FXML document
-   * @throws Exception if the requested project setup operation fails
+   * @throws Exception if the source cannot be associated with a usable Maven context or the setup choice fails
    */
   public static HostLaunch openDraft(
       Path document, Path workspace, Path expected, Path existingHost, Defaults defaults,
@@ -118,7 +118,7 @@ public final class ProjectSetup {
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @param draft in-memory source before saving
    * @return opened host launch
-   * @throws Exception if the requested project setup operation fails
+   * @throws Exception if the project configuration cannot be resolved or required local setup cannot be established
    */
   private static HostLaunch open(
       Path document, Path hostFile, Path configuration, Defaults defaults, Choice choice,
@@ -197,7 +197,7 @@ public final class ProjectSetup {
    * @param contexts configured designer contexts
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @return the matching context or requests an explicit choice when ambiguous
-   * @throws Exception if the requested project setup operation fails
+   * @throws Exception if no valid context can be selected for the opened file
    */
   private static String selectContext(
       Path document, Path reactor, Map<String, Context> contexts, Choice choice) throws Exception {
@@ -231,7 +231,7 @@ public final class ProjectSetup {
    * @param reactor effective Maven reactor for this selection
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @return the project wrapper or configured Maven executable
-   * @throws Exception if the requested project setup operation fails
+   * @throws Exception if no usable Maven executable can be resolved for the selected project
    */
   private static Path maven(Path reactor, Choice choice) throws Exception {
     boolean windows = System.getProperty("os.name").startsWith("Windows");
@@ -342,7 +342,7 @@ public final class ProjectSetup {
    * @param minimum lower bound required for accepting the value
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @return a JDK for the requested role using the available local mappings
-   * @throws Exception if the requested project setup operation fails
+   * @throws Exception if a required JDK cannot be selected or its installation metadata cannot be read
    */
   private static Path selectJdk(Path preferred, List<RuntimeInstallation> jdks, String title, int minimum, Choice choice)
       throws Exception {
@@ -370,7 +370,7 @@ public final class ProjectSetup {
    * @param question prompt explaining the setup choice to present to the user
    * @param candidates eligible alternatives in the current selection
    * @return an explicit answer to an ambiguous setup choice
-   * @throws Exception if the requested project setup operation fails
+   * @throws Exception if the host cannot provide a valid answer to the required setup choice
    */
   private static String answer(Choice choice, String question, List<String> candidates) throws Exception {
     String value = choice.ask(question, candidates);

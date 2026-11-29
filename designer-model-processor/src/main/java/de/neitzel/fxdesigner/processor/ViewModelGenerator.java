@@ -174,7 +174,7 @@ final class ViewModelGenerator {
   /**
    * Writes the typed view-model source for the selected model.
    *
-   * @throws Exception if the requested view model generator operation fails
+   * @throws Exception if the model's signatures cannot be resolved or the compiler cannot create its generated source
    */
   void generate() throws Exception {
     var required = new HashSet<String>();

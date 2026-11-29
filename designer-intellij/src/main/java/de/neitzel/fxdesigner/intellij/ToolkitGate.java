@@ -22,7 +22,7 @@ final class ToolkitGate {
    *
    * @param project project owning the resources
    * @param file IntelliJ virtual file backing the editor
-   * @throws Exception if the requested toolkit gate operation fails
+   * @throws Exception if the IDE embedding setting or loaded native libraries cannot be verified
    */
   static synchronized void check(Project project, VirtualFile file) throws Exception {
     if (revoked) throw new IllegalStateException("JavaFX configuration changed; restart IntelliJ");

@@ -350,7 +350,7 @@ final class RepeatDiscovery {
    *
    * @param type Java class whose declared signatures are inspected
    * @return resource name or location to resolve
-   * @throws Exception if the requested repeat discovery operation fails
+   * @throws Exception if the component's classpath resource cannot be located or read
    */
   static Document resource(Class<?> type) throws Exception {
     var resource = type.getResource(type.getSimpleName() + ".fxml");

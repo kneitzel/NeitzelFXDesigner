@@ -32,7 +32,7 @@ public record HostLaunch(
    *
    * @param file file read or updated by the operation
    * @return loaded host launch
-   * @throws Exception if the requested host launch operation fails
+   * @throws Exception if the launch settings cannot be read or a referenced path or context cannot be resolved
    */
   public static HostLaunch load(Path file) throws Exception {
     var launch = launchFiles(file);

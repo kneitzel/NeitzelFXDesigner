@@ -58,7 +58,7 @@ record PreviewViewLoader(Class<?> contract, boolean legacy) {
    * @param context designer configuration context
    * @param models models
    * @return loaded loaded view
-   * @throws Throwable if the invoked operation fails
+   * @throws Throwable if the target's loader rejects the view or an invoked application method throws
    */
   LoadedView load(
       URL resource, Class<? extends Parent> component, Object model, Object context,

@@ -82,7 +82,7 @@ public final class WorkerMain {
    * Starts the target worker, authenticates to the host and dispatches preview requests.
    *
    * @param args arguments passed by the launcher
-   * @throws Exception if the requested worker main operation fails
+   * @throws Exception if the worker cannot connect or negotiate its session with the host
    */
   public static void main(String[] args) throws Exception {
     var owner = new DataInputStream(System.in);
@@ -271,7 +271,7 @@ public final class WorkerMain {
    * @param p instance of {@code Packet} used for response
    * @param data content delivered to the current operation
    * @return reply to the pending operation
-   * @throws Exception if the requested worker main operation fails
+   * @throws Exception if the requested target operation fails or the reply cannot be encoded
    */
   private static byte[] response(TargetPreview ready, Packet p, Map<String, String> data)
       throws Exception {

@@ -223,7 +223,7 @@ final class MavenDraftInputs {
    * @param document source document involved in the operation
    * @param boundary path to boundary
    * @return decoded reactor
-   * @throws Exception if the requested Maven draft inputs operation fails
+   * @throws Exception if a reactor POM or its declared sources cannot be loaded for discovery
    */
   static Reactor read(Path document, Path boundary) throws Exception {
     Path directory = document.toRealPath().getParent();
@@ -264,7 +264,7 @@ final class MavenDraftInputs {
    * @param profiles profile names affecting reactor contents
    * @param ancestors ancestors in the selected set
    * @param modules modules participating in the selected reactor
-   * @throws Exception if the requested Maven draft inputs operation fails
+   * @throws Exception if a module path is invalid or a reactor POM cannot be read
    */
   private static void collect(Path root, Path directory, List<String> profiles, Set<Path> ancestors, List<Module> modules)
       throws Exception {
@@ -341,7 +341,7 @@ final class MavenDraftInputs {
    *
    * @param pom filesystem path
    * @return parsed representation of the supplied input
-   * @throws Exception if the requested Maven draft inputs operation fails
+   * @throws Exception if the POM cannot be read or its XML cannot be parsed
    */
   private static Element parse(Path pom) throws Exception {
     var factory = DocumentBuilderFactory.newInstance();

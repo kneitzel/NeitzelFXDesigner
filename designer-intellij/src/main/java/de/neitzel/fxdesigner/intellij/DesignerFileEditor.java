@@ -135,7 +135,7 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
    * @param question prompt explaining the setup choice to present to the user
    * @param candidates eligible alternatives in the current selection
    * @return text produced for designer file editor
-   * @throws Exception if the requested designer file editor operation fails
+   * @throws Exception if the IDE cannot complete the setup dialog on its UI thread
    */
   private String setupChoice(String question, List<String> candidates) throws Exception {
     var choice = new java.util.concurrent.atomic.AtomicReference<String>();
@@ -157,7 +157,7 @@ public final class DesignerFileEditor extends UserDataHolderBase implements File
    *
    * @param draft in-memory source before saving
    * @return whether the review draft condition holds
-   * @throws Exception if the requested designer file editor operation fails
+   * @throws Exception if the IDE cannot present or complete the proposed configuration review
    */
   private boolean reviewDraft(ConfigurationDraft draft) throws Exception {
     var accepted = new java.util.concurrent.atomic.AtomicBoolean();

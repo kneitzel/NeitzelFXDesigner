@@ -25,7 +25,7 @@ class ContactBookPreviewProviderTest {
      * Verifies that every preview starts with fresh contact models.
      *
      * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
-     * @throws Exception if the requested contact book preview provider test operation fails
+     * @throws Exception if one of the fixture's preview sessions cannot load its model or context
      */
     @Test
     void everyPreviewStartsWithFreshContactModels(FxFixture fx) throws Exception {
@@ -69,7 +69,7 @@ class ContactBookPreviewProviderTest {
      * @param fx test fixture that owns the JavaFX stage and dispatches UI operations
      * @param session session associated with this operation
      * @return loaded loaded view
-     * @throws Exception if the requested contact book preview provider test operation fails
+     * @throws Exception if the fixture loader cannot construct the contact-book view using the selected provider
      */
     private static LoadedView load(FxFixture fx,
                                    PreviewSession<ContactBook, ApplicationContext> session) throws Exception {

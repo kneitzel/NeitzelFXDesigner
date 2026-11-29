@@ -26,7 +26,7 @@ public final class CaptureMojo extends AbstractMojo {
   /**
    * Captures effective build and runtime inputs from the Maven session.
    *
-   * @throws MojoExecutionException if the capture mojo operation fails
+   * @throws MojoExecutionException if the effective build inputs cannot be captured or written to the requested output
    */
   public void execute() throws MojoExecutionException {
     try {

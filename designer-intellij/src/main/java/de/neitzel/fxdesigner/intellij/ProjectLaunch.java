@@ -32,7 +32,7 @@ final class ProjectLaunch {
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @param review host callback that obtains consent before writing proposed project files
    * @return loaded host launch
-   * @throws Exception if the requested project launch operation fails
+   * @throws Exception if the IDE project cannot be associated with a context, local runtime or worker-tool installation
    */
   static HostLaunch load(Project project, VirtualFile file, ProjectSetup.Choice choice,
       ConfigurationDraft.Review review) throws Exception {
@@ -57,7 +57,7 @@ final class ProjectLaunch {
    * @param defaults local setup values offered when no explicit mapping exists
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @return loaded host launch
-   * @throws Exception if the requested project launch operation fails
+   * @throws Exception if the IDE project cannot be associated with a context, local runtime or worker-tool installation
    */
   static HostLaunch load(
       Path project, Path document, String explicit, ProjectSetup.Defaults defaults, ProjectSetup.Choice choice)
@@ -75,7 +75,7 @@ final class ProjectLaunch {
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @param review host callback that obtains consent before writing proposed project files
    * @return loaded host launch
-   * @throws Exception if the requested project launch operation fails
+   * @throws Exception if the IDE project cannot be associated with a context, local runtime or worker-tool installation
    */
   static HostLaunch load(
       Path project, Path document, String explicit, ProjectSetup.Defaults defaults, ProjectSetup.Choice choice,

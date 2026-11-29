@@ -102,7 +102,7 @@ public final class FxmlProjection {
    *
    * @param text text to read or replace
    * @return parsed representation of the supplied input
-   * @throws Exception if the requested FXML projection operation fails
+   * @throws Exception if the XML is malformed or violates the parser's safety constraints
    */
   static Document parse(String text) throws Exception {
     var f = DocumentBuilderFactory.newInstance();
@@ -118,7 +118,7 @@ public final class FxmlProjection {
    *
    * @param d parsed XML document containing the declaration
    * @return FXML source to inspect or edit
-   * @throws Exception if the requested FXML projection operation fails
+   * @throws Exception if the projected XML document cannot be serialized
    */
   static String xml(Document d) throws Exception {
     var t = TransformerFactory.newInstance().newTransformer();
@@ -179,7 +179,7 @@ public final class FxmlProjection {
    * Produces the bounded FXML representation that Scene Builder Kit can edit.
    *
    * @return project owning the resources
-   * @throws Exception if the requested FXML projection operation fails
+   * @throws Exception if the source cannot be parsed or converted to the bounded Kit representation
    */
   public String project() throws Exception {
     components.clear();
@@ -445,7 +445,7 @@ public final class FxmlProjection {
    *
    * @param projected state represented in the editable Kit projection
    * @return text produced for FXML projection
-   * @throws Exception if the requested FXML projection operation fails
+   * @throws Exception if the edited projection cannot be mapped to the original source structure
    */
   public String restore(String projected) throws Exception {
     return source.apply(edits(projected));
@@ -456,7 +456,7 @@ public final class FxmlProjection {
    *
    * @param projected state represented in the editable Kit projection
    * @return ordered source replacements for one host undo command
-   * @throws Exception if the requested FXML projection operation fails
+   * @throws Exception if the projected source contains an unsupported change or cannot be mapped to original source ranges
    */
   public java.util.List<de.neitzel.fxdesigner.contracts.EditBatch.Replacement> edits(
       String projected) throws Exception {

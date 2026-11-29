@@ -157,7 +157,7 @@ public final class BuildRefresh implements AutoCloseable {
    *
    * @param root root from which the search begins
    * @return whether unsaved sources affect the input closure of this build
-   * @throws Exception if the requested build refresh operation fails
+   * @throws Exception if the host cannot enumerate unsaved source revisions
    */
   private List<DocumentSnapshot> dirty(Path root) throws Exception {
     return host.documents().unsaved().toCompletableFuture().get().stream()
@@ -507,7 +507,7 @@ public final class BuildRefresh implements AutoCloseable {
    *
    * @param request request being handled
    * @return lease on the snapshot matching the current inputs
-   * @throws Exception if the requested build refresh operation fails
+   * @throws Exception if the current context or its recorded runtime inputs cannot be validated
    */
   public SnapshotStore.Lease previewCurrent(Request request) throws Exception {
     return previewCurrent(request, Set.of());
@@ -518,7 +518,7 @@ public final class BuildRefresh implements AutoCloseable {
    * @param request request being handled
    * @param overlaidFXML overlaid FXML in the selected set
    * @return lease on the snapshot matching the current inputs
-   * @throws Exception if the requested build refresh operation fails
+   * @throws Exception if the current context or its recorded runtime inputs cannot be validated
    */
   public SnapshotStore.Lease previewCurrent(Request request, Set<URI> overlaidFXML)
       throws Exception {
@@ -579,7 +579,7 @@ public final class BuildRefresh implements AutoCloseable {
    * @param request request being handled
    * @param snapshot captured state used by this operation
    * @return whether the runtime matches condition holds
-   * @throws Exception if the requested build refresh operation fails
+   * @throws Exception if the runtime installation or the captured artifact inputs cannot be inspected
    */
   private boolean runtimeMatches(Request request, SnapshotStore.Snapshot snapshot)
       throws Exception {

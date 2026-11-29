@@ -127,7 +127,7 @@ public final class DraftOverlay implements AutoCloseable {
    *
    * @param tools worker tool artifacts supplied to the target JVM
    * @return matching filesystem path entries for draft overlay
-   * @throws Exception if the requested draft overlay operation fails
+   * @throws Exception if a tool artifact cannot be copied into the private runtime
    */
   public List<Path> copyTools(List<Path> tools) throws Exception {
     var result = new ArrayList<Path>();

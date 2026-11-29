@@ -21,7 +21,7 @@ public final class PlanMojo extends AbstractMojo {
   /**
    * Captures the effective reactor plan for context selection.
    *
-   * @throws MojoExecutionException if the plan mojo operation fails
+   * @throws MojoExecutionException if the effective build plan cannot be inspected or its metadata cannot be written
    */
   public void execute() throws MojoExecutionException {
     try {

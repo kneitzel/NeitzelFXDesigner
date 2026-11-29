@@ -42,7 +42,7 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
      *
      * @param proposal proposed setup that the user may accept or dismiss
      * @return whether the confirm condition holds
-     * @throws Exception if the requested review operation fails
+     * @throws Exception if the review cannot be completed or the approved files cannot be published
      */
     boolean confirm(ConfigurationDraft proposal) throws Exception;
   }
@@ -91,7 +91,7 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    * @param workspace path to workspace
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
    * @return callback requesting fresh target metadata
-   * @throws Exception if the requested configuration draft operation fails
+   * @throws Exception if the application's Maven reactor, resources or example-provider declarations cannot be read
    */
   public static ConfigurationDraft discover(Path document, Path workspace, ProjectSetup.Choice choice) throws Exception {
     Path file = document.toRealPath();
@@ -180,7 +180,7 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    * @param selected entry or state selected by the caller
    * @param alternatives alternatives in declaration order
    * @param choice host callback that asks the user to resolve an ambiguous project setup choice
-   * @throws Exception if the requested configuration draft operation fails
+   * @throws Exception if the Maven declarations for the selected resource cannot be resolved
    */
   private static void addResourceProfiles(Set<String> selected, List<List<String>> alternatives,
       ProjectSetup.Choice choice) throws Exception {
@@ -238,7 +238,7 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
    * @param question prompt explaining the setup choice to present to the user
    * @param candidates eligible alternatives in the current selection
    * @return selected text
-   * @throws Exception if the requested configuration draft operation fails
+   * @throws Exception if the host cannot resolve the ambiguous configuration choice
    */
   private static String select(ProjectSetup.Choice choice, String question, Collection<String> candidates)
       throws Exception {

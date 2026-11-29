@@ -185,7 +185,7 @@ final class ConverterDiscovery {
    * @param n instance of {@code String} used for result
    * @param s instance of {@code String} used for result
    * @param r instance of {@code String} used for result
-   * @return result of the preceding operation
+   * @return the completed BindingMetadata.Converter associated with this request
    */
   private static BindingMetadata.Converter result(String n, String s, String r) {
     return new BindingMetadata.Converter(n, s, r);

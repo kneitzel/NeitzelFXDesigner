@@ -208,7 +208,7 @@ final class TableDocument {
    *
    * @param index zero-based position in the selection
    * @return matching replacement entries for table document
-   * @throws Exception if the requested table document operation fails
+   * @throws Exception if the table cannot be removed together with its associated source declarations
    */
   List<Replacement> removeTable(int index) throws Exception {
     if (table(index) == xml.document.getDocumentElement())

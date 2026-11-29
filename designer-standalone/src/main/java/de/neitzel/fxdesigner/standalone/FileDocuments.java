@@ -157,7 +157,7 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
    * Reloads external file changes when the draft is clean.
    *
    * @param s document state shared by open handles
-   * @throws java.io.IOException if the file documents operation fails
+   * @throws java.io.IOException if the source file cannot be read during synchronization with the clean document
    */
   private void refresh(State s) throws java.io.IOException {
     if (!s.text.equals(s.saved)) return; // Dirty draft belongs to the user; save detects conflict.

@@ -73,7 +73,7 @@ public final class PreviewWorker implements AutoCloseable {
    * Identifies the configured application context served by this worker.
    *
    * @return designer configuration context
-   * @throws Exception if the requested preview worker operation fails
+   * @throws Exception if the active application context cannot be resolved from the launch configuration
    */
   public DesignerConfiguration.Context context() throws Exception {
     return new com.fasterxml.jackson.databind.ObjectMapper()
@@ -105,7 +105,7 @@ public final class PreviewWorker implements AutoCloseable {
    *
    * @param tools worker tool artifacts supplied to the target JVM
    * @param log consumer
-   * @throws Exception if the requested preview worker operation fails
+   * @throws Exception if the JVM cannot be started or the worker fails to complete its authenticated handshake
    */
   public void start(List<Path> tools, Consumer<String> log) throws Exception {
     var snapshot = overlay.snapshot();
@@ -216,7 +216,7 @@ public final class PreviewWorker implements AutoCloseable {
    * @param payload encoded application data carried in the packet
    * @param timeout maximum duration allowed for completion
    * @return request being handled
-   * @throws Exception if the requested preview worker operation fails
+   * @throws Exception if the connection closes, the request times out or its reply fails protocol validation
    */
   public Packet request(
       Operation operation,

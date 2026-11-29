@@ -353,7 +353,7 @@ final class ReferenceDocument {
    * @param destination location receiving the moved or copied content
    * @param origin location or declaration from which the value was obtained
    * @return change produced by the reference document operation
-   * @throws Exception if the requested reference document operation fails
+   * @throws Exception if the source fragment cannot be parsed or its references cannot be reconciled with the destination
    */
   Change paste(Clip clip, int destination, String origin) throws Exception {
     if (clip == null) throw new IllegalArgumentException("Copy a subtree first");
@@ -652,7 +652,7 @@ final class ReferenceDocument {
    *
    * @param body content inside the enclosing declaration
    * @return text produced for reference document
-   * @throws Exception if the requested reference document operation fails
+   * @throws Exception if the associated binding fragments cannot be parsed or inserted into the destination scope
    */
   private String appendBindings(String body) throws Exception {
     Element root = xml.document.getDocumentElement();

@@ -59,7 +59,7 @@ final class TableDiscovery {
    *
    * @param type Java class whose declared signatures are inspected
    * @return bean declarations available for type or dependency discovery
-   * @throws Exception if the requested table discovery operation fails
+   * @throws Exception if the row model's JavaBeans property descriptors cannot be inspected
    */
   private List<PropertyDescriptor> beans(Class<?> type) throws Exception {
     if (type == null || type == Object.class || type.isInterface())

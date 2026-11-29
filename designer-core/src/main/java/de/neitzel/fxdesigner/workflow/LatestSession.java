@@ -20,7 +20,7 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
      * Opens a resource for a new session key.
      *
      * @return resource retained until it is replaced or the session closes
-     * @throws Exception if the requested factory operation fails
+     * @throws Exception if initialization of the new retained resource fails
      */
     R open() throws Exception;
   }
@@ -37,7 +37,7 @@ public final class LatestSession<R extends AutoCloseable> implements AutoCloseab
      *
      * @param resource retained session resource on which the work runs
      * @return result of applying the work to the retained resource
-     * @throws Exception if the requested work operation fails
+     * @throws Exception if the supplied work fails while using the retained resource
      */
     T run(R resource) throws Exception;
   }

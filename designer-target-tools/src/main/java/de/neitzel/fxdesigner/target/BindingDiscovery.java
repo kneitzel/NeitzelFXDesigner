@@ -101,7 +101,7 @@ public final class BindingDiscovery {
    * @param direction direction in which the binding propagates values
    * @param loader class loader for the relevant runtime
    * @return observed binding metadata
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the view cannot be parsed or its model, controller or property signatures cannot be inspected
    */
   public static BindingMetadata inspect(
       String fxml, String path, String direction, ClassLoader loader) throws Exception {
@@ -120,7 +120,7 @@ public final class BindingDiscovery {
    * @param property property addressed on the selected object
    * @param loader class loader for the relevant runtime
    * @return observed binding metadata
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the view cannot be parsed or its model, controller or property signatures cannot be inspected
    */
   public static BindingMetadata inspect(
       String fxml,
@@ -146,7 +146,7 @@ public final class BindingDiscovery {
    * @param resource resource name or location to resolve
    * @param loader class loader for the relevant runtime
    * @return observed binding metadata
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the view cannot be parsed or its model, controller or property signatures cannot be inspected
    */
   public static BindingMetadata inspect(
       String fxml,
@@ -167,7 +167,7 @@ public final class BindingDiscovery {
    *
    * @param xml FXML source to inspect or edit
    * @return parsed representation of the supplied input
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the FXML contains malformed XML or a declaration rejected by the secure parser
    */
   static Document parse(String xml) throws Exception {
     if (xml.length() > 512 * 1024) throw new IOException("FXML metadata input exceeds limit");
@@ -215,7 +215,7 @@ public final class BindingDiscovery {
    *
    * @param type Java class whose declared signatures are inspected
    * @return bean declarations available for type or dependency discovery
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the bean descriptors of the requested application type cannot be inspected
    */
   private List<PropertyDescriptor> beans(Class<?> type) throws Exception {
     if (beanCache.containsKey(type)) return beanCache.get(type);
@@ -229,7 +229,7 @@ public final class BindingDiscovery {
    *
    * @param type Java class whose declared signatures are inspected
    * @return model-side bean descriptors for the selected type
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the selected model's bean property signatures cannot be resolved
    */
   private List<PropertyDescriptor> modelBeans(Class<?> type) throws Exception {
     if (type == Object.class || type.isInterface()) return List.of();
@@ -355,7 +355,7 @@ public final class BindingDiscovery {
    * @param prefix prefix used when constructing or resolving names
    * @param ancestors ancestors in the selected set
    * @param depth nesting depth within the current traversal
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the declared attribute types or nested property metadata cannot be inspected
    */
   private void attributes(Class<?> type, String prefix, Set<Class<?>> ancestors, int depth)
       throws Exception {
@@ -411,7 +411,7 @@ public final class BindingDiscovery {
    * @param selectedProperty property chosen on the selected control
    * @param resource resource name or location to resolve
    * @return observed binding metadata
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the view cannot be parsed or its model, controller or property signatures cannot be inspected
    */
   private BindingMetadata inspect(
       String xml,
@@ -667,7 +667,7 @@ public final class BindingDiscovery {
    * @param imports imports in declaration order
    * @param resource resource name or location to resolve
    * @param model application model exposed to the view
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the selected model or controller cannot be resolved in the target runtime
    */
   private void selectOwner(Document doc, List<String> imports, String resource, Class<?> model)
       throws Exception {
@@ -711,7 +711,7 @@ public final class BindingDiscovery {
    * Collects exposed properties that are absent from the primary discovery pass.
    *
    * @param vm runtime type to inspect
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the target's additional observable properties cannot be inspected
    */
   private void additionalProperties(Class<?> vm) throws Exception {
     for (Method m : vm.getMethods()) {
@@ -782,7 +782,7 @@ public final class BindingDiscovery {
    * @param converters candidate converter types available to the binding
    * @param commands available named actions in the target scene
    * @return matching problem entries for binding discovery
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the application types referenced by the binding cannot be resolved or inspected
    */
   private List<Problem> validate(
       Document doc,
@@ -1014,7 +1014,7 @@ public final class BindingDiscovery {
    * @param e XML element whose declaration is being inspected
    * @param imports imports in declaration order
    * @return resolved declared Java type
-   * @throws Exception if the requested binding discovery operation fails
+   * @throws Exception if the referenced type cannot be resolved by the application class loader
    */
   private Class<?> resolve(Element e, List<String> imports) throws Exception {
     String tag = e.getTagName();

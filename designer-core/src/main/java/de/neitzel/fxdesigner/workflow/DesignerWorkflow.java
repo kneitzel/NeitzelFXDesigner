@@ -700,7 +700,7 @@ public final class DesignerWorkflow implements AutoCloseable {
    * @param last whether last applies
    * @param drafts in-memory revisions to use in place of files on disk
    * @return ownership claim held until the captured runtime is released
-   * @throws Exception if the requested designer workflow operation fails
+   * @throws Exception if the snapshot cannot be located, verified or held for the requested preview
    */
   private SnapshotStore.Lease lease(boolean last, List<DocumentSnapshot> drafts) throws Exception {
     return last
@@ -778,7 +778,7 @@ public final class DesignerWorkflow implements AutoCloseable {
      *
      * @param worker target process serving the preview request
      * @return result of applying the work to the retained resource
-     * @throws Exception if the requested work operation fails
+     * @throws Exception if the target worker rejects the operation or its response cannot be read
      */
     T run(PreviewWorker worker) throws Exception;
   }

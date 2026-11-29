@@ -255,7 +255,7 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
    * Reloads an externally changed source only while its IDE draft is clean.
    *
    * @param s document state shared by open handles
-   * @throws java.io.IOException if the IntelliJ documents operation fails
+   * @throws java.io.IOException if the externally modified backing source cannot be reloaded
    */
   private void refreshClean(State s) throws java.io.IOException {
     var manager = FileDocumentManager.getInstance();

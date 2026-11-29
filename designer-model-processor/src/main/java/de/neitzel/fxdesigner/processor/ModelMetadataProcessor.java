@@ -191,7 +191,7 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
    *
    * @param owner object responsible for the associated state
    * @param depth nesting depth within the current traversal
-   * @throws Exception if the requested model metadata processor operation fails
+   * @throws Exception if the metadata resource for the selected model cannot be produced by the compiler
    */
   private void emit(TypeElement owner, int depth) throws Exception {
     String name = processingEnv.getElementUtils().getBinaryName(owner).toString();

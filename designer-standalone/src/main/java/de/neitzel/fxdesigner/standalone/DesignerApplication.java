@@ -166,7 +166,7 @@ public final class DesignerApplication extends Application {
    *
    * @param stage JavaFX top-level window
    * @param file file read or updated by the operation
-   * @throws Exception if the requested designer application operation fails
+   * @throws Exception if the selected file or its launch configuration cannot be loaded
    */
   private void open(Stage stage, Path file) throws Exception {
     Path identity = file.toRealPath();
