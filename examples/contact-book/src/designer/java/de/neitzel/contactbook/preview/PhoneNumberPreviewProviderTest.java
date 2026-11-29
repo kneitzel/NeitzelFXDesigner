@@ -31,7 +31,7 @@ class PhoneNumberPreviewProviderTest {
         var first = provider.open("phone-number");
         var second = provider.open("phone-number");
         ViewModelContext models = new ViewModelContext();
-        LoadedView loaded = fx.call(() -> ViewLoader.loadComponent(
+        LoadedView loaded = fx.call(() -> ViewLoader.loadComponentWithDependencies(
                 PhoneNumberEditor.class, first.model(), first.context(), models));
 
         assertEquals(PhoneNumber.class, provider.modelType());

@@ -25,7 +25,7 @@
     <designer.version>0.1.2-SNAPSHOT</designer.version>
     <jakarta-annotation.version>2.1.1</jakarta-annotation.version>
     <jakarta-inject.version>2.0.1</jakarta-inject.version>
-    <neitzellib.version>1.0.7</neitzellib.version>
+    <neitzellib.version>1.0.8</neitzellib.version>
     <spring.version>6.2.11</spring.version>
 
     <javafx-maven-plugin.version>0.0.8</javafx-maven-plugin.version>

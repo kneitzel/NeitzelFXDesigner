@@ -47,8 +47,8 @@ public class ContactBookApp extends Application {
     public void start(Stage stage) {
         ApplicationContext services = new ApplicationContext(ContactBookApp.class);
         ViewModelContext models = new ViewModelContext();
-        LoadedView view = ViewLoader.load(
-                ContactBookController.class.getResource("ContactBook.fxml"), new ContactBook(), services, models);
+        LoadedView view = ViewLoader.loadWithDependencies(
+                ContactBookController.class.getResource("ContactBook.fxml"), new ContactBook(), ContactBookViews.dependencies(services), models);
         stage.setTitle("Kontaktverwaltung · NeitzelLib FX");
         stage.setMinWidth(680);
         stage.setMinHeight(420);

@@ -1,5 +1,6 @@
 package de.neitzel.contactbook.view;
 
+import de.neitzel.contactbook.ContactBookViews;
 import de.neitzel.contactbook.ContactBookApp;
 import de.neitzel.contactbook.model.Contact;
 import de.neitzel.contactbook.model.ContactBook;
@@ -277,10 +278,10 @@ public class ContactBookController implements HasViewModel, AutoCloseable {
 
         ViewModelContext models = new ViewModelContext();
         try {
-            LoadedView loaded = ViewLoader.load(
+            LoadedView loaded = ViewLoader.loadWithDependencies(
                     ContactBookController.class.getResource("ContactDetails.fxml"),
                     selected,
-                    new ApplicationContext(ContactBookApp.class),
+                    ContactBookViews.dependencies(new ApplicationContext(ContactBookApp.class)),
                     models);
             detailModels = models;
             detailView = loaded;

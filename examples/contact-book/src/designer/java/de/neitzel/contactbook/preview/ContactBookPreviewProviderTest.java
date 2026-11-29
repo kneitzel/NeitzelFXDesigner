@@ -1,12 +1,12 @@
 package de.neitzel.contactbook.preview;
 
+import de.neitzel.fx.view.ViewDependencies;
 import de.neitzel.contactbook.model.ContactBook;
 import de.neitzel.contactbook.view.ContactBookController;
 import de.neitzel.fx.test.FxFixture;
 import de.neitzel.fx.test.FxTest;
 import de.neitzel.fx.view.LoadedView;
 import de.neitzel.fxdesigner.preview.PreviewSession;
-import de.neitzel.injection.ApplicationContext;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -72,8 +72,8 @@ class ContactBookPreviewProviderTest {
      * @throws Exception if the fixture loader cannot construct the contact-book view using the selected provider
      */
     private static LoadedView load(FxFixture fx,
-                                   PreviewSession<ContactBook, ApplicationContext> session) throws Exception {
-        LoadedView view = fx.load(ContactBookController.class.getResource("ContactBook.fxml"),
+                                   PreviewSession<ContactBook, ViewDependencies> session) throws Exception {
+        LoadedView view = fx.loadWithDependencies(ContactBookController.class.getResource("ContactBook.fxml"),
                 session.model(), session.context());
         fx.run(() -> {
             new Scene((Parent) view.getRoot());

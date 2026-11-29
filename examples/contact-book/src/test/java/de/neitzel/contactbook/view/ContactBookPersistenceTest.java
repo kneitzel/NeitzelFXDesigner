@@ -1,5 +1,6 @@
 package de.neitzel.contactbook.view;
 
+import de.neitzel.contactbook.ContactBookViews;
 import de.neitzel.contactbook.ContactBookApp;
 import de.neitzel.contactbook.model.Contact;
 import de.neitzel.contactbook.model.ContactBook;
@@ -182,7 +183,7 @@ class ContactBookPersistenceTest {
     private LoadedView load(FxFixture fx, ContactBook book, Path file) throws Exception {
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         context.getComponent(ContactBookStorage.class).useFile(file);
-        LoadedView view = fx.load(ContactBookController.class.getResource("ContactBook.fxml"), book, context);
+        LoadedView view = fx.loadWithDependencies(ContactBookController.class.getResource("ContactBook.fxml"), book, ContactBookViews.dependencies(context));
         fx.run(() -> {
             new Scene((Parent) view.getRoot());
             view.getRoot().applyCss();

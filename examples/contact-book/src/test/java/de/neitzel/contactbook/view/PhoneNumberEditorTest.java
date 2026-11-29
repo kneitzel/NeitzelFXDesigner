@@ -1,5 +1,6 @@
 package de.neitzel.contactbook.view;
 
+import de.neitzel.contactbook.ContactBookViews;
 import de.neitzel.contactbook.ContactBookApp;
 import de.neitzel.contactbook.model.Contact;
 import de.neitzel.contactbook.model.ContactBook;
@@ -137,7 +138,7 @@ class PhoneNumberEditorTest {
         PhoneNumber phone = new PhoneNumber("+49 301234567");
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         ViewModelContext models = new ViewModelContext();
-        LoadedView loaded = fx.call(() -> ViewLoader.loadComponent(PhoneNumberEditor.class, phone, context, models));
+        LoadedView loaded = fx.call(() -> ViewLoader.loadComponentWithDependencies(PhoneNumberEditor.class, phone, ContactBookViews.dependencies(context), models));
         List<Object> observed = new ArrayList<>();
 
         fx.run(() -> {
@@ -211,7 +212,7 @@ class PhoneNumberEditorTest {
         PhoneNumber phone = new PhoneNumber("+49 301234567");
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         ViewModelContext models = new ViewModelContext();
-        LoadedView loaded = fx.call(() -> ViewLoader.loadComponent(PhoneNumberEditor.class, phone, context, models));
+        LoadedView loaded = fx.call(() -> ViewLoader.loadComponentWithDependencies(PhoneNumberEditor.class, phone, ContactBookViews.dependencies(context), models));
 
         fx.run(() -> {
             PhoneNumberEditor editor = (PhoneNumberEditor) loaded.getRoot();
@@ -241,7 +242,7 @@ class PhoneNumberEditorTest {
         PhoneNumber phone = new PhoneNumber("+49 03012345");
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         ViewModelContext models = new ViewModelContext();
-        LoadedView loaded = fx.call(() -> ViewLoader.loadComponent(PhoneNumberEditor.class, phone, context, models));
+        LoadedView loaded = fx.call(() -> ViewLoader.loadComponentWithDependencies(PhoneNumberEditor.class, phone, ContactBookViews.dependencies(context), models));
 
         fx.run(() -> {
             PhoneNumberEditor editor = (PhoneNumberEditor) loaded.getRoot();
@@ -264,8 +265,8 @@ class PhoneNumberEditorTest {
     private static LoadedView load(FxFixture fx, ContactBook book) throws Exception {
         ApplicationContext context = new ApplicationContext(ContactBookApp.class);
         context.getComponent(ContactBookStorage.class).useSnapshot();
-        LoadedView view = fx.load(ContactBookController.class.getResource("ContactBook.fxml"),
-                book, context);
+        LoadedView view = fx.loadWithDependencies(ContactBookController.class.getResource("ContactBook.fxml"),
+                book, ContactBookViews.dependencies(context));
         fx.run(() -> {
             new Scene((Parent) view.getRoot());
             view.getRoot().applyCss();

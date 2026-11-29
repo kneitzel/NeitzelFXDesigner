@@ -16,11 +16,13 @@ args = parser.parse_args()
 manifest = json.loads((ROOT / "docs/runtime/neitzellib-baseline.json").read_text())
 if args.resolve:
     wrapper = ROOT / ("mvnw.cmd" if os.name == "nt" else "mvnw")
-    subprocess.run([str(wrapper), "-N", "-B", "-ntp",
-                    f"-Dmaven.repo.local={args.repository.resolve()}",
-                    "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:get",
-                    f"-Dartifact=de.neitzel.lib:fx-test:{manifest['minimumReleasedVersion']}"],
-                   cwd=ROOT, check=True)
+    for artifact in ("fx-test", "fx-injection"):
+        version = manifest["releaseTag"].removeprefix("v")
+        subprocess.run([str(wrapper), "-N", "-B", "-ntp",
+                        f"-Dmaven.repo.local={args.repository.resolve()}",
+                        "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:get",
+                        f"-Dartifact=de.neitzel.lib:{artifact}:{version}"],
+                       cwd=ROOT, check=True)
 errors = []
 for artifact in manifest["artifacts"]:
     path = args.repository / artifact["repositoryPath"]

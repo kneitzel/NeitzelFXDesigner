@@ -31,7 +31,7 @@ class AddressPreviewProviderTest {
         var first = provider.open("address");
         var second = provider.open("address");
         ViewModelContext models = new ViewModelContext();
-        LoadedView loaded = fx.call(() -> ViewLoader.loadComponent(
+        LoadedView loaded = fx.call(() -> ViewLoader.loadComponentWithDependencies(
                 AddressEditor.class, first.model(), first.context(), models));
 
         assertEquals(Address.class, provider.modelType());

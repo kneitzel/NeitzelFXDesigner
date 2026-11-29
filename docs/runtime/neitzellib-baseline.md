@@ -1,8 +1,8 @@
 # NeitzelLib release baseline
 
-NeitzelFXDesigner uses `de.neitzel.lib:fx:1.0.6` on JDK 25 and JavaFX 27.0.1 as the target tools' compile-time baseline and for release-based fixtures, including the original previews and the contact-book tutorial. That release provides managed Views, CommandBindings, direct `ViewLoader.loadComponent` loading for `fx:root` previews, one-way HTML and suggestion-list bindings, and literal DataGrid group-label keys. The Designer hosts use JavaFX 26.
+NeitzelFXDesigner compiles the target tools against `de.neitzel.lib:fx:1.0.8`. The contact-book application and separated Spring fixtures use the same release. The original Classpath and Module Path fixtures still exercise the runtime contract with FX 1.0.6. The Designer hosts use JavaFX 27.0.1.1.
 
-The [baseline manifest](neitzellib-baseline.json) records the source revision, tag, Surefire totals and SHA-256 checksums of the published POMs and JARs. It includes the `fx-test` module used by the contact-book example. See the [NeitzelLib 1.0.6 release](https://gitea.neitzel.de/konrad/NeitzelLib/releases/tag/v1.0.6).
+The [baseline manifest](neitzellib-baseline.json) records the source revision, tag, Surefire totals and SHA-256 checksums of the published POMs and JARs. It includes `fx-injection` and the `fx-test` module used by the contact book. See the [NeitzelLib 1.0.8 source tag](https://gitea.neitzel.de/konrad/NeitzelLib/src/tag/v1.0.8).
 
 ## Resolve and verify
 
@@ -23,7 +23,7 @@ The manifest's `diAdapterSnapshot` section records the previous local FX
 contains the Neitzel injection dependency and the legacy FX overloads.
 It records the tested source tree separately from the published release
 revision and identifies the actual POMs and JARs used for the fixture.
-The Designer continues to compile target tools against FX 1.0.6. The target
+During that qualification the Designer compiled target tools against FX 1.0.6. The target
 worker links the optional DI contract against the captured application FX
 runtime after discovering a provider's context. The release verifier checks
 the published baseline at the top of the manifest.
@@ -33,7 +33,7 @@ the published baseline at the top of the manifest.
 The manifest's `fxInjectionSplit` section identifies the separated
 development artifacts. The previous snapshot uses the same Maven
 coordinates and is preserved in a distinct local repository. The
-published 1.0.6 release remains the target tool's compile-time baseline.
+published 1.0.6 release was the target tool's compile-time baseline for that qualification.
 The target application supplies FX at runtime. The worker resolves
 legacy loaders for a raw `ApplicationContext` and managed dependency
 loaders for a `ViewDependencies` implementation. The separated snapshot
