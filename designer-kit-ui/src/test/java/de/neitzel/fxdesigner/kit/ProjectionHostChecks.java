@@ -88,14 +88,39 @@ public final class ProjectionHostChecks {
   private static void click(DesignerPane pane, String text) throws Exception {
     fx(
         () -> {
-          ((Button)
-                  pane.lookupAll(".button").stream()
-                      .filter(n -> n instanceof Button b && b.getText().equals(text))
-                      .findFirst()
-                      .orElseThrow())
-              .fire();
+          button(pane, text).fire();
           return null;
         });
+  }
+
+  /**
+   * Locates the action in the running designer on the JavaFX application thread.
+   *
+   * @param pane running host pane
+   * @param text label of the requested button
+   * @return button whose label matches the requested action
+   */
+  private static Button button(DesignerPane pane, String text) {
+    return pane.lookupAll(".button").stream()
+        .filter(Button.class::isInstance)
+        .map(Button.class::cast)
+        .filter(button -> text.equals(button.getText()))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  /**
+   * Samples the displayed interactive status and its live worker in one JavaFX pulse.
+   *
+   * @param pane running host pane
+   * @return true when the interactive draft is shown by a live target process
+   */
+  private static boolean interactiveRunning(DesignerPane pane) {
+    long pid = pane.interactivePid();
+    var status = (Label) pane.lookup("#interactive-preview-status");
+    return "Interactive preview running from captured drafts".equals(status.getText())
+        && pid > 0
+        && ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false);
   }
 
   /**
@@ -1271,16 +1296,7 @@ public final class ProjectionHostChecks {
             .equals(deleted),
         "Structural save changed source");
     click(pane, "Interactive preview");
-    await(
-        () ->
-            fx(
-                () ->
-                    pane.lookupAll(".label").stream()
-                        .anyMatch(
-                            n ->
-                                n instanceof Label l
-                                    && "Interactive preview running from captured drafts"
-                                        .equals(l.getText()))));
+    await(() -> fx(() -> interactiveRunning(pane)));
     click(pane, "Stop preview");
     await(() -> pane.interactivePid() < 0);
     structureSelect(pane, "rankInput");
@@ -1627,17 +1643,18 @@ public final class ProjectionHostChecks {
             .equals(valid),
         "Table save changed source");
     click(pane, "Interactive preview");
-    await(
-        () ->
-            fx(
-                () ->
-                    pane.lookupAll(".label").stream()
-                        .anyMatch(
-                            n ->
-                                n instanceof Label l
-                                    && "Interactive preview running from captured drafts"
-                                        .equals(l.getText()))));
-    check(pane.interactivePid() > 0, "Table preview worker missing");
+    await(() -> fx(() -> interactiveRunning(pane)));
+    // Starting again invalidates the first process before its replacement can accept the draft.
+    fx(
+        () -> {
+          button(pane, "Interactive preview").fire();
+          var status = (Label) pane.lookup("#interactive-preview-status");
+          check(
+              !"Interactive preview running from captured drafts".equals(status.getText()),
+              "Restart still presents the previous interactive preview as running");
+          return null;
+        });
+    await(() -> fx(() -> interactiveRunning(pane)));
     click(pane, "Stop preview");
     await(() -> pane.interactivePid() < 0);
     set(document, full);
@@ -2229,17 +2246,7 @@ public final class ProjectionHostChecks {
             return null;
           });
       click(pane, "Interactive preview");
-      await(
-          () ->
-              fx(
-                  () ->
-                      pane.lookupAll(".label").stream()
-                          .anyMatch(
-                              n ->
-                                  n instanceof Label l
-                                      && "Interactive preview running from captured drafts"
-                                          .equals(l.getText()))));
-      check(pane.interactivePid() > 0, "Generated View did not load in target worker");
+      await(() -> fx(() -> interactiveRunning(pane)));
       click(pane, "Stop preview");
       await(() -> pane.interactivePid() < 0);
     }

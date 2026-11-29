@@ -270,6 +270,14 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     return interactiveWorkflow.renderingPid();
   }
 
+  /** Invalidates the old preview and its status while the current draft awaits validation. */
+  private void requestInteractiveRestart() {
+    interactiveRequest++;
+    interactiveRestart = true;
+    interactiveStatus.setText("Waiting to start interactive preview of current drafts…");
+    interactiveWorkflow.cancel();
+  }
+
   /** Counts layout passes observed by the preview verification. */
   private int layoutPasses;
   /** Whether loading applies. */
@@ -417,11 +425,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                   if (Path.of(uri).startsWith(reactorRoot))
                     fx(
                         () -> {
-                          if (interactiveRequested && affectsInteractive(uri)) {
-                            interactiveRestart = true;
-                            interactiveRequest++;
-                            interactiveWorkflow.cancel();
-                          }
+                          if (interactiveRequested && affectsInteractive(uri)) requestInteractiveRestart();
                           resize.playFromStart();
                         });
                 });
@@ -446,9 +450,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                 "Interactive preview",
                 () -> {
                   interactiveRequested = true;
-                  interactiveRequest++;
-                  interactiveRestart = true;
-                  interactiveWorkflow.cancel();
+                  requestInteractiveRestart();
                   render();
                 }),
             button(
@@ -505,11 +507,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                   after == null
                       ? "Build and Refresh, then select an example."
                       : "Rendering " + after.label() + "…");
-              if (interactiveRequested) {
-                interactiveRequest++;
-                interactiveWorkflow.cancel();
-                interactiveRestart = true;
-              }
+              if (interactiveRequested) requestInteractiveRestart();
               resize.playFromStart();
             });
     previewWidth.setId("preview-width");
@@ -645,6 +643,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     tools.setMinHeight(52);
     output.setEditable(false);
     output.setMinHeight(0);
+    interactiveStatus.setId("interactive-preview-status");
     var buildOutput = new VBox(status, interactiveStatus, output);
     VBox.setVgrow(output, Priority.ALWAYS);
     var workspace = new SplitPane(split, tools, buildOutput);
