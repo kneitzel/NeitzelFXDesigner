@@ -1674,13 +1674,14 @@ public final class ProjectionHostChecks {
       try {
         set(unrelated, savedSibling + "<!-- unrelated draft -->");
         check(
-            fx(() -> (long) field(pane, "interactiveDraftRevision") == interactiveRevision
-                && interactiveRunning(pane)),
+            fx(() -> (long) field(pane, "interactiveDraftRevision") == interactiveRevision),
             "An unrelated host document marked the current interactive preview as outdated");
       } finally {
         set(unrelated, savedSibling);
       }
     }
+    // A host may save the previously edited parent when its preview window receives focus.
+    awaitInteractivePreview(pane);
     // Starting again invalidates the first process before its replacement can accept the draft.
     fx(
         () -> {
