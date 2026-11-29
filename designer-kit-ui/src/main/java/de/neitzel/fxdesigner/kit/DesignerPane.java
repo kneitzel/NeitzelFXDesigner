@@ -248,14 +248,14 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
   private Tab directBindingTab;
   /** Sequence used to discard superseded binding discovery responses. */
   private long bindingRequest;
-  /** Whether interactive requested applies. */
-  /** Whether interactive restart applies. */
-  private boolean interactiveRequested, interactiveRestart;
+  /** Set while the user wants a target window for the selected example. */
+  private boolean interactiveRequested;
+  /** Set when the next validated render must launch a fresh interactive target. */
+  private boolean interactiveRestart;
   /** Sequence used to reject obsolete interactive preview completions. */
   private long interactiveRequest;
-  /** Counts draft changes relevant to the current preview. */
-  private final java.util.concurrent.atomic.AtomicLong draftChanges =
-      new java.util.concurrent.atomic.AtomicLong();
+  /** FX-thread revision of the current view and its referenced component and row drafts. */
+  private long interactiveDraftRevision;
   /** Label used to display interactive status. */
   private final Label interactiveStatus = new Label();
   /** Observed save operations on the managed document. */
@@ -400,16 +400,18 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
             .onChange(
                 uri -> {
                   if (Path.of(uri).startsWith(reactor)) {
-                    draftChanges.incrementAndGet();
                     renderSequence.incrementAndGet();
                     workflow.cancel();
                     fx(
                         () -> {
                           invalidateBindings("Document changed; discover bindings again.");
-                          if (interactiveRequested && affectsInteractive(uri))
-                            interactiveStatus.setText(
-                                "Interactive preview uses earlier drafts; rerun or save to"
-                                    + " restart");
+                          if (affectsInteractive(uri)) {
+                            interactiveDraftRevision++;
+                            if (interactiveRequested)
+                              interactiveStatus.setText(
+                                  "Interactive preview uses earlier drafts; rerun or save to"
+                                      + " restart");
+                          }
                         });
                     fx(
                         () -> {
@@ -1820,7 +1822,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
     }
     if (interactiveRequested && interactiveRestart) {
       interactiveRestart = false;
-      long request = ++interactiveRequest, changes = draftChanges.get();
+      long request = ++interactiveRequest, changes = interactiveDraftRevision;
       interactiveStatus.setText("Starting interactive preview of current drafts…");
       interactiveWorkflow
           .interactive(last, example, drafts)
@@ -1835,7 +1837,7 @@ public final class DesignerPane extends BorderPane implements AutoCloseable {
                           report(error);
                         } else
                           interactiveStatus.setText(
-                              changes == draftChanges.get()
+                              changes == interactiveDraftRevision
                                   ? "Interactive preview running from captured drafts"
                                   : "Interactive preview uses earlier drafts; rerun or save to"
                                       + " restart");

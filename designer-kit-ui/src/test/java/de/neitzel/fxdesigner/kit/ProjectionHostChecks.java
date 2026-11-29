@@ -124,6 +124,27 @@ public final class ProjectionHostChecks {
   }
 
   /**
+   * Waits for a live interactive window and includes host diagnostics if startup fails.
+   *
+   * @param pane running host pane
+   * @throws Exception if the JavaFX thread cannot report the worker state
+   */
+  private static void awaitInteractivePreview(DesignerPane pane) throws Exception {
+    try {
+      await(() -> fx(() -> interactiveRunning(pane)));
+    } catch (AssertionError deadline) {
+      String state =
+          fx(
+              () -> {
+                var interactive = (Label) pane.lookup("#interactive-preview-status");
+                var status = (Label) field(pane, "status");
+                return interactive.getText() + ", PID=" + pane.interactivePid() + ", " + status.getText();
+              });
+      throw new AssertionError("Interactive preview was unavailable: " + state, deadline);
+    }
+  }
+
+  /**
    * Replaces the current host document using its authoritative revision.
    *
    * @param document authoritative host session for the fixture FXML
@@ -1296,7 +1317,7 @@ public final class ProjectionHostChecks {
             .equals(deleted),
         "Structural save changed source");
     click(pane, "Interactive preview");
-    await(() -> fx(() -> interactiveRunning(pane)));
+    awaitInteractivePreview(pane);
     click(pane, "Stop preview");
     await(() -> pane.interactivePid() < 0);
     structureSelect(pane, "rankInput");
@@ -1643,7 +1664,23 @@ public final class ProjectionHostChecks {
             .equals(valid),
         "Table save changed source");
     click(pane, "Interactive preview");
-    await(() -> fx(() -> interactiveRunning(pane)));
+    awaitInteractivePreview(pane);
+    // The IDE also reports edits to unrelated project files while a target window is starting.
+    long interactiveRevision = fx(() -> (long) field(pane, "interactiveDraftRevision"));
+    var sibling = java.nio.file.Path.of(document.snapshot().toCompletableFuture().get().document())
+        .resolveSibling("Full.fxml");
+    try (var unrelated = pane.kit().host().documents().open(sibling.toUri()).toCompletableFuture().get()) {
+      String savedSibling = documentText(unrelated);
+      try {
+        set(unrelated, savedSibling + "<!-- unrelated draft -->");
+        check(
+            fx(() -> (long) field(pane, "interactiveDraftRevision") == interactiveRevision
+                && interactiveRunning(pane)),
+            "An unrelated host document marked the current interactive preview as outdated");
+      } finally {
+        set(unrelated, savedSibling);
+      }
+    }
     // Starting again invalidates the first process before its replacement can accept the draft.
     fx(
         () -> {
@@ -1654,7 +1691,7 @@ public final class ProjectionHostChecks {
               "Restart still presents the previous interactive preview as running");
           return null;
         });
-    await(() -> fx(() -> interactiveRunning(pane)));
+    awaitInteractivePreview(pane);
     click(pane, "Stop preview");
     await(() -> pane.interactivePid() < 0);
     set(document, full);
@@ -2246,7 +2283,7 @@ public final class ProjectionHostChecks {
             return null;
           });
       click(pane, "Interactive preview");
-      await(() -> fx(() -> interactiveRunning(pane)));
+      awaitInteractivePreview(pane);
       click(pane, "Stop preview");
       await(() -> pane.interactivePid() < 0);
     }
