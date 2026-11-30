@@ -12,6 +12,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies component source behavior. */
 class ComponentSourceTest {
+
+  /** Creates the ComponentSourceTest fixture. */
+  ComponentSourceTest() {}
+
   /** Root from which the search begins. */
   @TempDir Path root;
 

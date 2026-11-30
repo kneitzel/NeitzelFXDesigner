@@ -14,6 +14,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies build refresh behavior. */
 class BuildRefreshTest {
+
+  /** Creates the BuildRefreshTest fixture. */
+  BuildRefreshTest() {}
+
   /** Root from which the search begins. */
   @TempDir Path root;
   /** Filesystem location of config. */

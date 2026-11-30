@@ -12,6 +12,10 @@ import javafx.stage.Stage;
 
 /** Standalone document windows and lifecycle, shared by development and packaged launch. */
 public final class DesignerApplication extends Application {
+
+  /** Creates an instance of {@code DesignerApplication}. */
+  public DesignerApplication() {}
+
   /** Configured build and target launch environment. */
   private HostLaunch launch;
   /** Adapter providing document, navigation and diagnostic services. */

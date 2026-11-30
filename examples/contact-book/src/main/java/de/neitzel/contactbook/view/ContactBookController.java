@@ -39,6 +39,9 @@ import java.util.Set;
 @Singleton
 public class ContactBookController implements HasViewModel, AutoCloseable {
 
+    /** Creates an instance of {@code ContactBookController}. */
+    public ContactBookController() {}
+
     /** List view used to display contact list. */
     @FXML
     private ListView<Contact> contactList;

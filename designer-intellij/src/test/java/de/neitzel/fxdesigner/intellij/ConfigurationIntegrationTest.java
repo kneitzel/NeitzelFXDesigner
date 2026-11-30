@@ -9,6 +9,10 @@ import java.util.*;
 
 /** Verifies configuration integration behavior in the IntelliJ host. */
 public final class ConfigurationIntegrationTest extends BasePlatformTestCase {
+
+  /** Creates the ConfigurationIntegrationTest fixture. */
+  public ConfigurationIntegrationTest() {}
+
   /**
    * Verifies that test configuration failure keeps real IDE document editable.
    *

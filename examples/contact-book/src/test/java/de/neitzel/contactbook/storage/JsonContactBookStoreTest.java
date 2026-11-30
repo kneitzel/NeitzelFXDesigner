@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Verifies JSON contact book store behavior. */
 class JsonContactBookStoreTest {
 
+    /** Creates the JsonContactBookStoreTest fixture. */
+    JsonContactBookStoreTest() {}
+
     /** Filesystem directory used by this operation. */
     @TempDir
     Path directory;

@@ -10,6 +10,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies snapshot store behavior. */
 class SnapshotStoreTest {
+
+  /** Creates the SnapshotStoreTest fixture. */
+  SnapshotStoreTest() {}
+
   /** Root from which the search begins. */
   @TempDir Path root;
 
@@ -117,6 +121,10 @@ class SnapshotStoreTest {
 
   /** Fixture lease keeper used to exercise snapshot store test. */
   public static final class LeaseKeeper {
+
+    /** Creates the LeaseKeeper fixture. */
+    public LeaseKeeper() {}
+
     /**
      * Runs the snapshot store test integration scenario.
      *

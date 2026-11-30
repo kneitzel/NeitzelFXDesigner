@@ -3,6 +3,10 @@ package fixture.components;
 /** Fixture row component used when expanding a bound collection. */
 @jakarta.inject.Singleton
 public class VisitRow extends javafx.scene.layout.HBox {
+
+  /** Creates an instance of {@code VisitRow}. */
+  public VisitRow() {}
+
   /** Application model exposed to the view. */
   private final javafx.beans.property.ObjectProperty<Object> model =
       new javafx.beans.property.SimpleObjectProperty<>();

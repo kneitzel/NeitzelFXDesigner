@@ -10,6 +10,10 @@ import org.apache.maven.plugins.annotations.*;
 /** Validates Maven's selected effective projects before any application lifecycle phase. */
 @Mojo(name = "plan", aggregator = true, threadSafe = true)
 public final class PlanMojo extends AbstractMojo {
+
+  /** Creates an instance of {@code PlanMojo}. */
+  public PlanMojo() {}
+
   /** Session associated with this operation. */
   @Parameter(defaultValue = "${session}", readonly = true, required = true)
   private MavenSession session;

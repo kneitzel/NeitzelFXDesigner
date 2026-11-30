@@ -10,6 +10,9 @@ import javax.imageio.ImageIO;
 
 /** Observes viewer import workflow in the running IntelliJ host. */
 public final class ViewerImportWorkflowProbe extends DeclarationWorkflowProbe {
+
+  /** Creates an instance of {@code ViewerImportWorkflowProbe}. */
+  public ViewerImportWorkflowProbe() {}
   /** Html binding identifier {@code control=\"article\" property=\"html\" path=\"html\"}. */
   private static final String HTML_BINDING = "control=\"article\" property=\"html\" path=\"html\"";
 

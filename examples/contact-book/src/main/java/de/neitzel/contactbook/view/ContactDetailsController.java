@@ -13,6 +13,9 @@ import javafx.fxml.FXML;
 @ViewModelClass(ContactDetailsViewModel.class)
 public class ContactDetailsController implements HasViewModel {
 
+    /** Creates an instance of {@code ContactDetailsController}. */
+    public ContactDetailsController() {}
+
     /** View model supplying observable attributes and commands. */
     private ContactDetailsViewModel viewModel;
 

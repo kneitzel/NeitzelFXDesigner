@@ -12,8 +12,16 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies action event handlers behavior. */
 class ActionEventHandlersTest {
+
+  /** Creates the ActionEventHandlersTest fixture. */
+  ActionEventHandlersTest() {}
+
   /** Fixture parent used to exercise action event handlers test. */
   public static class Parent {
+
+    /** Creates the Parent fixture. */
+    public Parent() {}
+
     /**
      * Provides the inherited method used by discovery checks.
      *

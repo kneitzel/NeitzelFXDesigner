@@ -12,6 +12,10 @@ import javafx.scene.control.TextField;
 
 /** Exercises generated view model in the running integration scenario. */
 public final class GeneratedViewModelChecks {
+
+  /** Creates an instance of {@code GeneratedViewModelChecks}. */
+  public GeneratedViewModelChecks() {}
+
   /**
    * Checks {@code Registry discovery default} and {@code Registry discovery initialized Model}.
    *

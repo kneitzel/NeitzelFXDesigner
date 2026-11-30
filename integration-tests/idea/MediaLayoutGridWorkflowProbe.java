@@ -12,6 +12,9 @@ import javax.imageio.ImageIO;
 /** Edits original Archiver forms in the registered IntelliJ designer. */
 public final class MediaLayoutGridWorkflowProbe extends DeclarationWorkflowProbe {
 
+  /** Creates an instance of {@code MediaLayoutGridWorkflowProbe}. */
+  public MediaLayoutGridWorkflowProbe() {}
+
   /**
    * Exercises the media layout grid scenario and checks its observable results.
    *

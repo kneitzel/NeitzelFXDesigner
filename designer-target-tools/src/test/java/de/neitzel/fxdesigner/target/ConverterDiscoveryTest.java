@@ -9,6 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies converter discovery behavior. */
 class ConverterDiscoveryTest {
+
+  /** Creates the ConverterDiscoveryTest fixture. */
+  ConverterDiscoveryTest() {}
+
   /** Fixture valid used to exercise converter discovery test. */
   @ConverterCapabilities(modelType = Integer.class, controlType = String.class, reverse = true)
   public static class Valid implements Converter {
@@ -43,11 +47,19 @@ class ConverterDiscoveryTest {
   }
 
   /** Fixture legacy used to exercise converter discovery test. */
-  public static class Legacy extends Valid {}
+  public static class Legacy extends Valid {
+
+    /** Creates the Legacy fixture. */
+    public Legacy() {}
+  }
 
   /** Fixture broken used to exercise converter discovery test. */
   @ConverterCapabilities(modelType = Integer.class, controlType = String.class, reverse = true)
   public static class Broken implements Converter {
+
+    /** Creates the Broken fixture. */
+    public Broken() {}
+
     /**
      * Converts a model-side value to its control-side representation.
      *
@@ -62,6 +74,10 @@ class ConverterDiscoveryTest {
   /** Fixture forward used to exercise converter discovery test. */
   @ConverterCapabilities(modelType = Integer.class, controlType = String.class)
   public static class Forward implements Converter {
+
+    /** Creates the Forward fixture. */
+    public Forward() {}
+
     /**
      * Converts a model-side value to its control-side representation.
      *

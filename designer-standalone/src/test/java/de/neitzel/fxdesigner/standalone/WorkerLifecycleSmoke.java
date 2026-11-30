@@ -10,6 +10,10 @@ import java.util.concurrent.*;
 
 /** Real target processes: cancellation must not detach JavaFX beneath native callbacks. */
 public final class WorkerLifecycleSmoke {
+
+  /** Creates the WorkerLifecycleSmoke fixture. */
+  public WorkerLifecycleSmoke() {}
+
   /**
    * Runs the worker lifecycle smoke integration scenario.
    *

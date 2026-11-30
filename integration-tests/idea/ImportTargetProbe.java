@@ -11,6 +11,9 @@ import javax.imageio.ImageIO;
 
 /** Reads the visible rows and drives the real import controls in the worker's interactive stage. */
 public final class ImportTargetProbe {
+
+  /** Creates an instance of {@code ImportTargetProbe}. */
+  public ImportTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -24,6 +27,9 @@ public final class ImportTargetProbe {
 
   /** Observes  in the running IntelliJ host. */
   private static final class Probe {
+
+    /** Creates an instance of {@code Probe}. */
+    private Probe() {}
     /**
      * Executes the import scenario against the prepared fixture.
      *

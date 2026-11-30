@@ -18,6 +18,9 @@ import javafx.stage.Stage;
 
 /** Exercises actual Person Desk preview providers against the split FX artifacts. */
 public final class NeitzelAdapterPreviewCheck {
+
+  /** Creates an instance of {@code NeitzelAdapterPreviewCheck}. */
+  public NeitzelAdapterPreviewCheck() {}
   /**
    * Runs the neitzel adapter preview check integration scenario.
    *
@@ -98,6 +101,9 @@ public final class NeitzelAdapterPreviewCheck {
 
   /** Fixture legacy provider used to exercise neitzel adapter preview check. */
   public static final class LegacyProvider implements PreviewProvider<Person, ApplicationContext> {
+
+    /** Creates an instance of {@code LegacyProvider}. */
+    public LegacyProvider() {}
     /**
      * Identifies the model type accepted by this preview contract.
      *

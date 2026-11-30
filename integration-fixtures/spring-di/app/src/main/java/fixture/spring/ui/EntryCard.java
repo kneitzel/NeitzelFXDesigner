@@ -12,7 +12,11 @@ import javafx.scene.layout.VBox;
 public final class EntryCard extends VBox {
   /** Fixture or application service used by this view. */
   private final FixtureService service;
-  /** Application model exposed to the view. */
+  /**
+   * Exposes the observable model property for JavaFX bindings.
+   * <p>
+   * Application model exposed to the view.
+   */
   private final ObjectProperty<Entry> model = new SimpleObjectProperty<>(this, "model");
 
   /**
@@ -26,11 +30,6 @@ public final class EntryCard extends VBox {
     service.created(this);
   }
 
-  /**
-   * Exposes the observable model property for JavaFX bindings.
-   *
-   * @return observable model reference used by JavaFX bindings
-   */
   public ObjectProperty<Entry> modelProperty() { return model; }
 
   /**

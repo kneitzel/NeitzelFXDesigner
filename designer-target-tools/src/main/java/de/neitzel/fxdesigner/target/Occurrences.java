@@ -7,6 +7,10 @@ import javafx.scene.*;
  * Target-only attached declaration keys and snapshot-local identities; CSS IDs remain untouched.
  */
 public final class Occurrences {
+
+  /** Creates an instance of {@code Occurrences}. */
+  public Occurrences() {}
+
   /** Key identifier {@code de.neitzel.fxdesigner.declaration}. */
   private static final String KEY = "de.neitzel.fxdesigner.declaration";
 

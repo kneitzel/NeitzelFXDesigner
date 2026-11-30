@@ -13,6 +13,9 @@ import javax.imageio.ImageIO;
 
 /** Acts on the actual controls in the interactive Archiver worker. */
 public final class ManagementReadersTargetProbe {
+
+  /** Creates an instance of {@code ManagementReadersTargetProbe}. */
+  public ManagementReadersTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -26,6 +29,9 @@ public final class ManagementReadersTargetProbe {
 
   /** Fixture worker used to exercise management readers target probe. */
   private static final class Worker {
+
+    /** Creates an instance of {@code Worker}. */
+    private Worker() {}
     /**
      * Runs the supplied operation on the JavaFX application thread.
      *

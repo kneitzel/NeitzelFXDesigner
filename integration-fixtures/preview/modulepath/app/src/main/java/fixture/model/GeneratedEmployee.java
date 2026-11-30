@@ -2,6 +2,10 @@ package fixture.model;
 
 /** Fixture model exercising inherited generated properties. */
 public class GeneratedEmployee extends GeneratedPerson {
+
+  /** Creates an instance of {@code GeneratedEmployee}. */
+  public GeneratedEmployee() {}
+
   /** Salary used by generated employee. */
   private int salary = 42;
 

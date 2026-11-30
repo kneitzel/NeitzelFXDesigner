@@ -12,6 +12,10 @@ import javafx.application.Platform;
 
 /** Target-only entry point. Stdin is the reserved owner channel, never application input. */
 public final class WorkerMain {
+
+  /** Creates an instance of {@code WorkerMain}. */
+  public WorkerMain() {}
+
   /** Application preview configuration or session associated with the request. */
   private static volatile TargetPreview preview;
   /** Whether FX applies. */

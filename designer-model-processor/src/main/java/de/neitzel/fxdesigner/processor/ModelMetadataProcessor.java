@@ -19,6 +19,10 @@ import javax.tools.*;
   "designer.viewModelDefaults"
 })
 public final class ModelMetadataProcessor extends AbstractProcessor {
+
+  /** Creates an instance of {@code ModelMetadataProcessor}. */
+  public ModelMetadataProcessor() {}
+
   /** Emitted retained for model metadata processor. */
   private final Set<String> emitted = new HashSet<>();
   /** Metadata obtained without constructing application objects. */
@@ -79,7 +83,11 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
                 + processingEnv
                     .getOptions()
                     .getOrDefault("designer.generatedPackage", "generated.viewmodels")
-                + "; final class ProcessorRound {} ");
+                + ";\n\n/** Starts another annotation-processing round before model discovery. */\n"
+                + "final class ProcessorRound {\n"
+                + " /** Creates the processing marker. */\n"
+                + " ProcessorRound() {}\n"
+                + "}\n");
       } catch (Exception e) {
         throw new IllegalStateException(e);
       }

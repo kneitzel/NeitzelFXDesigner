@@ -6,6 +6,10 @@ import org.apache.maven.project.MavenProject;
 
 /** Captures artifact signatures so a build can verify the inputs used for discovery. */
 final class DependencyProof {
+
+  /** Creates an instance of {@code DependencyProof}. */
+  DependencyProof() {}
+
   /**
    * Computes a signature for verifying the captured dependency.
    *

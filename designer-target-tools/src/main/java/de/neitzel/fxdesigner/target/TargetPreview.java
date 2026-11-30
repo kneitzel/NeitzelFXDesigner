@@ -13,6 +13,10 @@ import javafx.scene.paint.Color;
 
 /** A worker owns one preview session and its managed Views. */
 public final class TargetPreview implements AutoCloseable {
+
+  /** Creates an instance of {@code TargetPreview}. */
+  public TargetPreview() {}
+
   /** Consumed used by target preview. */
   private static final AtomicBoolean CONSUMED = new AtomicBoolean();
   /** Session associated with this operation. */

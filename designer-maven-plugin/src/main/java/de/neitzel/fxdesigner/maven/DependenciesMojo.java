@@ -9,6 +9,10 @@ import org.apache.maven.project.MavenProject;
 /** Maven goal recording dependency evidence for an isolated designer build. */
 @Mojo(name = "dependencies", requiresDependencyResolution = ResolutionScope.TEST, threadSafe = true)
 public final class DependenciesMojo extends AbstractMojo {
+
+  /** Creates an instance of {@code DependenciesMojo}. */
+  public DependenciesMojo() {}
+
   /** Project owning the resources. */
   @Parameter(defaultValue = "${project}", readonly = true, required = true)
   private MavenProject project;

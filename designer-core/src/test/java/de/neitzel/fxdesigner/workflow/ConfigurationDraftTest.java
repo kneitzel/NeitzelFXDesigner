@@ -12,6 +12,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies configuration draft behavior. */
 class ConfigurationDraftTest {
+
+  /** Creates the ConfigurationDraftTest fixture. */
+  ConfigurationDraftTest() {}
+
   /** Project owning the resources. */
   @TempDir Path project;
 

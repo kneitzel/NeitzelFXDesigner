@@ -14,6 +14,10 @@ import static de.neitzel.fxdesigner.kit.SpringPreviewHostChecks.fx;
 
 /** Exercises spring preview host in the running integration scenario. */
 public final class SpringPreviewHostSmoke {
+
+  /** Creates the SpringPreviewHostSmoke fixture. */
+  public SpringPreviewHostSmoke() {}
+
   /**
    * Runs the spring preview host smoke integration scenario.
    *

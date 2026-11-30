@@ -7,6 +7,10 @@ import javafx.scene.text.Text;
 
 /** Shared real-control mouse event assertions; native device checks are separate. */
 public final class TextSelectionChecks {
+
+  /** Creates the TextSelectionChecks fixture. */
+  public TextSelectionChecks() {}
+
   /**
    * Dispatches the mouse gesture used by the UI check.
    *

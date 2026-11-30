@@ -8,6 +8,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies edit batch behavior. */
 class EditBatchTest {
+
+  /** Creates the EditBatchTest fixture. */
+  EditBatchTest() {}
+
   /**
    * Constructs the original document revision to which the test's ranges refer.
    *

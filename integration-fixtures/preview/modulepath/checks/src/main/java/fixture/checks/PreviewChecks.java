@@ -14,6 +14,10 @@ import javafx.scene.control.*;
 
 /** Exercises preview in the running integration scenario. */
 public final class PreviewChecks {
+
+  /** Creates an instance of {@code PreviewChecks}. */
+  public PreviewChecks() {}
+
   /** Count or collection of completed verification steps. */
   static int checks;
 

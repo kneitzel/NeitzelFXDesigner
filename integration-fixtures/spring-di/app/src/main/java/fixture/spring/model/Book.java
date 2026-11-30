@@ -5,6 +5,10 @@ import java.util.List;
 
 /** Model supplying the book and entry data used by the Spring preview. */
 public final class Book {
+
+  /** Creates an instance of {@code Book}. */
+  public Book() {}
+
   /** Name used for lookup or display. */
   private String name;
   /** Entry selected for prominent display in the fixture. */

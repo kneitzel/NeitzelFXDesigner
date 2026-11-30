@@ -13,6 +13,9 @@ import org.w3c.dom.Element;
 
 /** Shared actions for editing declarations and opening the resulting Archiver preview. */
 abstract class DeclarationWorkflowProbe extends FormWorkflowProbe {
+
+  /** Creates an instance of {@code DeclarationWorkflowProbe}. */
+  DeclarationWorkflowProbe() {}
   /** Project owning the resources. */
   Project project;
 

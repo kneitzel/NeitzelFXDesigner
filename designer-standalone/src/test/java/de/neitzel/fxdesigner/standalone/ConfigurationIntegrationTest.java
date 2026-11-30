@@ -10,6 +10,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies configuration integration behavior. */
 class ConfigurationIntegrationTest {
+
+  /** Creates the ConfigurationIntegrationTest fixture. */
+  ConfigurationIntegrationTest() {}
+
   /** Root from which the search begins. */
   @TempDir Path root;
 

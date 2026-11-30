@@ -2,6 +2,10 @@ package fixture.model;
 
 /** Fixture model selected for compile-time generation of address accessors. */
 public class GeneratedAddress {
+
+  /** Creates an instance of {@code GeneratedAddress}. */
+  public GeneratedAddress() {}
+
   /** Street name as entered in the address editor. */
   private String street = "Generated street";
   /** Next used by generated address. */

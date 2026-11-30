@@ -10,6 +10,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies view generation behavior. */
 class ViewGenerationTest {
+
+  /** Creates the ViewGenerationTest fixture. */
+  ViewGenerationTest() {}
+
   /**
    * Defines a generated field with the requested inclusion and control options.
    *

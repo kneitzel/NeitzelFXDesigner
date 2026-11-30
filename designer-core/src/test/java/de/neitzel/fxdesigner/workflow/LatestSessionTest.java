@@ -8,6 +8,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies latest session behavior. */
 class LatestSessionTest {
+
+  /** Creates the LatestSessionTest fixture. */
+  LatestSessionTest() {}
+
   /** Fixture resource used to exercise latest session test. */
   static class Resource implements AutoCloseable {
     /** Counter used to verify cleanup of owned resources. */

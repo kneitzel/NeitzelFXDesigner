@@ -14,6 +14,9 @@ import javafx.scene.control.*;
 
 /** Observes archive workflow in the running IntelliJ host. */
 public final class ArchiveWorkflowProbe implements StartupActivity.DumbAware {
+
+  /** Creates an instance of {@code ArchiveWorkflowProbe}. */
+  public ArchiveWorkflowProbe() {}
   /** Resource identifier {@code src/main/resources/de/neitzel/archiver/ui/ArchiveWindow.fxml}. */
   private static final String RESOURCE =
       "src/main/resources/de/neitzel/archiver/ui/ArchiveWindow.fxml";

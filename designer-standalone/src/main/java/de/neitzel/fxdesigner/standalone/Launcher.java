@@ -2,6 +2,10 @@ package de.neitzel.fxdesigner.standalone;
 
 /** Plain entry point shared by the packaged launcher and development runs. */
 public final class Launcher {
+
+  /** Creates an instance of {@code Launcher}. */
+  public Launcher() {}
+
   /**
    * Handles help, version and argument validation before launching the standalone JavaFX editor.
    *

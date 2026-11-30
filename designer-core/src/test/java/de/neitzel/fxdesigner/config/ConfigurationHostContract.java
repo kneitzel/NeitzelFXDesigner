@@ -8,6 +8,10 @@ import java.util.concurrent.*;
 
 /** Same behavioral contract executed with real standalone and IntelliJ document stores. */
 public final class ConfigurationHostContract {
+
+  /** Creates the ConfigurationHostContract fixture. */
+  public ConfigurationHostContract() {}
+
   /** Valid used by configuration host contract. */
   public static final String VALID =
       """

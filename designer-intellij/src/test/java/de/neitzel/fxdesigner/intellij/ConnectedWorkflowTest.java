@@ -11,6 +11,10 @@ import java.util.concurrent.*;
 
 /** Same real build/socket/draft contract as standalone, using actual IDE Documents and commands. */
 public final class ConnectedWorkflowTest extends BasePlatformTestCase {
+
+  /** Creates the ConnectedWorkflowTest fixture. */
+  public ConnectedWorkflowTest() {}
+
   /**
    * Verifies that classpath and module path.
    *

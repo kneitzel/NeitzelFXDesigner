@@ -12,6 +12,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies project setup behavior. */
 class ProjectSetupTest {
+
+  /** Creates the ProjectSetupTest fixture. */
+  ProjectSetupTest() {}
+
   /** Project owning the resources. */
   @TempDir Path project;
 

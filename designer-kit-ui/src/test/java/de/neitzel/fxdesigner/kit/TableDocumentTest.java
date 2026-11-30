@@ -9,6 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies table document behavior. */
 class TableDocumentTest {
+
+  /** Creates the TableDocumentTest fixture. */
+  TableDocumentTest() {}
+
   /** Start used by table document test. */
   private static final String START =
       "<?neitzel-model app.Person?>\r\n"

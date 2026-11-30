@@ -4,6 +4,10 @@ package fixture.components;
 @jakarta.inject.Singleton
 @de.neitzel.fx.view.ViewModelClass(CommandCard.Model.class)
 public class CommandCard extends javafx.scene.layout.VBox {
+
+  /** Creates an instance of {@code CommandCard}. */
+  public CommandCard() {}
+
   /** Application model exposed to the view. */
   private final javafx.beans.property.ObjectProperty<fixture.model.Address> model =
       new javafx.beans.property.SimpleObjectProperty<>();

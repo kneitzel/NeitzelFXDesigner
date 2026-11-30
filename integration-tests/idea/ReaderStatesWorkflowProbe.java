@@ -9,6 +9,9 @@ import javax.imageio.ImageIO;
 
 /** Observes reader states workflow in the running IntelliJ host. */
 public final class ReaderStatesWorkflowProbe extends DeclarationWorkflowProbe {
+
+  /** Creates an instance of {@code ReaderStatesWorkflowProbe}. */
+  public ReaderStatesWorkflowProbe() {}
   /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {

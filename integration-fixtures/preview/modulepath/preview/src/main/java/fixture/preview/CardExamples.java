@@ -6,6 +6,10 @@ import fixture.model.Address;
 
 /** Supplies sample preview sessions for the card component. */
 public class CardExamples implements PreviewProvider<Address, ApplicationContext> {
+
+  /** Creates an instance of {@code CardExamples}. */
+  public CardExamples() {}
+
   /**
    * Identifies the model type accepted by this preview contract.
    *

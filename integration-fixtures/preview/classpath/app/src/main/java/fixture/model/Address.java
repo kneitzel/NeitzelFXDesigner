@@ -2,6 +2,10 @@ package fixture.model;
 
 /** Postal address with separately editable street, postal code and locality. */
 public class Address {
+
+  /** Creates an instance of {@code Address}. */
+  public Address() {}
+
   /** Street name as entered in the address editor. */
   private String street = "First Street";
 

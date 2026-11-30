@@ -10,6 +10,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies FXML diagnostics behavior. */
 class FxmlDiagnosticsTest {
+
+  /** Creates the FxmlDiagnosticsTest fixture. */
+  FxmlDiagnosticsTest() {}
+
   /**
    * Obtains the source text used for the current verification.
    *

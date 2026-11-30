@@ -9,6 +9,9 @@ import fixture.spring.model.Entry;
 /** Supplies sample preview sessions for the card component. */
 public final class CardExamples implements PreviewProvider<Entry, ViewDependencies> {
 
+  /** Creates an instance of {@code CardExamples}. */
+  public CardExamples() {}
+
   /** {@inheritDoc} */
   @Override
   public Class<Entry> modelType() { return Entry.class; }

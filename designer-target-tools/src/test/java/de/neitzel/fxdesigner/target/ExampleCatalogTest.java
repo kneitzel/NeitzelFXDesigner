@@ -11,6 +11,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies example catalog behavior. */
 class ExampleCatalogTest {
+
+  /** Creates the ExampleCatalogTest fixture. */
+  ExampleCatalogTest() {}
+
   /** Temporary storage allocated for the isolated fixture. */
   @TempDir Path temp;
   /** Valid used by example catalog test. */

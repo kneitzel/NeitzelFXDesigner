@@ -15,6 +15,9 @@ import javafx.scene.control.Button;
 
 /** Disposable companion plugin, never included in the delivered designer plugin. */
 public final class WorkflowProbe implements StartupActivity.DumbAware {
+
+  /** Creates an instance of {@code WorkflowProbe}. */
+  public WorkflowProbe() {}
   /** Destination for the operation's output. */
   static final Path output = Path.of(System.getProperty("designer.check.output"));
   /** Currently active operation owned by the coordinator. */

@@ -21,6 +21,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Resolves local launch settings for the application that owns the opened FXML. */
 final class ProjectLaunch {
+
+  /** Creates an instance of {@code ProjectLaunch}. */
+  ProjectLaunch() {}
+
   /** Setup locks retained for project launch. */
   private static final ConcurrentHashMap<Path, Object> SETUP_LOCKS = new ConcurrentHashMap<>();
 

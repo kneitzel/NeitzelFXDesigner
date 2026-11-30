@@ -6,15 +6,14 @@ public class PersonViewModel extends de.neitzel.fx.view.ViewModel {
     System.setProperty("fixture.viewmodel.initialized", "yes");
   }
 
-  /** Observable badge exposed to JavaFX bindings. */
+  /**
+   * Exposes the observable badge property for JavaFX bindings.
+   * <p>
+   * Observable badge exposed to JavaFX bindings.
+   */
   private final javafx.beans.property.StringProperty badge =
       new javafx.beans.property.SimpleStringProperty("Custom badge");
 
-  /**
-   * Exposes the observable badge property for JavaFX bindings.
-   *
-   * @return badge
-   */
   public javafx.beans.property.StringProperty badgeProperty() {
     return badge;
   }

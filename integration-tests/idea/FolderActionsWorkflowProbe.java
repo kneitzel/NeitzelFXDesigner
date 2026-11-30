@@ -15,6 +15,9 @@ import javax.imageio.ImageIO;
 
 /** Observes folder actions workflow in the running IntelliJ host. */
 public final class FolderActionsWorkflowProbe extends FormWorkflowProbe {
+
+  /** Creates an instance of {@code FolderActionsWorkflowProbe}. */
+  public FolderActionsWorkflowProbe() {}
   /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {

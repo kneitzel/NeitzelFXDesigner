@@ -14,6 +14,9 @@ import javafx.stage.WindowEvent;
 
 /** Test-only observer of the actual interactive window, inside the target JVM. */
 public final class SpringTargetProbe {
+
+  /** Creates an instance of {@code SpringTargetProbe}. */
+  public SpringTargetProbe() {}
   /** Preview title identifier {@code Neitzel preview \u2014 }. */
   private static final String PREVIEW_TITLE = "Neitzel preview — ";
 
@@ -30,6 +33,9 @@ public final class SpringTargetProbe {
 
   /** Fixture observer used to exercise spring target probe. */
   private static class Observer {
+
+    /** Creates an instance of {@code Observer}. */
+    private Observer() {}
     /**
      * Waits for the target and collects evidence from its live controls.
      *

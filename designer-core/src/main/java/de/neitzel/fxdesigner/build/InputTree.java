@@ -8,6 +8,10 @@ import java.util.*;
 
 /** Conservative reactor input closure, excluding mutable build/cache and editor metadata. */
 final class InputTree {
+
+  /** Creates an instance of {@code InputTree}. */
+  InputTree() {}
+
   /** Ignored retained for input tree. */
   private static final Set<String> IGNORED =
       Set.of(".git", ".idea", ".gradle", ".neitzel-fx-designer");

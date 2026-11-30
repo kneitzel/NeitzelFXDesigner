@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @FxTest
 class ContactBookLoadsTest {
 
+    /** Creates the ContactBookLoadsTest fixture. */
+    ContactBookLoadsTest() {}
+
     /**
      * Verifies that real views bind names and detach the previous selection.
      *

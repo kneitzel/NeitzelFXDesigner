@@ -18,6 +18,9 @@ import java.util.Objects;
 /** Converts contact data between the editable model and its JSON storage representation. */
 final class ContactBookJsonCodec {
 
+    /** Creates an instance of {@code ContactBookJsonCodec}. */
+    ContactBookJsonCodec() {}
+
     /** Mapper used by contact book JSON codec. */
     private final ObjectMapper mapper = new ObjectMapper(JsonFactory.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)

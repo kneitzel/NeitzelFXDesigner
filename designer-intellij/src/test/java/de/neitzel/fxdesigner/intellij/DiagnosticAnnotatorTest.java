@@ -12,6 +12,10 @@ import java.util.*;
 
 /** Verifies diagnostic annotator behavior in the IntelliJ host. */
 public final class DiagnosticAnnotatorTest extends BasePlatformTestCase {
+
+  /** Creates the DiagnosticAnnotatorTest fixture. */
+  public DiagnosticAnnotatorTest() {}
+
   /** Verifies that test ranges actions and stale or closed evidence. */
   public void testRangesActionsAndStaleOrClosedEvidence() {
     var file = myFixture.configureByText("View.fxml", "<VBox direction='bad'/>");

@@ -11,6 +11,9 @@ import javafx.stage.Window;
  * Test-only agent. Exercise the actual scene when the plugin opens its interactive target window.
  */
 public final class ArchiveTargetProbe {
+
+  /** Creates an instance of {@code ArchiveTargetProbe}. */
+  public ArchiveTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -28,6 +31,9 @@ public final class ArchiveTargetProbe {
 
   /** Observes  in the running IntelliJ host. */
   private static class Probe {
+
+    /** Creates an instance of {@code Probe}. */
+    private Probe() {}
     /**
      * Waits for the target and collects evidence from its live controls.
      *

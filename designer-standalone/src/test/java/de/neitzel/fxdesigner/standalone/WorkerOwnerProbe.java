@@ -7,6 +7,10 @@ import java.util.*;
 
 /** Separate owner JVM for an actual abrupt-owner-death regression. */
 public final class WorkerOwnerProbe {
+
+  /** Creates the WorkerOwnerProbe fixture. */
+  public WorkerOwnerProbe() {}
+
   /**
    * Runs the worker owner probe integration scenario.
    *

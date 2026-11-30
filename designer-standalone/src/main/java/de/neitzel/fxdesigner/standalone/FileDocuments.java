@@ -6,14 +6,16 @@ import java.net.URI;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 
 /**
  * Standalone draft store with shared per-file history; all IO/history operations are serialized off
  * UI threads.
  */
 public final class FileDocuments implements HostServices.Documents, AutoCloseable {
+
+  /** Creates an instance of {@code FileDocuments}. */
+  public FileDocuments() {}
+
   /** Executes blocking work outside the UI thread. */
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(Thread.ofVirtual().factory());
@@ -52,6 +54,10 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
 
   /** State for file documents. */
   private static final class State {
+
+    /** Creates an instance of {@code State}. */
+    private State() {}
+
     /** File read or updated by the operation. */
     Path file;
     /** Text to read or replace. */
@@ -183,8 +189,17 @@ public final class FileDocuments implements HostServices.Documents, AutoCloseabl
   }
 
   /** One editor's handle to shared document state and history. */
-  @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
   private final class Handle implements DocumentSession {
+
+    /**
+     * Opens one editor handle to the shared document state.
+     *
+     * @param s shared state of the local document
+     */
+    Handle(State s) {
+      this.s = s;
+    }
+
     /** S used by handle. */
     private final State s;
     /** Whether closed applies. */

@@ -8,6 +8,9 @@ import java.util.Optional;
 /** In-memory storage backend for an isolated contact-book preview. */
 final class SnapshotContactBookStore implements ContactBookBackend {
 
+    /** Creates an instance of {@code SnapshotContactBookStore}. */
+    SnapshotContactBookStore() {}
+
     /** Converts between stored contact records and the editable model. */
     private final ContactBookJsonCodec codec = new ContactBookJsonCodec();
     /** Captured state used by this operation. */

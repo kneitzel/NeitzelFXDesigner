@@ -16,6 +16,9 @@ import javafx.stage.Window;
 
 /** Checks rendered folder rows and the ordinary modal profile dialogs in the preview worker. */
 public final class FolderProfilesTargetProbe {
+
+  /** Creates an instance of {@code FolderProfilesTargetProbe}. */
+  public FolderProfilesTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -29,6 +32,9 @@ public final class FolderProfilesTargetProbe {
 
   /** Exercises  in the running IntelliJ host. */
   private static final class Checks {
+
+    /** Creates an instance of {@code Checks}. */
+    private Checks() {}
     /**
      * Executes the folder profiles scenario against the prepared fixture.
      *

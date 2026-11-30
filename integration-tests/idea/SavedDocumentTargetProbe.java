@@ -12,6 +12,9 @@ import org.w3c.dom.Document;
 
 /** Observes the target JVM launched by the IDE. No application or WebKit classes enter the IDE. */
 public final class SavedDocumentTargetProbe {
+
+  /** Creates an instance of {@code SavedDocumentTargetProbe}. */
+  public SavedDocumentTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -25,6 +28,9 @@ public final class SavedDocumentTargetProbe {
 
   /** Observes  in the running IntelliJ host. */
   private static final class Probe {
+
+    /** Creates an instance of {@code Probe}. */
+    private Probe() {}
     /** Observations written by the verification probe. */
     private Path evidence;
     /** Root from which the search begins. */

@@ -10,6 +10,10 @@ import java.util.concurrent.*;
 
 /** Exercises workflow in the running integration scenario. */
 public final class WorkflowSmoke {
+
+  /** Creates the WorkflowSmoke fixture. */
+  public WorkflowSmoke() {}
+
   /** Count or collection of completed verification steps. */
   static int checks;
 

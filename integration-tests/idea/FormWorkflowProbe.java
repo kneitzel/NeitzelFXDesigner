@@ -15,6 +15,9 @@ import javafx.scene.image.*;
 
 /** Shared actions on the real form inspector in the registered editor. */
 abstract class FormWorkflowProbe implements StartupActivity.DumbAware {
+
+  /** Creates an instance of {@code FormWorkflowProbe}. */
+  FormWorkflowProbe() {}
   /** Designer surface used by the operation. */
   DesignerPane pane;
   /** File read or updated by the operation. */

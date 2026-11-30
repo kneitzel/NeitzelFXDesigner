@@ -16,6 +16,9 @@ import org.w3c.dom.Document;
  * tab.
  */
 public final class DocumentTabsTargetProbe {
+
+  /** Creates an instance of {@code DocumentTabsTargetProbe}. */
+  public DocumentTabsTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -29,6 +32,9 @@ public final class DocumentTabsTargetProbe {
 
   /** Observes  in the running IntelliJ host. */
   static final class Probe {
+
+    /** Creates an instance of {@code Probe}. */
+    Probe() {}
     /**
      * Runs the supplied operation on the JavaFX application thread.
      *

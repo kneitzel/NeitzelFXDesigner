@@ -16,6 +16,9 @@ import javax.imageio.ImageIO;
 
 /** Changes the draft via the registered inspector, then exercises its managed worker. */
 public final class ManagementReadersWorkflowProbe extends FormWorkflowProbe {
+
+  /** Creates an instance of {@code ManagementReadersWorkflowProbe}. */
+  public ManagementReadersWorkflowProbe() {}
   /** Project owning the resources. */
   private Project project;
 

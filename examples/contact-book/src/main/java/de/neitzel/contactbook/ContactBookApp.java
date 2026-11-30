@@ -21,6 +21,9 @@ import java.util.List;
 @Config(basePackage = "de.neitzel.contactbook")
 public class ContactBookApp extends Application {
 
+    /** Creates an instance of {@code ContactBookApp}. */
+    public ContactBookApp() {}
+
     /**
      * Supplies the example contacts for the application.
      *

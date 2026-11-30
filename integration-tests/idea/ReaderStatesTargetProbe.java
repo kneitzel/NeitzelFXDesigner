@@ -12,6 +12,9 @@ import javafx.scene.paint.Color;
 
 /** Observes reader states target in the running IntelliJ host. */
 public final class ReaderStatesTargetProbe {
+
+  /** Creates an instance of {@code ReaderStatesTargetProbe}. */
+  public ReaderStatesTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -25,6 +28,9 @@ public final class ReaderStatesTargetProbe {
 
   /** Fixture check used to exercise reader states target probe. */
   private static final class Check {
+
+    /** Creates an instance of {@code Check}. */
+    private Check() {}
     /**
      * Executes the reader states scenario against the prepared fixture.
      *

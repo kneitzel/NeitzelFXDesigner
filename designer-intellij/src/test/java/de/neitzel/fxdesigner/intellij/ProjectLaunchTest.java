@@ -13,6 +13,10 @@ import org.junit.rules.TemporaryFolder;
 
 /** Verifies project launch behavior in the IntelliJ host. */
 public class ProjectLaunchTest {
+
+  /** Creates the ProjectLaunchTest fixture. */
+  public ProjectLaunchTest() {}
+
   /** Temporary used by project launch test. */
   @Rule public final TemporaryFolder temporary = new TemporaryFolder();
 

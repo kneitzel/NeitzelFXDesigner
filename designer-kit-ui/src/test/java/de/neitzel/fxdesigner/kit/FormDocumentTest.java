@@ -9,6 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies form document behavior. */
 class FormDocumentTest {
+
+  /** Creates the FormDocumentTest fixture. */
+  FormDocumentTest() {}
+
   /** Input source for the operation. */
   private String source = "<?import javafx.scene.layout.GridPane?>\n<GridPane/>";
 

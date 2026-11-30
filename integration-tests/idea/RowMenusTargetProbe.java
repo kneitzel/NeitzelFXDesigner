@@ -13,6 +13,9 @@ import javafx.stage.Window;
 
 /** Observes row menus target in the running IntelliJ host. */
 public final class RowMenusTargetProbe {
+
+  /** Creates an instance of {@code RowMenusTargetProbe}. */
+  public RowMenusTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -26,6 +29,9 @@ public final class RowMenusTargetProbe {
 
   /** Fixture check used to exercise row menus target probe. */
   private static final class Check {
+
+    /** Creates an instance of {@code Check}. */
+    private Check() {}
     /**
      * Executes the row menus scenario against the prepared fixture.
      *

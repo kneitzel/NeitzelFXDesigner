@@ -7,6 +7,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies standalone options behavior. */
 class StandaloneOptionsTest {
+
+  /** Creates the StandaloneOptionsTest fixture. */
+  StandaloneOptionsTest() {}
+
   /** Verifies that standalone options supports project arguments and optional document. */
   @Test
   void supportsProjectArgumentsAndOptionalDocument() {

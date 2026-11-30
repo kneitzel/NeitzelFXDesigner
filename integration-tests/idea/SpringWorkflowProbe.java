@@ -16,6 +16,9 @@ import static qualification.WorkflowProbe.output;
 
 /** Observes spring workflow in the running IntelliJ host. */
 public final class SpringWorkflowProbe implements StartupActivity.DumbAware {
+
+  /** Creates an instance of {@code SpringWorkflowProbe}. */
+  public SpringWorkflowProbe() {}
   /**
    * Starts the verification when IntelliJ opens the fixture project.
    *

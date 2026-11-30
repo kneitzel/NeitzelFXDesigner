@@ -2,6 +2,9 @@ package fixture.components;
 
 /** Fixture component with a model incompatible with the repeated collection element. */
 public class WrongRepeatCard extends javafx.scene.layout.VBox {
+
+  /** Creates an instance of {@code WrongRepeatCard}. */
+  public WrongRepeatCard() {}
   static {
     System.setProperty("fixture.repeat.initialized", "yes");
   }

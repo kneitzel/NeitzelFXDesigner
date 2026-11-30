@@ -11,6 +11,9 @@ import javafx.stage.*;
 
 /** Operates the document tabs' ordinary context menus in the interactive Archiver worker. */
 public final class DockRulesTargetProbe {
+
+  /** Creates an instance of {@code DockRulesTargetProbe}. */
+  public DockRulesTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -24,6 +27,9 @@ public final class DockRulesTargetProbe {
 
   /** Fixture worker used to exercise dock rules target probe. */
   private static final class Worker {
+
+    /** Creates an instance of {@code Worker}. */
+    private Worker() {}
     /** Invoice identifier {@code Rechnung.html}. */
     /** Delivery identifier {@code Lieferschein.html}. */
     private static final String INVOICE = "Rechnung.html", DELIVERY = "Lieferschein.html";

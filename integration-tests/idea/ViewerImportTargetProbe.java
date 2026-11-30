@@ -12,6 +12,9 @@ import javafx.stage.WindowEvent;
 
 /** Observes viewer import target in the running IntelliJ host. */
 public final class ViewerImportTargetProbe {
+
+  /** Creates an instance of {@code ViewerImportTargetProbe}. */
+  public ViewerImportTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -25,6 +28,9 @@ public final class ViewerImportTargetProbe {
 
   /** Fixture check used to exercise viewer import target probe. */
   private static final class Check {
+
+    /** Creates an instance of {@code Check}. */
+    private Check() {}
     /**
      * Exercises the viewer import scenario and checks its observable results.
      *

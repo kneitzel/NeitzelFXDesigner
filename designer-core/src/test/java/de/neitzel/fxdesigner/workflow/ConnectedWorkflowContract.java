@@ -9,6 +9,10 @@ import java.util.concurrent.*;
 
 /** Shared assertions for the interaction between a host document and the target worker. */
 public final class ConnectedWorkflowContract {
+
+  /** Creates the ConnectedWorkflowContract fixture. */
+  public ConnectedWorkflowContract() {}
+
   /** Count or collection of completed verification steps. */
   private int checks;
 

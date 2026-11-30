@@ -12,6 +12,10 @@ import javafx.scene.control.*;
  * Identical live UI/document scenarios used by native standalone and the isolated IDE companion.
  */
 public final class ProjectionHostChecks {
+
+  /** Creates the ProjectionHostChecks fixture. */
+  public ProjectionHostChecks() {}
+
   /**
    * Runs the supplied operation on the JavaFX application thread.
    *

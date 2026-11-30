@@ -11,6 +11,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies generated model metadata behavior. */
 class GeneratedModelMetadataTest {
+
+  /** Creates the GeneratedModelMetadataTest fixture. */
+  GeneratedModelMetadataTest() {}
+
   /** Root from which the search begins. */
   @TempDir Path root;
 

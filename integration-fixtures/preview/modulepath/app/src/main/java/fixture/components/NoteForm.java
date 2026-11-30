@@ -3,6 +3,10 @@ package fixture.components;
 /** Fixture component whose note property participates in view binding checks. */
 @jakarta.inject.Singleton
 public class NoteForm extends javafx.scene.layout.VBox {
+
+  /** Creates an instance of {@code NoteForm}. */
+  public NoteForm() {}
+
   /** Application model exposed to the view. */
   private final javafx.beans.property.ObjectProperty<Object> model =
       new javafx.beans.property.SimpleObjectProperty<>();

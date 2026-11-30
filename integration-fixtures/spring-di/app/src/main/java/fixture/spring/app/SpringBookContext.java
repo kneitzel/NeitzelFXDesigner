@@ -57,6 +57,10 @@ public record SpringBookContext(AnnotationConfigApplicationContext spring, Sprin
 
   /** Fixture name converter used to exercise spring book context. */
   public static final class NameConverter implements Converter {
+
+    /** Creates an instance of {@code NameConverter}. */
+    public NameConverter() {}
+
     /** {@inheritDoc} */
     @Override
     public Object toControlValue(Object value) { return "[" + value + "]"; }

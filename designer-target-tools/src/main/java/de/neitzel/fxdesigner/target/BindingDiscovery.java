@@ -8,13 +8,20 @@ import java.lang.reflect.*;
 import java.util.*;
 import javafx.beans.property.Property;
 import javafx.beans.value.ObservableValue;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import org.w3c.dom.*;
 
 /** Generated-first, non-initializing discovery with shared compiled-signature fallback. */
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BindingDiscovery {
+
+  /**
+   * Starts discovery with empty caches for the selected runtime.
+   *
+   * @param loader class loader for the classes inspected during discovery
+   */
+  private BindingDiscovery(ClassLoader loader) {
+    this.loader = loader;
+  }
+
   /** FX identifier {@code http://javafx.com/fxml/1}. */
   private static final String FX = "http://javafx.com/fxml/1";
   /** Class loader for the relevant runtime. */

@@ -10,6 +10,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies view model computed behavior. */
 class ViewModelComputedTest {
+
+  /** Creates the ViewModelComputedTest fixture. */
+  ViewModelComputedTest() {}
+
   /** A contract for view model computed test. */
   public interface A {}
 
@@ -18,6 +22,10 @@ class ViewModelComputedTest {
 
   /** Fixture model used to exercise view model computed test. */
   public static class Model implements A, B {
+
+    /** Creates the Model fixture. */
+    public Model() {}
+
     /**
      * Returns name used for lookup or display.
      *
@@ -184,7 +192,11 @@ class ViewModelComputedTest {
 
   /** Fixture ambiguous controller used to exercise view model computed test. */
   @ViewModelClass(Ambiguous.class)
-  public static class AmbiguousController {}
+  public static class AmbiguousController {
+
+    /** Creates the AmbiguousController fixture. */
+    public AmbiguousController() {}
+  }
 
   /** Fixture wrong constructor used to exercise view model computed test. */
   public static class WrongConstructor {
@@ -225,6 +237,10 @@ class ViewModelComputedTest {
 
   /** Fixture parent controller used to exercise view model computed test. */
   public static class ParentController {
+
+    /** Creates the ParentController fixture. */
+    public ParentController() {}
+
     /**
      * Provides the inherited method used by discovery checks.
      *
@@ -308,19 +324,34 @@ class ViewModelComputedTest {
 
   /** Controller fixture selecting an alternative view-model implementation. */
   @ViewModelClass(Replacement.class)
-  public static class ReplacementController {}
+  public static class ReplacementController {
+
+      /** Creates the ReplacementController fixture. */
+      public ReplacementController() {}
+  }
 
   /** Fixture wrong controller used to exercise view model computed test. */
   @ViewModelClass(WrongConstructor.class)
-  public static class WrongController {}
+  public static class WrongController {
+
+      /** Creates the WrongController fixture. */
+      public WrongController() {}
+  }
 
   /** Fixture dynamic controller used to exercise view model computed test. */
   @ViewModelClass(Dynamic.class)
-  public static class DynamicController {}
+  public static class DynamicController {
+
+    /** Creates the DynamicController fixture. */
+    public DynamicController() {}
+  }
 
   /** Fixture component used to exercise view model computed test. */
   @ViewModelClass(Replacement.class)
   public static class Component extends javafx.scene.layout.VBox {
+
+    /** Creates the Component fixture. */
+    public Component() {}
     static {
       System.setProperty("component.metadata.initialized", "yes");
     }

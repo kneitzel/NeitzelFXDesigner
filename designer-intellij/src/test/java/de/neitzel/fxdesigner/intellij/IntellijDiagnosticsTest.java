@@ -10,6 +10,10 @@ import java.util.*;
 
 /** Verifies IntelliJ diagnostics behavior in the IntelliJ host. */
 public final class IntellijDiagnosticsTest extends BasePlatformTestCase {
+
+  /** Creates the IntellijDiagnosticsTest fixture. */
+  public IntellijDiagnosticsTest() {}
+
   /**
    * Waits until the IDE publishes the expected diagnostic state.
    *

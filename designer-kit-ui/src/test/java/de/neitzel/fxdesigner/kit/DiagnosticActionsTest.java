@@ -11,6 +11,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies diagnostic actions behavior. */
 class DiagnosticActionsTest {
+
+  /** Creates the DiagnosticActionsTest fixture. */
+  DiagnosticActionsTest() {}
+
   /** XML used by diagnostic actions test. */
   private static final String XML =
       "<?neitzel-model app.Person?>\r\n"

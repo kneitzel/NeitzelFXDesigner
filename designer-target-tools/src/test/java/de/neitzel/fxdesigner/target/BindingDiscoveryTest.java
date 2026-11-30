@@ -7,8 +7,16 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies binding discovery behavior. */
 class BindingDiscoveryTest {
+
+  /** Creates the BindingDiscoveryTest fixture. */
+  BindingDiscoveryTest() {}
+
   /** Postal address with separately editable street, postal code and locality. */
   public static class Address {
+
+    /** Creates the Address fixture. */
+    public Address() {}
+
     /**
      * Returns street name as entered in the address editor.
      *
@@ -188,7 +196,11 @@ class BindingDiscoveryTest {
 
   /** Fixture controller used to exercise binding discovery test. */
   @de.neitzel.fx.view.ViewModelClass(Commands.class)
-  public static class Controller {}
+  public static class Controller {
+
+    /** Creates the Controller fixture. */
+    public Controller() {}
+  }
 
   /** Fixture commands used to exercise binding discovery test. */
   public static class Commands {
@@ -266,6 +278,10 @@ class BindingDiscoveryTest {
 
   /** Fixture number model used to exercise binding discovery test. */
   public static class NumberModel {
+
+    /** Creates the NumberModel fixture. */
+    public NumberModel() {}
+
     /**
      * Returns no value for this implementation.
      *

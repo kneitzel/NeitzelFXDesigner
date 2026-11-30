@@ -11,6 +11,10 @@ import org.apache.maven.project.MavenProject;
 /** Runs after package in Maven's process; no application class is loaded into a designer host. */
 @Mojo(name = "capture", requiresDependencyResolution = ResolutionScope.TEST, threadSafe = true)
 public final class CaptureMojo extends AbstractMojo {
+
+  /** Creates an instance of {@code CaptureMojo}. */
+  public CaptureMojo() {}
+
   /** Project owning the resources. */
   @Parameter(defaultValue = "${project}", readonly = true, required = true)
   private MavenProject project;

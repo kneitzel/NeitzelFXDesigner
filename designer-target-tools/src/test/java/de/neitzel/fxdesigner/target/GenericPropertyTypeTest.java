@@ -10,12 +10,20 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies generic property type behavior. */
 class GenericPropertyTypeTest {
+
+  /** Creates the GenericPropertyTypeTest fixture. */
+  GenericPropertyTypeTest() {}
+
   /**
    * Fixture base used to exercise generic property type test.
    *
    * @param <T> type of value produced or consumed
    */
   static class Base<T> {
+
+    /** Creates the Base fixture. */
+    Base() {}
+
     /** Combo box used to edit inherited. */
     @FXML private ComboBox<T> inherited;
     /** Base control used by base. */
@@ -31,7 +39,11 @@ class GenericPropertyTypeTest {
   }
 
   /** Fixture controller used to exercise generic property type test. */
-  static class Controller extends Base<Integer> {}
+  static class Controller extends Base<Integer> {
+
+   /** Creates the Controller fixture. */
+   Controller() {}
+  }
 
   /**
    * Resolves the fixture's declared property signature.

@@ -15,6 +15,9 @@ import javax.imageio.ImageIO;
 
 /** Drives the registered editor against a disposable copy of the real Archiver connection form. */
 public final class ConnectionWorkflowProbe extends FormWorkflowProbe {
+
+  /** Creates an instance of {@code ConnectionWorkflowProbe}. */
+  public ConnectionWorkflowProbe() {}
   /**
    * Adds the item used in the current editing scenario.
    *

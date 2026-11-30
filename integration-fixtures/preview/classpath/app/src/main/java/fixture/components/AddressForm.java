@@ -3,15 +3,18 @@ package fixture.components;
 /** Fixture view exposing nested address attributes to the binding inspector. */
 @jakarta.inject.Singleton
 public class AddressForm extends javafx.scene.layout.VBox {
-  /** Application model exposed to the view. */
-  private final javafx.beans.property.ObjectProperty<Object> model =
-      new javafx.beans.property.SimpleObjectProperty<>();
+
+  /** Creates an instance of {@code AddressForm}. */
+  public AddressForm() {}
 
   /**
    * Exposes the observable model property for JavaFX bindings.
-   *
-   * @return observable model reference used by JavaFX bindings
+   * <p>
+   * Application model exposed to the view.
    */
+  private final javafx.beans.property.ObjectProperty<Object> model =
+      new javafx.beans.property.SimpleObjectProperty<>();
+
   public javafx.beans.property.ObjectProperty<Object> modelProperty() {
     return model;
   }

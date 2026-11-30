@@ -11,6 +11,9 @@ import java.util.Optional;
 @Singleton
 public final class ContactBookStorage {
 
+    /** Creates an instance of {@code ContactBookStorage}. */
+    public ContactBookStorage() {}
+
     /** Backend used by contact book storage. */
     private ContactBookBackend backend = new JsonContactBookStore(defaultFile());
 

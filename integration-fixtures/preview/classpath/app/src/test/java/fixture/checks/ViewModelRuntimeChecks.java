@@ -9,6 +9,10 @@ import javafx.scene.control.*;
 
 /** Exercises view model runtime in the running integration scenario. */
 public final class ViewModelRuntimeChecks {
+
+  /** Creates the ViewModelRuntimeChecks fixture. */
+  public ViewModelRuntimeChecks() {}
+
   /**
    * Checks {@code Custom property initial value} and {@code Custom property writeback}.
    *

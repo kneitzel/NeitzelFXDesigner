@@ -10,6 +10,10 @@ import de.neitzel.fxdesigner.host.HostServices.*;
 
 /** Native XML error highlighting and Alt+Enter actions from shared diagnostics. */
 public final class DiagnosticAnnotator implements Annotator {
+
+  /** Creates an instance of {@code DiagnosticAnnotator}. */
+  public DiagnosticAnnotator() {}
+
   /** {@inheritDoc} */
   @Override
   public void annotate(PsiElement element, AnnotationHolder holder) {

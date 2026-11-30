@@ -10,6 +10,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies source watch behavior. */
 class SourceWatchTest {
+
+  /** Creates the SourceWatchTest fixture. */
+  SourceWatchTest() {}
+
   /**
    * Verifies that registering build inputs never traverses snapshot contents.
    *

@@ -13,6 +13,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies configuration behavior. */
 class ConfigurationTest {
+
+  /** Creates the ConfigurationTest fixture. */
+  ConfigurationTest() {}
+
   /** Root from which the search begins. */
   @TempDir Path root;
   /** JSON input to parse or validate. */

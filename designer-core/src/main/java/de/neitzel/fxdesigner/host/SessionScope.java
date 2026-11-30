@@ -4,6 +4,10 @@ import java.util.ArrayDeque;
 
 /** Session-local resource ownership, closed once in reverse acquisition order. */
 public final class SessionScope implements AutoCloseable {
+
+  /** Creates an instance of {@code SessionScope}. */
+  public SessionScope() {}
+
   /** Resources included in the current context. */
   private final ArrayDeque<AutoCloseable> resources = new ArrayDeque<>();
   /** Whether closed applies. */

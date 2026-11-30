@@ -9,6 +9,10 @@ import java.nio.file.*;
 
 /** Verifies build input inventory behavior in the IntelliJ host. */
 public final class BuildInputInventoryTest extends BasePlatformTestCase {
+
+  /** Creates the BuildInputInventoryTest fixture. */
+  public BuildInputInventoryTest() {}
+
   /**
    * Verifies that test native Java draft inventory and autosave before explicit save.
    *

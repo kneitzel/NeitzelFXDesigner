@@ -8,6 +8,10 @@ import java.util.function.Consumer;
 
 /** Shared process executor used by both adapters; host output is supplied explicitly. */
 public final class ProcessBuilds implements HostServices.Builds {
+
+  /** Creates an instance of {@code ProcessBuilds}. */
+  public ProcessBuilds() {}
+
   /** {@inheritDoc} */
   @Override
   public HostServices.BuildRun start(

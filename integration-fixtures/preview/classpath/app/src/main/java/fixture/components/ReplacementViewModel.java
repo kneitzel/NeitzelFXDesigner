@@ -6,7 +6,11 @@ public class ReplacementViewModel {
     System.setProperty("fixture.replacement.initialized", "yes");
   }
 
-  /** Observable badge exposed to JavaFX bindings. */
+  /**
+   * Exposes the observable badge property for JavaFX bindings.
+   * <p>
+   * Observable badge exposed to JavaFX bindings.
+   */
   private final javafx.beans.property.StringProperty badge =
       new javafx.beans.property.SimpleStringProperty("Replacement badge");
 
@@ -17,11 +21,6 @@ public class ReplacementViewModel {
    */
   public ReplacementViewModel(fixture.model.Person model) {}
 
-  /**
-   * Exposes the observable badge property for JavaFX bindings.
-   *
-   * @return badge
-   */
   public javafx.beans.property.StringProperty badgeProperty() {
     return badge;
   }

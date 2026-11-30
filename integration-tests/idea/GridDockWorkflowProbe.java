@@ -18,6 +18,9 @@ import org.w3c.dom.Element;
 
 /** Drives the inspector, native document and target preview in a disposable Archiver checkout. */
 public final class GridDockWorkflowProbe implements StartupActivity.DumbAware {
+
+  /** Creates an instance of {@code GridDockWorkflowProbe}. */
+  public GridDockWorkflowProbe() {}
   /** Designer surface used by the operation. */
   private DesignerPane pane;
   /** File read or updated by the operation. */

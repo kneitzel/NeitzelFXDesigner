@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @FxTest
 class AddressEditorTest {
 
+    /** Creates the AddressEditorTest fixture. */
+    AddressEditorTest() {}
+
     /**
      * Verifies that real component displays and writes every address field as text.
      *

@@ -11,6 +11,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies protocol behavior. */
 class ProtocolTest {
+
+  /** Creates the ProtocolTest fixture. */
+  ProtocolTest() {}
+
   /** Token used by protocol test. */
   private static final String TOKEN = "a".repeat(64);
   /** Caps retained for protocol test. */

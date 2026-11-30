@@ -9,6 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies reference document behavior. */
 class ReferenceDocumentTest {
+
+  /** Creates the ReferenceDocumentTest fixture. */
+  ReferenceDocumentTest() {}
+
   /** XML used by reference document test. */
   private static final String XML =
       "<?neitzel-model app.Person?>\r\n"

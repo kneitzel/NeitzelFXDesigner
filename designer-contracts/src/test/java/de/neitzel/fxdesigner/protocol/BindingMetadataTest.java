@@ -9,6 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies binding metadata behavior. */
 class BindingMetadataTest {
+
+  /** Creates the BindingMetadataTest fixture. */
+  BindingMetadataTest() {}
+
   /**
    * Verifies that metadata round trip and identity are bounded.
    *

@@ -9,6 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies host services behavior. */
 class HostServicesTest {
+
+  /** Creates the HostServicesTest fixture. */
+  HostServicesTest() {}
+
   /** Verifies that scopes are independent and close in reverse order. */
   @Test
   void scopesAreIndependentAndCloseInReverseOrder() {
@@ -95,6 +99,10 @@ class HostServicesTest {
 
   /** Fixture child used to exercise host services test. */
   public static class Child {
+
+    /** Creates the Child fixture. */
+    public Child() {}
+
     /**
      * Runs the host services test integration scenario.
      *

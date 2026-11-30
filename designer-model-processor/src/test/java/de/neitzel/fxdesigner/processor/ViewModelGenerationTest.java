@@ -11,6 +11,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies view model generation behavior. */
 class ViewModelGenerationTest {
+
+  /** Creates the ViewModelGenerationTest fixture. */
+  ViewModelGenerationTest() {}
+
   /** Root from which the search begins. */
   @TempDir Path root;
   /** Problems available for display or navigation. */

@@ -11,6 +11,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies model metadata processor behavior. */
 class ModelMetadataProcessorTest {
+
+  /** Creates the ModelMetadataProcessorTest fixture. */
+  ModelMetadataProcessorTest() {}
+
   /** Root from which the search begins. */
   @TempDir Path root;
 

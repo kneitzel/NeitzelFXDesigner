@@ -4,15 +4,18 @@ package fixture.components;
 @jakarta.inject.Singleton
 @de.neitzel.fx.view.ViewModelClass(CommandCard.Model.class)
 public class CommandCard extends javafx.scene.layout.VBox {
-  /** Application model exposed to the view. */
-  private final javafx.beans.property.ObjectProperty<fixture.model.Address> model =
-      new javafx.beans.property.SimpleObjectProperty<>();
+
+  /** Creates an instance of {@code CommandCard}. */
+  public CommandCard() {}
 
   /**
    * Exposes the observable model property for JavaFX bindings.
-   *
-   * @return observable model reference used by JavaFX bindings
+   * <p>
+   * Application model exposed to the view.
    */
+  private final javafx.beans.property.ObjectProperty<fixture.model.Address> model =
+      new javafx.beans.property.SimpleObjectProperty<>();
+
   public javafx.beans.property.ObjectProperty<fixture.model.Address> modelProperty() {
     return model;
   }

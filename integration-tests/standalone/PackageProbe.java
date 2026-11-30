@@ -12,6 +12,9 @@ import javafx.stage.*;
 
 /** External qualification agent; never included in the distributable application. */
 public final class PackageProbe {
+
+  /** Creates an instance of {@code PackageProbe}. */
+  public PackageProbe() {}
   /**
    * Runs the supplied operation on the JavaFX application thread.
    *

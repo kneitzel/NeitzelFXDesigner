@@ -11,6 +11,9 @@ import javax.imageio.ImageIO;
 
 /** Configures the same central group in three independently loaded preview sessions. */
 public final class DockRulesWorkflowProbe extends DeclarationWorkflowProbe {
+
+  /** Creates an instance of {@code DockRulesWorkflowProbe}. */
+  public DockRulesWorkflowProbe() {}
   /** Form identifier {@code ArchiveWindow}. */
   private static final String FORM = "ArchiveWindow";
   /** Documents identifier {@code archive-window-documents}. */

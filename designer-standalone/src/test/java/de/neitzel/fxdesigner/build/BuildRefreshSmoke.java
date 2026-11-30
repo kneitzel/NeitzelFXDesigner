@@ -8,6 +8,10 @@ import java.util.concurrent.*;
 
 /** Executed by check-bootstrap after the helper plugin and shared artifacts are installed. */
 public final class BuildRefreshSmoke {
+
+  /** Creates the BuildRefreshSmoke fixture. */
+  public BuildRefreshSmoke() {}
+
   /** Count or collection of completed verification steps. */
   private static int checks;
 

@@ -9,6 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies binding document behavior. */
 class BindingDocumentTest {
+
+  /** Creates the BindingDocumentTest fixture. */
+  BindingDocumentTest() {}
+
   /** P identifier {@code de.neitzel.fx.view.}. */
   private static final String P = "de.neitzel.fx.view.";
   /** Value used by binding document test. */

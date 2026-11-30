@@ -10,12 +10,20 @@ import de.neitzel.fxdesigner.host.HostServices.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-import lombok.RequiredArgsConstructor;
 
 /** Current published evidence only; annotators never build or execute target application code. */
 @Service(Service.Level.PROJECT)
-@RequiredArgsConstructor
 public final class DiagnosticAnnotations {
+
+  /**
+   * Creates the annotation service for the supplied project.
+   *
+   * @param project IntelliJ project containing the annotated FXML
+   */
+  public DiagnosticAnnotations(Project project) {
+    this.project = project;
+  }
+
   /**
    * Revision-stamped IDE diagnostics owned by a particular editor.
    *

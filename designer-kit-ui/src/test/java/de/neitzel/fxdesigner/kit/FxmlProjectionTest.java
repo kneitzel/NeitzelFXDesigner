@@ -6,6 +6,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies FXML projection behavior. */
 class FxmlProjectionTest {
+
+  /** Creates the FxmlProjectionTest fixture. */
+  FxmlProjectionTest() {}
+
   /** XML used by FXML projection test. */
   private static final String XML =
       """

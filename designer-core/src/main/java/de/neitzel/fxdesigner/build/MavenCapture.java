@@ -7,6 +7,10 @@ import java.util.*;
 
 /** Reads machine-readable metadata emitted by the dedicated Maven plugin, never console parsing. */
 final class MavenCapture {
+
+  /** Creates an instance of {@code MavenCapture}. */
+  MavenCapture() {}
+
   /**
    * Result for Maven capture carrying runtime, reactor and coordinates.
    *

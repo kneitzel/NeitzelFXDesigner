@@ -8,6 +8,9 @@ import java.util.concurrent.*;
 
 /** Registers fixture data used by the target-side preview provider. */
 public final class Examples implements PreviewProvider<Person, ApplicationContext> {
+
+  /** Creates the Examples fixture. */
+  public Examples() {}
   static {
     System.setProperty("fixture.provider.initialized", "true");
   }

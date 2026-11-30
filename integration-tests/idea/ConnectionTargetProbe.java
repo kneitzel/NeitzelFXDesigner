@@ -8,6 +8,9 @@ import javafx.stage.Window;
 
 /** In the disposable target JVM, inspect the controls that the IDE actually launched. */
 public final class ConnectionTargetProbe {
+
+  /** Creates an instance of {@code ConnectionTargetProbe}. */
+  public ConnectionTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -21,6 +24,9 @@ public final class ConnectionTargetProbe {
 
   /** Observes  in the running IntelliJ host. */
   private static final class Probe {
+
+    /** Creates an instance of {@code Probe}. */
+    private Probe() {}
     /**
      * Waits for the target and collects evidence from its live controls.
      *

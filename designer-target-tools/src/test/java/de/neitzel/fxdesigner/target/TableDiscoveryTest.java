@@ -10,8 +10,15 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies table discovery behavior. */
 class TableDiscoveryTest {
+
+  /** Creates the TableDiscoveryTest fixture. */
+  TableDiscoveryTest() {}
+
   /** Fixture item used to exercise table discovery test. */
   public static class Item {
+
+    /** Creates the Item fixture. */
+    public Item() {}
     static {
       System.setProperty("table.item.initialized", "yes");
     }
@@ -92,6 +99,9 @@ class TableDiscoveryTest {
 
   /** Fixture model used to exercise table discovery test. */
   public static class Model {
+
+    /** Creates the Model fixture. */
+    public Model() {}
     static {
       System.setProperty("table.model.initialized", "yes");
     }
@@ -147,6 +157,9 @@ class TableDiscoveryTest {
 
   /** Fixture table row used to exercise table discovery test. */
   public static class TableRow extends HBox {
+
+    /** Creates the TableRow fixture. */
+    public TableRow() {}
     static {
       System.setProperty("table.row.initialized", "yes");
     }
@@ -163,6 +176,10 @@ class TableDiscoveryTest {
 
   /** Fixture unknown row used to exercise table discovery test. */
   public static class UnknownRow extends HBox {
+
+    /** Creates the UnknownRow fixture. */
+    public UnknownRow() {}
+
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
@@ -174,10 +191,18 @@ class TableDiscoveryTest {
   }
 
   /** Fixture duplicate row used to exercise table discovery test. */
-  public static class DuplicateRow extends TableRow {}
+  public static class DuplicateRow extends TableRow {
+
+      /** Creates the DuplicateRow fixture. */
+      public DuplicateRow() {}
+  }
 
   /** Fixture bean model used to exercise table discovery test. */
-  public static class BeanModel extends Model {}
+  public static class BeanModel extends Model {
+
+    /** Creates the BeanModel fixture. */
+    public BeanModel() {}
+  }
 
   /** Fixture bean model bean info used to exercise table discovery test. */
   public static class BeanModelBeanInfo extends java.beans.SimpleBeanInfo {
@@ -214,7 +239,11 @@ class TableDiscoveryTest {
 
   /** Fixture controller used to exercise table discovery test. */
   @ViewModelClass(Replacement.class)
-  public static class Controller {}
+  public static class Controller {
+
+   /** Creates the Controller fixture. */
+   public Controller() {}
+  }
 
   /**
    * Supplies the XML declarations inspected by this test.

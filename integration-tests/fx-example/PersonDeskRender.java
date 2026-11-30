@@ -9,6 +9,9 @@ import javafx.application.Platform;
 
 /** Run once per example in a fresh target JVM with fx-example's designer test classpath. */
 public final class PersonDeskRender {
+
+  /** Creates an instance of {@code PersonDeskRender}. */
+  public PersonDeskRender() {}
   /**
    * Runs the person desk render integration scenario.
    *

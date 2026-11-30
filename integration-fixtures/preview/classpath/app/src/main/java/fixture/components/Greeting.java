@@ -3,6 +3,10 @@ package fixture.components;
 /** Fixture bean exposing the greeting displayed by the preview. */
 @jakarta.inject.Singleton
 public class Greeting implements AutoCloseable {
+
+  /** Creates an instance of {@code Greeting}. */
+  public Greeting() {}
+
   /** Identity used to correlate the requested operation. */
   public final String identity = java.util.UUID.randomUUID().toString();
   /** Prefix used when constructing or resolving names. */

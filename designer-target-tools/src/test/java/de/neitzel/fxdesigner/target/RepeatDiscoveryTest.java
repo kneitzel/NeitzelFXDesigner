@@ -10,11 +10,22 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies repeat discovery behavior. */
 class RepeatDiscoveryTest {
+
+  /** Creates the RepeatDiscoveryTest fixture. */
+  RepeatDiscoveryTest() {}
+
   /** Fixture item used to exercise repeat discovery test. */
-  public static class Item {}
+  public static class Item {
+
+    /** Creates the Item fixture. */
+    public Item() {}
+  }
 
   /** Fixture model used to exercise repeat discovery test. */
   public static class Model {
+
+    /** Creates the Model fixture. */
+    public Model() {}
     static {
       System.setProperty("repeat.model.initialized", "yes");
     }
@@ -109,10 +120,17 @@ class RepeatDiscoveryTest {
 
   /** Fixture controller used to exercise repeat discovery test. */
   @ViewModelClass(Replacement.class)
-  public static class Controller {}
+  public static class Controller {
+
+    /** Creates the Controller fixture. */
+    public Controller() {}
+  }
 
   /** Fixture good used to exercise repeat discovery test. */
   public static class Good extends VBox {
+
+    /** Creates the Good fixture. */
+    public Good() {}
     static {
       System.setProperty("repeat.component.initialized", "yes");
     }
@@ -129,6 +147,10 @@ class RepeatDiscoveryTest {
 
   /** Fixture wrong used to exercise repeat discovery test. */
   public static class Wrong extends VBox {
+
+    /** Creates the Wrong fixture. */
+    public Wrong() {}
+
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
@@ -141,6 +163,10 @@ class RepeatDiscoveryTest {
 
   /** Fixture unknown used to exercise repeat discovery test. */
   public static class Unknown extends VBox {
+
+    /** Creates the Unknown fixture. */
+    public Unknown() {}
+
     /**
      * Exposes the observable model property for JavaFX bindings.
      *
@@ -153,6 +179,10 @@ class RepeatDiscoveryTest {
 
   /** Fixture read only used to exercise repeat discovery test. */
   public static class ReadOnly extends VBox {
+
+    /** Creates the ReadOnly fixture. */
+    public ReadOnly() {}
+
     /**
      * Exposes the observable model property for JavaFX bindings.
      *

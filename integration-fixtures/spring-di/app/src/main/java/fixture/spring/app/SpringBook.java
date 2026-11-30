@@ -10,6 +10,10 @@ import javafx.stage.Stage;
 
 /** Spring-backed preview application model. */
 public final class SpringBook extends Application {
+
+  /** Creates an instance of {@code SpringBook}. */
+  public SpringBook() {}
+
   /** Designer configuration context. */
   private SpringBookContext context;
   /** Model declarations selected for compilation or discovery. */

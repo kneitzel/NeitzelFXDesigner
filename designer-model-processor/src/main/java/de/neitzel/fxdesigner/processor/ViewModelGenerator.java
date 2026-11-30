@@ -266,13 +266,16 @@ final class ViewModelGenerator {
           new StringBuilder(
               "package "
                   + pkg
-                  + ";\n@SuppressWarnings({\"unchecked\",\"rawtypes\"})\npublic class "
+                  + ";\n\n/** JavaFX binding adapter for {@code "
+                  + javaType(model.model())
+                  + "}. */\n@SuppressWarnings({\"unchecked\",\"rawtypes\"})\npublic class "
                   + entry.getValue().substring(pkg.length() + 1)
                   + " extends "
                   + parent
                   + " {\n");
       source
-          .append(" public ")
+          .append(" /**\n  * Adapts the supplied model for JavaFX bindings.\n  *\n")
+          .append("  * @param model application model exposed to the view\n  */\n public ")
           .append(entry.getValue().substring(pkg.length() + 1))
           .append('(')
           .append(javaType(model.model()))
@@ -309,7 +312,10 @@ final class ViewModelGenerator {
           continue;
         }
         source
-            .append(" public ")
+            .append(" /**\n  * Exposes the observable {@code ")
+            .append(p.name())
+            .append("} attribute.\n  *\n  * @return the JavaFX property for that attribute\n")
+            .append("  */\n public ")
             .append(property(p))
             .append(' ')
             .append(p.name())
@@ -319,7 +325,9 @@ final class ViewModelGenerator {
             .append(p.name())
             .append("\"); }\n");
         source
-            .append(" public ")
+            .append(" /**\n  * Reads the current {@code ")
+            .append(p.name())
+            .append("} value.\n  *\n  * @return the current value of that attribute\n  */\n public ")
             .append(value(p))
             .append(" get")
             .append(cap)
@@ -329,7 +337,10 @@ final class ViewModelGenerator {
             .append(specialized(p.type()).isEmpty() ? "getValue()" : "get()")
             .append("; }\n");
         source
-            .append(" public void set")
+            .append(" /**\n  * Updates the {@code ")
+            .append(p.name())
+            .append("} attribute.\n  *\n  * @param value new value for that attribute\n")
+            .append("  */\n public void set")
             .append(cap)
             .append('(')
             .append(value(p))
@@ -344,7 +355,9 @@ final class ViewModelGenerator {
     }
     if (names.isEmpty()) return;
     String registry = pkg + ".GeneratedViewModelRegistry";
-    var source = new StringBuilder("package " + pkg + ";\n");
+    var source =
+        new StringBuilder("package " + pkg + ";\n\n")
+            .append("/** Registers generated adapters and configured defaults for application models. */\n");
     for (var entry : names.entrySet())
       source
           .append("@de.neitzel.fx.view.ViewModelRegistration(model=")
@@ -357,9 +370,14 @@ final class ViewModelGenerator {
     source.append(
         "public final class GeneratedViewModelRegistry implements"
             + " de.neitzel.fx.view.ViewModelRegistry {\n");
+    source.append(
+        " /** Creates the registry used by Java service discovery. */\n"
+            + " public GeneratedViewModelRegistry() {}\n");
     int index = 0;
     for (var e : defaults.entrySet())
       source
+          .append(" /**\n  * Checks that the configured default extends its generated adapter.\n")
+          .append("  *\n  * @return the configured default adapter class\n  */\n")
           .append(" private Class<? extends ")
           .append(names.get(e.getKey()))
           .append("> check")

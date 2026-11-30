@@ -2,6 +2,9 @@ package fixture.model;
 
 /** Fixture model selected for typed view-model generation. */
 public class GeneratedPerson {
+
+  /** Creates an instance of {@code GeneratedPerson}. */
+  public GeneratedPerson() {}
   static {
     System.setProperty("fixture.generated.initialized", "yes");
   }

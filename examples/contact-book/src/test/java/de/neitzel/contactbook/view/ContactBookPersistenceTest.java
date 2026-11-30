@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @FxTest
 class ContactBookPersistenceTest {
 
+    /** Creates the ContactBookPersistenceTest fixture. */
+    ContactBookPersistenceTest() {}
+
     /** Filesystem directory used by this operation. */
     @TempDir
     Path directory;

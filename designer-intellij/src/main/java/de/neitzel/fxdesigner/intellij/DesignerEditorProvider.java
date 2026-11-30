@@ -6,6 +6,10 @@ import com.intellij.openapi.vfs.VirtualFile;
 
 /** Registers the Neitzel designer as an IntelliJ file editor for supported FXML. */
 public final class DesignerEditorProvider implements FileEditorProvider, DumbAware {
+
+  /** Creates an instance of {@code DesignerEditorProvider}. */
+  public DesignerEditorProvider() {}
+
   /**
    * Checks whether this IDE file can be opened by the designer editor.
    *

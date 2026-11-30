@@ -11,6 +11,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Verifies file documents behavior. */
 class FileDocumentsTest {
+
+  /** Creates the FileDocumentsTest fixture. */
+  FileDocumentsTest() {}
+
   /** Filesystem location of folder. */
   @TempDir Path folder;
 

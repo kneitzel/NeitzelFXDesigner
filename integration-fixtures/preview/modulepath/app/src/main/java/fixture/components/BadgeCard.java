@@ -4,6 +4,9 @@ package fixture.components;
 @jakarta.inject.Singleton
 @de.neitzel.fx.view.ViewModelClass(BadgeViewModel.class)
 public class BadgeCard extends javafx.scene.layout.VBox {
+
+  /** Creates an instance of {@code BadgeCard}. */
+  public BadgeCard() {}
   static {
     System.setProperty("fixture.badgecard.initialized", "yes");
   }

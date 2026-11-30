@@ -13,6 +13,9 @@ import javax.imageio.ImageIO;
 
 /** Acts on the actual controls in the interactive Archiver worker. */
 public final class FolderActionsTargetProbe {
+
+  /** Creates an instance of {@code FolderActionsTargetProbe}. */
+  public FolderActionsTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -26,6 +29,9 @@ public final class FolderActionsTargetProbe {
 
   /** Fixture worker used to exercise folder actions target probe. */
   static final class Worker {
+
+    /** Creates an instance of {@code Worker}. */
+    Worker() {}
     /**
      * Runs the supplied operation on the JavaFX application thread.
      *

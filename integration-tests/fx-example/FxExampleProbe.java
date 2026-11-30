@@ -15,6 +15,9 @@ import javafx.stage.*;
 
 /** External probe for the actual library example, never shipped in a host or application. */
 public final class FxExampleProbe {
+
+  /** Creates an instance of {@code FxExampleProbe}. */
+  public FxExampleProbe() {}
   /**
    * Runs the supplied operation on the JavaFX application thread.
    *

@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @FxTest
 class PhoneNumberEditorTest {
 
+    /** Creates the PhoneNumberEditorTest fixture. */
+    PhoneNumberEditorTest() {}
+
     /**
      * Verifies that real details FXML repeats independent editors and normalizes national input.
      *

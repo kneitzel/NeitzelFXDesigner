@@ -4,6 +4,10 @@ package fixture.components;
 @jakarta.inject.Singleton
 @de.neitzel.fx.view.ViewModelClass(ReplacementViewModel.class)
 public class ReplacementController {
+
+  /** Creates an instance of {@code ReplacementController}. */
+  public ReplacementController() {}
+
   /**
    * Returns {@code Replacement computed}.
    *

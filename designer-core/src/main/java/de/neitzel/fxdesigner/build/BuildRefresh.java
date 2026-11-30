@@ -81,6 +81,10 @@ public final class BuildRefresh implements AutoCloseable {
 
   /** Run for build refresh. */
   public final class Run implements AutoCloseable {
+
+    /** Creates an instance of {@code Run}. */
+    public Run() {}
+
     /** Cancellation signal consulted while work is in progress. */
     private final AtomicBoolean cancelled = new AtomicBoolean();
     /** Child execution handle used to request cancellation. */

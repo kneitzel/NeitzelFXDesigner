@@ -7,6 +7,9 @@ import java.util.Objects;
 /** Application model containing the contact list and current selection. */
 public class ContactBook {
 
+    /** Creates an instance of {@code ContactBook}. */
+    public ContactBook() {}
+
     /** Ordered contacts in the current document. */
     private List<Contact> contacts = new ArrayList<>();
     /** Contact displayed in the detail editor. */

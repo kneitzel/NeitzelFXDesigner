@@ -12,6 +12,10 @@ import java.util.concurrent.*;
  * Qualified exclusive JavaFX 27 setup. Never initializes Glass when bundled embedding is enabled.
  */
 final class ToolkitGate {
+
+  /** Creates an instance of {@code ToolkitGate}. */
+  ToolkitGate() {}
+
   /** Whether initialized applies. */
   private static boolean initialized;
   /** Whether revoked applies. */

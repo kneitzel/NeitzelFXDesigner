@@ -12,6 +12,10 @@ import org.xml.sax.SAXException;
 
 /** Reads the Maven declarations relevant to setup without building or loading application classes. */
 final class MavenDraftInputs {
+
+  /** Creates an instance of {@code MavenDraftInputs}. */
+  MavenDraftInputs() {}
+
   /** Examples identifier {@code META-INF/neitzel-fx-designer/examples.properties}. */
   static final String EXAMPLES = "META-INF/neitzel-fx-designer/examples.properties";
   /** Module name used by Maven draft inputs. */

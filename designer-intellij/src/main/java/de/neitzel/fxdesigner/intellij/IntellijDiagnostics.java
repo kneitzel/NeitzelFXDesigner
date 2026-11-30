@@ -9,14 +9,23 @@ import de.neitzel.fxdesigner.contracts.DocumentSnapshot;
 import de.neitzel.fxdesigner.host.HostServices;
 import java.nio.file.Path;
 import java.util.*;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /** Publishes only current FXML evidence to the IDE's existing Problems collector. */
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class IntellijDiagnostics
     implements HostServices.Diagnostics, ProblemsProvider, AutoCloseable {
+
+  /**
+   * Publishes diagnostics for one IntelliJ project.
+   *
+   * @param project IntelliJ project owning the Problems provider
+   * @param output host sink receiving the same reports
+   */
+  IntellijDiagnostics(Project project, HostServices.Diagnostics output) {
+    this.project = project;
+    this.output = output;
+  }
+
   /** IntelliJ project that owns this Problems provider. */
   @Getter
   private final Project project;

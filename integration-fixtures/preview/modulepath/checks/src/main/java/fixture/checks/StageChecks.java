@@ -11,6 +11,10 @@ import javafx.scene.layout.*;
 
 /** Exercises stage in the running integration scenario. */
 public final class StageChecks {
+
+  /** Creates an instance of {@code StageChecks}. */
+  public StageChecks() {}
+
   /**
    * Checks {@code Missing non-convergence diagnostic} and {@code Component command}.
    *

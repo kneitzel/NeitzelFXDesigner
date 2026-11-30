@@ -16,6 +16,9 @@ import javax.imageio.ImageIO;
 
 /** Edits the real chip template and opens both child resources and the archive window. */
 public final class DocumentTabsWorkflowProbe extends FormWorkflowProbe {
+
+  /** Creates an instance of {@code DocumentTabsWorkflowProbe}. */
+  public DocumentTabsWorkflowProbe() {}
   /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {

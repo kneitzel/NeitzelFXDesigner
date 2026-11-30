@@ -14,6 +14,9 @@ import javax.imageio.ImageIO;
 
 /** Configures the Archiver HTML viewer and both tag fields in the registered form inspector. */
 public final class SavedDocumentWorkflowProbe extends FormWorkflowProbe {
+
+  /** Creates an instance of {@code SavedDocumentWorkflowProbe}. */
+  public SavedDocumentWorkflowProbe() {}
   /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {

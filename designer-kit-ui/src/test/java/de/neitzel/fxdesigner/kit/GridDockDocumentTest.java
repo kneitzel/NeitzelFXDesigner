@@ -6,6 +6,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies grid dock document behavior. */
 class GridDockDocumentTest {
+
+  /** Creates the GridDockDocumentTest fixture. */
+  GridDockDocumentTest() {}
+
   /**
    * Verifies that column bounds include defaults resets and known parts of dynamic widths.
    *

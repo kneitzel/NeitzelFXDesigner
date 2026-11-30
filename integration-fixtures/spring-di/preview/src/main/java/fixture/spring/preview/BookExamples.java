@@ -12,6 +12,9 @@ import java.util.concurrent.CompletionStage;
 /** Registers Spring-backed sample sessions for the book preview. */
 public final class BookExamples implements PreviewProvider<Book, ViewDependencies> {
 
+  /** Creates an instance of {@code BookExamples}. */
+  public BookExamples() {}
+
   /** Last service used by book examples. */
   private static FixtureService lastService;
 

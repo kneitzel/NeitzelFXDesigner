@@ -14,6 +14,9 @@ import javax.imageio.ImageIO;
 
 /** Exercises generic discovery, persists two bindings, then drives the actual target views. */
 public final class ImportWorkflowProbe extends FormWorkflowProbe {
+
+  /** Creates an instance of {@code ImportWorkflowProbe}. */
+  public ImportWorkflowProbe() {}
   /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {

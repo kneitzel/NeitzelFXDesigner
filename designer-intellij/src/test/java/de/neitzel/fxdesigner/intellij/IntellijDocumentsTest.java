@@ -7,6 +7,10 @@ import java.util.*;
 
 /** Verifies IntelliJ documents behavior in the IntelliJ host. */
 public final class IntellijDocumentsTest extends BasePlatformTestCase {
+
+  /** Creates the IntellijDocumentsTest fixture. */
+  public IntellijDocumentsTest() {}
+
   /**
    * Verifies that test create never overwrites and supports native history.
    *

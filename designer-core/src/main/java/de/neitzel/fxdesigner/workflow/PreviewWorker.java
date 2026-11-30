@@ -10,13 +10,21 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
-import lombok.RequiredArgsConstructor;
 
 /**
  * One target process, authenticated socket and reserved owner pipe. All blocking calls run off UI.
  */
-@RequiredArgsConstructor
 public final class PreviewWorker implements AutoCloseable {
+
+  /**
+   * Creates a worker controller for the supplied draft overlay.
+   *
+   * @param overlay private runtime copy containing the candidate FXML
+   */
+  public PreviewWorker(DraftOverlay overlay) {
+    this.overlay = overlay;
+  }
+
   /** Private copy of the application runtime containing the current FXML draft. */
   private final DraftOverlay overlay;
   /** Child execution handle used to request cancellation. */

@@ -8,6 +8,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies model metadata behavior. */
 class ModelMetadataTest {
+
+  /** Creates the ModelMetadataTest fixture. */
+  ModelMetadataTest() {}
+
   /**
    * Verifies that deterministic round trip and schema validation.
    *

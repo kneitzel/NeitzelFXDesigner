@@ -5,7 +5,11 @@ package fixture.components;
 public class Card extends javafx.scene.layout.VBox implements de.neitzel.fx.view.HasViewModel {
   /** Fixture bean supplying the greeting shown in the view. */
   public final Greeting greeting;
-  /** Application model exposed to the view. */
+  /**
+   * Exposes the observable model property for JavaFX bindings.
+   * <p>
+   * Application model exposed to the view.
+   */
   private final javafx.beans.property.ObjectProperty<Object> model =
       new javafx.beans.property.SimpleObjectProperty<>();
   /** Label displaying the bound component caption. */
@@ -52,11 +56,6 @@ public class Card extends javafx.scene.layout.VBox implements de.neitzel.fx.view
     captionLabel.setText(value);
   }
 
-  /**
-   * Exposes the observable model property for JavaFX bindings.
-   *
-   * @return observable model reference used by JavaFX bindings
-   */
   public javafx.beans.property.ObjectProperty<Object> modelProperty() {
     return model;
   }

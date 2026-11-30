@@ -12,6 +12,10 @@ import javafx.stage.Stage;
 
 /** Exercises kit workflow in the running integration scenario. */
 public final class KitWorkflowSmoke {
+
+  /** Creates the KitWorkflowSmoke fixture. */
+  public KitWorkflowSmoke() {}
+
   /** Designer surface used by the operation. */
   static DesignerPane pane;
   /** JavaFX top-level window. */

@@ -13,6 +13,9 @@ import javafx.stage.Window;
  * Measures the real Archiver controls in the interactive worker launched by the registered editor.
  */
 public final class GridDockTargetProbe {
+
+  /** Creates an instance of {@code GridDockTargetProbe}. */
+  public GridDockTargetProbe() {}
   /**
    * Installs the observation hook before the instrumented application starts.
    *
@@ -26,6 +29,9 @@ public final class GridDockTargetProbe {
 
   /** Observes  in the running IntelliJ host. */
   private static final class Probe {
+
+    /** Creates an instance of {@code Probe}. */
+    private Probe() {}
     /**
      * Waits for the target and collects evidence from its live controls.
      *

@@ -7,6 +7,10 @@ package fixture.components;
     reverse = true)
 @jakarta.inject.Singleton
 public class RankConverter implements de.neitzel.fx.view.Converter {
+
+  /** Creates an instance of {@code RankConverter}. */
+  public RankConverter() {}
+
   /**
    * Converts a model-side value to its control-side representation.
    *

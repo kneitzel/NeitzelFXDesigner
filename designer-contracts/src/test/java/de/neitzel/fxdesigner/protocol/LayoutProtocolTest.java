@@ -9,6 +9,10 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies layout protocol behavior. */
 class LayoutProtocolTest {
+
+  /** Creates the LayoutProtocolTest fixture. */
+  LayoutProtocolTest() {}
+
   /**
    * Verifies that negotiated metadata carries render identity but not pixel length.
    *

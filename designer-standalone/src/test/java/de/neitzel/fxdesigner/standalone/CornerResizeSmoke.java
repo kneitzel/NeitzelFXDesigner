@@ -10,6 +10,10 @@ import javafx.stage.Stage;
 
 /** Minimal actual Kit corner gesture -> asynchronous host document regression, no worker/build. */
 public final class CornerResizeSmoke {
+
+  /** Creates the CornerResizeSmoke fixture. */
+  public CornerResizeSmoke() {}
+
   /**
    * Runs the corner resize smoke integration scenario.
    *

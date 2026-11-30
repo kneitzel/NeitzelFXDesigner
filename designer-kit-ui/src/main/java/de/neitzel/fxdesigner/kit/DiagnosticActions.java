@@ -8,6 +8,10 @@ import org.w3c.dom.Element;
 
 /** Conservative, lexical fixes; no inference about application semantics. */
 final class DiagnosticActions {
+
+  /** Creates an instance of {@code DiagnosticActions}. */
+  DiagnosticActions() {}
+
   /**
    * Indexes bindings in the current lexical FXML scope.
    *

@@ -9,6 +9,10 @@ import org.xml.sax.SAXParseException;
 
 /** Maps shared validation evidence to the authoritative FXML, never to the Kit projection. */
 final class FxmlDiagnostics {
+
+  /** Creates an instance of {@code FxmlDiagnostics}. */
+  FxmlDiagnostics() {}
+
   /**
    * Collects errors discoverable directly from the document source.
    *

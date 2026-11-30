@@ -17,8 +17,6 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 
 /**
  * Adapts actual IntelliJ Documents and native commands/history; never creates a competing undo
@@ -68,6 +66,10 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
 
   /** State for IntelliJ documents. */
   private static final class State {
+
+    /** Creates an instance of {@code State}. */
+    private State() {}
+
     /** File read or updated by the operation. */
     VirtualFile file;
     /** Source document involved in the operation. */
@@ -289,8 +291,17 @@ public final class IntellijDocuments implements HostServices.Documents, AutoClos
   }
 
   /** One editor's handle to shared document state and history. */
-  @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
   private final class Handle implements DocumentSession {
+
+    /**
+     * Opens one editor handle to the shared document state.
+     *
+     * @param s shared state of the IDE document
+     */
+    Handle(State s) {
+      this.s = s;
+    }
+
     /** S used by handle. */
     private final State s;
     /** Whether released applies. */

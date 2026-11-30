@@ -12,6 +12,9 @@ import javax.imageio.ImageIO;
 
 /** Edit the production menu templates, then invoke them through their owning views. */
 public final class RowMenusWorkflowProbe extends DeclarationWorkflowProbe {
+
+  /** Creates an instance of {@code RowMenusWorkflowProbe}. */
+  public RowMenusWorkflowProbe() {}
   /** {@inheritDoc} */
   @Override
   void verify(Project project) throws Exception {
