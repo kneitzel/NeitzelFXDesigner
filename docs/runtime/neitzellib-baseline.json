@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "verified-published-release",
-  "sourceRepository": "ssh://git@gitea.neitzel.de:2222/konrad/NeitzelLib.git",
+  "sourceRepository": "ssh://git@github.com/kneitzel/NeitzelLib.git",
   "sourceRevision": "871f3cc252cd0e7ca20b34a758f7cc0a2fcd33a1",
   "releaseTag": "v1.0.8",
   "minimumReleasedVersion": "1.0.6",

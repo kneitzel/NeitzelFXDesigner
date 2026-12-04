@@ -9,7 +9,7 @@ and Component is a prototype.
 ## Run it
 
 Set `JAVA_HOME` to JDK 25. The fixture resolves the released NeitzelLib
-artifacts from the Gitea Maven registry. From the Designer checkout:
+artifacts from the GitHub-hosted Maven repository. From the Designer checkout:
 
 ```sh
 export DI_MAVEN_REPOSITORY="/absolute/path/to/di-repository"

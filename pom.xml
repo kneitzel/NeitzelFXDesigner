@@ -12,19 +12,13 @@
     <module>designer-core</module><module>designer-kit-ui</module>
     <module>designer-standalone</module><module>designer-target-tools</module><module>designer-maven-plugin</module>
   </modules>
-  <distributionManagement>
-    <repository>
-      <id>gitea-neitzelfxdesigner</id>
-      <url>https://gitea.neitzel.de/api/packages/konrad/maven</url>
-    </repository>
-  </distributionManagement>
   <name>Neitzel FX Designer</name>
   <description>Repository foundation for the shared Kit designer and its standalone and IntelliJ hosts.</description>
-  <url>https://gitea.neitzel.de/konrad/NeitzelFXDesigner</url>
+  <url>https://github.com/kneitzel/NeitzelFXDesigner</url>
   <repositories>
     <repository>
-      <id>gitea-neitzelfxdesigner</id>
-      <url>https://gitea.neitzel.de/api/packages/konrad/maven</url>
+      <id>neitzel-maven</id>
+      <url>https://raw.githubusercontent.com/kneitzel/NeitzelLib/maven</url>
       <snapshots><enabled>false</enabled></snapshots>
     </repository>
   </repositories>
@@ -49,9 +43,9 @@
     <maven.surefire.plugin>3.6.1</maven.surefire.plugin>
   </properties>
   <scm>
-    <connection>scm:git:ssh://git@gitea.neitzel.de:2222/konrad/NeitzelFXDesigner.git</connection>
-    <developerConnection>scm:git:ssh://git@gitea.neitzel.de:2222/konrad/NeitzelFXDesigner.git</developerConnection>
-    <url>https://gitea.neitzel.de/konrad/NeitzelFXDesigner</url>
+    <connection>scm:git:ssh://git@github.com/kneitzel/NeitzelFXDesigner.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/kneitzel/NeitzelFXDesigner.git</developerConnection>
+    <url>https://github.com/kneitzel/NeitzelFXDesigner</url>
     <tag>HEAD</tag>
   </scm>
   <dependencyManagement><dependencies>

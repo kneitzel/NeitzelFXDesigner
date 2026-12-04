@@ -7,7 +7,7 @@ Decision provenance: [accepted workspace decisions](provenance.md). Execution or
 ## Project and scope
 
 - Repository: **NeitzelFXDesigner**; application name: **Neitzel FX Designer**.
-- Remote: `ssh://git@gitea.neitzel.de:2222/konrad/NeitzelFXDesigner.git`.
+- Remote: `ssh://git@github.com/kneitzel/NeitzelFXDesigner.git`.
 - Canonical independent checkout: `/Volumes/PlanckSSD/KI/java/NeitzelFXDesigner`, alongside NeitzelLib in the canonical Java workspace. The research worktree is not its permanent checkout.
 - Initial default branch: `main`. The initial repository bootstrap establishes this branch; the earlier consolidation found no advertised remote refs.
 - The Component builder fix belongs to NeitzelLib. Designer/tooling code belongs to NeitzelFXDesigner. Application fixtures depend on library artifacts, never copied NeitzelLib sources.

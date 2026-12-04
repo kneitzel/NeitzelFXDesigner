@@ -2,7 +2,7 @@
 
 NeitzelFXDesigner compiles the target tools against `de.neitzel.lib:fx:1.0.8`. The contact-book application and separated Spring fixtures use the same release. The original Classpath and Module Path fixtures still exercise the runtime contract with FX 1.0.6. The Designer hosts use JavaFX 27.0.1.1.
 
-The [baseline manifest](neitzellib-baseline.json) records the source revision, tag, Surefire totals and SHA-256 checksums of the published POMs and JARs. It includes `fx-injection` and the `fx-test` module used by the contact book. See the [NeitzelLib 1.0.8 source tag](https://gitea.neitzel.de/konrad/NeitzelLib/src/tag/v1.0.8).
+The [baseline manifest](neitzellib-baseline.json) records the source revision, tag, Surefire totals and SHA-256 checksums of the published POMs and JARs. It includes `fx-injection` and the `fx-test` module used by the contact book. See the [NeitzelLib 1.0.8 source tag](https://github.com/kneitzel/NeitzelLib/tree/v1.0.8).
 
 ## Resolve and verify
 
@@ -12,7 +12,7 @@ With JDK 25, run this command from the Designer checkout:
 python3 scripts/check-neitzellib-artifact.py --resolve
 ```
 
-Maven resolves the release from the Gitea Maven registry. The verifier reads `~/.m2/repository` by default. For a separate local Maven repository, set `NEITZELLIB_MAVEN_REPOSITORY` to its absolute path and configure Maven and Gradle to use the same path with `-Dmaven.repo.local`. Run without `--resolve` to verify only the cached files.
+Maven resolves the release from the GitHub-hosted Maven repository. The verifier reads `~/.m2/repository` by default. For a separate local Maven repository, set `NEITZELLIB_MAVEN_REPOSITORY` to its absolute path and configure Maven and Gradle to use the same path with `-Dmaven.repo.local`. Run without `--resolve` to verify only the cached files.
 
 If you are qualifying a source change, use a separate local Maven repository. A new local build can produce different JAR bytes. The manifest identifies the registry artifacts used for the Designer release.
 
@@ -56,6 +56,6 @@ development qualification hashes.
 
 ## Generated ViewModel runtime extension — 2026-11-13
 
-The Java 21 development snapshot included NeitzelLib `90e08b7`: [stored-property access and generated defaults](https://gitea.neitzel.de/konrad/NeitzelLib/src/commit/90e08b7/fx/docs/generated-viewmodels.md). The earlier Component baseline above remains historical qualification. The new isolated clean build passed core 1, injection 10 and fx 105 tests with no failures/errors/skips. Every installed class was compared with the tested class output before updating the manifest hashes. The canonical library checkout and its unrelated changes remain untouched. No released minimum or remote artifact publication is claimed.
+The Java 21 development snapshot included NeitzelLib `90e08b7`: [stored-property access and generated defaults](https://github.com/kneitzel/NeitzelLib/blob/90e08b7/fx/docs/generated-viewmodels.md). The earlier Component baseline above remains historical qualification. The new isolated clean build passed core 1, injection 10 and fx 105 tests with no failures/errors/skips. Every installed class was compared with the tested class output before updating the manifest hashes. The canonical library checkout and its unrelated changes remain untouched. No released minimum or remote artifact publication is claimed.
 
 Designer fixtures additionally verify generated runtime behavior in real classpath and module-path applications. The library build evidence is `/tmp/viewmodel-runtime-qualified.log`; generated fixture evidence is `/tmp/generated-vm-fixtures-final.log`. The prior 38 adapter-free checks remain historical; current whole-host qualification is recorded with the generated ViewModel slice.

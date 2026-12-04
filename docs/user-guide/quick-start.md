@@ -20,7 +20,7 @@ It passes both to the managed loader with its own `ViewModelContext`. For the
 preview, build the reference example from the same checkout and use the current
 Designer tools. See [runtime compatibility](projects.md#use-the-separated-fx-runtime-with-neitzel-di).
 
-Edit the name and home address, add a visit or tag, and select a visit. The same visit list feeds both the Table and repeated forms. Close the application before continuing. The library's [`fx-example` README](https://gitea.neitzel.de/konrad/NeitzelLib/src/branch/main/fx-example/README.md) explains the individual controls and binding behavior.
+Edit the name and home address, add a visit or tag, and select a visit. The same visit list feeds both the Table and repeated forms. Close the application before continuing. The library's [`fx-example` README](https://github.com/kneitzel/NeitzelLib/src/branch/main/fx-example/README.md) explains the individual controls and binding behavior.
 
 **Artifact identity:** a fresh Maven install can produce different JAR bytes even for the same source revision. This is a normal developer build, not proof that it matches the Designer maintainer's recorded binary baseline. Do not replace the hashes in `docs/runtime/neitzellib-baseline.json` merely to make a packaging check pass. See the source-build route and qualification distinction below.
 

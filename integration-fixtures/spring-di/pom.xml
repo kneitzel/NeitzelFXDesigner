@@ -12,8 +12,8 @@
 
   <repositories>
     <repository>
-      <id>gitea-neitzelfxdesigner</id>
-      <url>https://gitea.neitzel.de/api/packages/konrad/maven</url>
+      <id>neitzel-maven</id>
+      <url>https://raw.githubusercontent.com/kneitzel/NeitzelLib/maven</url>
       <snapshots><enabled>false</enabled></snapshots>
     </repository>
   </repositories>
