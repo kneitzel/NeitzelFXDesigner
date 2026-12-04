@@ -12,13 +12,19 @@
     <module>designer-core</module><module>designer-kit-ui</module>
     <module>designer-standalone</module><module>designer-target-tools</module><module>designer-maven-plugin</module>
   </modules>
+  <distributionManagement>
+    <repository>
+      <id>gitea-neitzelfxdesigner</id>
+      <url>https://gitea.neitzel.de/api/packages/konrad/maven</url>
+    </repository>
+  </distributionManagement>
   <name>Neitzel FX Designer</name>
   <description>Repository foundation for the shared Kit designer and its standalone and IntelliJ hosts.</description>
   <url>https://github.com/kneitzel/NeitzelFXDesigner</url>
   <repositories>
     <repository>
-      <id>neitzel-maven</id>
-      <url>https://raw.githubusercontent.com/kneitzel/NeitzelLib/maven</url>
+      <id>gitea-neitzelfxdesigner</id>
+      <url>https://gitea.neitzel.de/api/packages/konrad/maven</url>
       <snapshots><enabled>false</enabled></snapshots>
     </repository>
   </repositories>
