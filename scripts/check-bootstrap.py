@@ -9,6 +9,8 @@ import re
 import subprocess
 import sys
 
+from designer_version import VERSION
+
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--idea-home", default=os.environ.get("IDEA_HOME"), required=not os.environ.get("IDEA_HOME"))
@@ -27,7 +29,7 @@ run([wrapper, "-B", "-ntp", "-pl", "designer-target-tools", "org.apache.maven.pl
 for module in ("contracts", "model-processor", "preview-api", "core", "kit-ui", "standalone", "target-tools", "maven-plugin"):
     name = "designer-" + module
     expected = 69
-    with zipfile.ZipFile(ROOT / name / "target" / (name + "-0.1.2-SNAPSHOT.jar")) as jar:
+    with zipfile.ZipFile(ROOT / name / "target" / f"{name}-{VERSION}.jar") as jar:
         classes = [n for n in jar.namelist() if n.endswith(".class")]
         assert classes, name
         assert all(int.from_bytes(jar.read(n)[6:8], "big") == expected for n in classes), name
@@ -49,7 +51,7 @@ with zipfile.ZipFile(next((ROOT / "designer-intellij/build/distributions").glob(
     assert any("javafx-graphics-27.0.1.1-mac" in n for n in names), "Missing host JavaFX implementation"
     assert not any(("designer-target-tools" in n or "designer-preview-api" in n or "designer-model-processor" in n or "designer-maven-plugin" in n or "/fx-1.0" in n) and "/lib/" in n for n in names), "Target dependency in IDE host"
     assert {Path(n).name for n in names if Path(n).parent.as_posix() == "designer-intellij/tools" and n.endswith(".jar")} == {
-        f"designer-{module}-0.1.2-SNAPSHOT.jar" for module in ("target-tools", "contracts", "preview-api")
+        f"designer-{module}-{VERSION}.jar" for module in ("target-tools", "contracts", "preview-api")
     }, "Missing bundled preview worker tools"
 for document in [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "THIRD-PARTY-NOTICES.md", *sorted((ROOT / "docs").rglob("*.md"))]:
     content = document.read_text(encoding="utf-8")

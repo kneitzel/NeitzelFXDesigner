@@ -10,6 +10,8 @@ import json
 import time
 from native_crashes import NativeCrashGuard
 
+from designer_version import VERSION
+
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--target-java-home", required=True)
@@ -48,7 +50,7 @@ with tempfile.TemporaryDirectory(prefix="designer-connected-") as temporary:
                 crashes.check()
                 local = fixture / ".neitzel-fx-designer"
                 (local / "runtimes.json").write_text(json.dumps({"schemaVersion":"1.0","runtimes":{"java25":{"build":args.target_java_home,"target":args.target_java_home}}}))
-                tools = [ROOT / ("designer-" + name) / "target" / ("designer-" + name + "-0.1.2-SNAPSHOT.jar") for name in ("target-tools","contracts","preview-api")]
+                tools = [ROOT / ("designer-" + name) / "target" / f"designer-{name}-{VERSION}.jar" for name in ("target-tools","contracts","preview-api")]
                 (local / "host.properties").write_text("configuration=../neitzel-fx-designer.json\ncontext=fixture\nsettings=runtimes.json\nmaven="+str(ROOT/"mvnw")+"\ntools="+os.pathsep.join(map(str,tools))+"\n")
                 run("native-kit-" + mode, [Path(os.environ["JAVA_HOME"]) / "bin/java", "--enable-native-access=ALL-UNNAMED", "-cp", classpath,
                     "de.neitzel.fxdesigner.standalone.KitWorkflowSmoke", local / "host.properties",

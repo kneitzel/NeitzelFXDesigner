@@ -10,6 +10,8 @@ import tempfile
 import zipfile
 from xml.sax.saxutils import escape
 
+from designer_version import VERSION
+
 ROOT = Path(__file__).resolve().parent.parent
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("host", choices=["standalone","intellij"])
@@ -135,7 +137,7 @@ else:
         classes.mkdir()
         checks = base / "plugins/qualification/lib/projection-checks.jar"
         checks.parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / "designer-kit-ui/target/designer-kit-ui-0.1.2-SNAPSHOT-tests.jar", checks)
+        shutil.copyfile(ROOT / f"designer-kit-ui/target/designer-kit-ui-{VERSION}-tests.jar", checks)
         jars = [*(args.idea_home / "lib").glob("*.jar"), *(base / "plugins").rglob("*.jar"), *(args.idea_home / "plugins/platform-problemView-plugin").rglob("*.jar")]
         sources = ROOT / "integration-tests/idea"
         suite = "Archive"

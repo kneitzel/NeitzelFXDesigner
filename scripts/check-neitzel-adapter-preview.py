@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import subprocess
 
+from designer_version import VERSION
+
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--library", type=Path, required=True)
@@ -24,7 +26,7 @@ run([library / "mvnw", "-B", "-ntp", "-f", example / "pom.xml", "-Pdesigner-prev
      "test-compile", "org.apache.maven.plugins:maven-dependency-plugin:3.6.1:build-classpath",
      "-DincludeScope=test", "-Dmdep.outputFile=target/adapter-preview-runtime.txt"], 180, cwd=library)
 target = example / "target"
-tools = [ROOT / f"designer-{module}/target/designer-{module}-0.1.2-SNAPSHOT.jar"
+tools = [ROOT / f"designer-{module}/target/designer-{module}-{VERSION}.jar"
          for module in ("target-tools", "contracts", "preview-api")]
 classpath = os.pathsep.join([str(target / "test-classes"), str(target / "classes"),
                             *map(str, tools), (target / "adapter-preview-runtime.txt").read_text().strip()])

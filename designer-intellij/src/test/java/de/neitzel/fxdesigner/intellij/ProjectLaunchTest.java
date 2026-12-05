@@ -1,5 +1,6 @@
 package de.neitzel.fxdesigner.intellij;
 
+import de.neitzel.fxdesigner.build.DesignerVersion;
 import static org.junit.Assert.*;
 
 import de.neitzel.fxdesigner.workflow.ProjectSetup;
@@ -48,13 +49,13 @@ public class ProjectLaunchTest {
     Files.delete(settings);
     Path tools = Files.createDirectory(app.resolve("tools"));
     for (String module : List.of("target-tools", "contracts", "preview-api"))
-      Files.createFile(tools.resolve("designer-" + module + "-0.1.2-SNAPSHOT.jar"));
+      Files.createFile(tools.resolve("designer-" + module + "-" + DesignerVersion.value() + ".jar"));
     Path wrapper = Files.createFile(app.resolve("mvnw"));
     assertTrue(wrapper.toFile().setExecutable(true));
     Path document = view(app);
 
     assertEquals(app, load(workspace, document, tools).configuration().getParent());
-    assertTrue(Files.readString(settings).contains("0.1.2-SNAPSHOT.jar"));
+    assertTrue(Files.readString(settings).contains(DesignerVersion.value() + ".jar"));
   }
 
   /**

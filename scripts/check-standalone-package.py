@@ -3,6 +3,8 @@
 import argparse,hashlib,json,os,subprocess,sys,tempfile,time,zipfile
 from pathlib import Path
 from native_crashes import NativeCrashGuard
+from designer_version import VERSION
+
 ROOT=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--app',type=Path,required=True)
@@ -30,7 +32,7 @@ assert 'Neitzel FX Designer' in subprocess.check_output([launcher,'--help'],env=
 invalid=subprocess.run([launcher,'--unknown'],env=env,text=True,capture_output=True)
 assert invalid.returncode==2 and 'Unknown' in invalid.stderr,invalid
 jars=list((app/'Contents/app').glob('*.jar'))
-checks=ROOT/'designer-kit-ui/target/designer-kit-ui-0.1.2-SNAPSHOT-tests.jar'
+checks=ROOT/f"designer-kit-ui/target/designer-kit-ui-{VERSION}-tests.jar"
 classes=evidence/'agent-classes';classes.mkdir()
 subprocess.run([a.java_home/'bin/javac','-cp',os.pathsep.join(map(str,[*jars,checks])), '-d',classes,
                 ROOT/'integration-tests/standalone/PackageProbe.java'],check=True)

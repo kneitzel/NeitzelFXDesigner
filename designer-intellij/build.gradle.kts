@@ -1,10 +1,13 @@
+import groovy.xml.XmlSlurper
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+
 plugins {
     java
     id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 group = "de.neitzel.fxdesigner"
-version = providers.gradleProperty("designerVersion").getOrElse("0.1.2-SNAPSHOT")
+val reactorPom = providers.fileContents(layout.projectDirectory.file("../pom.xml")).asText
+version = XmlSlurper().parseText(reactorPom.get()).getProperty("version").toString()
 repositories {
     mavenLocal { content { includeGroup("de.neitzel.fxdesigner") } }
     mavenCentral()
