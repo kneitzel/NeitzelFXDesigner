@@ -1,6 +1,7 @@
 package de.neitzel.fxdesigner.workflow;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import de.neitzel.fxdesigner.build.DesignerVersion;
 import de.neitzel.fxdesigner.config.ConfigurationFiles;
 import java.io.IOException;
 import java.io.StringReader;
@@ -305,11 +306,11 @@ public record ConfigurationDraft(Path configuration, String json, Map<Path, Stri
         folder.resolve("README.md"), """
             # Designer preview provider
 
-            Add `de.neitzel.fxdesigner:designer-preview-api:0.1.2-SNAPSHOT` with test scope in this application's Maven module. If you use an opt-in profile, add its ID to `mavenProfiles` in `neitzel-fx-designer.json`.
+            Add `de.neitzel.fxdesigner:designer-preview-api:%s` with test scope in this application's Maven module. If you use an opt-in profile, add its ID to `mavenProfiles` in `neitzel-fx-designer.json`.
 
             Complete the provider's Model type and `open` method. Return a fresh sample Model and an isolated DI context for each session. Use `ViewDependencies` on the current FX API, or the legacy `ApplicationContext` when the application uses the legacy FX loader. Update `modelType` in the example description to match.
 
             Copy `DesignerPreviewProvider.java.template` to `src/test/java/designer/preview/DesignerPreviewProvider.java`. Add the example description to `src/test/resources/META-INF/neitzel-fx-designer/examples.properties`, merging it if a catalog already exists. Then open the View in the Designer and run **Build and Refresh**.
-            """);
+            """.formatted(DesignerVersion.value()));
   }
 }

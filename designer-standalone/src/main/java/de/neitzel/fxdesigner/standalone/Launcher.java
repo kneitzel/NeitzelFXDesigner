@@ -1,5 +1,7 @@
 package de.neitzel.fxdesigner.standalone;
 
+import de.neitzel.fxdesigner.build.DesignerVersion;
+
 /** Plain entry point shared by the packaged launcher and development runs. */
 public final class Launcher {
 
@@ -18,7 +20,9 @@ public final class Launcher {
     }
     if (args.length == 1 && args[0].equals("--version")) {
       System.out.println(
-          "Neitzel FX Designer 0.1.2-SNAPSHOT; Java "
+          "Neitzel FX Designer "
+              + DesignerVersion.value()
+              + "; Java "
               + System.getProperty("java.version")
               + "; runtime "
               + System.getProperty("java.home"));

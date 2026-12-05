@@ -1,5 +1,6 @@
 package de.neitzel.fxdesigner.workflow;
 
+import de.neitzel.fxdesigner.build.DesignerVersion;
 import static org.junit.jupiter.api.Assertions.*;
 
 import de.neitzel.fxdesigner.config.ConfigurationFiles;
@@ -179,7 +180,7 @@ class ConfigurationDraftTest {
     Files.writeString(java.resolve("release"), "JAVA_VERSION=\"25\"\n");
     Path tools = Files.createDirectory(project.resolve("tools"));
     for (String name : List.of("target-tools", "contracts", "preview-api"))
-      Files.createFile(tools.resolve("designer-" + name + "-0.1.2-SNAPSHOT.jar"));
+      Files.createFile(tools.resolve("designer-" + name + "-" + DesignerVersion.value() + ".jar"));
     return new ProjectSetup.Defaults(tools, java, List.of());
   }
 

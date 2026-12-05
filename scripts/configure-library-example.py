@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 
+from designer_version import VERSION
+
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--library", "--project", type=Path, required=True)
@@ -24,7 +26,7 @@ if not all((java / "bin" / name).is_file() for name in ("java", "javac")):
     parser.error("Supply a full application JDK installation")
 if not maven.is_file() or not os.access(maven, os.X_OK):
     parser.error("Supply an executable Maven wrapper or Maven installation")
-tools = [ROOT / f"designer-{name}/target/designer-{name}-0.1.2-SNAPSHOT.jar"
+tools = [ROOT / f"designer-{name}/target/designer-{name}-{VERSION}.jar"
          for name in ("target-tools", "contracts", "preview-api")]
 if not all(file.is_file() for file in tools):
     parser.error("Build/install the Designer Maven modules first")

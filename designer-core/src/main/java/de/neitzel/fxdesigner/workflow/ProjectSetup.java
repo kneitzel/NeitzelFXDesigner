@@ -1,6 +1,7 @@
 package de.neitzel.fxdesigner.workflow;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import de.neitzel.fxdesigner.build.DesignerVersion;
 import de.neitzel.fxdesigner.config.ConfigurationFiles;
 import de.neitzel.fxdesigner.config.DesignerConfiguration.Context;
 import de.neitzel.fxdesigner.config.LocalSettings;
@@ -19,8 +20,6 @@ public final class ProjectSetup {
   public static final String CONFIGURATION = "neitzel-fx-designer.json";
   /** Filesystem location of host file. */
   public static final Path HOST_FILE = Path.of(".neitzel-fx-designer", "host.properties");
-  /** Tools version identifier {@code 0.1.2-SNAPSHOT}. */
-  private static final String TOOLS_VERSION = "0.1.2-SNAPSHOT";
   /** Tools Java used by project setup. */
   private static final int TOOLS_JAVA = 25;
 
@@ -144,7 +143,7 @@ public final class ProjectSetup {
       Path maven = maven(reactor, choice);
       var tools = workerTools(defaults.toolsDirectory());
       if (tools.isEmpty()) {
-        Path directory = Path.of(answer(choice, "Directory with Designer " + TOOLS_VERSION + " worker JARs", List.of()));
+        Path directory = Path.of(answer(choice, "Directory with Designer " + DesignerVersion.value() + " worker JARs", List.of()));
         tools = workerTools(directory);
         if (tools.isEmpty()) throw new IOException("Designer worker JARs missing in " + directory);
       }
@@ -283,7 +282,7 @@ public final class ProjectSetup {
   private static List<Path> workerTools(Path directory) {
     if (directory == null) return List.of();
     var paths = List.of("designer-target-tools", "designer-contracts", "designer-preview-api").stream()
-        .map(name -> directory.resolve(name + "-" + TOOLS_VERSION + ".jar").toAbsolutePath()).toList();
+        .map(name -> directory.resolve(name + "-" + DesignerVersion.value() + ".jar").toAbsolutePath()).toList();
     return paths.stream().allMatch(Files::isRegularFile) ? paths : List.of();
   }
 

@@ -457,6 +457,7 @@ public final class BuildRefresh implements AutoCloseable {
       throw new IOException("Provide an executable Maven wrapper or explicit Maven installation");
     var command = new ArrayList<String>();
     command.add(executable.toString());
+    String capturePlugin = "de.neitzel.fxdesigner:designer-maven-plugin:" + DesignerVersion.value();
     command.addAll(
         List.of(
             "-s",
@@ -476,11 +477,11 @@ public final class BuildRefresh implements AutoCloseable {
         List.of(
             "-DskipTests=true",
             "-Dmaven.test.skip=false",
-            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.2-SNAPSHOT:plan",
+            capturePlugin + ":plan",
             "clean",
-            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.2-SNAPSHOT:dependencies",
+            capturePlugin + ":dependencies",
             "package",
-            "de.neitzel.fxdesigner:designer-maven-plugin:0.1.2-SNAPSHOT:capture",
+            capturePlugin + ":capture",
             "-Ddesigner.captureDir=" + metadata));
     return List.copyOf(command);
   }

@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
+from designer_version import VERSION
+
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "integration-fixtures/spring-di"
 parser = argparse.ArgumentParser(description=__doc__)
@@ -42,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix="designer-spring-preview-") as temporary
         if re.search(r"de\.neitzel\.lib:(?:fx-)?injection:|org\.reflections:reflections:", tree):
             raise AssertionError(f"Unexpected DI dependency in {module}\n{tree}")
     target = project / "preview/target"
-    tools = [ROOT / f"designer-{module}/target/designer-{module}-0.1.2-SNAPSHOT.jar"
+    tools = [ROOT / f"designer-{module}/target/designer-{module}-{VERSION}.jar"
              for module in ("target-tools", "contracts", "preview-api")]
     resolved = [Path(path) for path in (target / "runtime.txt").read_text().strip().split(os.pathsep)]
     entries = list(dict.fromkeys([target / "spring-di-preview-1.jar", *resolved, *tools[:2]]))

@@ -1,5 +1,6 @@
 package de.neitzel.fxdesigner.standalone;
 
+import de.neitzel.fxdesigner.build.DesignerVersion;
 import de.neitzel.fxdesigner.build.SnapshotStore;
 import de.neitzel.fxdesigner.protocol.*;
 import de.neitzel.fxdesigner.workflow.*;
@@ -28,7 +29,7 @@ public final class WorkerLifecycleSmoke {
         List.of("target-tools", "contracts", "preview-api").stream()
             .map(
                 n ->
-                    root.resolve("designer-" + n + "/target/designer-" + n + "-0.1.2-SNAPSHOT.jar"))
+                    root.resolve("designer-" + n + "/target/designer-" + n + "-" + DesignerVersion.value() + ".jar"))
             .toList();
     for (int i = 0; i < count; i++) {
       var output = new StringBuffer();

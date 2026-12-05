@@ -1,5 +1,6 @@
 package de.neitzel.fxdesigner.workflow;
 
+import de.neitzel.fxdesigner.build.DesignerVersion;
 import static org.junit.jupiter.api.Assertions.*;
 
 import de.neitzel.fxdesigner.host.HostServices.RuntimeRole;
@@ -110,7 +111,7 @@ class ProjectSetupTest {
     executable(project.resolve("mvnw"));
     Path tools = Files.createDirectory(project.resolve("tools"));
     for (String module : List.of("target-tools", "contracts", "preview-api"))
-      Files.createFile(tools.resolve("designer-" + module + "-0.1.2-SNAPSHOT.jar"));
+      Files.createFile(tools.resolve("designer-" + module + "-" + DesignerVersion.value() + ".jar"));
     return tools;
   }
 
