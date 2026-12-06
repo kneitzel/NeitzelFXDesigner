@@ -1,6 +1,10 @@
 # NeitzelLib release baseline
 
-NeitzelFXDesigner compiles the target tools against `de.neitzel.lib:fx:1.0.8`. The contact-book application and separated Spring fixtures use the same release. The original Classpath and Module Path fixtures still exercise the runtime contract with FX 1.0.6. The Designer hosts use JavaFX 27.0.1.1.
+NeitzelFXDesigner compiles the target tools against `de.neitzel.lib:fx:1.0.8`. The contact-book application's default build and the separated Spring fixtures use this release. The original Classpath and Module Path fixtures still exercise the runtime contract with FX 1.0.6. The Designer hosts use JavaFX 27.0.1.1.
+
+The [explicit native contact-book profile](../../examples/contact-book/README.md) and
+[DataGrid consumer qualification](../../native-tests/README.md#datagrid-edited-in-the-designer)
+use the NeitzelLib 1.0.10 development artifacts. Install these into the consumer's isolated Maven repository.
 
 The [baseline manifest](neitzellib-baseline.json) records the source revision, tag, Surefire totals and SHA-256 checksums of the published POMs and JARs. It includes `fx-injection` and the `fx-test` module used by the contact book. See the [NeitzelLib 1.0.8 source tag](https://github.com/kneitzel/NeitzelLib/tree/v1.0.8).
 

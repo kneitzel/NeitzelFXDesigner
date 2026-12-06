@@ -281,8 +281,7 @@ public final class ProjectSetup {
    */
   private static List<Path> workerTools(Path directory) {
     if (directory == null) return List.of();
-    var paths = List.of("designer-target-tools", "designer-contracts", "designer-preview-api").stream()
-        .map(name -> directory.resolve(name + "-" + DesignerVersion.value() + ".jar").toAbsolutePath()).toList();
+    var paths = HostLaunch.workerToolPaths(directory);
     return paths.stream().allMatch(Files::isRegularFile) ? paths : List.of();
   }
 

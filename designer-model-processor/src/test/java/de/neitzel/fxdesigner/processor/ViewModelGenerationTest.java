@@ -134,6 +134,17 @@ class ViewModelGenerationTest {
   }
 
   /**
+   * Verifies that an explicitly configured generated default needs no handwritten declaration.
+   *
+   * @throws Exception if the fixture cannot be prepared or executed
+   */
+  @Test
+  void explicitlyConfiguredGeneratedDefaultCompiles() throws Exception {
+    assertTrue(compile("package sample; public class Person {}", null, false, false,
+        "-Adesigner.viewModelDefaults=sample.Person=sample.generated.PersonViewModel"), diagnostics);
+  }
+
+  /**
    * Verifies that lombok accessors work in both processor orders.
    *
    * @throws Exception if the fixture cannot be prepared or executed
@@ -153,6 +164,12 @@ class ViewModelGenerationTest {
       assertTrue(
           Files.readString(root.resolve("generated/sample/generated/PersonViewModel.java"))
               .contains("nameProperty"));
+      String nativeMetadata =
+          Files.readString(
+              root.resolve("out/META-INF/native-image/neitzel-viewmodels/sample.generated/"
+                  + "reachability-metadata.json"));
+      assertTrue(nativeMetadata.contains("\"name\": \"getName\""));
+      assertTrue(nativeMetadata.contains("\"name\": \"setName\""));
       root = previous;
     }
   }

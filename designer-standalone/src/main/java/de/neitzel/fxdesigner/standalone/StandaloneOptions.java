@@ -100,13 +100,10 @@ public record StandaloneOptions(
     if (selected == null || !contexts.containsKey(selected))
       throw new IllegalArgumentException(
           "Select --context from: " + String.join(", ", contexts.keySet()));
-    Path directory = toolsDirectory();
-    List<Path> tools;
-    try (var entries = Files.list(directory)) {
-      tools = entries.filter(p -> p.toString().endsWith(".jar")).sorted().toList();
-    }
-    if (tools.size() != 3)
-      throw new IllegalArgumentException("Bundled target tools missing: " + directory);
+    List<Path> tools = HostLaunch.workerToolPaths(toolsDirectory());
+    for (Path tool : tools)
+      if (!Files.isRegularFile(tool) || !Files.isReadable(tool))
+        throw new IllegalArgumentException("Bundled target tool missing or unreadable: " + tool);
     return new HostLaunch(configuration, selected, maven, tools, LocalSettings.load(settings));
   }
 

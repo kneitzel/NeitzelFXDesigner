@@ -477,6 +477,8 @@ public final class BuildRefresh implements AutoCloseable {
         List.of(
             "-DskipTests=true",
             "-Dmaven.test.skip=false",
+            "-DskipNativeBuild=true",
+            "-DskipNativeTests=true",
             capturePlugin + ":plan",
             "clean",
             capturePlugin + ":dependencies",

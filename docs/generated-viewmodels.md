@@ -43,6 +43,29 @@ A compatible explicit `@ViewModelClass` takes precedence before first creation a
 
 The library extension is [NeitzelLib main `90e08b7`](https://github.com/kneitzel/NeitzelLib/blob/90e08b7/fx/docs/generated-viewmodels.md). The [runtime manifest](runtime/neitzellib-baseline.json) pins the tested local artifact bytes. No released runtime version or remote artifact deployment is claimed.
 
+## Native Image metadata
+
+When `designer.viewModels=true`, the processor also writes
+`META-INF/native-image/neitzel-viewmodels/<generated-package>/reachability-metadata.json`
+in the application JAR. Keep this resource alongside the generated service
+descriptor, registry classes and Designer Model metadata. Native Image reads it
+from the application JAR automatically.
+
+The contribution registers each generated adapter's Model constructor and
+the declared one-argument reference constructors of configured handwritten
+defaults. This retains the runtime's choice of overload for a Model subtype.
+For the generated Models it registers the actual declaring types and
+erased signatures of the read/write JavaBean accessors, including inherited
+and Lombok-generated accessors. It also declares the optional type lookups
+performed by JDK bean introspection. Additional application-selected
+ViewModel classes, custom binding endpoints and logging providers can require
+their own metadata.
+
+The same compiler options continue to generate the registry for the classpath.
+Keep the named-module `provides` and `opens` declarations shown above when
+using the module path. The native fixture builds and runs both the classpath
+and named-module versions on Linux ARM64. [Run the JVM and strict native checks](../native-tests/README.md#generated-viewmodels)
+
 ## Host integration and boundaries
 
 Standalone and IntelliJ use the same registry-aware target discovery. The browser shows the selected generated/custom class, uses the shared Model Attributes for authoring and retains the existing source-preserving edit/history path. Neither host loads application classes. The current UI invokes generation through **Build and Refresh** and checked-in Maven settings; a dedicated selection/settings editor and reviewed FXML form generation remain later work.

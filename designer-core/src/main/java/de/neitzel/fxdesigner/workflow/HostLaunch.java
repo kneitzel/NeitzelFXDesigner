@@ -1,5 +1,6 @@
 package de.neitzel.fxdesigner.workflow;
 
+import de.neitzel.fxdesigner.build.DesignerVersion;
 import de.neitzel.fxdesigner.config.LocalSettings;
 import java.io.IOException;
 import java.nio.file.*;
@@ -16,6 +17,19 @@ import java.util.*;
  */
 public record HostLaunch(
     Path configuration, String context, Path maven, List<Path> tools, LocalSettings runtimes) {
+  /**
+   * Names the three release-matched worker artifacts expected in a tools directory.
+   *
+   * @param directory directory containing the worker tools
+   * @return absolute paths for the target tools, contracts and preview API JARs
+   */
+  public static List<Path> workerToolPaths(Path directory) {
+    String suffix = "-" + DesignerVersion.value() + ".jar";
+    return List.of("designer-target-tools", "designer-contracts", "designer-preview-api").stream()
+        .map(name -> directory.resolve(name + suffix).toAbsolutePath())
+        .toList();
+  }
+
   /**
    * Launch files for host launch carrying configuration, context and Maven.
    *
