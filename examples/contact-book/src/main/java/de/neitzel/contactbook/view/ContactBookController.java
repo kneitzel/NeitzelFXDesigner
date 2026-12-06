@@ -1,7 +1,6 @@
 package de.neitzel.contactbook.view;
 
 import de.neitzel.contactbook.ContactBookViews;
-import de.neitzel.contactbook.ContactBookApp;
 import de.neitzel.contactbook.model.Contact;
 import de.neitzel.contactbook.model.ContactBook;
 import de.neitzel.contactbook.model.PhoneNumber;
@@ -11,7 +10,6 @@ import de.neitzel.fx.view.LoadedView;
 import de.neitzel.fx.view.ViewLoader;
 import de.neitzel.fx.view.ViewModel;
 import de.neitzel.fx.view.ViewModelContext;
-import de.neitzel.injection.ApplicationContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import javafx.application.Platform;
@@ -39,9 +37,6 @@ import java.util.Set;
 @Singleton
 public class ContactBookController implements HasViewModel, AutoCloseable {
 
-    /** Creates an instance of {@code ContactBookController}. */
-    public ContactBookController() {}
-
     /** List view used to display contact list. */
     @FXML
     private ListView<Contact> contactList;
@@ -67,8 +62,7 @@ public class ContactBookController implements HasViewModel, AutoCloseable {
     private Label storageStatus;
 
     /** Storage used by contact book controller. */
-    @Inject
-    private ContactBookStorage storage;
+    private final ContactBookStorage storage;
 
     /** View model supplying observable attributes and commands. */
     private ViewModel viewModel;
@@ -92,6 +86,16 @@ public class ContactBookController implements HasViewModel, AutoCloseable {
     private Property<Object> detailNameAttribute;
     /** Detail name listener used by contact book controller. */
     private ChangeListener<Object> detailNameListener;
+
+    /**
+     * Creates a controller tied to the storage selected for this session.
+     *
+     * @param storage contact-book persistence for this view
+     */
+    @Inject
+    public ContactBookController(ContactBookStorage storage) {
+        this.storage = storage;
+    }
 
     /** Completes setup after the FXML loader has injected the controls. */
     @FXML
@@ -284,7 +288,7 @@ public class ContactBookController implements HasViewModel, AutoCloseable {
             LoadedView loaded = ViewLoader.loadWithDependencies(
                     ContactBookController.class.getResource("ContactDetails.fxml"),
                     selected,
-                    ContactBookViews.dependencies(new ApplicationContext(ContactBookApp.class)),
+                    ContactBookViews.dependencies(storage),
                     models);
             detailModels = models;
             detailView = loaded;

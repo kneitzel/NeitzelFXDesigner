@@ -23,7 +23,7 @@ public final class BindingDiscovery {
   }
 
   /** FX identifier {@code http://javafx.com/fxml/1}. */
-  private static final String FX = "http://javafx.com/fxml/1";
+  static final String FX = "http://javafx.com/fxml/1";
   /** Class loader for the relevant runtime. */
   private final ClassLoader loader;
   /** Problems available for display or navigation. */
@@ -318,12 +318,29 @@ public final class BindingDiscovery {
   }
 
   /**
+   * Returns validated compiled descriptors or reports why this Model needs explicit metadata.
+   *
+   * @param type Model to inspect without initialization
+   * @param loader effective application classpath loader
+   * @return usable compiled bean descriptors
+   * @throws Exception if the Model signature cannot be verified
+   */
+  static List<PropertyDescriptor> nativeBeans(Class<?> type, ClassLoader loader) throws Exception {
+    var discovery = new BindingDiscovery(loader);
+    var descriptors = discovery.beans(type);
+    if (discovery.incompleteModel) {
+      throw new IllegalArgumentException(String.join("; ", discovery.diagnostics));
+    }
+    return descriptors;
+  }
+
+  /**
    * Recognizes a simple type eligible for binding discovery.
    *
    * @param c runtime type to inspect
    * @return whether the simple condition holds
    */
-  private static boolean simple(Class<?> c) {
+  static boolean simple(Class<?> c) {
     return c.isPrimitive()
         || c.isEnum()
         || c.isArray()
@@ -343,7 +360,7 @@ public final class BindingDiscovery {
    * @param t declared Java type to resolve
    * @return element being inspected
    */
-  private static String element(Type t) {
+  static String element(Type t) {
     if (t instanceof ParameterizedType p && p.getActualTypeArguments().length == 1) {
       Type a = p.getActualTypeArguments()[0];
       if (a instanceof Class<?> c) return c.getName();
@@ -772,7 +789,7 @@ public final class BindingDiscovery {
    * @param name name used for lookup or display
    * @return the value type exposed by the declared property
    */
-  private static String propertyValue(Element declaration, String name) {
+  static String propertyValue(Element declaration, String name) {
     if (declaration.hasAttribute(name)) return declaration.getAttribute(name);
     for (Node n = declaration.getFirstChild(); n != null; n = n.getNextSibling())
       if (n instanceof Element child && child.getTagName().equals(name))
@@ -1024,15 +1041,29 @@ public final class BindingDiscovery {
    * @throws Exception if the referenced type cannot be resolved by the application class loader
    */
   private Class<?> resolve(Element e, List<String> imports) throws Exception {
+    return resolve(e, imports, loader);
+  }
+
+  /**
+   * Resolves an FXML declaration against the provided target classpath without initialization.
+   *
+   * @param e FXML object element
+   * @param imports declarations in the document header
+   * @param loader loader for compiled application signatures
+   * @return the uniquely resolved target class
+   * @throws ClassNotFoundException if the name cannot be resolved uniquely
+   */
+  static Class<?> resolve(Element e, List<String> imports, ClassLoader loader)
+      throws ClassNotFoundException {
     String tag = e.getTagName();
     if (FX.equals(e.getNamespaceURI()) && e.getLocalName().equals("root"))
       tag = e.getAttribute("type");
-    if (tag.contains(".")) return load(tag);
+    if (tag.contains(".")) return Class.forName(tag, false, loader);
     var candidates = new HashSet<Class<?>>();
     for (String imp : imports) {
       try {
-        if (imp.endsWith(".*")) candidates.add(load(imp.substring(0, imp.length() - 1) + tag));
-        else if (imp.endsWith("." + tag)) candidates.add(load(imp));
+        if (imp.endsWith(".*")) candidates.add(Class.forName(imp.substring(0, imp.length() - 1) + tag, false, loader));
+        else if (imp.endsWith("." + tag)) candidates.add(Class.forName(imp, false, loader));
       } catch (ClassNotFoundException ignored) {
       }
     }

@@ -82,7 +82,38 @@ public final class BuildRefreshSmoke {
           "dep/src/main/java/fixture/Model.java",
           "package fixture; public class Model { public static String value(){return \"first\";}"
               + " }");
-      write(root, "app/pom.xml", child("app", DEP));
+      write(
+          root,
+          "app/pom.xml",
+          child(
+              "app",
+              DEP
+                  + """
+                  <profiles>
+                    <profile>
+                      <id>native-image</id>
+                      <properties>
+                        <native.maven.plugin.version>1.1.20</native.maven.plugin.version>
+                      </properties>
+                      <build>
+                        <plugins>
+                          <plugin>
+                            <groupId>org.graalvm.buildtools</groupId>
+                            <artifactId>native-maven-plugin</artifactId>
+                            <version>${native.maven.plugin.version}</version>
+                            <configuration><mainClass>fixture.Main</mainClass></configuration>
+                            <executions>
+                              <execution>
+                                <phase>package</phase>
+                                <goals><goal>compile-no-fork</goal></goals>
+                              </execution>
+                            </executions>
+                          </plugin>
+                        </plugins>
+                      </build>
+                    </profile>
+                  </profiles>
+                  """));
       write(
           root,
           "app/src/main/java/fixture/Main.java",
@@ -141,7 +172,11 @@ public final class BuildRefreshSmoke {
                 .get(180, TimeUnit.SECONDS);
         check(
             first.status() == BuildRefresh.Status.READY,
-            "Module preview build failed: " + first.message());
+            "JVM preview failed in native-enabled project: " + first.message() + "\n" + logs);
+        check(
+            logs.stream().anyMatch(line -> line.contains("Skipping native-image generation")
+                && line.contains("skipNativeBuild")),
+            "The active Native Build Tools execution did not report skipping generation");
         check(
             first.reactor().modules().stream().noneMatch(m -> m.directory().endsWith("unrelated")),
             "Unrelated module entered scope");
@@ -176,6 +211,24 @@ public final class BuildRefreshSmoke {
           check(
               run(javaHome, old, "fixture.Preview").equals("preview-first"),
               "Rebuild mutated active snapshot");
+          Path appPom = root.resolve("app/pom.xml");
+          String pom = Files.readString(appPom);
+          int beforeForcedNative = logs.size();
+          Files.writeString(
+              appPom, pom.replace("</mainClass>", "</mainClass><skip>false</skip>"));
+          var forcedNative =
+              refresh
+                  .start(request, Map.of(), o -> logs.add(o.line()))
+                  .completion()
+                  .toCompletableFuture()
+                  .get(180, TimeUnit.SECONDS);
+          var planOutput = logs.subList(beforeForcedNative, logs.size());
+          check(
+              forcedNative.status() == BuildRefresh.Status.FAILED
+                  && planOutput.stream().anyMatch(line -> line.contains("Native Image skip was overridden"))
+                  && planOutput.stream().noneMatch(line -> line.contains(":compile-no-fork (")),
+              "Build plan did not reject a forced Native Image before packaging: " + planOutput);
+          Files.writeString(appPom, pom);
           write(root, "app/src/main/java/fixture/Main.java", "INVALID JAVA");
           var failed =
               refresh
@@ -197,7 +250,7 @@ public final class BuildRefreshSmoke {
           "PASS real Maven Build and Refresh: "
               + checks
               + " checks (Java 25, profile/module preview, test preview, scope, resources,"
-              + " isolation, failed build retention)");
+              + " isolation, native generation skip, failed build retention)");
     } finally {
       Path log = repository.resolve("designer-standalone/target/build-refresh-smoke.log");
       Files.createDirectories(log.getParent());
@@ -216,7 +269,7 @@ public final class BuildRefreshSmoke {
    * @return shared project configuration
    */
   private static String configuration(boolean module) {
-    return "{\"schemaVersion\":\"1.0\",\"contexts\":{\"desktop\":{\"applicationModule\":\"app\",\"mavenProfiles\":[\"designer-preview\"],\"launchMode\":\"classpath\",\"buildRuntime\":\"java\",\"targetRuntime\":\"java\",\"preview\":{\"sourceSet\":\""
+    return "{\"schemaVersion\":\"1.0\",\"contexts\":{\"desktop\":{\"applicationModule\":\"app\",\"mavenProfiles\":[\"designer-preview\",\"native-image\"],\"launchMode\":\"classpath\",\"buildRuntime\":\"java\",\"targetRuntime\":\"java\",\"preview\":{\"sourceSet\":\""
         + (module ? "module" : "test")
         + "\","
         + (module ? "\"module\":\"preview\"," : "")

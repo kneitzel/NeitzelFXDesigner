@@ -31,6 +31,8 @@ The initial input closure is deliberately conservative: known non-FXML drafts th
 
 The coordinator prefers the reactor wrapper. Without one, an absolute executable Maven path must be selected; there is no PATH fallback. Maven 3.9.11 is the qualified baseline. JAVA_HOME and the leading PATH entry are set from the named build runtime; the target runtime is resolved and recorded separately. Profiles are explicitly passed, and `-pl` selects the application and optional preview module with `-am` for required reactor dependencies. The command and output are observable.
 
+Build & Refresh passes `skipNativeBuild=true` and `skipNativeTests=true` to GraalVM Native Build Tools so that a goal bound to `package` still produces a JVM snapshot. The build plan reports the module, goal and execution ID if the effective configuration forces an image build or native test during JVM capture. Keep the plugin's skip parameters configurable through these Maven properties. Select a JVM classpath and preview provider in the Designer context, and activate any native-only dependencies or toolchain in a separate Maven command.
+
 The helper goals run in this order:
 
 1. `plan`: inspect the selected effective projects, check profile activation, and reject configured source/resource/output paths outside each isolated module before executing application lifecycle phases.
@@ -71,7 +73,7 @@ Cancellation stops the owned Maven process and observed descendants through the 
 
 ## Validation
 
-The normal [bootstrap check](../README.md#validate-the-foundation) installs the helper, runs the tests and then executes a real Maven smoke fixture using Java 21. Its four-module reactor includes a deliberately uncompilable unrelated module. Checks prove that only the selected application/dependency/preview scope builds, profile-selected module previews and test-source previews work, resources are present, original outputs remain untouched, old snapshots keep running after a rebuild, and compiler failure preserves explicit last-successful preview.
+The normal [bootstrap check](../README.md#validate-the-foundation) installs the helper, runs the tests and then executes a real Maven smoke fixture using Java 25. Its four-module reactor includes a deliberately uncompilable unrelated module. Checks prove that only the selected application/dependency/preview scope builds, profile-selected module previews and test-source previews work, resources are present, and original outputs remain untouched. The smoke also activates a package-bound Native Build Tools goal, verifies that generation is skipped and checks that forcing an image build fails before packaging. Old snapshots keep running after a rebuild, and compiler failure preserves explicit last-successful preview.
 
 Unit/integration regressions additionally cover exact save approval, FXML draft freshness, input changes during build, cancellation, dependency/output changes during capture, staging recovery, snapshot integrity, same-JVM and separate-process leases, owner death, native IntelliJ dirty-Java inventory and autosave. The earlier configuration, protocol, bytecode, runtime artifact identity and plugin packaging checks remain required.
 

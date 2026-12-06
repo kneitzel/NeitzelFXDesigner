@@ -1,0 +1,6 @@
+{
+  "resources": [
+    {"glob": "META-INF/services/org.slf4j.spi.SLF4JServiceProvider"},
+    {"glob": "org/slf4j/impl/StaticLoggerBinder.class"}
+  ]
+}

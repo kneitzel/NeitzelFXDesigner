@@ -22,11 +22,11 @@ The shared [Build and Refresh workflow](docs/build-and-refresh.md) now builds is
 
 The [preview API and target adapter](docs/preview-target-fixtures.md) are validated with real classpath and named-module NeitzelLib applications, including bindings, rendering, readiness and cleanup. Each preview session requires a fresh target JVM.
 
-The Component builder fix is integrated in NeitzelLib main. The [NeitzelLib 1.0.6 runtime baseline](docs/runtime/neitzellib-baseline.md) records the released source and artifact identity. NeitzelLib sources are not copied here; the narrow Kit text-selection patch has explicit provenance and regression coverage.
+The Component builder fix is integrated in NeitzelLib main. The [NeitzelLib runtime baseline](docs/runtime/neitzellib-baseline.md) records the released source and artifact identity. NeitzelLib sources are not copied here; the narrow Kit text-selection patch has explicit provenance and regression coverage.
 
 ## Validate the foundation
 
-Requirements: JDK 25 for builds and target linkage validation, Python 3.10+, the published NeitzelLib 1.0.6 artifacts, and IntelliJ IDEA SDK build **263.7307.200**. Downloads require network access. Set `JAVA_HOME` to JDK 25 and supply explicit local paths:
+The build and target linkage checks require JDK 25, Python 3.10+, the pinned NeitzelLib 1.0.8 and 1.0.6 artifacts, and IntelliJ IDEA SDK build **263.7307.200**. Downloads require network access. Set `JAVA_HOME` to JDK 25 and supply explicit local paths.
 
 ```sh
 python3 scripts/check-bootstrap.py --idea-home "$IDEA_HOME" --target-java-home "$TARGET_JAVA_HOME"
@@ -40,6 +40,14 @@ The [Spring DI fixture](integration-fixtures/spring-di/README.md) qualifies
 application-owned dependency injection with FX 1.0.7. It has
 an independent JavaFX launcher and checks for target previews, Standalone
 and the registered IntelliJ editor.
+
+The [native consumer checks](native-tests/README.md) build and run a small
+Linux ARM64 executable against the packaged Designer contracts and the
+published NeitzelLib baseline. The Maven goal for
+[native FXML binding metadata](docs/binding-discovery.md#build-time-metadata-for-a-native-image)
+derives Neitzel-specific access from processed FXML and the application classpath.
+See the [native support matrix](native-tests/support-matrix.md) for the
+qualified application consumers, Designer hosts and open combinations.
 
 ## Java source conventions
 
@@ -58,7 +66,7 @@ Lombok on its runtime classpath.
 
 ## Run the minimal hosts
 
-Build the platform-native standalone app image with `./mvnw -pl designer-standalone -am package`. Open `designer-standalone/target/app/NeitzelFXDesigner.app` to run it with its bundled Java runtime. See [packaging and automated qualification](docs/standalone-distribution.md) for launcher options and the maintainer ZIP workflow. The commands below launch the development fixtures.
+Build the standalone `jpackage` app image with `./mvnw -pl designer-standalone -am package`. Open `designer-standalone/target/app/NeitzelFXDesigner.app` to run it with its bundled Java runtime. See [packaging and automated qualification](docs/standalone-distribution.md) for launcher options and the maintainer ZIP workflow. The [Linux ARM64 GraalVM prototype](native-tests/designer-standalone/README.md) has a separate build and qualification record. The commands below launch the development fixtures.
 
 After the full build, launch a disposable fixture with either command; add `--mode modulepath` for named modules:
 

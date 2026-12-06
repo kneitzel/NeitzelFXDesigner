@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "contexts": {
+    "fixture": {
+      "applicationModule": "app",
+      "mavenProfiles": ["designer-preview"],
+      "launchMode": "classpath",
+      "buildRuntime": "java25",
+      "targetRuntime": "java25",
+      "buildJava": 25,
+      "targetJava": 25,
+      "preview": {
+        "sourceSet": "test",
+        "provider": "fixture.grid.GridPreview",
+        "defaultExample": "catalog"
+      }
+    }
+  }
+}

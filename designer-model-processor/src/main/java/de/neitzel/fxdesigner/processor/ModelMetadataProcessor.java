@@ -29,6 +29,8 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
   private final Map<String, ModelMetadata> metadata = new TreeMap<>();
   /** Model types retained for model metadata processor. */
   private final Map<String, TypeElement> modelTypes = new TreeMap<>();
+  /** Compiler declarations for the bean properties used by generated adapters. */
+  private final Map<String, List<ExecutableElement>> modelAccessors = new TreeMap<>();
   /** Whether delayed applies. */
   private boolean delayed;
   /** Whether generated applies. */
@@ -113,7 +115,8 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
     if (typed()) {
       generated = true;
       try {
-        new ViewModelGenerator(processingEnv, metadata, modelTypes).generate();
+        new ViewModelGenerator(processingEnv, metadata, modelTypes)
+            .generate(new ViewModelReachability(processingEnv, modelAccessors, this::binary));
       } catch (Exception e) {
         processingEnv
             .getMessager()
@@ -233,6 +236,7 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
       if (bool || !readers.containsKey(property)) readers.put(property, m);
     }
     var properties = new ArrayList<ModelMetadata.Property>();
+    var accessors = new ArrayList<ExecutableElement>();
     var nested = new ArrayList<TypeElement>();
     for (var entry : readers.entrySet()) {
       String property = entry.getKey();
@@ -249,6 +253,8 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
                               .equals(binary(value)))
               .toList();
       if (matching.size() != 1) continue;
+      accessors.add(reader);
+      accessors.add(matching.getFirst());
       properties.add(
           new ModelMetadata.Property(
               property,
@@ -263,6 +269,7 @@ public final class ModelMetadataProcessor extends AbstractProcessor {
     metadata.put(name, description);
     modelTypes.put(name, owner);
     if (typed()) {
+      modelAccessors.put(name, List.copyOf(accessors));
       TypeMirror parent = owner.getSuperclass();
       if (parent instanceof DeclaredType d) emit((TypeElement) d.asElement(), depth + 1);
     }

@@ -33,3 +33,96 @@ A field matching the FXML ID can supply generic arguments that are erased in the
 Tests cover non-initializing signature discovery, nested and collection metadata, direction-dependent assignability, read-only targets, incompatible targets, secure parsing, metadata codec bounds and capability negotiation. Real classpath/module-path Person fixtures check Component Model compatibility and absence of Model, Controller and provider construction/initialization. Connected contracts test the worker protocol in both document adapters; live shared Kit checks use the same browser in standalone and the registered IntelliJ editor and verify source preservation.
 
 Qualification on 2026-11-13 passed: 69 Maven tests and 7 IntelliJ adapter tests; 34 target processes with 424 assertions; connected discovery checks in both document adapters (112 total workflow assertions); live shared-browser checks in standalone and registered IntelliJ for classpath and module-path applications. The existing 48 worker lifecycle cycles, owner-death checks, JavaFX 26 native isolation, package/bytecode boundaries and documentation checks also passed. No new native crash report appeared. Local run logs are `/tmp/binding-bootstrap.log` and `/tmp/binding-registered-ide.log`. The remaining stage-3 human tests are [explicitly skipped by user decision](manual-runtime-navigation.md); automated evidence and reported manual passes remain distinct.
+
+## Build-time metadata for a Native Image
+
+Use the `native-bindings` goal in the application's native build profile. Maven
+runs it in `process-classes`, after resource processing and compilation, and
+packages the result in
+`META-INF/native-image/<groupId>/<artifactId>-bindings/reachability-metadata.json`.
+The goal inspects the actual compiled output and runtime dependencies in a
+separate JVM. It shares the Designer's non-initializing XML and compiled
+signature discovery. It never creates a View, Model, Component or Converter.
+
+Keep the HEBI FXML annotation processor in the same profile to cover standard
+FXML declarations, controller injection and resource globs. With
+`reachability-processor:1.0.0-RC5`, declare a resource scope once with
+`@ReachableFxResources`, for example
+`@ReachableFxResources(value = "/example/views/*.fxml", condition = Object.class)`.
+Run it with `-Aproject=<artifactId>` and `-Areachability.outputFormat=1.2.0`.
+Use the supported GraalVM/OpenJFX/StaticFX versions from your native application
+profile. The generated Model and ViewModel metadata from
+[the Model processor](generated-viewmodels.md#native-image-metadata) joins
+these contributions in the packaged JAR. [HEBI Reachability Annotations](https://github.com/HebiRobotics/reachability-annotations)
+
+Bind the Designer goal once per application module, using the Designer
+snapshot installed into the same local Maven repository.
+
+```xml
+<plugin>
+  <groupId>de.neitzel.fxdesigner</groupId>
+  <artifactId>designer-maven-plugin</artifactId>
+  <version>${designer.version}</version>
+  <executions>
+    <execution>
+      <id>derive-native-bindings</id>
+      <goals><goal>native-bindings</goal></goals>
+    </execution>
+  </executions>
+</plugin>
+```
+
+Run a clean build for the complete standalone HEBI and Designer contributions.
+If the native profile also supports repeated `package` without `clean`, bind an
+additional Maven Clean execution to `initialize`, with
+`excludeDefaultDirectories=true` and filesets for
+`${project.build.outputDirectory}` and
+`${project.build.directory}/generated-sources/annotations`. This restages the
+native profile's classes and resources before the annotation processors run.
+Otherwise, changing just FXML may leave ordinary Maven compilation and the
+HEBI output untouched. The Designer goal independently replaces its own
+contribution each time it runs.
+
+Declare the Model on a View with `<?neitzel-model example.Person?>`. Compiled
+read-write Bean signatures, their child Models and typed collection getters
+work for classes from ordinary dependency JARs. The goal follows referenced
+Component/Row `fx:root` documents and `fx:include` resources on the effective
+classpath. A dependency should package its own generic HEBI FXML metadata
+when its resources use standard FXML operations that are unique to that
+dependency.
+
+For declarations whose actual runtime type cannot be inferred, add the
+appropriate selection to the goal configuration. Paths are relative to the
+compiled classpath root and names are JVM binary names.
+
+```xml
+<configuration>
+  <resourceTypes>
+    <resourceType>example/views/People.fxml#model=example.Person</resourceType>
+    <resourceType>example/views/People.fxml#viewModel=example.PersonViewModel</resourceType>
+    <resourceType>example/views/People.fxml#row.peopleGrid=external.PersonRow</resourceType>
+    <resourceType>example/views/People.fxml#control.editor=javafx.scene.control.TextField</resourceType>
+  </resourceTypes>
+</configuration>
+```
+
+Use `#controller` for a Controller supplied by the application's factory and
+`#row.<fx:id>` for a Repeat, Table or DataGrid with an erased or runtime-owned
+item type. Use `#control.<fx:id>` when a static FXML factory returns an erased
+control type. A concrete return type is resolved from its compiled signature.
+DataGrid supports declared Record accessors. Its `groupBy` values identify
+columns, whose `attribute` and `groupAttribute` specify the accessed row values.
+Legacy Table columns
+still follow Table's Bean attribute contract. A declaration whose receiver
+cannot be determined fails the build with its resource and binding name.
+Mappings are checked for duplicates and unused entries so that moved or
+removed declarations require an explicit update.
+
+The goal registers declared observable endpoints and the properties on
+statically visible nodes used by Computed invalidation. Application factories
+that add unrelated node types at runtime or expose custom dynamic endpoints
+need their own metadata. The compiled resource inventory is rebuilt each time.
+Removed views and removed declarations stop contributing to the Designer JSON
+on the next build. Verify the packaged JAR and run the actual executable with
+`--exact-reachability-metadata` at build time and
+`-XX:MissingRegistrationReportingMode=Exit` at runtime.

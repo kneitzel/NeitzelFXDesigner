@@ -22,6 +22,7 @@ p.add_argument("--target-java-home", type=Path, required=True)
 p.add_argument("--idea-home", type=Path, required=True)
 p.add_argument("--mode", choices=["all", "classpath", "modulepath"], default="all")
 p.add_argument("--repeat", type=int, default=1, help="Consecutive independent runs per mode")
+p.add_argument("--timeout", type=int, help="Time in seconds for each disposable IDE window")
 p.add_argument("--archiver", type=Path, help="Qualify ArchiveWindow.fxml in a disposable project copy")
 forms = p.add_mutually_exclusive_group()
 forms.add_argument("--connection-form", action="store_true", help="Qualify the Archiver connection form")
@@ -42,6 +43,8 @@ if (args.connection_form or args.grid_docking or args.saved_document or args.doc
     p.error("Selecting an Archiver view requires --archiver")
 if args.repeat < 1:
     p.error("--repeat must be positive")
+if args.timeout is not None and args.timeout < 1:
+    p.error("--timeout must be positive")
 output = ROOT / "target/ide-workflow"
 output.mkdir(parents=True, exist_ok=True)
 batch = Path(tempfile.mkdtemp(prefix="runs-", dir=output))
@@ -62,7 +65,7 @@ for run_number, mode in ((n, mode) for n in range(1, args.repeat + 1) for mode i
     base = Path(re.search(r"Disposable host: (.+)", launch.stdout)[1])
     pid = int(re.search(r"Host PID: (\d+)", launch.stdout)[1])
     try:
-        until = time.monotonic() + (480 if args.archiver else 240)
+        until = time.monotonic() + (args.timeout or (480 if args.archiver else 240))
         while time.monotonic() < until:
             if (base / "FAILURE.txt").exists():
                 raise RuntimeError((base / "FAILURE.txt").read_text())

@@ -28,10 +28,22 @@ final class ControllerMetadata {
    * @param model application model exposed to the view
    */
   ControllerMetadata(Class<?> controller, boolean unknownController, Class<?> model) {
+    this(controller, unknownController, model, null);
+  }
+
+  /**
+   * Validates owner and Model signatures with an optional build-time ViewModel selection.
+   *
+   * @param controller controller associated with the view
+   * @param unknownController whether the controller could not be resolved
+   * @param model application model exposed to the view
+   * @param explicit selected ViewModel, or null to honor the controller declaration
+   */
+  ControllerMetadata(Class<?> controller, boolean unknownController, Class<?> model, Class<?> explicit) {
     this.controller = controller;
     this.unknownController = unknownController;
-    Class<?> selected = ViewModel.class;
-    if (controller != null) {
+    Class<?> selected = explicit == null ? ViewModel.class : explicit;
+    if (controller != null && explicit == null) {
       try {
         var annotation = controller.getAnnotation(ViewModelClass.class);
         if (annotation != null) selected = annotation.value();

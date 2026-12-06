@@ -18,3 +18,4 @@ __pycache__/
 .intellijPlatform/
 
 /integration-fixtures/**/target/
+/native-tests/**/target/

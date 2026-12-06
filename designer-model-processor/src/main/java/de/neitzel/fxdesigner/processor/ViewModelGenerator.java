@@ -174,9 +174,10 @@ final class ViewModelGenerator {
   /**
    * Writes the typed view-model source for the selected model.
    *
+   * @param reachability writer for the companion reflection metadata
    * @throws Exception if the model's signatures cannot be resolved or the compiler cannot create its generated source
    */
-  void generate() throws Exception {
+  void generate(ViewModelReachability reachability) throws Exception {
     var required = new HashSet<String>();
     var queue = new ArrayDeque<String>();
     String selected =
@@ -398,5 +399,6 @@ final class ViewModelGenerator {
             .openWriter()) {
       out.write(registry + "\n");
     }
+    reachability.write(pkg, names, defaults, types);
   }
 }
