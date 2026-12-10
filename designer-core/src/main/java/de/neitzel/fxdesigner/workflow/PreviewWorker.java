@@ -1,5 +1,7 @@
 package de.neitzel.fxdesigner.workflow;
 
+import lombok.RequiredArgsConstructor;
+
 import static de.neitzel.fxdesigner.protocol.WireProtocol.*;
 import de.neitzel.fxdesigner.config.DesignerConfiguration;
 import de.neitzel.fxdesigner.protocol.*;
@@ -14,16 +16,8 @@ import java.util.function.Consumer;
 /**
  * One target process, authenticated socket and reserved owner pipe. All blocking calls run off UI.
  */
+@RequiredArgsConstructor
 public final class PreviewWorker implements AutoCloseable {
-
-  /**
-   * Creates a worker controller for the supplied draft overlay.
-   *
-   * @param overlay private runtime copy containing the candidate FXML
-   */
-  public PreviewWorker(DraftOverlay overlay) {
-    this.overlay = overlay;
-  }
 
   /** Private copy of the application runtime containing the current FXML draft. */
   private final DraftOverlay overlay;
