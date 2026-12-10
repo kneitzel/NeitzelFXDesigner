@@ -4,6 +4,8 @@ Read [README.md](README.md) before changes. For architecture, configuration, bui
 
 This is an independent repository. Confirm its Git root before staging or committing. After the initial main bootstrap, use short-lived `feature/*` branches; follow the enclosing workspace catalog's landing policy. Preserve unrelated workspace and NeitzelLib changes.
 
+Scope validation to JVM builds, target workers, the standalone `jpackage` image and the IntelliJ plugin. GraalVM Native Image and unkernel are archived experiments.
+
 Run `python3 scripts/check-bootstrap.py` for the current repository foundation. As implementation appears, add relevant build/regression checks and document them in README. Treat POM-only success as foundation validation, not application or plugin qualification.
 
 Keep Kit/IntelliJ dependencies out of application-facing contracts and the preview API. Run application code only in target workers. Establish Java bytecode baselines per module instead of inheriting the host runtime accidentally. Public APIs and release compatibility require evidence from real fixtures.

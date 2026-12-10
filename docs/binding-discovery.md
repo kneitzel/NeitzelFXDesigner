@@ -36,9 +36,12 @@ Qualification on 2026-11-13 passed: 69 Maven tests and 7 IntelliJ adapter tests;
 
 ## Build-time metadata for a Native Image
 
-Use the `native-bindings` goal in the application's native build profile. Maven
-runs it in `process-classes`, after resource processing and compilation, and
-packages the result in
+The Designer retains the metadata goal for applications with an existing
+GraalVM build. JavaFX Native Image qualification ended on 2026-12-10.
+
+In an existing native build profile, the `native-bindings` goal contributes
+FXML binding metadata. Maven runs it in `process-classes`, after resource
+processing and compilation, and packages the result in
 `META-INF/native-image/<groupId>/<artifactId>-bindings/reachability-metadata.json`.
 The goal inspects the actual compiled output and runtime dependencies in a
 separate JVM. It shares the Designer's non-initializing XML and compiled
@@ -50,8 +53,8 @@ FXML declarations, controller injection and resource globs. With
 `@ReachableFxResources`, for example
 `@ReachableFxResources(value = "/example/views/*.fxml", condition = Object.class)`.
 Run it with `-Aproject=<artifactId>` and `-Areachability.outputFormat=1.2.0`.
-Use the supported GraalVM/OpenJFX/StaticFX versions from your native application
-profile. The generated Model and ViewModel metadata from
+Toolchain selection belongs to the consuming application's build. The generated
+Model and ViewModel metadata from
 [the Model processor](generated-viewmodels.md#native-image-metadata) joins
 these contributions in the packaged JAR. [HEBI Reachability Annotations](https://github.com/HebiRobotics/reachability-annotations)
 

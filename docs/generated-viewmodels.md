@@ -45,7 +45,8 @@ The library extension is [NeitzelLib main `90e08b7`](https://github.com/kneitzel
 
 ## Native Image metadata
 
-When `designer.viewModels=true`, the processor also writes
+With `designer.viewModels=true`, the processor also writes reachability
+metadata for existing Native Image consumers at
 `META-INF/native-image/neitzel-viewmodels/<generated-package>/reachability-metadata.json`
 in the application JAR. Keep this resource alongside the generated service
 descriptor, registry classes and Designer Model metadata. Native Image reads it
@@ -63,8 +64,8 @@ their own metadata.
 
 The same compiler options continue to generate the registry for the classpath.
 Keep the named-module `provides` and `opens` declarations shown above when
-using the module path. The native fixture builds and runs both the classpath
-and named-module versions on Linux ARM64. [Run the JVM and strict native checks](../native-tests/README.md#generated-viewmodels)
+using the module path. The archived fixture qualified both variants on Linux
+ARM64. [Qualification record](https://github.com/kneitzel/NeitzelFXDesigner/blob/31cb750b82908c2bc6f956fe8fff5102407b846b/native-tests/README.md#generated-viewmodels)
 
 ## Host integration and boundaries
 

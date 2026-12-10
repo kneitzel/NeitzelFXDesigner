@@ -1,7 +1,0 @@
-{
-  "resources": [
-    {"glob": "de/neitzel/fxdesigner/build/designer-version.properties"},
-    {"glob": "schema/configuration-1.0.json"},
-    {"glob": "schema/local-settings-1.0.json"}
-  ]
-}

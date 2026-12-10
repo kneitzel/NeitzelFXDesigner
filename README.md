@@ -41,13 +41,9 @@ application-owned dependency injection with FX 1.0.7. It has
 an independent JavaFX launcher and checks for target previews, Standalone
 and the registered IntelliJ editor.
 
-The [native consumer checks](native-tests/README.md) build and run a small
-Linux ARM64 executable against the packaged Designer contracts and the
-published NeitzelLib baseline. The Maven goal for
-[native FXML binding metadata](docs/binding-discovery.md#build-time-metadata-for-a-native-image)
-derives Neitzel-specific access from processed FXML and the application classpath.
-See the [native support matrix](native-tests/support-matrix.md) for the
-qualified application consumers, Designer hosts and open combinations.
+The GraalVM Native Image experiment ended on 2026-12-10. Its test suites and
+[qualification results](https://github.com/kneitzel/NeitzelFXDesigner/blob/31cb750b82908c2bc6f956fe8fff5102407b846b/native-tests/support-matrix.md)
+are recorded at the `native-image-test` tag.
 
 ## Java source conventions
 
@@ -66,7 +62,7 @@ Lombok on its runtime classpath.
 
 ## Run the minimal hosts
 
-Build the standalone `jpackage` app image with `./mvnw -pl designer-standalone -am package`. Open `designer-standalone/target/app/NeitzelFXDesigner.app` to run it with its bundled Java runtime. See [packaging and automated qualification](docs/standalone-distribution.md) for launcher options and the maintainer ZIP workflow. The [Linux ARM64 GraalVM prototype](native-tests/designer-standalone/README.md) has a separate build and qualification record. The commands below launch the development fixtures.
+Build the standalone `jpackage` app image with `./mvnw -pl designer-standalone -am package`. Open `designer-standalone/target/app/NeitzelFXDesigner.app` to run it with its bundled Java runtime. See [packaging and automated qualification](docs/standalone-distribution.md) for launcher options and the maintainer ZIP workflow. The commands below launch the development fixtures.
 
 After the full build, launch a disposable fixture with either command; add `--mode modulepath` for named modules:
 
