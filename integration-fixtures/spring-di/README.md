@@ -1,7 +1,7 @@
 # Spring contact book
 
 This Maven fixture runs as a JavaFX application and as a NeitzelFXDesigner
-preview. It uses Spring Framework 6.2.11, NeitzelLib `1.0.8`,
+preview. It uses Spring Framework 6.2.11, NeitzelLib `1.0.11`,
 JavaFX 27.0.1 in the target and JDK 25. Views use the same FXML and adapter
 in both environments. Spring owns the application services. Each Controller
 and Component is a prototype.

@@ -13,7 +13,7 @@ Die überprüfte Ausgangskombination für dieses Beispiel ist:
 | JDK für Build und App | JDK 25 |
 | Maven | 3.9.11 oder neuer |
 | JavaFX der Anwendung | 27.0.1.1 |
-| NeitzelLib FX | `1.0.8`, aus der Gitea Maven-Registry |
+| NeitzelLib FX | `1.0.11`, aus der Gitea Maven-Registry |
 | IntelliJ-Plugin | NeitzelFXDesigner `0.1.2-SNAPSHOT`, lokal gebaut |
 | IntelliJ-Host | SDK `263.7307.200` auf macOS; JavaFX 27.0.1.1 und Scene Builder Kit 26 im Host |
 
@@ -21,7 +21,7 @@ Die JDK-/JavaFX-Version der Anwendung ist unabhängig vom JavaFX-Toolkit des Int
 
 Dieses Tutorial nutzt die FX-Loader mit `ViewDependencies`. Die Vorschau bindet ihren `ApplicationContext` über `NeitzelViewDependencies` ein.
 
-Die Beispiel-POM bezieht `fx-injection` und das Testmodul `fx-test` in Version `1.0.8` aus der Gitea Maven-Registry. Falls du dafür ein separates Maven-Repository verwendest, müssen Maven, Gradle und der aus IntelliJ gestartete Maven-Build auf dasselbe Repository zugreifen. Starte IntelliJ dann aus der Shell mit dem dort gesetzten `MAVEN_OPTS`. Das Beispiel kopiert keine Bibliotheksquellen und enthält keinen Designer-Host als Laufzeitabhängigkeit.
+Die Beispiel-POM bezieht `fx-injection` und das Testmodul `fx-test` in Version `1.0.11` aus der Gitea Maven-Registry. Falls du dafür ein separates Maven-Repository verwendest, müssen Maven, Gradle und der aus IntelliJ gestartete Maven-Build auf dasselbe Repository zugreifen. Starte IntelliJ dann aus der Shell mit dem dort gesetzten `MAVEN_OPTS`. Das Beispiel kopiert keine Bibliotheksquellen und enthält keinen Designer-Host als Laufzeitabhängigkeit.
 
 ## 2. Die Anwendung separat starten
 

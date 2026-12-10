@@ -4,7 +4,7 @@ Ein kleines Maven-Projekt für den Einstieg in JavaFX und MVVM. Die Anwendung ve
 
 ## Bauen und starten
 
-Voraussetzungen sind `de.neitzel.lib:fx-injection:1.0.8` (für die Tests zusätzlich `fx-test` in derselben Version), JDK 25 und Maven 3.9.11 oder neuer. Die Beispiel-POM bezieht die Bibliothek aus der Gitea Maven-Registry. Die [NeitzelLib-Baseline](../../docs/runtime/neitzellib-baseline.md) dokumentiert die geprüften Artefakte. Aus diesem Ordner:
+Voraussetzungen sind `de.neitzel.lib:fx-injection:1.0.11` (für die Tests zusätzlich `fx-test` in derselben Version), JDK 25 und Maven 3.9.11 oder neuer. Die Beispiel-POM bezieht die Bibliothek aus der Gitea Maven-Registry. Die [NeitzelLib-Baseline](../../docs/runtime/neitzellib-baseline.md) dokumentiert die geprüften Artefakte. Aus diesem Ordner:
 
 ```sh
 mvn -version
@@ -39,7 +39,7 @@ Die normale App benötigt weder NeitzelFXDesigner noch dessen Vorschau-Artefakte
 
 ## Optionale Designer-Vorschau
 
-Die Provider dieses Beispiels liefern verwaltete `ViewDependencies` für NeitzelLib 1.0.8. Maven lädt die Bibliothek aus der Gitea-Registry.
+Die Provider dieses Beispiels liefern verwaltete `ViewDependencies` für NeitzelLib 1.0.11. Maven lädt die Bibliothek aus der Gitea-Registry.
 
 Die Vorschau hängt am Maven-Profil `designer-preview` und der eingecheckten `neitzel-fx-designer.json`. Zuerst müssen die Designer-Worker und die passende lokale Preview-API im NeitzelFXDesigner-Checkout installiert sein. Folge danach dem [Tutorialabschnitt für Plugin und lokale Projektkonfiguration](../../docs/user-guide/kontakt-tutorial.md#4-das-projekt-mit-dem-designer-verbinden). Für den Profil-Build:
 

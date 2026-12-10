@@ -26,7 +26,7 @@ The Component builder fix is integrated in NeitzelLib main. The [NeitzelLib runt
 
 ## Validate the foundation
 
-The build and target linkage checks require JDK 25, Python 3.10+, the pinned NeitzelLib 1.0.8 and 1.0.6 artifacts, and IntelliJ IDEA SDK build **263.7307.200**. Downloads require network access. Set `JAVA_HOME` to JDK 25 and supply explicit local paths.
+The build and target linkage checks require JDK 25, Python 3.10+, the pinned NeitzelLib 1.0.11 and 1.0.6 artifacts, and IntelliJ IDEA SDK build **263.7307.200**. Downloads require network access. Set `JAVA_HOME` to JDK 25 and supply explicit local paths.
 
 ```sh
 python3 scripts/check-bootstrap.py --idea-home "$IDEA_HOME" --target-java-home "$TARGET_JAVA_HOME"
@@ -37,7 +37,7 @@ On macOS `IDEA_HOME` points to the IDE application's `Contents` directory. The c
 The shared Maven build accepts **Maven 3.9.11 and newer Maven 3 versions**, including 3.10.x. The Maven Wrapper (**3.3.4**) uses Maven **3.9.11**. The separate IntelliJ build uses **Gradle 9.1.0** and IntelliJ Platform Gradle Plugin **2.20.1**. Wrapper distributions have pinned checksums. Run `./mvnw -B -ntp clean verify` to validate the shared modules. Plugin output is under `designer-intellij/build/distributions/`.
 
 The [Spring DI fixture](integration-fixtures/spring-di/README.md) qualifies
-application-owned dependency injection with FX 1.0.7. It has
+application-owned dependency injection with FX 1.0.11. It has
 an independent JavaFX launcher and checks for target previews, Standalone
 and the registered IntelliJ editor.
 
@@ -81,7 +81,7 @@ python3 scripts/check-ide-host.py --java-home "$JAVA_HOME" --target-java-home "$
 
 ### Archiver in IntelliJ
 
-Build the Designer modules and plugin with the bootstrap command above. It verifies the [NeitzelLib release baseline](docs/runtime/neitzellib-baseline.md). Install the FX snapshot declared by Archiver for its application build. Its README records the compatible source revision and its legacy `ApplicationContext` provider setup. Archiver includes its preview examples in the `designer-preview` Maven profile. To open an isolated IntelliJ instance with a project copy and the built plugin, run from this checkout with the same Maven environment:
+Build the Designer modules and plugin with the bootstrap command above. It verifies the [NeitzelLib release baseline](docs/runtime/neitzellib-baseline.md). Archiver resolves its declared NeitzelLib release from the Gitea Maven registry. Its README documents the preview providers. Archiver includes its preview examples in the `designer-preview` Maven profile. To open an isolated IntelliJ instance with a project copy and the built plugin, run from this checkout with the same Maven environment:
 
 ```sh
 python3 scripts/run-fixture-host.py intellij --archiver ../Archiver \
