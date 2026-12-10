@@ -31,7 +31,12 @@ The initial input closure is deliberately conservative: known non-FXML drafts th
 
 The coordinator prefers the reactor wrapper. Without one, an absolute executable Maven path must be selected; there is no PATH fallback. Maven 3.9.11 is the qualified baseline. JAVA_HOME and the leading PATH entry are set from the named build runtime; the target runtime is resolved and recorded separately. Profiles are explicitly passed, and `-pl` selects the application and optional preview module with `-am` for required reactor dependencies. The command and output are observable.
 
-Build & Refresh passes `skipNativeBuild=true` and `skipNativeTests=true` to GraalVM Native Build Tools so that a goal bound to `package` still produces a JVM snapshot. The build plan reports the module, goal and execution ID if the effective configuration forces an image build or native test during JVM capture. Keep the plugin's skip parameters configurable through these Maven properties. Select a JVM classpath and preview provider in the Designer context, and activate any native-only dependencies or toolchain in a separate Maven command.
+Build & Refresh captures a JVM snapshot for the preview. If an application
+already uses GraalVM Native Build Tools, the Designer passes
+`skipNativeBuild=true` and `skipNativeTests=true` to its Maven build. The plan
+reports the module, goal and execution ID when the effective configuration
+forces an image build or native test during capture. Select a JVM classpath
+and preview provider in the Designer context.
 
 The helper goals run in this order:
 

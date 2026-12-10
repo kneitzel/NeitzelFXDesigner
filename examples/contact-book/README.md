@@ -52,27 +52,3 @@ Das Profil ergänzt die Vorschau-API mit `test`-Scope und registriert Provider m
 ## JVM-Anwendungspaket
 
 `mvn -B -ntp clean package` erzeugt mit JDK 25.0.5.1 oder einem neueren Java-25-Wartungsupdate ein plattformspezifisches App-Image mit Java-Laufzeit unter `target/app/`. Starte auf macOS `ContactBook.app`, unter Windows `ContactBook/ContactBook.exe` und unter Linux `ContactBook/bin/ContactBook`.
-
-## GraalVM Native Image
-
-Baue dieses Beispiel auf Linux ARM64 mit GraalVM Community 25.6.5.1 als `JAVA_HOME` und auf `PATH`. Unter Debian benötigt der Linker `build-essential zlib1g-dev libgl1-mesa-dev libgtk-3-dev libxtst-dev`. Der Build verwendet OpenJFX 27.0.1 und die passenden StaticFX-Archive. Installiere die Artefakte aus beiden Checkouts in dasselbe lokale Maven-Repository:
-
-- Im NeitzelLib-Checkout (1.0.10) `./mvnw -B -ntp -pl fx-injection,fx-test -am install`
-- Im NeitzelFXDesigner-Checkout (0.1.2-SNAPSHOT) `./mvnw -B -ntp -pl designer-maven-plugin -am install`
-
-Baue und starte die Anwendung aus diesem Beispielordner.
-
-```sh
-mvn -B -ntp -Pnative-fx clean verify
-target/native/contact-book
-```
-
-Der Native-Build verwendet dieselben Java-Klassen und FXML-Dateien wie die JVM-Anwendung. Das Profil `native-fx` legt seine Ausgaben in `target/native/` ab. HEBI erfasst die allgemeinen JavaFX-Zugriffe aus FXML. Das Ziel `native-bindings` des Designers ergänzt die Bindings anhand der kompilierten Models. Die Metadaten für die JSON-Records und die dynamischen Service- und Logging-Ressourcen gehören zum nativen Profil. Der ausführbare Build erfolgt in der Phase `verify`. Zur Weitergabe gehören der Launcher und die von Native Image im selben Ordner erzeugten `.so`-Dateien zusammen. **Build and Refresh** verwendet die Ziel-JVM und das Profil `designer-preview` aus `neitzel-fx-designer.json`. Wenn ein Kontext beide Profile auswählt, überspringt der Refresh über `skipNativeBuild` auch die native Toolchain-Prüfung. Für die explizite Erzeugung des Programms prüft Maven Linux ARM64, die GraalVM-Version und die zur OpenJFX-Version passenden Archive. Vorschauklassen und -ressourcen liegen dort in `test-classes` und die Vorschau-API ist eine Testabhängigkeit.
-
-Prüfe das Native Image unter Xvfb mit Python ab 3.11, `xdotool` und dem Standardfont DejaVu Sans:
-
-```sh
-xvfb-run -a python3 check-native.py target/native/contact-book --evidence-dir target/native/qualification
-```
-
-Der Test bedient die Anwendung in zwei getrennten Prozessen und ergänzt Namen und Straße, die nach dem Neustart in den jeweiligen Eingabefeldern angezeigt werden. Verwende pro Lauf einen neuen Qualifikationsordner. Der Ordner enthält die Startprotokolle, die gespeicherte JSON-Datei nach jedem Prozess, das isolierte Benutzerverzeichnis und SHA-256-Prüfsummen für das Programm und seine Begleitbibliotheken.

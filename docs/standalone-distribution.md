@@ -71,7 +71,7 @@ Local evidence: `/tmp/standalone-package-build-qualified.log`, `/tmp/standalone-
 
 The ordinary Maven package phase also creates `jpackage` app images with a bundled JVM on Windows and Linux. Build on the target system. The Windows launcher is `target/app/NeitzelFXDesigner/NeitzelFXDesigner.exe` and the Linux launcher is `target/app/NeitzelFXDesigner/bin/NeitzelFXDesigner`, relative to the standalone module. The macOS ZIP and inventory scripts qualify the macOS distribution.
 
-The [Linux ARM64 GraalVM prototype](../native-tests/designer-standalone/README.md) investigates ahead-of-time compilation of the standalone Designer host. Its CLI and FXML startup checks have their own results and prerequisites. [IntelliJ qualification](../README.md#run-the-minimal-hosts) runs the registered editor in the IDE's own JVM.
+The archived [Linux ARM64 GraalVM prototype](https://github.com/kneitzel/NeitzelFXDesigner/blob/31cb750b82908c2bc6f956fe8fff5102407b846b/native-tests/designer-standalone/README.md) investigated ahead-of-time compilation of the standalone Designer host. Its CLI and FXML startup checks have their own results and prerequisites. [IntelliJ qualification](../README.md#run-the-minimal-hosts) runs the registered editor in the IDE's own JVM.
 
 ## Relocation and worker qualification — 2026-12-06
 

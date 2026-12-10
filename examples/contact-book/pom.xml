@@ -28,8 +28,6 @@
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <contact.build.directory>${project.basedir}/target</contact.build.directory>
-        <contact.skip.app.image>false</contact.skip.app.image>
 
         <designer.version>0.1.2-SNAPSHOT</designer.version>
         <javafx.version>27.0.1.1</javafx.version>
@@ -134,7 +132,6 @@
     </dependencies>
 
     <build>
-        <directory>${contact.build.directory}</directory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -170,7 +167,6 @@
                         <phase>package</phase>
                         <goals><goal>run</goal></goals>
                         <configuration>
-                            <skip>${contact.skip.app.image}</skip>
                             <target>
                                 <property name="app.input" location="${project.build.directory}/jpackage-input"/>
                                 <property name="app.destination" location="${project.build.directory}/app"/>
@@ -245,150 +241,6 @@
                                 </configuration>
                             </execution>
                         </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>native-fx</id>
-            <properties>
-                <contact.build.directory>${project.basedir}/target/native</contact.build.directory>
-                <contact.skip.app.image>true</contact.skip.app.image>
-                <graalvm.version>25.6.5.1</graalvm.version>
-                <native.heap>4g</native.heap>
-                <native.parallelism>2</native.parallelism>
-
-                <hebi.reachability.version>1.0.0-RC5</hebi.reachability.version>
-                <javafx.version>27.0.1</javafx.version>
-                <neitzellib.version>1.0.10</neitzellib.version>
-                <staticfx.feature.version>1.2</staticfx.feature.version>
-                <staticfx.libs.version>27.0.1-1</staticfx.libs.version>
-
-                <maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
-                <native-maven-plugin.version>1.1.20</native-maven-plugin.version>
-            </properties>
-            <dependencies>
-                <dependency>
-                    <groupId>us.hebi.graalvm</groupId>
-                    <artifactId>reachability-annotations</artifactId>
-                    <version>${hebi.reachability.version}</version>
-                    <scope>provided</scope>
-                </dependency>
-                <dependency>
-                    <groupId>us.hebi.graalvm</groupId>
-                    <artifactId>jfx-static-feature</artifactId>
-                    <version>${staticfx.feature.version}</version>
-                    <scope>runtime</scope>
-                </dependency>
-                <dependency>
-                    <groupId>us.hebi.graalvm</groupId>
-                    <artifactId>jfx-static-libs</artifactId>
-                    <version>${staticfx.libs.version}</version>
-                    <scope>runtime</scope>
-                </dependency>
-            </dependencies>
-            <build>
-                <resources>
-                    <resource><directory>src/main/resources</directory></resource>
-                    <resource><directory>src/native/resources</directory></resource>
-                </resources>
-                <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-enforcer-plugin</artifactId>
-                        <version>${maven-enforcer-plugin.version}</version>
-                        <executions>
-                            <execution>
-                                <id>check-native-fx-toolchain</id>
-                                <goals><goal>enforce</goal></goals>
-                                <configuration>
-                                    <skip>${skipNativeBuild}</skip>
-                                    <rules>
-                                        <requireOS>
-                                            <name>linux</name>
-                                            <arch>aarch64</arch>
-                                            <message>Build the native contact book on Linux ARM64.</message>
-                                        </requireOS>
-                                        <requireProperty>
-                                            <property>java.vendor.version</property>
-                                            <regex>\QGraalVM CE ${graalvm.version}\E(?:\+.*)?</regex>
-                                            <regexMessage>Run Maven with GraalVM Community ${graalvm.version}.</regexMessage>
-                                        </requireProperty>
-                                        <requireProperty>
-                                            <property>staticfx.libs.version</property>
-                                            <regex>\Q${javafx.version}\E-[0-9]+</regex>
-                                            <regexMessage>Use StaticFX archives for exactly OpenJFX ${javafx.version}.</regexMessage>
-                                        </requireProperty>
-                                    </rules>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>${build-helper-maven-plugin.version}</version>
-                        <executions>
-                            <execution>
-                                <id>add-native-metadata-source</id>
-                                <phase>generate-sources</phase>
-                                <goals><goal>add-source</goal></goals>
-                                <configuration>
-                                    <sources><source>src/native/java</source></sources>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-compiler-plugin</artifactId>
-                        <configuration>
-                            <annotationProcessorPaths combine.children="append">
-                                <path>
-                                    <groupId>us.hebi.graalvm</groupId>
-                                    <artifactId>reachability-processor</artifactId>
-                                    <version>${hebi.reachability.version}</version>
-                                </path>
-                            </annotationProcessorPaths>
-                            <compilerArgs>
-                                <arg>-Aproject=${project.artifactId}</arg>
-                                <arg>-Areachability.outputFormat=1.2.0</arg>
-                            </compilerArgs>
-                        </configuration>
-                    </plugin>
-                    <plugin>
-                        <groupId>de.neitzel.fxdesigner</groupId>
-                        <artifactId>designer-maven-plugin</artifactId>
-                        <version>${designer.version}</version>
-                        <executions>
-                            <execution>
-                                <id>derive-native-bindings</id>
-                                <goals><goal>native-bindings</goal></goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.graalvm.buildtools</groupId>
-                        <artifactId>native-maven-plugin</artifactId>
-                        <version>${native-maven-plugin.version}</version>
-                        <executions>
-                            <execution>
-                                <id>build-contact-book-native-image</id>
-                                <phase>verify</phase>
-                                <goals><goal>compile-no-fork</goal></goals>
-                            </execution>
-                        </executions>
-                        <configuration>
-                            <mainClass>de.neitzel.contactbook.Main</mainClass>
-                            <imageName>contact-book</imageName>
-                            <buildArgs>
-                                <buildArg>--exact-reachability-metadata</buildArg>
-                                <buildArg>-march=compatibility</buildArg>
-                                <buildArg>-Ob</buildArg>
-                                <buildArg>--parallelism=${native.parallelism}</buildArg>
-                                <buildArg>-J-Xmx${native.heap}</buildArg>
-                            </buildArgs>
-                        </configuration>
                     </plugin>
                 </plugins>
             </build>
