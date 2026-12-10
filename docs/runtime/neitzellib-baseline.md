@@ -1,8 +1,8 @@
 # NeitzelLib release baseline
 
-NeitzelFXDesigner compiles the target tools against `de.neitzel.lib:fx:1.0.8`. The contact-book application's default build and the separated Spring fixtures use this release. The original Classpath and Module Path fixtures still exercise the runtime contract with FX 1.0.6. The Designer hosts use JavaFX 27.0.1.1.
+NeitzelFXDesigner compiles the target tools against `de.neitzel.lib:fx:1.0.11`. The contact-book application's default build and the separated Spring fixtures use this release. The original Classpath and Module Path fixtures still exercise the runtime contract with FX 1.0.6. The Designer hosts use JavaFX 27.0.1.1.
 
-The [baseline manifest](neitzellib-baseline.json) records the source revision, tag, Surefire totals and SHA-256 checksums of the published POMs and JARs. It includes `fx-injection` and the `fx-test` module used by the contact book. See the [NeitzelLib 1.0.8 source tag](https://github.com/kneitzel/NeitzelLib/tree/v1.0.8).
+The [baseline manifest](neitzellib-baseline.json) records the source revision, tag, Surefire totals and SHA-256 checksums of the published POMs and JARs. It includes `fx-injection` and the `fx-test` module used by the contact book. See the [NeitzelLib 1.0.11 source tag](https://github.com/kneitzel/NeitzelLib/tree/v1.0.11).
 
 ## Resolve and verify
 
@@ -42,10 +42,10 @@ requires the latter. See the [provider compatibility table](../user-guide/projec
 To recheck the previous snapshot, use its own repository in
 `MAVEN_OPTS` and run `check-preview-fixtures.py` with
 `--neitzellib-version 1.0.7-SNAPSHOT`. Install the current Designer tools
-into that repository while preserving its FX artifacts. Run the
-[Spring checks](../../integration-fixtures/spring-di/README.md) against
-FX 1.0.7. The manifest sections for the two snapshots retain the original
-development qualification hashes.
+into that repository while preserving its FX artifacts. The original
+[Spring qualification](../../integration-fixtures/spring-di/README.md)
+used FX 1.0.7. The manifest sections for the two snapshots retain the
+original development qualification hashes.
 
 ## Original Java 21 qualification
 
