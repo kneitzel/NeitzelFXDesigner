@@ -62,6 +62,8 @@ Lombok on its runtime classpath.
 
 ## Run the minimal hosts
 
+In standalone windows, **Help → About Neitzel FX Designer** shows the build, license and runtime versions, including when only the source editor is available. Look in the macOS menu bar or at the top of the window on Windows and Linux. The standalone Kit workflow test opens this dialog in both editor modes.
+
 Build the standalone `jpackage` app image with `./mvnw -pl designer-standalone -am package`. Open `designer-standalone/target/app/NeitzelFXDesigner.app` to run it with its bundled Java runtime. See [packaging and automated qualification](docs/standalone-distribution.md) for launcher options and the maintainer ZIP workflow. The commands below launch the development fixtures.
 
 After the full build, launch a disposable fixture with either command; add `--mode modulepath` for named modules:
