@@ -1,0 +1,26 @@
+{
+    "reflection": [
+        {
+            "type": "de.neitzel.contactbook.storage.ContactBookDocument",
+            "allDeclaredConstructors": true,
+            "allDeclaredFields": true,
+            "allDeclaredMethods": true
+        },
+        {
+            "type": "de.neitzel.contactbook.storage.ContactDocument",
+            "allDeclaredConstructors": true,
+            "allDeclaredFields": true,
+            "allDeclaredMethods": true
+        },
+        {
+            "type": "de.neitzel.contactbook.storage.AddressDocument",
+            "allDeclaredConstructors": true,
+            "allDeclaredFields": true,
+            "allDeclaredMethods": true
+        }
+    ],
+    "resources": [
+        {"glob": "META-INF/services/de.neitzel.fx.view.ViewModelRegistry"},
+        {"glob": "simplelogger.properties"}
+    ]
+}

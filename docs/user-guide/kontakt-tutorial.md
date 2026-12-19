@@ -13,15 +13,15 @@ Die überprüfte Ausgangskombination für dieses Beispiel ist:
 | JDK für Build und App | JDK 25 |
 | Maven | 3.9.11 oder neuer |
 | JavaFX der Anwendung | 27.0.1.1 |
-| NeitzelLib FX | `1.0.6`, aus der Gitea Maven-Registry |
+| NeitzelLib FX | `1.0.8`, aus der Gitea Maven-Registry |
 | IntelliJ-Plugin | NeitzelFXDesigner `0.1.2-SNAPSHOT`, lokal gebaut |
 | IntelliJ-Host | SDK `263.7307.200` auf macOS; JavaFX 27.0.1.1 und Scene Builder Kit 26 im Host |
 
 Die JDK-/JavaFX-Version der Anwendung ist unabhängig vom JavaFX-Toolkit des IntelliJ-Prozesses. Anwendungs- und Vorschau-Code läuft im Zielprozess. Die Kombination wurde mit dem aufgeführten IntelliJ SDK auf macOS geprüft. Die zugehörigen Quellstände und Artefaktgrenzen stehen in der [NeitzelLib-Baseline](../runtime/neitzellib-baseline.md).
 
-Dieses Tutorial nutzt die FX-1.0.6-Loader mit `ApplicationContext`. Für eine eigene Anwendung auf dem getrennten Entwicklungsstand gilt die [Provider-Migration](projects.md#use-the-separated-fx-runtime-with-neitzel-di).
+Dieses Tutorial nutzt die FX-Loader mit `ViewDependencies`. Die Vorschau bindet ihren `ApplicationContext` über `NeitzelViewDependencies` ein.
 
-Die Beispiel-POM bezieht `fx` und das Testmodul `fx-test` in Version `1.0.6` aus der Gitea Maven-Registry. Falls du dafür ein separates Maven-Repository verwendest, müssen Maven, Gradle und der aus IntelliJ gestartete Maven-Build auf dasselbe Repository zugreifen. Starte IntelliJ dann aus der Shell mit dem dort gesetzten `MAVEN_OPTS`. Das Beispiel kopiert keine Bibliotheksquellen und enthält keinen Designer-Host als Laufzeitabhängigkeit.
+Die Beispiel-POM bezieht `fx-injection` und das Testmodul `fx-test` in Version `1.0.8` aus der Gitea Maven-Registry. Falls du dafür ein separates Maven-Repository verwendest, müssen Maven, Gradle und der aus IntelliJ gestartete Maven-Build auf dasselbe Repository zugreifen. Starte IntelliJ dann aus der Shell mit dem dort gesetzten `MAVEN_OPTS`. Das Beispiel kopiert keine Bibliotheksquellen und enthält keinen Designer-Host als Laufzeitabhängigkeit.
 
 ## 2. Die Anwendung separat starten
 
@@ -42,7 +42,7 @@ Prüfe, dass `mvn -version` sowohl Maven 3.9.11+ als auch Java 25 meldet. Ohne g
 Ein JavaFX-Fenster (`Stage`) zeigt eine `Scene`. In deren Wurzel platziert ein Layout wie `BorderPane` weitere Layouts und Controls wie `ListView`, `Button` oder `TextField`. FXML beschreibt diesen Baum, Java startet das Fenster und behandelt Aktionen. Das ViewModel ist die beobachtbare Verbindung zwischen Controls und Fachdaten: Du tippst in ein Textfeld, NeitzelLib schreibt ins Model, und die Kontaktliste zeigt den neuen Namen an.
 
 - `Main` ist der Launcher und startet JavaFX mit `Application.launch`.
-- `ContactBookApp` erzeugt das leere Startmodell, den NeitzelLib-`ApplicationContext` und die `Scene`. Sie lädt `ContactBook.fxml` durch `ViewLoader`; der injizierte Speicher lädt beim Start eine vorhandene Datei.
+- `ContactBookApp` erzeugt das leere Startmodell und die `Scene`. Sie lädt `ContactBook.fxml` durch `ViewLoader`; `ContactBookViews` erstellt Controller und Components und übergibt den Dateispeicher an den Controller. Beim Start lädt der Controller eine vorhandene Datei.
 - `ContactBook`, `Contact`, `PhoneNumber` und `Address` sind gewöhnliche JavaBeans. Sie enthalten keine JavaFX-Properties. Ein Telefonobjekt speichert seine gültige Nummer als einen String; pro Zeile merkt es zusätzlich einen nicht persistierten Entwurf samt Validierungsfehler. Alle Adressfelder, auch die Postleitzahl, sind Strings.
 - `ContactBook.fxml` und `ContactDetails.fxml` sind die Views: FXML beschreibt Controls, Bindings und die wiederholten Telefon- und Adress-Components.
 - NeitzelLib stellt beobachtbare `ViewModel`-Instanzen zur Laufzeit bereit. `ContactDetailsViewModel` ist eine kleine handgeschriebene Spezialisierung für die beiden Listen. Das Beispiel verwendet keinen Codegenerator.

@@ -4,11 +4,11 @@ import de.neitzel.contactbook.model.Address;
 import de.neitzel.contactbook.model.Contact;
 import de.neitzel.contactbook.model.ContactBook;
 import de.neitzel.contactbook.model.PhoneNumber;
+import de.neitzel.contactbook.storage.ContactBookStorage;
 import de.neitzel.contactbook.view.ContactBookController;
 import de.neitzel.fx.view.LoadedView;
 import de.neitzel.fx.view.ViewLoader;
 import de.neitzel.fx.view.ViewModelContext;
-import de.neitzel.injection.ApplicationContext;
 import de.neitzel.injection.annotation.Config;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -48,10 +48,12 @@ public class ContactBookApp extends Application {
     /** {@inheritDoc} */
     @Override
     public void start(Stage stage) {
-        ApplicationContext services = new ApplicationContext(ContactBookApp.class);
         ViewModelContext models = new ViewModelContext();
         LoadedView view = ViewLoader.loadWithDependencies(
-                ContactBookController.class.getResource("ContactBook.fxml"), new ContactBook(), ContactBookViews.dependencies(services), models);
+                ContactBookController.class.getResource("ContactBook.fxml"),
+                new ContactBook(),
+                ContactBookViews.dependencies(new ContactBookStorage()),
+                models);
         stage.setTitle("Kontaktverwaltung · NeitzelLib FX");
         stage.setMinWidth(680);
         stage.setMinHeight(420);
