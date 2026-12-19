@@ -23,6 +23,23 @@ public final class KitWorkflowSmoke {
   /** Value used when no explicit declaration is present. */
   static de.neitzel.fxdesigner.kit.SourceOnlyPane fallback;
 
+  /** Checks the standalone Help action with both editor variants. */
+  private static void verifyAbout() {
+    var bar = (MenuBar) stage.getScene().lookup(".menu-bar");
+    if (bar.isUseSystemMenuBar() != System.getProperty("os.name").startsWith("Mac"))
+      throw new AssertionError("Unexpected menu placement");
+    bar.getMenus().getFirst().getItems().getFirst().fire();
+    var dialog = javafx.stage.Window.getWindows().stream()
+        .filter(Stage.class::isInstance)
+        .map(Stage.class::cast)
+        .filter(w -> w.getOwner() == stage && "About Neitzel FX Designer".equals(w.getTitle()))
+        .findFirst().orElseThrow();
+    if (!((DialogPane) dialog.getScene().getRoot()).getHeaderText()
+        .endsWith(de.neitzel.fxdesigner.build.DesignerVersion.value()))
+      throw new AssertionError("Wrong Designer version");
+    dialog.close();
+  }
+
   /**
    * Runs the supplied operation on the JavaFX application thread.
    *
@@ -126,8 +143,10 @@ public final class KitWorkflowSmoke {
             pane = new DesignerPane(host.services(), launch, Path.of(args[1]));
             stage = new Stage();
             stage.setTitle("Neitzel FX Designer — workflow qualification");
+            DesignerApplication.installMenu(stage, pane);
             stage.setScene(new Scene(pane, 1300, 850));
             stage.show();
+            verifyAbout();
             return null;
           });
       long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
@@ -329,7 +348,9 @@ public final class KitWorkflowSmoke {
             fallback =
                 new de.neitzel.fxdesigner.kit.SourceOnlyPane(
                     host.services(), Path.of(args[1]), "Unsupported configuration fixture");
+            DesignerApplication.installMenu(stage, fallback);
             stage.setScene(new Scene(fallback, 1000, 700));
+            verifyAbout();
             return null;
           });
       long readyUntil = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);

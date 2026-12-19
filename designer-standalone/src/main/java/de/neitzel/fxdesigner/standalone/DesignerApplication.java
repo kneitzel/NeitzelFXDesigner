@@ -1,5 +1,6 @@
 package de.neitzel.fxdesigner.standalone;
 
+import de.neitzel.fxdesigner.build.DesignerVersion;
 import de.neitzel.fxdesigner.kit.DesignerPane;
 import de.neitzel.fxdesigner.workflow.ConfigurationDraft;
 import de.neitzel.fxdesigner.workflow.HostLaunch;
@@ -8,6 +9,12 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /** Standalone document windows and lifecycle, shared by development and packaged launch. */
@@ -57,6 +64,7 @@ public final class DesignerApplication extends Application {
           new de.neitzel.fxdesigner.kit.SourceOnlyPane(
               host.services(), file, String.valueOf(setup.getMessage()));
       stage.setTitle("Neitzel FX Designer — source");
+      installMenu(stage, source);
       stage.setScene(new Scene(source, 1000, 700));
       stage.setOnCloseRequest(
           event -> {
@@ -96,6 +104,34 @@ public final class DesignerApplication extends Application {
           });
       stage.show();
     }
+  }
+
+  /**
+   * Adds standalone commands above the toolbar or source-only banner, keeping the editor as root.
+   *
+   * @param owner standalone document window
+   * @param editor designer or source-only pane
+   */
+  static void installMenu(Stage owner, BorderPane editor) {
+    var about = new MenuItem("About Neitzel FX Designer");
+    about.setOnAction(
+        event -> {
+          var dialog = new Alert(Alert.AlertType.INFORMATION);
+          dialog.initOwner(owner);
+          dialog.setTitle(about.getText());
+          dialog.setHeaderText("Neitzel FX Designer " + DesignerVersion.value());
+          dialog.setContentText(
+              "Standalone FXML editor and preview for NeitzelLib FX."
+                  + "\n\n© 2026 Konrad Neitzel · MIT"
+                  + "\nJava " + System.getProperty("java.version")
+                  + " · JavaFX " + System.getProperty("javafx.version"));
+          dialog.show();
+        });
+    var menu = new MenuBar(new Menu("Help", null, about));
+    menu.setUseSystemMenuBar(System.getProperty("os.name").startsWith("Mac"));
+    var header = editor.getTop();
+    editor.setTop(null);
+    editor.setTop(new VBox(menu, header));
   }
 
   /**
@@ -199,6 +235,7 @@ public final class DesignerApplication extends Application {
               d -> System.err.println(d.message()));
     var pane = new DesignerPane(host.services(), launch, file);
     stage.setTitle("Neitzel FX Designer — " + file.getFileName() + " [" + launch.context() + "]");
+    installMenu(stage, pane);
     stage.setScene(new Scene(pane, 1300, 850));
     windows++;
     editors.put(identity, stage);
